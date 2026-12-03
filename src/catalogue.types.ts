@@ -100,6 +100,46 @@ export interface CatalogueEntry {
   demo?: string;
   /** The facts left out, each with why. */
   missing?: Partial<Record<"nameJa" | "city" | "country" | "coordinates", string>>;
+  /** Which drawing of a supported venue this is: 1 for its first, and one more each time a release redraws it. Counted by `pnpm catalogue` from the venue's reference drawing, never typed; `revisions.json` lists every revision. */
+  revision?: number;
+  /** The package version this revision first shipped in, for a supported venue; `next` until a release. */
+  revisedIn?: string;
+}
+
+/**
+ * One drawing of a venue, as `revisions.json` lists it.
+ * @example
+ * ```ts
+ * import type { VenueRevision } from "@johnmorrisdotca/kyogijo-stadiums/catalogue";
+ * const first: VenueRevision = { revision: 1, version: "1.0.0", hash: "735b69e81d003ad8" };
+ * console.log(first.version);
+ * // 1.0.0
+ * ```
+ */
+export interface VenueRevision {
+  /** 1 for the first drawing, then 2, 3 and on. */
+  revision: number;
+  /** The package version this drawing first shipped in. */
+  version: string;
+  /** A fingerprint of the venue's reference drawing (the first 16 hex digits of its SHA-256, without the `data-version` attributes): it changes when the drawing does, and for nothing else. */
+  hash: string;
+}
+
+/**
+ * The file `@johnmorrisdotca/kyogijo-stadiums/revisions.json`: for every venue the package draws, the revision it is at now, the version that revision first shipped in, and every revision it has had.
+ * A release that redraws a venue adds a revision, and the changelog names the venue.
+ * @example
+ * ```ts
+ * import type { RevisionsFile } from "@johnmorrisdotca/kyogijo-stadiums/catalogue";
+ * const file: RevisionsFile = { version: "1.0.0", venues: { "fenway-park": { revision: 1, revisedIn: "1.0.0", history: [{ revision: 1, version: "1.0.0", hash: "735b69e81d003ad8" }] } } };
+ * console.log(file.venues["fenway-park"].revision);
+ * // 1
+ * ```
+ */
+export interface RevisionsFile {
+  /** The package version the file belongs to. */
+  version: string;
+  venues: Record<string, { revision: number; revisedIn: string; history: VenueRevision[] }>;
 }
 
 /** A group: a league (every venue of its season) or a collection of the Wanted or Working on section, in its order. */

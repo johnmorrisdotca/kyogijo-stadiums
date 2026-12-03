@@ -2,6 +2,7 @@
 // file, `catalogue.json`, in the npm package and on the demo's site (`CATALOGUE_ADDRESS`). There is no server: a reader fetches the file or imports this entry.
 import { CATALOGUE_DATA } from "./catalogue.data.ts";
 import type { CatalogueCoverage, CatalogueData, CatalogueEntry, CatalogueGroup, CatalogueLeague, CatalogueSport, CatalogueStatus } from "./catalogue.types.ts";
+import { currentId } from "./renamed.ts";
 
 /** Every venue: the supported ones first, then those being built, then the wanted ones, each group in its order. */
 export const CATALOGUE: readonly CatalogueEntry[] = CATALOGUE_DATA.venues;
@@ -44,7 +45,7 @@ const BY_ID = new Map(CATALOGUE.map((entry) => [entry.id, entry]));
  * ```
  */
 export function catalogueById(id: string): CatalogueEntry | undefined {
-  return BY_ID.get(id);
+  return BY_ID.get(currentId(id));
 }
 
 /** The venues of a status, in the catalogue's order. */

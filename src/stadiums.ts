@@ -12,6 +12,7 @@ import { GAP, HALL, MAX_RAKE, SEAT_AREAS, WALL, VENUE_ATTRIBUTION } from "./venu
 import { boxOf, edgeDistance, inside, metresFrom, middleOf, northOn, turnedTo, type LonLat } from "./venues.geo.ts";
 import { clipConvex } from "./venue.geom.ts";
 import { STADIUM_DATA } from "./stadiums.data.ts";
+import { currentId } from "./renamed.ts";
 import { STADIUM_OSM } from "./stadiums.osm.data.ts";
 
 export { VENUE_ATTRIBUTION };
@@ -158,7 +159,7 @@ export const STADIUMS: Readonly<Record<string, RealStadium>> = Object.freeze(Obj
 export const STADIUM_IDS: readonly string[] = Object.freeze(STADIUM_DATA.map((data) => data.id));
 
 /** The stadium with a key, or `undefined`. */
-export const stadiumById = (id: string | undefined): RealStadium | undefined => (id !== undefined && Object.prototype.hasOwnProperty.call(STADIUMS, id) ? STADIUMS[id] : undefined);
+export const stadiumById = (id: string | undefined): RealStadium | undefined => (id !== undefined && Object.prototype.hasOwnProperty.call(STADIUMS, currentId(id)) ? STADIUMS[currentId(id)] : undefined);
 
 /** The stadium whose Wikidata item is `Q612227`, or `undefined`. */
 export const stadiumByWikidata = (wikidata: string | undefined): RealStadium | undefined => Object.values(STADIUMS).find((s) => s.wikidata === wikidata);

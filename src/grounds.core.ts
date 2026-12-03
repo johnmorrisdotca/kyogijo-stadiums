@@ -1,5 +1,6 @@
 import { officialName, type PlaceAlias } from "./names.ts";
 import type { Language } from "./types.ts";
+import { currentId } from "./renamed.ts";
 
 /** Where a ground's facts were read: an article of Wikipedia at a revision. */
 export interface GroundSource {
@@ -111,7 +112,7 @@ export function registerGrounds(list: readonly GroundData[]): Ground[] {
 }
 
 /** The ground held under a key, or `undefined`: what the drawing reads when it is given a ground. */
-export const heldGround = (id: string | undefined): Ground | undefined => (id === undefined ? undefined : HELD.get(id));
+export const heldGround = (id: string | undefined): Ground | undefined => (id === undefined ? undefined : HELD.get(currentId(id)));
 
 /** The name a ground officially has in a language, when it is not the everyday name (`Parc Olympique Lyonnais` for `Groupama Stadium`), in the year given or today; else `undefined`. */
 export function groundOfficialName(ground: Ground, language: Language = "en", year?: number): string | undefined {

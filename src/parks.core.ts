@@ -1,6 +1,7 @@
 import { FEET_PER_METRE, fenceAt, fencePoints, DEFAULT_FENCE, type FencePoint } from "./geometry.ts";
 import { officialName, type PlaceAlias } from "./names.ts";
 import type { Fence, Language } from "./types.ts";
+import { currentId } from "./renamed.ts";
 
 /** Where a park's figures were read: an article of Wikipedia at a revision. */
 export interface ParkSource {
@@ -207,7 +208,7 @@ export function registerParks(list: readonly ParkData[]): Park[] {
 }
 
 /** The park held under a key, or `undefined`: what the drawing reads when it is given a park. */
-export const heldPark = (id: string | undefined): Park | undefined => (id === undefined ? undefined : HELD.get(id));
+export const heldPark = (id: string | undefined): Park | undefined => (id === undefined ? undefined : HELD.get(currentId(id)));
 
 /** A park's name in a language: the everyday name in English, or in Japanese. */
 export const parkNameIn = (park: Park, language: Language = "en"): string => (language === "ja" ? park.nameJa : park.name);

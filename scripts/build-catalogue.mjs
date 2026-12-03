@@ -7,10 +7,14 @@
 //
 // A fact the answers do not give is left out, and the entry says why (`missing`). The build fails on a venue the answers do not name, a duplicate id or item, and a venue of a league or a calendar the
 // articles do not list; it prints every other gap. Run it again after `pnpm catalogue:fetch` and after a version bump (the JSON names the package's version).
+//
+// It also keeps the revision ledger, scripts/revisions.json: each supported venue's reference drawing is fingerprinted, a drawing that changed is the venue's next revision, and `revision` and `revisedIn`
+// are written on its entry. `pnpm catalogue --release`, run when a release is prepared and package.json has the new version, stamps the revisions still marked `next` with that version.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { URL } from "node:url";
 import { catalogueTables, replaceBlocks } from "./catalogue-docs.mjs";
+import { currentOf, hashOf, readLedger, updateLedger, writeLedger } from "./revisions.mjs";
 
 const here = (name) => new URL(name, import.meta.url);
 const data = JSON.parse(readFileSync(here("./catalogue.data.json"), "utf8"));
@@ -120,7 +124,9 @@ const dist = (name) => here(`../dist/${name}`).href;
 const { PLACES, surfaceOf } = await import(dist("atlas-entry.js"));
 const { STADIUMS, STADIUM_IDS, stadiumConfigs, stadiumNames } = await import(dist("stadiums-entry.js"));
 const { VENUES, VENUE_IDS } = await import(dist("venues-entry.js"));
-const { circuitById } = await import(dist("circuits-entry.js"));
+const { circuitById, drawCircuit } = await import(dist("circuits-entry.js"));
+const { drawKyogijo } = await import(dist("index.js"));
+const { RENAMED_IDS } = await import(dist("renamed.js"));
 const SITE = "https://johnmorrisdotca.github.io/kyogijo-stadiums/";
 const TENANT = Object.fromEntries(data.leagues.map((league) => [league.tenant, league.id]));
 const LEAGUE_SPORT = Object.fromEntries(data.leagues.map((league) => [league.id, league.sport]));
@@ -312,6 +318,15 @@ for (const entry of entries.values()) {
   const known = new Map();
   for (const entry of entries.values()) if (entry.city !== undefined && entry.cityJa !== undefined && !known.has(`${entry.country}|${entry.city}`)) known.set(`${entry.country}|${entry.city}`, entry.cityJa);
   for (const entry of entries.values()) if (entry.city !== undefined && entry.cityJa === undefined && known.has(`${entry.country}|${entry.city}`)) entry.cityJa = known.get(`${entry.country}|${entry.city}`);
+}
+
+// The revision ledger: the fingerprint of each supported venue's reference drawing, and the revision it makes.
+{
+  const drawn = [...entries.values()].filter((entry) => entry.status === "supported");
+  const hashes = Object.fromEntries(drawn.map((entry) => [entry.id, hashOf(entry.drawn === "circuit" ? drawCircuit({ circuit: entry.id }) : drawKyogijo(entry.draw))]));
+  const ledger = updateLedger(readLedger(), hashes, { renamed: RENAMED_IDS, release: process.argv.includes("--release"), version: pkg.version });
+  writeLedger(ledger);
+  for (const entry of drawn) Object.assign(entry, currentOf(ledger[entry.id]));
 }
 
 // The countries' names, from their items.

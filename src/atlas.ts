@@ -10,6 +10,7 @@ import { PARKS, PARK_IDS } from "./parks.ts";
 import type { Park } from "./parks.ts";
 import { SURFACE_OF_SPORT, TENANTS, hasSurface, leaguesOf, playedIn } from "./tenants.ts";
 import type { Tenant, TenantSport } from "./tenants.ts";
+import { currentId } from "./renamed.ts";
 
 /** What a place is: a ballpark (of `PARKS`), a soccer ground (of `GROUNDS`), a hall of the budō (of `HALLS`: a dojo, an arena, a sumo hall) or a hockey and basketball arena (of `ARENAS`). */
 export type PlaceKind = "park" | "ground" | "hall" | "arena";
@@ -218,7 +219,7 @@ export const PLACES: readonly Place[] = Object.freeze([...PARK_IDS.map((id) => f
 const BY_ID: ReadonlyMap<string, Place> = new Map(PLACES.map((place) => [place.id, place]));
 
 /** The place with a key, or `undefined`. */
-export const placeById = (id: string | undefined): Place | undefined => (id === undefined ? undefined : BY_ID.get(id));
+export const placeById = (id: string | undefined): Place | undefined => (id === undefined ? undefined : BY_ID.get(currentId(id)));
 
 /**
  * The places that answer to a name, best match first: the everyday names, then the official and cited names and the sponsors', then the former names and the nicknames. The comparison

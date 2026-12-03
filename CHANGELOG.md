@@ -7,6 +7,12 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **A revision for each venue the package draws.** Each supported venue's entry in `catalogue.json` and in `/catalogue` has `revision` (1, 2, 3 and on) and `revisedIn`, the package version where its current drawing first shipped. A venue has no stored drawing, so `pnpm catalogue` counts them from a fingerprint of its reference drawing (`drawKyogijo` with the entry's `draw`, or `drawCircuit` for a circuit, without the `data-version` attributes), kept in `scripts/revisions.json`: a redrawn venue takes the next revision, and nothing else changes one. Every venue starts at revision 1.
+- **`revisions.json`.** The package ships `@johnmorrisdotca/kyogijo-stadiums/revisions.json`: for every supported venue its current revision, the version that revision first shipped in, and its history. `VenueRevision` and `RevisionsFile` in `/catalogue` type it.
+- **Ids that never go.** A venue id is never removed or renamed so that it stops working. A renamed venue keeps its old id: `parkById`, `groundById`, `arenaById`, `stadiumById`, `venueById`, `circuitById`, `placeById`, `catalogueById` and the `park`, `ground`, `arena` and `stadium` options of `drawKyogijo` all give the venue it became, and `RENAMED_IDS` in `/catalogue` lists them. No venue is renamed yet, so the list is empty. `pnpm catalogue` stops if a released id is neither a venue nor renamed.
+
 ## [0.64.0] - 2026-11-03
 
 ### Added

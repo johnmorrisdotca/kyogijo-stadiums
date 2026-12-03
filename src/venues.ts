@@ -7,6 +7,7 @@ import { NORTH_ROOM, aislesOf, areaOfOutline, outlinePoints, type Box, type Outl
 import { NHL, FEET_PER_METRE } from "./geometry.ts";
 import { boxOf, edgeDistance, inside, metresFrom, middleOf, northOn, turnedTo, type LonLat } from "./venues.geo.ts";
 import { VENUE_INDEX } from "./venues.index.ts";
+import { currentId } from "./renamed.ts";
 
 /** The credit the ODbL asks for, wherever a drawing made from OpenStreetMap's data is shown. */
 export const VENUE_ATTRIBUTION = "(c) OpenStreetMap contributors, ODbL 1.0, openstreetmap.org/copyright";
@@ -144,6 +145,7 @@ export function loadVenue(id: string): Promise<RealVenue> {
 /** The venue of an arena (by its key in `ARENAS`), or `undefined` for an arena that has none. A venue that has not been read yet (the lean district reads them with `loadVenueDataFor`) throws, saying so. */
 export const venueById = (id: string | undefined): RealVenue | undefined => {
   if (id === undefined) return undefined;
+  id = currentId(id);
   if (Object.hasOwn(HELD, id)) return HELD[id];
   if (Object.hasOwn(VENUE_INDEX, id)) throw new Error(`the venue ${id} is not read yet: await loadVenueDataFor([${JSON.stringify(id)}]) before the first call of the lean district that draws it, or use an entry that holds every venue (the main entry, or any but the lean district's)`);
   return undefined;

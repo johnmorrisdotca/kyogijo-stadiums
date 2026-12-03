@@ -401,8 +401,9 @@ src/
 ├── atlas-entry.ts      the atlas' entry
 ├── catalogue.ts        the catalogue: every venue drawn today, being built or wanted, and the lookups over it
 ├── catalogue.types.ts  the catalogue's types, the shape of catalogue.json
-├── catalogue.data.ts   made by scripts/build-catalogue.mjs from the package's data, scripts/catalogue.data.json and data-sources/catalogue/
+├── catalogue.data.ts   made by scripts/build-catalogue.mjs from the package's data, scripts/catalogue.data.json and data-sources/catalogue/ (and the revisions of scripts/revisions.json)
 ├── catalogue-entry.ts  the catalogue's entry
+├── renamed.ts          the venues renamed after a release, old id to new, and the lookups' way to the id a venue has now
 ├── special.ts          a special game: the host and the guest as one surface, where the guest stands and how it fits
 ├── special.style.ts    the host's colours inside a special game
 ├── events.ts           the special games, their options, their words and how each fits

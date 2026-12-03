@@ -1,4 +1,5 @@
 import { ARENA_DATA } from "./arenas.data.ts";
+import { currentId } from "./renamed.ts";
 import { arenaCourtIn, arenaNameIn, arenaOfficialName, arenaRinkIn, arenaSourceUrl, registerArenas, type Arena } from "./arenas.core.ts";
 import { placesNamed } from "./names.ts";
 
@@ -23,7 +24,7 @@ export const ARENAS: Readonly<Record<string, Arena>> = Object.freeze(Object.from
 export const ARENA_IDS: readonly string[] = Object.freeze(ARENA_DATA.map((data) => data.id));
 
 /** The arena with a key, or `undefined`. */
-export const arenaById = (id: string | undefined): Arena | undefined => (id !== undefined && Object.prototype.hasOwnProperty.call(ARENAS, id) ? ARENAS[id] : undefined);
+export const arenaById = (id: string | undefined): Arena | undefined => (id !== undefined && Object.prototype.hasOwnProperty.call(ARENAS, currentId(id)) ? ARENAS[currentId(id)] : undefined);
 
 /** The arenas that answer to a name, best match first (see `placesByName`): the everyday names, then the official and cited names, then the former names and the nicknames. */
 export const arenasByName = (name: string | undefined): Arena[] => placesNamed(Object.values(ARENAS), name);

@@ -7,6 +7,7 @@ import { bendAt, lineLength, nearestOn } from "./circuits.geo.ts";
 import type { Circuit, CircuitOsm } from "./circuits.types.ts";
 import { FEET_PER_METRE as FT } from "./geometry.ts";
 import { metresFrom, northOn, smallestBox, turnedTo, type LonLat } from "./venues.geo.ts";
+import { currentId } from "./renamed.ts";
 
 /** The credit a drawing made from OpenStreetMap's data carries (the same words as the venues'). */
 export const CIRCUIT_ATTRIBUTION = "(c) OpenStreetMap contributors, ODbL 1.0, openstreetmap.org/copyright";
@@ -24,7 +25,7 @@ export const CIRCUITS: readonly Circuit[] = Object.freeze(
 export const CIRCUIT_IDS: readonly string[] = Object.freeze(CIRCUITS.map((c) => c.id));
 
 /** A circuit by its key, or `undefined`. */
-export const circuitById = (id: string): Circuit | undefined => CIRCUITS.find((c) => c.id === id);
+export const circuitById = (id: string): Circuit | undefined => CIRCUITS.find((c) => c.id === currentId(id));
 
 /** A turn as the plan places it: its number, its point on the lap, how far round the lap it is, which way the lap runs there and the side the bend turns to (1 left, -1 right, 0 straight). */
 export interface PlanTurn {

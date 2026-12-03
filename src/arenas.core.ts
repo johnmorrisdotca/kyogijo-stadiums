@@ -1,5 +1,6 @@
 import { officialName, type PlaceAlias } from "./names.ts";
 import type { Language } from "./types.ts";
+import { currentId } from "./renamed.ts";
 
 /** Where an arena's facts were read: an article of Wikipedia at a revision. */
 export interface ArenaSource {
@@ -126,7 +127,7 @@ export function registerArenas(list: readonly ArenaData[]): Arena[] {
 }
 
 /** The arena held under a key, or `undefined`: what the drawing reads when it is given an arena. */
-export const heldArena = (id: string | undefined): Arena | undefined => (id === undefined ? undefined : HELD.get(id));
+export const heldArena = (id: string | undefined): Arena | undefined => (id === undefined ? undefined : HELD.get(currentId(id)));
 
 /** The name an arena had in a year (the name of the time in English; in Japanese there is one name for every year). */
 export function arenaNameIn(arena: Arena, year?: number, language: Language = "en"): string {

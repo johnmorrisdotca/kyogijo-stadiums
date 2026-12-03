@@ -1,4 +1,5 @@
 import { PARK_DATA } from "./parks.data.ts";
+import { currentId } from "./renamed.ts";
 import { parkNameIn, parkOfficialName, parkPointsIn, parkQuirksIn, parkSourceUrl, parkWallsIn, fenceFor, registerParks, type Park } from "./parks.core.ts";
 import { placesNamed } from "./names.ts";
 import type { Unit } from "./units.ts";
@@ -32,7 +33,7 @@ export const parksByName = (name: string | undefined): Park[] => placesNamed(Obj
 export const parkByName = (name: string | undefined): Park | undefined => parksByName(name)[0];
 
 /** The park with a key, or `undefined`. */
-export const parkById = (id: string | undefined): Park | undefined => (id === undefined ? undefined : PARKS[id]);
+export const parkById = (id: string | undefined): Park | undefined => (id === undefined ? undefined : PARKS[currentId(id)]);
 
 /** The park whose Wikidata item is `Q49136`, or `undefined`. */
 export const parkByWikidata = (wikidata: string | undefined): Park | undefined => Object.values(PARKS).find((park) => park.wikidata === wikidata);

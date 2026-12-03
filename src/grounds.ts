@@ -1,6 +1,7 @@
 import { GROUND_DATA } from "./grounds.data.ts";
 import { groundNameIn, groundOfficialName, groundSourceUrl, registerGrounds, type Ground, type GroundCompetition } from "./grounds.core.ts";
 import { placesNamed } from "./names.ts";
+import { currentId } from "./renamed.ts";
 
 // The grounds, all of them: this module holds every ground's data and registers it for the drawing, so that whoever imports it has every ground. The types and the functions that need no table are in `grounds.core.ts`.
 export type { Ground, GroundCompetition, GroundData, GroundName, GroundSource, GroundTournament } from "./grounds.core.ts";
@@ -23,7 +24,7 @@ export const GROUNDS: Readonly<Record<string, Ground>> = Object.freeze(Object.fr
 export const GROUND_IDS: readonly string[] = Object.freeze(GROUND_DATA.map((data) => data.id));
 
 /** The ground with a key, or `undefined`. */
-export const groundById = (id: string | undefined): Ground | undefined => (id !== undefined && Object.prototype.hasOwnProperty.call(GROUNDS, id) ? GROUNDS[id] : undefined);
+export const groundById = (id: string | undefined): Ground | undefined => (id !== undefined && Object.prototype.hasOwnProperty.call(GROUNDS, currentId(id)) ? GROUNDS[currentId(id)] : undefined);
 
 /**
  * The grounds that answer to a name, best match first: the everyday names, then the official and cited names, the sponsors' and the names the ground had in some years, then the
