@@ -2,7 +2,7 @@
 
 日本語 · [English](../upgrading.md)
 
-パッケージは 0.x なので、マイナーバージョンで描き方が変わることがあります。すべてのリリースは[変更履歴](../../../CHANGELOG.md)に日付付きで書かれ、コードや保存した図を壊しうる変更には **Breaking** と印が付いています。このガイドでは、これまでに起きたそれぞれについて何をすればよいか、そして次のアップグレードを楽にする方法を説明します。
+1.0.0からは、セマンティックバージョニングに従います（下の[バージョンとID](#バージョンとid100)を参照）。それまでの 0.x では、マイナーバージョンで描き方が変わることがありました。すべてのリリースは[変更履歴](../../../CHANGELOG.md)に日付付きで書かれ、コードや保存した図を壊しうる変更には **Breaking** と印が付いています。このガイドでは、これまでに起きたそれぞれについて何をすればよいか、そして次のアップグレードを楽にする方法を説明します。
 
 ## アップグレードの前に
 
@@ -16,6 +16,28 @@ import { VERSION, drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
 console.log(/^\d+\.\d+\.\d+$/.test(VERSION), drawKyogijo({ sport: "nhl" }).includes(`data-version="${VERSION}"`));
 // true true
 ```
+
+## バージョンとID（1.0.0）
+
+1.0.0からは、[セマンティックバージョニング](https://semver.org/lang/ja/)に従います。
+
+- パッチ（1.0.1）：絵が変わらない修正。
+- マイナー（1.1.0）：新しい会場、競技の面、オプション、描き直した会場。描き直した会場は、変更履歴にいつも書きます。
+- メジャー（2.0.0）：会場のIDや公開している機能を消すこと、互換性のない変更。
+
+会場のIDは約束です。消しません。名前を変えて、前のIDが使えなくなることもありません。名前を変えた会場は、古いIDでも同じ会場が見つかります。一覧は `/catalogue` の `RENAMED_IDS` にあります。
+
+会場には保存された絵がなく、データから描きます。そこで、描ける会場ごとに基準の絵を一つ決め、その絵が変わるたびに `revision`（改訂）が一つ増えます。`revisedIn` には、今の絵が初めて入ったバージョンが入ります。どちらも `/catalogue` と `catalogue.json` の会場の項目にあり、すべての改訂は `@johnmorrisdotca/kyogijo-stadiums/revisions.json` で見られます。
+
+```ts
+import { catalogueById } from "@johnmorrisdotca/kyogijo-stadiums/catalogue";
+
+const fenway = catalogueById("fenway-park");
+console.log(fenway?.revision, typeof fenway?.revisedIn);
+// 1 string
+```
+
+競技の面のルールを変えると、その面を使うすべての会場の改訂が一つずつ増えます。見た目を今のまま変えたくないときは、パッケージのバージョンを固定してください。範囲や `@1` ではなく、正確なバージョンを一つ書きます。古いバージョンはnpmとCDNに残ります。パッケージの中に古い絵は入れません。
 
 ## 保存した図
 

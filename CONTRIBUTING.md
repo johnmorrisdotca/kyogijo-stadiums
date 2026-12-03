@@ -93,6 +93,8 @@ pnpm test:package   # pack it as npm does, install it in an empty project, impor
 pnpm test:demo      # build the demo and play it in a real browser (every project, the speed checks per device class included)
 pnpm exec playwright test --project=device-desk   # the speed checks of one device class (device-mid-phone, device-slow-android): docs/quality.md
 pnpm test:readme    # run the examples of the README and of docs/ against the built package
+pnpm catalogue      # after pnpm build: rewrite catalogue.json and src/catalogue.data.ts from the data, and keep the revision ledger (scripts/revisions.json)
+pnpm catalogue --release   # at a release only: as pnpm catalogue, and stamps the revisions marked next with package.json's new version
 pnpm docs:make      # rewrite what the docs make from the source: docs/strings-ja.md, docs/variants.md, docs/variants.ja.md, the tables of frames, units and limits
 pnpm boards         # redraw the demo's sample boards (demo/boards-data.js) with Taisen Brackets, a development dependency, from scripts/boards-sources.mjs
 ```
@@ -114,3 +116,17 @@ pnpm boards         # redraw the demo's sample boards (demo/boards-data.js) with
 **Words in English and Japanese.** The package's own words are in `src/strings.ts` and the demo's in `demo/words.js`, each key in both; a test holds the two to the same keys.
 
 **Docs pages are single-language.** Every page of the README and of `docs/` is in one language: one page per language, made from one source where that is practical, the Japanese one named `<name>.ja.md`, and the two linked at the top with a line such as `日本語 · English`. No page mixes English and Japanese in a table or in its prose, and a demo switches language with a control. Proper nouns and code identifiers (an id such as `gear:judogi`, a constant) stay as they are on both pages, and a Japanese term that is itself the subject (the package's own name, a knot) may appear once on an English page as a quoted name. The exception is a page about the translations themselves (`docs/strings-ja.md`, a terminology reference), which may show both languages side by side. A test, `docs-language.test`, holds the docs to this and lists each exception with its reason.
+
+### Versions, revisions and ids
+
+From 1.0.0 the package follows [semantic versioning](https://semver.org/):
+
+- **Patch**: fixes that do not change any drawing.
+- **Minor**: new venues, surfaces and options, and venues redrawn (always listed in `CHANGELOG.md` and in `revisions.json`).
+- **Major**: removing a venue id or an export, or a breaking change to the API.
+
+Anyone who needs a frozen look pins an exact version. Old versions stay on npm and on the CDN, and old drawings are not kept inside the package.
+
+- **A venue id is permanent.** Never remove one or rename one away: an id of `PARKS`, `GROUNDS`, `ARENAS`, `STADIUMS`, `VENUES` or `CIRCUITS`, and so of the catalogue's supported venues. To rename a venue, change its id and add the old id to `RENAMED_IDS` in `src/renamed.ts` (old id, then new id). The by-id lookups and the drawing's `park`, `ground`, `arena` and `stadium` options then give the venue it became, and `src/renamed.test.ts` shows what is held. The revisions move to the new id. `pnpm catalogue` refuses a released id that is neither a venue nor in that map. A venue the catalogue lists as working on or wanted is not yet a promise.
+- **Revisions are counted, not typed.** A venue has no stored drawing, so `pnpm catalogue` draws each supported venue's reference drawing (`drawKyogijo` with the entry's `draw`, or `drawCircuit` for a circuit) from the built package and fingerprints it: the SHA-256 of the text without its `data-version` attributes and with the default ids written alike, the first 16 digits. `scripts/revisions.json` is the ledger: for each id, a list of `{ revision, version, hash }`. When a fingerprint changes, `pnpm catalogue` adds a revision marked `next`, and a drawing changed again before the release is still the one revision. Run `pnpm build` first, commit the ledger with the change, never edit it by hand, and list the redrawn venues, or the surface whose rules moved, under **Changed** in the changelog. A change that leaves the reference drawing as it was (a doc, a Japanese word, a replay) changes no revision.
+- **At a release**, after the version is bumped and *Unreleased* is moved in `CHANGELOG.md`, run `pnpm build` and `pnpm catalogue --release`: it stamps each revision marked `next` with the new version and writes the version into `catalogue.json`, and a test fails until it is done. `pnpm build` writes the ledger into the package as `revisions.json`, with each venue's current revision, the version it first shipped in, and its history.

@@ -2,7 +2,7 @@
 
 [日本語](ja/upgrading.md) · English
 
-The package is at 0.x, so a minor version may change how something is drawn. Every release is dated in the [changelog](../../CHANGELOG.md), and a change that can break your code or your stored drawings is marked **Breaking** there. This guide says what to do for each of the ones that have happened, and how to make the next upgrade cheap.
+From 1.0.0 the package follows semantic versioning (see [Versions](#versions-and-ids-100) below). Before it, at 0.x, a minor version could change how something was drawn. Every release is dated in the [changelog](../../CHANGELOG.md), and a change that can break your code or your stored drawings is marked **Breaking** there. This guide says what to do for each of the ones that have happened, and how to make the next upgrade cheap.
 
 ## Before you upgrade
 
@@ -16,6 +16,28 @@ import { VERSION, drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
 console.log(/^\d+\.\d+\.\d+$/.test(VERSION), drawKyogijo({ sport: "nhl" }).includes(`data-version="${VERSION}"`));
 // true true
 ```
+
+## Versions and ids (1.0.0)
+
+From 1.0.0 the package follows [semantic versioning](https://semver.org/):
+
+- Patch (1.0.1): fixes that do not change any drawing.
+- Minor (1.1.0): new venues, surfaces and options, and venues redrawn. A redrawn venue is always named in the changelog.
+- Major (2.0.0): removing a venue id or an export, or a breaking change to the API.
+
+A venue id is a promise: it is never removed, and never renamed so that it stops working. If a venue is renamed, the old id finds the same venue, and `RENAMED_IDS` in `/catalogue` lists it.
+
+A venue has no stored drawing: it is drawn from its data. So each supported venue has a reference drawing, and a `revision` that goes up each time that drawing changes, with `revisedIn`, the version where the current one first shipped. Both are on the venue's entry in `/catalogue` and `catalogue.json`, and `@johnmorrisdotca/kyogijo-stadiums/revisions.json` holds every revision.
+
+```ts
+import { catalogueById } from "@johnmorrisdotca/kyogijo-stadiums/catalogue";
+
+const fenway = catalogueById("fenway-park");
+console.log(fenway?.revision, typeof fenway?.revisedIn);
+// 1 string
+```
+
+A change to a surface's rules changes every venue drawn on it, so each of them takes a new revision. To keep a drawing looking exactly as it does now, pin one exact version of the package, not a range or `@1`. Old versions stay on npm and on the CDN, and the package does not carry old drawings.
 
 ## Stored drawings
 
