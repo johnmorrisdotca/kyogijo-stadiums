@@ -26,7 +26,7 @@ view.update({ sport: "nba" }); // draw another surface, keeping the view
 Or the custom element, with no script of your own:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@0/dist/element-define.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/dist/element-define.js"></script>
 <kyogijo-field sport="nhl" turn turn-view="broadcast"></kyogijo-field>
 ```
 

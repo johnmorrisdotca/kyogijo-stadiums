@@ -41,7 +41,7 @@ card.destroy();
 `<kyogijo-field>` は標準のカスタム要素です。登録をパッケージか CDN から一度インポートして、タグを使います。属性はオプションの名前をケバブケースにしたものです。
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@0/dist/element-define.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/dist/element-define.js"></script>
 
 <kyogijo-field sport="nba" size="compact" orientation="auto"
   home="Japan" away="Australia" score="112-108"

@@ -91,7 +91,7 @@
       };
       const SAMPLES = {
         module: (sport) => `import { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";\n\nconst svg = drawKyogijo({\n  sport: "${sport}",\n  away: { name: "USA", score: 3 },\n  home: { name: "Canada", score: 2 },\n  status: "final",\n});\ndocument.querySelector("#game").innerHTML = svg;`,
-        element: (sport) => `<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@0/dist/element-define.js"><\/script>\n\n<kyogijo-field sport="${sport}" orientation="auto"\n  away="USA" home="Canada" away-score="3" home-score="2" status="final"></kyogijo-field>`,
+        element: (sport) => `<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/dist/element-define.js"><\/script>\n\n<kyogijo-field sport="${sport}" orientation="auto"\n  away="USA" home="Canada" away-score="3" home-score="2" status="final"></kyogijo-field>`,
         frame: (sport) => `<iframe\n  src="https://johnmorrisdotca.github.io/kyogijo-stadiums/embed.html?sport=${sport}&away=USA&home=Canada&ascore=3&hscore=2&status=final"\n  title="USA 3, Canada 2, Final" loading="lazy"\n  style="width:100%;aspect-ratio:2.3;border:0"></iframe>`,
         svg: (sport) => `import { writeFileSync } from "node:fs";\nimport { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";\n\nwriteFileSync("${sport}.svg", drawKyogijo({ sport: "${sport}", theme: "dark" }));`,
       };

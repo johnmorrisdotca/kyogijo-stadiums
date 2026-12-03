@@ -9,7 +9,7 @@ The problems below are the ones that come up when the package is first put in a 
 The tag is a custom element, and it is empty until it is registered. Import the registration once:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@0/dist/element-define.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/dist/element-define.js"></script>
 ```
 
 or, in a bundler, `import "@johnmorrisdotca/kyogijo-stadiums/element/define";`. Importing `.../element` alone gives the class without registering it. In Vue, also tell the compiler the tag is a custom element (`isCustomElement`), or it warns about an unknown component. See [frameworks](frameworks.md).

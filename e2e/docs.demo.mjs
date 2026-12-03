@@ -226,7 +226,7 @@ test("the layouts page draws grids and grounds, and every item has a download an
 test("the page of an item draws it again with the package from jsDelivr, and keeps the build's picture when jsDelivr has none", async ({ page }) => {
   await serve(page);
   // The CDN answers with a module that stands for the published package.
-  await page.route("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@0/layouts/+esm", (route) =>
+  await page.route("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/layouts/+esm", (route) =>
     route.fulfill({ contentType: "text/javascript", body: `export const drawGrid = () => "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' data-from='cdn'></svg>";` }),
   );
   const errors = [];
@@ -236,7 +236,7 @@ test("the page of an item draws it again with the package from jsDelivr, and kee
   await expect(page.locator("#status")).toContainText("published package");
   expect(errors).toEqual([]);
   // An entry the published package does not have: the picture stays and the page says why.
-  await page.unroute("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@0/layouts/+esm");
+  await page.unroute("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/layouts/+esm");
   await page.route("https://cdn.jsdelivr.net/**", (route) => route.fulfill({ status: 404, body: "" }));
   await page.goto("http://kyogijo.test/docs/gallery/grid-card.html");
   await expect(page.locator("#status")).toContainText("could not draw this");

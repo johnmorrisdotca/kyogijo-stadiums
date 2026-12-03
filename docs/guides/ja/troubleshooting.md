@@ -9,7 +9,7 @@
 このタグはカスタム要素で、登録されるまで空です。登録を一度インポートしてください。
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@0/dist/element-define.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/dist/element-define.js"></script>
 ```
 
 バンドラーなら `import "@johnmorrisdotca/kyogijo-stadiums/element/define";` です。`.../element` だけをインポートしても、クラスが得られるだけで登録はされません。Vue では、タグがカスタム要素であることをコンパイラーに伝えないと（`isCustomElement`）、未知のコンポーネントだと警告されます。[フレームワーク](frameworks.md)を参照してください。

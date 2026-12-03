@@ -7,7 +7,7 @@ test("the snippet for each way in says what is on the stage", async ({ page }) =
   await open(page, "?sport=nhl&lang=en&help=off");
   const code = () => page.locator(at("embed-code")).textContent();
   await page.locator('#embed-tabs button[data-tab="module"]').click();
-  expect(await code()).toContain('import { drawKyogijo, useFlags } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@0/+esm"');
+  expect(await code()).toContain('import { drawKyogijo, useFlags } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/+esm"');
   // The teams are countries drawn by their flag codes, which a page needs Hata for: the snippet loads the flags first and plugs a lookup in.
   expect(await code()).toContain('"flag": "US"');
   expect(await code()).toContain('import { flag } from "@johnmorrisdotca/hata/load";');

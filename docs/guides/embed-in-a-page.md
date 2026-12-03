@@ -41,7 +41,7 @@ card.destroy();
 `<kyogijo-field>` is a standard custom element. Import the registration once, from the package or a CDN, and use the tag. Its attributes are the options' names in kebab case.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@0/dist/element-define.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/dist/element-define.js"></script>
 
 <kyogijo-field sport="nba" size="compact" orientation="auto"
   home="Japan" away="Australia" score="112-108"

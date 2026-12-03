@@ -241,6 +241,7 @@ describe("the gallery", () => {
   it("writes each page as one HTML file that imports the published major version from jsDelivr, runs the snippet and keeps the build's picture", async () => {
     const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
     const runs = [];
+    const major = String(lib[MAIN].VERSION).split(".")[0];
     for (const page of data) {
       const made = galleryPageHtml(page);
       for (const entry of page.sections.flatMap((one) => one.items)) {
@@ -250,13 +251,13 @@ describe("the gallery", () => {
         expect(html).not.toMatch(/<script src|<link [^>]*href="http|@import/);
         const script = /<script type="module">\n([\s\S]*?)<\/script>/.exec(html)?.[1] ?? "";
         expect(script, entry.id).not.toMatch(/^\s*import\s*\{/m);
-        for (const [, from] of entry.code.matchAll(/from "([^"]+)"/g)) expect(script, `${entry.id} ${from}`).toContain(JSON.stringify(cdnUrl(from, "0")));
+        for (const [, from] of entry.code.matchAll(/from "([^"]+)"/g)) expect(script, `${entry.id} ${from}`).toContain(JSON.stringify(cdnUrl(from, major)));
         // Run it against the source, with the CDN's address answered by the module it stands for, and see the same picture.
         const seen = {};
         const document = { getElementById: (id) => (seen[id] ??= { textContent: "", innerHTML: "" }) };
         const run = new AsyncFunction("document", "__import", script.replaceAll("await import(", "await __import("));
         runs.push(run(document, (url) => {
-          const key = Object.keys(lib).find((name) => cdnUrl(name, "0") === url);
+          const key = Object.keys(lib).find((name) => cdnUrl(name, major) === url);
           if (key === undefined) throw new Error(`no module for ${url}`);
           return lib[key];
         }).then(() => {

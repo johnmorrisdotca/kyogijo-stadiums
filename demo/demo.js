@@ -40,7 +40,7 @@ quietTitles();
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const CANON = "https://johnmorrisdotca.github.io/kyogijo-stadiums/";
-const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@0";
+const CDN = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1";
 const DOUGU = "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/dougu-sports@0";
 
 /** The lines of a page that loads the flags it draws from Hata and plugs a lookup in with `useFlags`: Hata's `flag()` is asynchronous and a drawing is not, so the flags are loaded first, in the three shapes a drawing asks for. */
