@@ -25,8 +25,8 @@
     "dataKB": 260
   },
   "district:seattlecenter": {
-    "totalKB": 2445,
-    "totalGzipKB": 765,
+    "totalKB": 2450,
+    "totalGzipKB": 770,
     "dataKB": 210
   },
   "district:sodo": {
@@ -55,8 +55,8 @@
     "dataKB": 70
   },
   "district:lasvegas": {
-    "totalKB": 2605,
-    "totalGzipKB": 820,
+    "totalKB": 2610,
+    "totalGzipKB": 825,
     "dataKB": 190
   },
   "stadiums": {
@@ -71,7 +71,7 @@
   },
   "boards": {
     "totalKB": 3330,
-    "totalGzipKB": 945,
+    "totalGzipKB": 950,
     "dataKB": 725
   },
   "flythrough": {

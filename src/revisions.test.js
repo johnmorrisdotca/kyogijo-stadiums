@@ -1,10 +1,8 @@
 // Every supported venue has a revision, counted by `pnpm catalogue` from the fingerprint of its reference drawing: it moves when the drawing does, and for nothing else.
-// Plain JavaScript, so that reading files needs no Node types.
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import process from "node:process";
+// The built and packed revisions.json is held by scripts/check-package.mjs, after the build and the pack, because CI runs these tests before the build. Plain JavaScript, so that reading files needs no Node types.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LEDGER, NEXT, currentOf, hashOf, readLedger, shippedText, updateLedger } from "../scripts/revisions.mjs";
+import { LEDGER, NEXT, currentOf, hashOf, readLedger, updateLedger } from "../scripts/revisions.mjs";
 import { ARENA_IDS } from "./arenas.ts";
 import { CATALOGUE, catalogueByStatus } from "./catalogue.ts";
 import { drawCircuit } from "./circuits.draw.ts";
@@ -125,22 +123,4 @@ describe("the revision ledger, as it stands", () => {
     const waiting = Object.entries(ledger).filter(([, entries]) => entries.some((one) => one.version === NEXT)).map(([id]) => id);
     if (unreleased === "") expect(waiting, "a release has revisions not yet stamped with its version: run pnpm catalogue --release").toEqual([]);
   });
-});
-
-describe("the built revisions.json", () => {
-  it("lists every supported venue's current revision and its history, for the package's own version", () => {
-    if (!existsSync("dist/revisions.json")) throw new Error("dist/revisions.json is not built: run pnpm build first (pnpm check does)");
-    const file = JSON.parse(readFileSync("dist/revisions.json", "utf8"));
-    const ledger = readLedger();
-    expect(file.version).toBe(JSON.parse(readFileSync("package.json", "utf8")).version);
-    expect(Object.keys(file.venues).sort()).toEqual(catalogueByStatus("supported").map((venue) => venue.id).sort());
-    for (const venue of catalogueByStatus("supported")) expect(file.venues[venue.id], venue.id).toEqual({ revision: venue.revision, revisedIn: venue.revisedIn, history: ledger[venue.id] });
-    expect(readFileSync("dist/revisions.json", "utf8")).toBe(shippedText(ledger, file.version));
-  });
-
-  it("is in the packed package, and package.json exports it", () => {
-    const packed = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, shell: process.platform === "win32" }));
-    expect(packed[0].files.map((file) => file.path)).toContain("dist/revisions.json");
-    expect(JSON.parse(readFileSync("package.json", "utf8")).exports["./revisions.json"]).toBe("./dist/revisions.json");
-  }, 60_000);
 });

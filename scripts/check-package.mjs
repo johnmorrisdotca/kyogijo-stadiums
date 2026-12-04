@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { readLedger, shippedText } from "./revisions.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -53,6 +54,16 @@ for (const file of new Set(pointed)) {
   }
 }
 console.log(`ok   every file package.json points at is in the tarball (${new Set(pointed).size})`);
+// The revisions file the build writes is the ledger as it stands, for this version, and is in the tarball.
+if (!inTarball.has("dist/revisions.json") || pkg.exports["./revisions.json"] !== "./dist/revisions.json") {
+  console.error("FAIL dist/revisions.json is not in the tarball, or package.json does not export it");
+  process.exit(1);
+}
+if (readFileSync(join(root, "dist/revisions.json"), "utf8") !== shippedText(readLedger(), pkg.version)) {
+  console.error("FAIL dist/revisions.json is not the ledger scripts/revisions.json for this version: run pnpm build");
+  process.exit(1);
+}
+console.log("ok   revisions.json is in the tarball, and is the ledger for this version");
 
 for (const named of pkg.files) {
   if (![...inTarball].some((file) => file === named || file.startsWith(`${named}/`))) {
