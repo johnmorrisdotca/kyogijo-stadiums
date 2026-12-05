@@ -30,16 +30,16 @@ async function bare(page, offset = 0) {
       new Promise((done) => {
         const seen = [];
         const start = performance.now();
-        const look = () => {
+        const look = (stamp) => {
           const svg = document.querySelector("#rink .ky-replay .ky-stage svg.kyogijo");
           if (svg !== null) {
             const [x, y, w, h] = svg.getAttribute("viewBox").split(" ").map(Number);
             // In screen pixels: the drawing is as wide as the box.
             const k = svg.getBoundingClientRect().width / w;
-            seen.push({ cx: (x + w / 2) * k, cy: (y + h / 2) * k, size: w * k });
+            seen.push({ cx: (x + w / 2) * k, cy: (y + h / 2) * k, size: w * k, at: stamp });
           } else {
             const r = document.querySelector("#rink .ky-turn-floor").getBoundingClientRect();
-            seen.push({ cx: r.x + r.width / 2, cy: r.y + r.height / 2, size: r.width });
+            seen.push({ cx: r.x + r.width / 2, cy: r.y + r.height / 2, size: r.width, at: stamp });
           }
           if (performance.now() - start < ms) requestAnimationFrame(look);
           else done(seen);
@@ -49,10 +49,13 @@ async function bare(page, offset = 0) {
   });
 }
 
-/** The largest move of the camera between two frames, in screen pixels (the middle, and the size relative to it). */
+/** The largest move of the camera between two frames, in screen pixels (the middle, and the size relative to it), as it would be in a frame of a sixtieth of a second: a frame that came late, on a slow runner, moves it farther by the time that passed, and that is not a jump. */
 const largestStep = (seen) => {
   let most = 0;
-  for (let i = 1; i < seen.length; i += 1) most = Math.max(most, Math.hypot(seen[i].cx - seen[i - 1].cx, seen[i].cy - seen[i - 1].cy), Math.abs(seen[i].size - seen[i - 1].size) / 2);
+  for (let i = 1; i < seen.length; i += 1) {
+    const late = Math.max(1, (seen[i].at - seen[i - 1].at) / (1000 / 60));
+    most = Math.max(most, Math.hypot(seen[i].cx - seen[i - 1].cx, seen[i].cy - seen[i - 1].cy) / late, Math.abs(seen[i].size - seen[i - 1].size) / 2 / late);
+  }
   return most;
 };
 const travelled = (seen) => Math.hypot(seen.at(-1).cx - seen[0].cx, seen.at(-1).cy - seen[0].cy) + Math.abs(seen.at(-1).size - seen[0].size);

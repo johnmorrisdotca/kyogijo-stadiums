@@ -475,10 +475,12 @@ test.describe("the race's camera", () => {
   test("with reduced motion the camera steps: it goes to the leader at once at each step and nothing glides", async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page, "circuits.html?race=1&t=900&follow=leader");
-    const frames = await page.evaluate(() => window.__frames);
     expect((await leaderIn(page)).inside).toBe(true);
     await press(page, page.locator(`${STAGE} .ky-race .ky-forward`), testInfo);
     expect((await leaderIn(page)).inside).toBe(true);
+    // The demo's own view bar answers a change of the page's size with one frame (a press can scroll, and WebKit on Linux resizes the page then): let that settle, then no camera is gliding if no frame is asked for.
+    await page.waitForTimeout(300);
+    const frames = await page.evaluate(() => window.__frames);
     await page.waitForTimeout(400);
     expect((await page.evaluate(() => window.__frames)) - frames).toBe(0);
   });
@@ -682,7 +684,9 @@ test.describe("the race on a bare page: its budgets", () => {
       let last = first;
       for (let i = 0; i < 9; i += 1) last = await once();
       const after = await heap();
-      expect(last).toEqual(first);
+      // The first race can end with more elements than the later ones (a district's ground, in WebKit on a slow runner, still has what it was loading): fewer is no growth.
+      expect(last.listeners).toBe(first.listeners);
+      expect(last.nodes).toBeLessThanOrEqual(first.nodes);
       if (cdp !== undefined) expect(after).toBeLessThan(before * 1.15 + 2_000_000);
     });
 
