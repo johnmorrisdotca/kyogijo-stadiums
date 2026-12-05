@@ -720,7 +720,7 @@ console.log(lambeau.status, lambeau.nameJa);
 | 3 | `ohio-stadium` | オハイオ・スタジアム | コロンバス、アメリカ合衆国 | アメリカンフットボール | 会場 | 102,780 | [Q774694](https://www.wikidata.org/wiki/Q774694) |
 | 4 | `kyle-field` | カイル・フィールド | College Station、アメリカ合衆国 | アメリカンフットボール | 会場 | 102,733 | [Q945223](https://www.wikidata.org/wiki/Q945223) |
 | 5 | `neyland-stadium` | ニーランド・スタジアム | ノックスビル、アメリカ合衆国 | アメリカンフットボール | 会場 | 102,455 | [Q1984022](https://www.wikidata.org/wiki/Q1984022) |
-| 6 | `tiger-stadium-lsu` | タイガー・スタジアム | バトンルージュ、アメリカ合衆国 | アメリカンフットボール | 会場 | 102,321 | [Q1594708](https://www.wikidata.org/wiki/Q1594708) |
+| 6 | `tiger-stadium-lsu` | タイガー・スタジアム（LSU） | バトンルージュ、アメリカ合衆国 | アメリカンフットボール | 会場 | 102,321 | [Q1594708](https://www.wikidata.org/wiki/Q1594708) |
 | 7 | `rose-bowl` | ローズボウル | パサデナ、アメリカ合衆国 | サッカー | 建物の輪郭 |  | [Q582280](https://www.wikidata.org/wiki/Q582280) |
 
 ### 世界の野球場（4）
@@ -742,7 +742,7 @@ console.log(lambeau.status, lambeau.nameJa);
 | 4 | `london-aquatics-centre` | ロンドン・アクアティクス・センター | ロンドン、イギリス | 水泳 | 会場 | 17,500 | [Q308874](https://www.wikidata.org/wiki/Q308874) |
 | 5 | `beijing-national-aquatics-center` | 北京国家水泳センター | 北京、中華人民共和国 | 水泳、カーリング | 会場 | 17,000 | [Q244877](https://www.wikidata.org/wiki/Q244877) |
 | 6 | `tokyo-aquatics-centre` | 東京アクアティクスセンター | 東京、日本 | 水泳 | 会場 |  | [Q65038183](https://www.wikidata.org/wiki/Q65038183) |
-| 7 | `duna-arena` | ドナウ・アレーナ | ブダペスト、ハンガリー | 水泳 | 会場 | 12,880 | [Q25454740](https://www.wikidata.org/wiki/Q25454740) |
+| 7 | `duna-arena` | ドナウ・アリーナ | ブダペスト、ハンガリー | 水泳 | 会場 | 12,880 | [Q25454740](https://www.wikidata.org/wiki/Q25454740) |
 
 ### 名だたる屋内会場（5）
 
@@ -759,7 +759,7 @@ console.log(lambeau.status, lambeau.nameJa);
 | 番号 | キー | 会場 | 都市 | 競技 | 追加したいもの | 収容人数 | Wikidata |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `albert-park-circuit` | アルバート・パーク・サーキット | メルボルン、オーストラリア | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q171288](https://www.wikidata.org/wiki/Q171288) |
-| 2 | `shanghai-international-circuit` | 上海インターナショナルサーキット | 上海、中華人民共和国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q171358](https://www.wikidata.org/wiki/Q171358) |
+| 2 | `shanghai-international-circuit` | 上海インターナショナル・サーキット | 上海、中華人民共和国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q171358](https://www.wikidata.org/wiki/Q171358) |
 | 3 | `suzuka-circuit` | 鈴鹿サーキット | 鈴鹿、日本 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q174170](https://www.wikidata.org/wiki/Q174170) |
 | 4 | `miami-international-autodrome` | マイアミ・インターナショナル・オートドローム | マイアミ・ガーデンズ、アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q106544792](https://www.wikidata.org/wiki/Q106544792) |
 | 5 | `circuit-gilles-villeneuve` | ジル・ヴィルヌーヴ・サーキット | モントリオール、カナダ | モータースポーツ | 会場（先にコースのデータが必要） | 100,000 | [Q172860](https://www.wikidata.org/wiki/Q172860) |

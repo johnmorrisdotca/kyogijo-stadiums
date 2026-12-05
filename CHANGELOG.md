@@ -7,6 +7,13 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-06
+
+### Fixed
+
+- **Three Japanese venue names:** Tiger Stadium (LSU) is `タイガー・スタジアム（LSU）`, because the bare `タイガー・スタジアム` is the Detroit ballpark that was demolished; Shanghai International Circuit is `上海インターナショナル・サーキット` (with the dot, as the Japanese Wikipedia titles it); Danube Arena is `ドナウ・アリーナ` (`アリーナ` is the usual spelling of "arena", and the Japanese Wikipedia's own list of swimming records writes it so).
+- **108 more Japanese names are marked reviewed** (`nameJaFrom` is `"reviewed"`, as it is for the three above). A reviewer checked the Japanese venue names against the Japanese Wikipedia and found these correct. Nothing about them changes. The names that need a decision first (Millennium Stadium, Perth Stadium, Docklands Stadium, Aichi International Arena, and a few where two spellings are both in use) are not marked.
+
 ## [1.2.0] - 2026-12-06
 
 ### Added
