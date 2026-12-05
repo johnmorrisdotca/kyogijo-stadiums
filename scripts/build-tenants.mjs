@@ -174,7 +174,7 @@ for (const place of places) {
     const wikidataProps = [...new Set(candidate.statements.map((t) => t.prop))];
     out.push({
       club: name,
-      ...japanese(candidate.id, club.ja === undefined || plain(name) !== plain(wdName ?? "") ? undefined : club.ja),
+      ...japanese(candidate.id, club.ja === undefined || (wdName !== undefined && plain(name) !== plain(wdName)) ? undefined : club.ja),
       league: code,
       sport: league.sport,
       ...(when.from === undefined ? {} : { from: when.from }),

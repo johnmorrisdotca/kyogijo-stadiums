@@ -783,7 +783,7 @@ export const TENANT_DATA: Readonly<Record<string, TenantData[]>> = {
     { "club": "Hokkaido Nippon-Ham Fighters", "clubJa": "北海道日本ハムファイターズ", "league": "NPB", "sport": "baseball", "from": 1988, "to": 2003, "wikidata": "Q974277", "statements": "P466 P115", "listed": true, "years": "wikidata" },
   ],
   "hanshin-koshien-stadium": [
-    { "club": "Hanshin Tigers", "league": "NPB", "sport": "baseball", "from": 1936, "wikidata": "Q127635", "statements": "P466 P115", "listed": true, "years": "wikidata" },
+    { "club": "Hanshin Tigers", "clubJa": "阪神タイガース", "league": "NPB", "sport": "baseball", "from": 1936, "wikidata": "Q127635", "statements": "P466 P115", "listed": true, "years": "wikidata" },
   ],
   "meiji-jingu-stadium": [
     { "club": "Tokyo Yakult Swallows", "clubJa": "東京ヤクルトスワローズ", "league": "NPB", "sport": "baseball", "from": 1964, "wikidata": "Q1324392", "statements": "P115", "listed": true, "years": "wikipedia" },

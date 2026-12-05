@@ -42,7 +42,7 @@ export type CatalogueSport =
   | "motor-racing";
 
 /** The leagues whose every venue of the season is in the catalogue. */
-export type CatalogueLeague = "nba" | "mlb" | "nfl" | "cfl" | "nhl";
+export type CatalogueLeague = "nba" | "mlb" | "npb" | "nfl" | "cfl" | "nhl";
 
 /** A club that plays its home games at a venue this season. */
 export interface CatalogueTeam {
@@ -75,6 +75,8 @@ export interface CatalogueEntry {
   nameJaFrom?: "package" | "wikidata" | "jawiki" | "reviewed";
   city?: string;
   cityJa?: string;
+  /** The page that gives the city, where neither Wikidata's places nor a list article does: the venue's owner or operator, or a public body, giving it as the venue's address. */
+  cityFrom?: string;
   /** ISO 3166-1 alpha-2. */
   country?: string;
   /** Wikidata's coordinates (P625), in degrees. */

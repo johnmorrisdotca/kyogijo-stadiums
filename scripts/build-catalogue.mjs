@@ -216,7 +216,8 @@ for (const venue of data.venues) {
   const coordinates = coordinatesOf(one);
   const country = countryOf(one);
   const rowArticles = [...(venue.league === undefined ? [] : [data.leagues.find((league) => league.id === venue.league).check]), ...(placed?.group.id === "f1" ? [SEASON_ARTICLE.f1] : []), ...(venue.motogp === true ? [SEASON_ARTICLE.motogp] : [])];
-  const city = cityOf(one, venue.city) ?? cityInRow(rowArticles, item.title, venue.city);
+  // Where neither Wikidata nor a list agrees, a city stands on the page of the venue's owner or operator, or of a public body, that gives it as the venue's address (`cityFrom`).
+  const city = cityOf(one, venue.city) ?? cityInRow(rowArticles, item.title, venue.city) ?? (venue.cityFrom === undefined ? undefined : { city: venue.city, from: venue.cityFrom });
   const capacity = capacityOf(one);
   const missing = {};
   if (japanese === undefined) missing.nameJa = "Wikidata has no Japanese label and the Japanese Wikipedia no article";
@@ -274,6 +275,7 @@ for (const venue of data.venues) {
     name: venue.name ?? item.title?.replace(/\s*\([^)]*\)$/, "") ?? label(one, "en"),
     ...(japanese === undefined ? {} : { nameJa: japanese.nameJa, nameJaFrom: japanese.from }),
     ...(city === undefined ? {} : { city: city.city, ...((venue.cityJa ?? CITY_JA[city.city] ?? city.cityJa) === undefined ? {} : { cityJa: venue.cityJa ?? CITY_JA[city.city] ?? city.cityJa }) }),
+    ...(city?.from === undefined ? {} : { cityFrom: city.from }),
     ...(country === undefined ? {} : { country }),
     ...coordinates,
     sports: venue.sports,

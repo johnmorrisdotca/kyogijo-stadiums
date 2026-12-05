@@ -7,6 +7,11 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **NPB ballparks in the catalogue.** The 13 parks where the 12 clubs of Nippon Professional Baseball play (Tokyo Dome, Koshien, Meiji Jingu, Yokohama, Vantelin Dome Nagoya, Mazda Stadium, ES CON Field Hokkaido, Rakuten Mobile Saikyo Park Miyagi, Belluna Dome, ZOZO Marine Stadium, Kyocera Dome Osaka, Mizuho PayPay Dome Fukuoka and Hotto Motto Field Kobe) now list their clubs, in English and in Japanese, as the MLB's do: `catalogueCoverage("npb")`, the group `npb` and the `NPB ballparks` table. The clubs are the tenants the atlas already held; `CatalogueLeague` has `"npb"`. Hanshin's Japanese name, which was missing, is now `阪神タイガース` (Wikidata's own label on an item with no English label, which the build used to leave out).
+- **`cityFrom` on a catalogue entry.** Where neither Wikidata's places nor a list article gives a venue's city, the page of the venue's owner or operator, or of a public body, that gives it as the venue's address now can: the entry carries the city and `cityFrom`, the page. Nine venues have a city this way (Eden Park, Old Trafford Cricket Ground, Utah Olympic Oval, Athens Olympic Stadium, Bislett Stadium, and the Charlotte, Darlington, Sebring and Talladega tracks). Sixteen still have none and say why in `missing.city`.
+
 ## [1.0.1] - 2026-12-06
 
 ### Fixed

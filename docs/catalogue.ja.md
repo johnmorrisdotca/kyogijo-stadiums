@@ -17,7 +17,7 @@
 | 対応済み：建物ごと描ける | 43 |
 | 対応済み：競技面のみ描ける | 288 |
 | 対応済み：サーキットとして描ける | 1 |
-| 対応済み：うち、建物の輪郭を追加したいもの | 69 |
+| 対応済み：うち、建物の輪郭を追加したいもの | 80 |
 | 制作中 | 10 |
 | 今後追加したい会場 | 132 |
 <!-- /catalogue-counts -->
@@ -49,13 +49,14 @@ console.log(lambeau.status, lambeau.nameJa);
 
 ## リーグ
 
-北米の五つのリーグについては、今シーズンの会場をすべて、描けるかどうかにかかわらず載せています。二つのクラブが使うスタジアムは、両方のクラブを付けて一度だけ載せています（メットライフ・スタジアム、SoFi スタジアム）。NBA、MLB、NHL の会場はパッケージ自身のデータ（`ARENAS`、`PARKS`、`VENUES` とそのクラブ）です。NFL と CFL の会場のうち描けないものは、英語版ウィキペディアのリーグのスタジアム一覧（版は `source.articles` に記載）と照らし合わせています。
+北米の五つのリーグと日本のNPBについては、今シーズンの会場をすべて、描けるかどうかにかかわらず載せています。二つのクラブが使うスタジアムは、両方のクラブを付けて一度だけ載せています（メットライフ・スタジアム、SoFi スタジアム）。NBA、MLB、NPB、NHL の会場はパッケージ自身のデータ（`ARENAS`、`PARKS`、`VENUES` とそのクラブ）です。NFL と CFL の会場のうち描けないものは、英語版ウィキペディアのリーグのスタジアム一覧（版は `source.articles` に記載）と照らし合わせています。
 
 <!-- catalogue-leagues -->
 | リーグ | シーズン | 会場数 | 建物ごと | 競技面のみ | 未対応 |
 | --- | --- | --- | --- | --- | --- |
 | NBAのアリーナ | 2026-27 | 30 | 12 | 18 | 0 |
 | MLBの球場 | 2026 | 30 | 3 | 27 | 0 |
+| NPBの球場 | 2026 | 13 | 2 | 11 | 0 |
 | NFLのスタジアム | 2026 | 30 | 2 | 9 | 19 |
 | CFLのスタジアム | 2026 | 9 | 1 | 1 | 7 |
 | NHLのアリーナ | 2026-27 | 32 | 32 | 0 | 0 |
@@ -131,6 +132,24 @@ console.log(lambeau.status, lambeau.nameJa);
 | `tropicana-field` | トロピカーナ・フィールド | セントピーターズバーグ、アメリカ合衆国 | タンパベイ・レイズ | 競技面のみ | [Q1810119](https://www.wikidata.org/wiki/Q1810119) |
 | `truist-park` | トゥルーイスト・パーク | カンバーランド、アメリカ合衆国 | アトランタ・ブレーブス | 競技面のみ | [Q17003430](https://www.wikidata.org/wiki/Q17003430) |
 | `wrigley-field` | リグレー・フィールド | シカゴ、アメリカ合衆国 | シカゴ・カブス | 競技面のみ | [Q1052807](https://www.wikidata.org/wiki/Q1052807) |
+
+### NPBの球場：13会場中2会場を建物ごと描画
+
+| キー | 会場 | 都市 | チーム | 描き方 | Wikidata |
+| --- | --- | --- | --- | --- | --- |
+| `hanshin-koshien-stadium` | 甲子園球場 | 西宮、日本 | 阪神タイガース | 建物ごと | [Q959811](https://www.wikidata.org/wiki/Q959811) |
+| `tokyo-dome` | 東京ドーム | 東京、日本 | 読売ジャイアンツ | 建物ごと | [Q733748](https://www.wikidata.org/wiki/Q733748) |
+| `belluna-dome` | ベルーナドーム | 所沢、日本 | 埼玉西武ライオンズ | 競技面のみ | [Q1194822](https://www.wikidata.org/wiki/Q1194822) |
+| `es-con-field-hokkaido` | エスコンフィールド北海道 | 北広島、日本 | 北海道日本ハムファイターズ | 競技面のみ | [Q96395338](https://www.wikidata.org/wiki/Q96395338) |
+| `hotto-motto-field-kobe` | ほっともっとフィールド神戸 | 神戸、日本 | オリックス・バファローズ | 競技面のみ | [Q849183](https://www.wikidata.org/wiki/Q849183) |
+| `kyocera-dome-osaka` | 京セラドーム大阪 | 大阪、日本 | オリックス・バファローズ | 競技面のみ | [Q128836](https://www.wikidata.org/wiki/Q128836) |
+| `mazda-stadium-hiroshima` | マツダスタジアム | 広島、日本 | 広島東洋カープ | 競技面のみ | [Q1038647](https://www.wikidata.org/wiki/Q1038647) |
+| `meiji-jingu-stadium` | 神宮球場 | 東京、日本 | 東京ヤクルトスワローズ | 競技面のみ | [Q944559](https://www.wikidata.org/wiki/Q944559) |
+| `mizuho-paypay-dome-fukuoka` | みずほPayPayドーム福岡 | 福岡、日本 | 福岡ソフトバンクホークス | 競技面のみ | [Q1365961](https://www.wikidata.org/wiki/Q1365961) |
+| `rakuten-mobile-park-miyagi` | 楽天モバイル 最強パーク宮城 | 仙台、日本 | 東北楽天ゴールデンイーグルス | 競技面のみ | [Q489699](https://www.wikidata.org/wiki/Q489699) |
+| `vantelin-dome-nagoya` | バンテリンドーム ナゴヤ | 名古屋、日本 | 中日ドラゴンズ | 競技面のみ | [Q929524](https://www.wikidata.org/wiki/Q929524) |
+| `yokohama-stadium` | 横浜スタジアム | 横浜、日本 | 横浜DeNAベイスターズ | 競技面のみ | [Q1148681](https://www.wikidata.org/wiki/Q1148681) |
+| `zozo-marine-stadium` | ZOZOマリンスタジアム | 千葉、日本 | 千葉ロッテマリーンズ | 競技面のみ | [Q486192](https://www.wikidata.org/wiki/Q486192) |
 
 ### NFLのスタジアム：30会場中2会場を建物ごと描画
 
@@ -644,14 +663,14 @@ console.log(lambeau.status, lambeau.nameJa);
 | 7 | `sydney-cricket-ground` | シドニー・クリケット・グラウンド | シドニー、オーストラリア | クリケット、オーストラリアンフットボール | 会場 | 43,649 | [Q856393](https://www.wikidata.org/wiki/Q856393) |
 | 8 | `adelaide-oval` | アデレード・オーバル | オーストラリア | クリケット、オーストラリアンフットボール | 会場 | 53,500 | [Q2462430](https://www.wikidata.org/wiki/Q2462430) |
 | 9 | `newlands-cricket-ground` | ニューランズ・クリケット・グラウンド | ケープタウン、南アフリカ共和国 | クリケット | 会場 | 25,000 | [Q3045283](https://www.wikidata.org/wiki/Q3045283) |
-| 10 | `old-trafford-cricket-ground` | オールド・トラッフォード・クリケット・グラウンド | イギリス | クリケット | 会場 | 19,000 | [Q1572215](https://www.wikidata.org/wiki/Q1572215) |
+| 10 | `old-trafford-cricket-ground` | オールド・トラッフォード・クリケット・グラウンド | マンチェスター、イギリス | クリケット | 会場 | 19,000 | [Q1572215](https://www.wikidata.org/wiki/Q1572215) |
 
 ### ラグビー場（8）
 
 | 番号 | キー | 会場 | 都市 | 競技 | 追加したいもの | 収容人数 | Wikidata |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `twickenham-stadium` | トゥイッケナム・スタジアム | ロンドン、イギリス | ラグビー | 会場 | 82,000 | [Q209725](https://www.wikidata.org/wiki/Q209725) |
-| 2 | `eden-park` | イーデン・パーク | ニュージーランド | ラグビー、クリケット | 会場 | 50,000 | [Q312411](https://www.wikidata.org/wiki/Q312411) |
+| 2 | `eden-park` | イーデン・パーク | Auckland、ニュージーランド | ラグビー、クリケット | 会場 | 50,000 | [Q312411](https://www.wikidata.org/wiki/Q312411) |
 | 3 | `millennium-stadium` | ミレニアム・スタジアム | カーディフ、イギリス | ラグビー | 会場 | 73,931 | [Q204496](https://www.wikidata.org/wiki/Q204496) |
 | 4 | `murrayfield-stadium` | マレーフィールド・スタジアム | エディンバラ、イギリス | ラグビー | 会場 | 67,144 | [Q1024926](https://www.wikidata.org/wiki/Q1024926) |
 | 5 | `aviva-stadium` | アビバ・スタジアム | ダブリン、アイルランド | ラグビー、サッカー | 会場 | 51,700 | [Q244402](https://www.wikidata.org/wiki/Q244402) |
@@ -686,11 +705,11 @@ console.log(lambeau.status, lambeau.nameJa);
 | 1 | `beijing-national-stadium` | 北京国家体育場 | 北京、中華人民共和国 | 陸上競技、サッカー | 会場 | 80,000 | [Q133525](https://www.wikidata.org/wiki/Q133525) |
 | 2 | `london-stadium` | ロンドン・スタジアム | ロンドン、イギリス | 陸上競技、サッカー | 会場 | 62,500 | [Q172190](https://www.wikidata.org/wiki/Q172190) |
 | 3 | `los-angeles-memorial-coliseum` | ロサンゼルス・メモリアル・コロシアム | ロサンゼルス、アメリカ合衆国 | 陸上競技、アメリカンフットボール | 会場 | 77,500 | [Q849784](https://www.wikidata.org/wiki/Q849784) |
-| 4 | `athens-olympic-stadium` | アテネ・オリンピック・スタジアム | ギリシャ | 陸上競技、サッカー | 会場 | 69,618 | [Q189663](https://www.wikidata.org/wiki/Q189663) |
+| 4 | `athens-olympic-stadium` | アテネ・オリンピック・スタジアム | Marousi、ギリシャ | 陸上競技、サッカー | 会場 | 69,618 | [Q189663](https://www.wikidata.org/wiki/Q189663) |
 | 5 | `estadi-olimpic-lluis-companys` | エスタディ・オリンピック・リュイス・コンパニス | バルセロナ、スペイン王国 | 陸上競技、サッカー | 会場 | 55,926 | [Q275715](https://www.wikidata.org/wiki/Q275715) |
 | 6 | `hayward-field` | ヘイワード・フィールド | ユージーン、アメリカ合衆国 | 陸上競技 | 会場 | 10,500 | [Q1568417](https://www.wikidata.org/wiki/Q1568417) |
 | 7 | `letzigrund` | レッツィグルント | スイス | 陸上競技、サッカー | 会場 | 25,000 | [Q207623](https://www.wikidata.org/wiki/Q207623) |
-| 8 | `bislett-stadium` | ビスレット・スタジアム | ノルウェー王国 | 陸上競技 | 会場 | 15,400 | [Q866409](https://www.wikidata.org/wiki/Q866409) |
+| 8 | `bislett-stadium` | ビスレット・スタジアム | Oslo、ノルウェー王国 | 陸上競技 | 会場 | 15,400 | [Q866409](https://www.wikidata.org/wiki/Q866409) |
 
 ### カレッジフットボール（7）
 
@@ -719,7 +738,7 @@ console.log(lambeau.status, lambeau.nameJa);
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `thialf` | ティアルフ | ヘーレンフェーン、オランダ王国 | スピードスケート | 会場 | 12,500 | [Q1371953](https://www.wikidata.org/wiki/Q1371953) |
 | 2 | `olympic-oval-calgary` | オリンピック・オーバル | カナダ | スピードスケート | 会場 | 4,000 | [Q1341643](https://www.wikidata.org/wiki/Q1341643) |
-| 3 | `utah-olympic-oval` | ユタ・オリンピック・オーバル | アメリカ合衆国 | スピードスケート | 会場 | 3,000 | [Q1369595](https://www.wikidata.org/wiki/Q1369595) |
+| 3 | `utah-olympic-oval` | ユタ・オリンピック・オーバル | Kearns、アメリカ合衆国 | スピードスケート | 会場 | 3,000 | [Q1369595](https://www.wikidata.org/wiki/Q1369595) |
 | 4 | `london-aquatics-centre` | ロンドン・アクアティクス・センター | ロンドン、イギリス | 水泳 | 会場 | 17,500 | [Q308874](https://www.wikidata.org/wiki/Q308874) |
 | 5 | `beijing-national-aquatics-center` | 北京国家水泳センター | 北京、中華人民共和国 | 水泳、カーリング | 会場 | 17,000 | [Q244877](https://www.wikidata.org/wiki/Q244877) |
 | 6 | `tokyo-aquatics-centre` | 東京アクアティクスセンター | 東京、日本 | 水泳 | 会場 |  | [Q65038183](https://www.wikidata.org/wiki/Q65038183) |
@@ -772,12 +791,12 @@ console.log(lambeau.status, lambeau.nameJa);
 | 3 | `daytona-international-speedway` | デイトナ・インターナショナル・スピードウェイ | デイトナビーチ、アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q1179250](https://www.wikidata.org/wiki/Q1179250) |
 | 4 | `nurburgring` | ニュルブルクリンク | ドイツ | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q152207](https://www.wikidata.org/wiki/Q152207) |
 | 5 | `mount-panorama-circuit` | マウント・パノラマ・サーキット | オーストラリア | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q1950645](https://www.wikidata.org/wiki/Q1950645) |
-| 6 | `talladega-superspeedway` | タラデガ・スーパースピードウェイ | アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q1547320](https://www.wikidata.org/wiki/Q1547320) |
+| 6 | `talladega-superspeedway` | タラデガ・スーパースピードウェイ | Lincoln、アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q1547320](https://www.wikidata.org/wiki/Q1547320) |
 | 7 | `bristol-motor-speedway` | ブリストル・モーター・スピードウェイ | ブリストル、アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q383490](https://www.wikidata.org/wiki/Q383490) |
-| 8 | `charlotte-motor-speedway` | シャーロット・モーター・スピードウェイ | アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q1067286](https://www.wikidata.org/wiki/Q1067286) |
-| 9 | `darlington-raceway` | ダーリントン・レースウェイ | アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q1166378](https://www.wikidata.org/wiki/Q1166378) |
+| 8 | `charlotte-motor-speedway` | シャーロット・モーター・スピードウェイ | Concord、アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q1067286](https://www.wikidata.org/wiki/Q1067286) |
+| 9 | `darlington-raceway` | ダーリントン・レースウェイ | Darlington、アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q1166378](https://www.wikidata.org/wiki/Q1166378) |
 | 10 | `fuji-speedway` | 富士スピードウェイ | 小山町、日本 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q171399](https://www.wikidata.org/wiki/Q171399) |
-| 11 | `sebring-international-raceway` | セブリング・インターナショナル・レースウェイ | アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q172883](https://www.wikidata.org/wiki/Q172883) |
+| 11 | `sebring-international-raceway` | セブリング・インターナショナル・レースウェイ | Sebring、アメリカ合衆国 | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q172883](https://www.wikidata.org/wiki/Q172883) |
 | 12 | `bahrain-international-circuit` | バーレーン・インターナショナル・サーキット | サヒール、バーレーン | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q171332](https://www.wikidata.org/wiki/Q171332) |
 | 13 | `jeddah-corniche-circuit` | ジェッダ・コーニッシュ・サーキット | サウジアラビア | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q102141307](https://www.wikidata.org/wiki/Q102141307) |
 | 14 | `imola-circuit` | イモラ・サーキット | イモラ、イタリア | モータースポーツ | 会場（先にコースのデータが必要） |  | [Q171313](https://www.wikidata.org/wiki/Q171313) |
@@ -811,6 +830,6 @@ console.log(lambeau.status, lambeau.nameJa);
 
 ## 制限
 
-- 都市名は、Wikidata の所在地と一致する場合（リーグやカレンダーの会場は、記事の表の行と一致する場合）にだけ載せています。一致しないときは載せず、理由を `missing.city` に書いています。日本語の名前、国、座標も同じです。
+- 都市名は、Wikidata の所在地と一致する場合（リーグやカレンダーの会場は、記事の表の行と一致する場合）か、会場の持ち主や運営者、公的機関のページがその会場の住所として挙げている場合（そのページを `cityFrom` に書いています）にだけ載せています。どれも当てはまらないときは載せず、理由を `missing.city` に書いています。日本語の名前、国、座標も同じです。
 - 収容人数は、Wikidata が一つの値だけを示している場合の値です。スタジアムの座席数は構成によって変わるので、目安として見てください。
 - 追加したい会場のグループは、有名な会場を選んだもので、どこかで公表された順位ではありません。

@@ -16,6 +16,12 @@
    "season": "2026"
   },
   {
+   "id": "npb",
+   "sport": "baseball",
+   "tenant": "NPB",
+   "season": "2026"
+  },
+  {
    "id": "nfl",
    "sport": "american-football",
    "tenant": "NFL",
@@ -728,6 +734,7 @@
    "id": "old-trafford-cricket-ground",
    "enwiki": "Old Trafford Cricket Ground",
    "city": "Manchester",
+   "cityFrom": "https://cricket.lancashirecricket.co.uk/club/find-us/",
    "sports": [
     "cricket"
    ]
@@ -744,6 +751,7 @@
    "id": "eden-park",
    "enwiki": "Eden Park",
    "city": "Auckland",
+   "cityFrom": "https://www.edenpark.co.nz/",
    "sports": [
     "rugby",
     "cricket"
@@ -889,6 +897,7 @@
    "id": "athens-olympic-stadium",
    "enwiki": "Olympic Stadium (Athens)",
    "city": "Marousi",
+   "cityFrom": "https://www.oaka.com.gr/",
    "sports": [
     "athletics",
     "soccer"
@@ -927,6 +936,7 @@
    "id": "bislett-stadium",
    "enwiki": "Bislett Stadium",
    "city": "Oslo",
+   "cityFrom": "https://www.oslo.kommune.no/natur-kultur-og-fritid/idrett/idrettsanlegg/bislett-stadion/",
    "sports": [
     "athletics"
    ],
@@ -1037,6 +1047,7 @@
    "id": "utah-olympic-oval",
    "enwiki": "Utah Olympic Oval",
    "city": "Kearns",
+   "cityFrom": "https://utaholympiclegacy.org/",
    "sports": [
     "skating"
    ],
@@ -1364,6 +1375,7 @@
    "id": "talladega-superspeedway",
    "enwiki": "Talladega Superspeedway",
    "city": "Lincoln",
+   "cityFrom": "https://www.talladegasuperspeedway.com/contact-us/",
    "sports": [
     "motor-racing"
    ]
@@ -1380,6 +1392,7 @@
    "id": "charlotte-motor-speedway",
    "enwiki": "Charlotte Motor Speedway",
    "city": "Concord",
+   "cityFrom": "https://www.charlottemotorspeedway.com/",
    "sports": [
     "motor-racing"
    ]
@@ -1388,6 +1401,7 @@
    "id": "darlington-raceway",
    "enwiki": "Darlington Raceway",
    "city": "Darlington",
+   "cityFrom": "https://www.darlingtonraceway.com/contact-us/",
    "sports": [
     "motor-racing"
    ]
@@ -1404,6 +1418,7 @@
    "id": "sebring-international-raceway",
    "enwiki": "Sebring International Raceway",
    "city": "Sebring",
+   "cityFrom": "https://www.sebringraceway.com/contact-us/",
    "sports": [
     "motor-racing"
    ]
@@ -1670,6 +1685,10 @@
    "mlb": {
     "en": "MLB ballparks",
     "ja": "MLBの球場"
+   },
+   "npb": {
+    "en": "NPB ballparks",
+    "ja": "NPBの球場"
    },
    "nfl": {
     "en": "NFL stadiums",

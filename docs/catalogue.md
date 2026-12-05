@@ -17,7 +17,7 @@ Every venue the package draws today, the ones being built and the ones we want, 
 | Supported: drawn in its building | 43 |
 | Supported: drawn as a field, court or floor only | 288 |
 | Supported: drawn as a circuit | 1 |
-| Supported: of them, the building's outline is wanted | 69 |
+| Supported: of them, the building's outline is wanted | 80 |
 | Working on | 10 |
 | Wanted | 132 |
 <!-- /catalogue-counts -->
@@ -63,6 +63,7 @@ A venue (`CatalogueEntry`) has:
 | `want`, `needs` | What is wanted: `outline` (the building of a venue drawn as a surface today) or `venue`; `needs: "circuit-surface"` for a circuit that waits for its track's data (see [what a circuit needs](#what-a-circuit-needs)). |
 | `name`, `nameJa`, `nameJaFrom` | The everyday name in English (the package's, or the title of the English Wikipedia's article) and in Japanese, and where the Japanese was read: the package, Wikidata's label, the Japanese Wikipedia's title, or a name a reviewer checked. |
 | `city`, `cityJa`, `country` | The city, in both languages, and the ISO 3166-1 alpha-2 code of the country. |
+| `cityFrom` | Where neither Wikidata's places nor a list article gives the city: the page of the venue's owner or operator, or of a public body, that gives it as the venue's address. |
 | `lat`, `lon` | Wikidata's coordinates (P625). |
 | `sports` | The sports, in kebab case (`CATALOGUE_SPORTS` names each and gives the `sport` of `drawKyogijo` that draws it). |
 | `wikidata` | The Wikidata item. |
@@ -75,13 +76,14 @@ A venue (`CatalogueEntry`) has:
 
 ## The leagues
 
-Every venue of the season of five leagues of North America is listed, whether it is drawn or not. A stadium two clubs share is listed once, with both (MetLife Stadium, SoFi Stadium). NBA, MLB and NHL venues are the package's own (`ARENAS`, `PARKS` and `VENUES`, with their clubs); the NFL's and the CFL's that it does not draw are checked against the English Wikipedia's list of the league's stadiums, at the revision in `source.articles`.
+Every venue of the season of five leagues of North America, and of Japan's NPB, is listed, whether it is drawn or not. A stadium two clubs share is listed once, with both (MetLife Stadium, SoFi Stadium). NBA, MLB, NPB and NHL venues are the package's own (`ARENAS`, `PARKS` and `VENUES`, with their clubs); the NFL's and the CFL's that it does not draw are checked against the English Wikipedia's list of the league's stadiums, at the revision in `source.articles`.
 
 <!-- catalogue-leagues -->
 | League | Season | Venues | In its building | As a field only | Not drawn yet |
 | --- | --- | --- | --- | --- | --- |
 | NBA arenas | 2026-27 | 30 | 12 | 18 | 0 |
 | MLB ballparks | 2026 | 30 | 3 | 27 | 0 |
+| NPB ballparks | 2026 | 13 | 2 | 11 | 0 |
 | NFL stadiums | 2026 | 30 | 2 | 9 | 19 |
 | CFL stadiums | 2026 | 9 | 1 | 1 | 7 |
 | NHL arenas | 2026-27 | 32 | 32 | 0 | 0 |
@@ -157,6 +159,24 @@ Every venue of the season of five leagues of North America is listed, whether it
 | `tropicana-field` | Tropicana Field | St. Petersburg, United States | Tampa Bay Rays | field only | [Q1810119](https://www.wikidata.org/wiki/Q1810119) |
 | `truist-park` | Truist Park | Cumberland, United States | Atlanta Braves | field only | [Q17003430](https://www.wikidata.org/wiki/Q17003430) |
 | `wrigley-field` | Wrigley Field | Chicago, United States | Chicago Cubs | field only | [Q1052807](https://www.wikidata.org/wiki/Q1052807) |
+
+### NPB ballparks: 2 of 13 drawn in its building
+
+| Key | Venue | City | Teams | Drawn | Wikidata |
+| --- | --- | --- | --- | --- | --- |
+| `hanshin-koshien-stadium` | Koshien Stadium | Nishinomiya, Japan | Hanshin Tigers | in its building | [Q959811](https://www.wikidata.org/wiki/Q959811) |
+| `tokyo-dome` | Tokyo Dome | Tokyo, Japan | Yomiuri Giants | in its building | [Q733748](https://www.wikidata.org/wiki/Q733748) |
+| `belluna-dome` | Belluna Dome | Tokorozawa, Japan | Saitama Seibu Lions | field only | [Q1194822](https://www.wikidata.org/wiki/Q1194822) |
+| `es-con-field-hokkaido` | ES CON Field Hokkaido | Kitahiroshima, Japan | Hokkaido Nippon-Ham Fighters | field only | [Q96395338](https://www.wikidata.org/wiki/Q96395338) |
+| `hotto-motto-field-kobe` | Hotto Motto Field Kobe | Kobe, Japan | Orix Buffaloes | field only | [Q849183](https://www.wikidata.org/wiki/Q849183) |
+| `kyocera-dome-osaka` | Kyocera Dome Osaka | Osaka, Japan | Orix Buffaloes | field only | [Q128836](https://www.wikidata.org/wiki/Q128836) |
+| `mazda-stadium-hiroshima` | Mazda Stadium | Hiroshima, Japan | Hiroshima Toyo Carp | field only | [Q1038647](https://www.wikidata.org/wiki/Q1038647) |
+| `meiji-jingu-stadium` | Meiji Jingu Stadium | Tokyo, Japan | Tokyo Yakult Swallows | field only | [Q944559](https://www.wikidata.org/wiki/Q944559) |
+| `mizuho-paypay-dome-fukuoka` | Mizuho PayPay Dome Fukuoka | Fukuoka, Japan | Fukuoka SoftBank Hawks | field only | [Q1365961](https://www.wikidata.org/wiki/Q1365961) |
+| `rakuten-mobile-park-miyagi` | Rakuten Mobile Saikyo Park Miyagi | Sendai, Japan | Tohoku Rakuten Golden Eagles | field only | [Q489699](https://www.wikidata.org/wiki/Q489699) |
+| `vantelin-dome-nagoya` | Vantelin Dome Nagoya | Nagoya, Japan | Chunichi Dragons | field only | [Q929524](https://www.wikidata.org/wiki/Q929524) |
+| `yokohama-stadium` | Yokohama Stadium | Yokohama, Japan | Yokohama DeNA BayStars | field only | [Q1148681](https://www.wikidata.org/wiki/Q1148681) |
+| `zozo-marine-stadium` | ZOZO Marine Stadium | Chiba, Japan | Chiba Lotte Marines | field only | [Q486192](https://www.wikidata.org/wiki/Q486192) |
 
 ### NFL stadiums: 2 of 30 drawn in its building
 
@@ -670,14 +690,14 @@ By group, in order of how famous each venue is. "The building's outline" is a ve
 | 7 | `sydney-cricket-ground` | Sydney Cricket Ground | Sydney, Australia | Cricket, Australian football | the venue | 43,649 | [Q856393](https://www.wikidata.org/wiki/Q856393) |
 | 8 | `adelaide-oval` | Adelaide Oval | Australia | Cricket, Australian football | the venue | 53,500 | [Q2462430](https://www.wikidata.org/wiki/Q2462430) |
 | 9 | `newlands-cricket-ground` | Newlands Cricket Ground | Cape Town, South Africa | Cricket | the venue | 25,000 | [Q3045283](https://www.wikidata.org/wiki/Q3045283) |
-| 10 | `old-trafford-cricket-ground` | Old Trafford Cricket Ground | United Kingdom | Cricket | the venue | 19,000 | [Q1572215](https://www.wikidata.org/wiki/Q1572215) |
+| 10 | `old-trafford-cricket-ground` | Old Trafford Cricket Ground | Manchester, United Kingdom | Cricket | the venue | 19,000 | [Q1572215](https://www.wikidata.org/wiki/Q1572215) |
 
 ### Rugby (8)
 
 | # | Key | Venue | City | Sport | Wanted | Capacity | Wikidata |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `twickenham-stadium` | Twickenham Stadium | London, United Kingdom | Rugby | the venue | 82,000 | [Q209725](https://www.wikidata.org/wiki/Q209725) |
-| 2 | `eden-park` | Eden Park | New Zealand | Rugby, Cricket | the venue | 50,000 | [Q312411](https://www.wikidata.org/wiki/Q312411) |
+| 2 | `eden-park` | Eden Park | Auckland, New Zealand | Rugby, Cricket | the venue | 50,000 | [Q312411](https://www.wikidata.org/wiki/Q312411) |
 | 3 | `millennium-stadium` | Millennium Stadium | Cardiff, United Kingdom | Rugby | the venue | 73,931 | [Q204496](https://www.wikidata.org/wiki/Q204496) |
 | 4 | `murrayfield-stadium` | Murrayfield Stadium | Edinburgh, United Kingdom | Rugby | the venue | 67,144 | [Q1024926](https://www.wikidata.org/wiki/Q1024926) |
 | 5 | `aviva-stadium` | Aviva Stadium | Dublin, Ireland | Rugby, Soccer | the venue | 51,700 | [Q244402](https://www.wikidata.org/wiki/Q244402) |
@@ -712,11 +732,11 @@ By group, in order of how famous each venue is. "The building's outline" is a ve
 | 1 | `beijing-national-stadium` | Beijing National Stadium | Beijing, People's Republic of China | Athletics, Soccer | the venue | 80,000 | [Q133525](https://www.wikidata.org/wiki/Q133525) |
 | 2 | `london-stadium` | London Stadium | London, United Kingdom | Athletics, Soccer | the venue | 62,500 | [Q172190](https://www.wikidata.org/wiki/Q172190) |
 | 3 | `los-angeles-memorial-coliseum` | Los Angeles Memorial Coliseum | Los Angeles, United States | Athletics, American football | the venue | 77,500 | [Q849784](https://www.wikidata.org/wiki/Q849784) |
-| 4 | `athens-olympic-stadium` | Athens Olympic Stadium | Greece | Athletics, Soccer | the venue | 69,618 | [Q189663](https://www.wikidata.org/wiki/Q189663) |
+| 4 | `athens-olympic-stadium` | Athens Olympic Stadium | Marousi, Greece | Athletics, Soccer | the venue | 69,618 | [Q189663](https://www.wikidata.org/wiki/Q189663) |
 | 5 | `estadi-olimpic-lluis-companys` | Estadi Olímpic Lluís Companys | Barcelona, Spain | Athletics, Soccer | the venue | 55,926 | [Q275715](https://www.wikidata.org/wiki/Q275715) |
 | 6 | `hayward-field` | Hayward Field | Eugene, United States | Athletics | the venue | 10,500 | [Q1568417](https://www.wikidata.org/wiki/Q1568417) |
 | 7 | `letzigrund` | Letzigrund | Switzerland | Athletics, Soccer | the venue | 25,000 | [Q207623](https://www.wikidata.org/wiki/Q207623) |
-| 8 | `bislett-stadium` | Bislett Stadium | Norway | Athletics | the venue | 15,400 | [Q866409](https://www.wikidata.org/wiki/Q866409) |
+| 8 | `bislett-stadium` | Bislett Stadium | Oslo, Norway | Athletics | the venue | 15,400 | [Q866409](https://www.wikidata.org/wiki/Q866409) |
 
 ### College football (7)
 
@@ -745,7 +765,7 @@ By group, in order of how famous each venue is. "The building's outline" is a ve
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | `thialf` | Thialf | Heerenveen, Kingdom of the Netherlands | Speed skating | the venue | 12,500 | [Q1371953](https://www.wikidata.org/wiki/Q1371953) |
 | 2 | `olympic-oval-calgary` | Olympic Oval (Calgary) | Canada | Speed skating | the venue | 4,000 | [Q1341643](https://www.wikidata.org/wiki/Q1341643) |
-| 3 | `utah-olympic-oval` | Utah Olympic Oval | United States | Speed skating | the venue | 3,000 | [Q1369595](https://www.wikidata.org/wiki/Q1369595) |
+| 3 | `utah-olympic-oval` | Utah Olympic Oval | Kearns, United States | Speed skating | the venue | 3,000 | [Q1369595](https://www.wikidata.org/wiki/Q1369595) |
 | 4 | `london-aquatics-centre` | London Aquatics Centre | London, United Kingdom | Swimming | the venue | 17,500 | [Q308874](https://www.wikidata.org/wiki/Q308874) |
 | 5 | `beijing-national-aquatics-center` | Water Cube | Beijing, People's Republic of China | Swimming, Curling | the venue | 17,000 | [Q244877](https://www.wikidata.org/wiki/Q244877) |
 | 6 | `tokyo-aquatics-centre` | Tokyo Aquatics Centre | Tokyo, Japan | Swimming | the venue |  | [Q65038183](https://www.wikidata.org/wiki/Q65038183) |
@@ -798,12 +818,12 @@ By group, in order of how famous each venue is. "The building's outline" is a ve
 | 3 | `daytona-international-speedway` | Daytona International Speedway | Daytona Beach, United States | Motor racing | the venue (its track's data first) |  | [Q1179250](https://www.wikidata.org/wiki/Q1179250) |
 | 4 | `nurburgring` | Nürburgring | Germany | Motor racing | the venue (its track's data first) |  | [Q152207](https://www.wikidata.org/wiki/Q152207) |
 | 5 | `mount-panorama-circuit` | Mount Panorama Circuit | Australia | Motor racing | the venue (its track's data first) |  | [Q1950645](https://www.wikidata.org/wiki/Q1950645) |
-| 6 | `talladega-superspeedway` | Talladega Superspeedway | United States | Motor racing | the venue (its track's data first) |  | [Q1547320](https://www.wikidata.org/wiki/Q1547320) |
+| 6 | `talladega-superspeedway` | Talladega Superspeedway | Lincoln, United States | Motor racing | the venue (its track's data first) |  | [Q1547320](https://www.wikidata.org/wiki/Q1547320) |
 | 7 | `bristol-motor-speedway` | Bristol Motor Speedway | Bristol, United States | Motor racing | the venue (its track's data first) |  | [Q383490](https://www.wikidata.org/wiki/Q383490) |
-| 8 | `charlotte-motor-speedway` | Charlotte Motor Speedway | United States | Motor racing | the venue (its track's data first) |  | [Q1067286](https://www.wikidata.org/wiki/Q1067286) |
-| 9 | `darlington-raceway` | Darlington Raceway | United States | Motor racing | the venue (its track's data first) |  | [Q1166378](https://www.wikidata.org/wiki/Q1166378) |
+| 8 | `charlotte-motor-speedway` | Charlotte Motor Speedway | Concord, United States | Motor racing | the venue (its track's data first) |  | [Q1067286](https://www.wikidata.org/wiki/Q1067286) |
+| 9 | `darlington-raceway` | Darlington Raceway | Darlington, United States | Motor racing | the venue (its track's data first) |  | [Q1166378](https://www.wikidata.org/wiki/Q1166378) |
 | 10 | `fuji-speedway` | Fuji Speedway | Oyama, Japan | Motor racing | the venue (its track's data first) |  | [Q171399](https://www.wikidata.org/wiki/Q171399) |
-| 11 | `sebring-international-raceway` | Sebring International Raceway | United States | Motor racing | the venue (its track's data first) |  | [Q172883](https://www.wikidata.org/wiki/Q172883) |
+| 11 | `sebring-international-raceway` | Sebring International Raceway | Sebring, United States | Motor racing | the venue (its track's data first) |  | [Q172883](https://www.wikidata.org/wiki/Q172883) |
 | 12 | `bahrain-international-circuit` | Bahrain International Circuit | Sakhir, Bahrain | Motor racing | the venue (its track's data first) |  | [Q171332](https://www.wikidata.org/wiki/Q171332) |
 | 13 | `jeddah-corniche-circuit` | Jeddah Corniche Circuit | Saudi Arabia | Motor racing | the venue (its track's data first) |  | [Q102141307](https://www.wikidata.org/wiki/Q102141307) |
 | 14 | `imola-circuit` | Imola Circuit | Imola, Italy | Motor racing | the venue (its track's data first) |  | [Q171313](https://www.wikidata.org/wiki/Q171313) |
@@ -837,6 +857,6 @@ The `circuits` entry draws a circuit as OpenStreetMap maps it, the lap at the tr
 
 ## Limits
 
-- A city is given only where Wikidata's places agree with it (or, for a league's or a calendar's venue, the article's row does); where they do not, it is left out and `missing.city` says why. The same holds for a name in Japanese, a country and coordinates.
+- A city is given only where Wikidata's places agree with it (or, for a league's or a calendar's venue, the article's row does), or where the page of the venue's owner or operator, or of a public body, gives it as the venue's address (`cityFrom` names the page); where none does, it is left out and `missing.city` says why. The same holds for a name in Japanese, a country and coordinates.
 - A capacity is Wikidata's when it gives one figure: a stadium's seats change with its configuration, so read it as a guide.
 - The wanted groups are a choice of famous venues, not a ranking anyone published.
