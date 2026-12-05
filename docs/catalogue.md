@@ -688,7 +688,7 @@ By group, in order of how famous each venue is. "The building's outline" is a ve
 | 5 | `the-oval` | The Oval | London, United Kingdom | Cricket | the venue | 23,500 | [Q1155836](https://www.wikidata.org/wiki/Q1155836) |
 | 6 | `wankhede-stadium` | Wankhede Stadium | Mumbai, India | Cricket | the venue | 33,108 | [Q177067](https://www.wikidata.org/wiki/Q177067) |
 | 7 | `sydney-cricket-ground` | Sydney Cricket Ground | Sydney, Australia | Cricket, Australian football | the venue | 43,649 | [Q856393](https://www.wikidata.org/wiki/Q856393) |
-| 8 | `adelaide-oval` | Adelaide Oval | Australia | Cricket, Australian football | the venue | 53,500 | [Q2462430](https://www.wikidata.org/wiki/Q2462430) |
+| 8 | `adelaide-oval` | Adelaide Oval | Adelaide, Australia | Cricket, Australian football | the venue | 53,500 | [Q2462430](https://www.wikidata.org/wiki/Q2462430) |
 | 9 | `newlands-cricket-ground` | Newlands Cricket Ground | Cape Town, South Africa | Cricket | the venue | 25,000 | [Q3045283](https://www.wikidata.org/wiki/Q3045283) |
 | 10 | `old-trafford-cricket-ground` | Old Trafford Cricket Ground | Manchester, United Kingdom | Cricket | the venue | 19,000 | [Q1572215](https://www.wikidata.org/wiki/Q1572215) |
 
@@ -745,7 +745,7 @@ By group, in order of how famous each venue is. "The building's outline" is a ve
 | 1 | `michigan-stadium` | Michigan Stadium | Ann Arbor, United States | American football | the venue | 107,601 | [Q1640118](https://www.wikidata.org/wiki/Q1640118) |
 | 2 | `beaver-stadium` | Beaver Stadium | United States | American football | the venue | 106,572 | [Q692816](https://www.wikidata.org/wiki/Q692816) |
 | 3 | `ohio-stadium` | Ohio Stadium | Columbus, United States | American football | the venue | 102,780 | [Q774694](https://www.wikidata.org/wiki/Q774694) |
-| 4 | `kyle-field` | Kyle Field | United States | American football | the venue | 102,733 | [Q945223](https://www.wikidata.org/wiki/Q945223) |
+| 4 | `kyle-field` | Kyle Field | College Station, United States | American football | the venue | 102,733 | [Q945223](https://www.wikidata.org/wiki/Q945223) |
 | 5 | `neyland-stadium` | Neyland Stadium | Knoxville, United States | American football | the venue | 102,455 | [Q1984022](https://www.wikidata.org/wiki/Q1984022) |
 | 6 | `tiger-stadium-lsu` | Tiger Stadium (LSU) | Baton Rouge, United States | American football | the venue | 102,321 | [Q1594708](https://www.wikidata.org/wiki/Q1594708) |
 | 7 | `rose-bowl` | Rose Bowl | Pasadena, United States | Soccer | the building's outline |  | [Q582280](https://www.wikidata.org/wiki/Q582280) |

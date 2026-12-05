@@ -7,6 +7,12 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-06
+
+### Added
+
+- **Two more cities from a page of the venue's own:** Adelaide for Adelaide Oval (its contact page) and College Station for Kyle Field (the Texas A&M athletics page for the stadium).
+
 ## [1.1.0] - 2026-12-06
 
 ### Added

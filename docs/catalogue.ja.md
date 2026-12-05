@@ -661,7 +661,7 @@ console.log(lambeau.status, lambeau.nameJa);
 | 5 | `the-oval` | ジ・オーバル | ロンドン、イギリス | クリケット | 会場 | 23,500 | [Q1155836](https://www.wikidata.org/wiki/Q1155836) |
 | 6 | `wankhede-stadium` | ワンケデ・スタジアム | ムンバイ、インド | クリケット | 会場 | 33,108 | [Q177067](https://www.wikidata.org/wiki/Q177067) |
 | 7 | `sydney-cricket-ground` | シドニー・クリケット・グラウンド | シドニー、オーストラリア | クリケット、オーストラリアンフットボール | 会場 | 43,649 | [Q856393](https://www.wikidata.org/wiki/Q856393) |
-| 8 | `adelaide-oval` | アデレード・オーバル | オーストラリア | クリケット、オーストラリアンフットボール | 会場 | 53,500 | [Q2462430](https://www.wikidata.org/wiki/Q2462430) |
+| 8 | `adelaide-oval` | アデレード・オーバル | Adelaide、オーストラリア | クリケット、オーストラリアンフットボール | 会場 | 53,500 | [Q2462430](https://www.wikidata.org/wiki/Q2462430) |
 | 9 | `newlands-cricket-ground` | ニューランズ・クリケット・グラウンド | ケープタウン、南アフリカ共和国 | クリケット | 会場 | 25,000 | [Q3045283](https://www.wikidata.org/wiki/Q3045283) |
 | 10 | `old-trafford-cricket-ground` | オールド・トラッフォード・クリケット・グラウンド | マンチェスター、イギリス | クリケット | 会場 | 19,000 | [Q1572215](https://www.wikidata.org/wiki/Q1572215) |
 
@@ -718,7 +718,7 @@ console.log(lambeau.status, lambeau.nameJa);
 | 1 | `michigan-stadium` | ミシガン・スタジアム | アナーバー、アメリカ合衆国 | アメリカンフットボール | 会場 | 107,601 | [Q1640118](https://www.wikidata.org/wiki/Q1640118) |
 | 2 | `beaver-stadium` | ビーバー・スタジアム | アメリカ合衆国 | アメリカンフットボール | 会場 | 106,572 | [Q692816](https://www.wikidata.org/wiki/Q692816) |
 | 3 | `ohio-stadium` | オハイオ・スタジアム | コロンバス、アメリカ合衆国 | アメリカンフットボール | 会場 | 102,780 | [Q774694](https://www.wikidata.org/wiki/Q774694) |
-| 4 | `kyle-field` | カイル・フィールド | アメリカ合衆国 | アメリカンフットボール | 会場 | 102,733 | [Q945223](https://www.wikidata.org/wiki/Q945223) |
+| 4 | `kyle-field` | カイル・フィールド | College Station、アメリカ合衆国 | アメリカンフットボール | 会場 | 102,733 | [Q945223](https://www.wikidata.org/wiki/Q945223) |
 | 5 | `neyland-stadium` | ニーランド・スタジアム | ノックスビル、アメリカ合衆国 | アメリカンフットボール | 会場 | 102,455 | [Q1984022](https://www.wikidata.org/wiki/Q1984022) |
 | 6 | `tiger-stadium-lsu` | タイガー・スタジアム | バトンルージュ、アメリカ合衆国 | アメリカンフットボール | 会場 | 102,321 | [Q1594708](https://www.wikidata.org/wiki/Q1594708) |
 | 7 | `rose-bowl` | ローズボウル | パサデナ、アメリカ合衆国 | サッカー | 建物の輪郭 |  | [Q582280](https://www.wikidata.org/wiki/Q582280) |

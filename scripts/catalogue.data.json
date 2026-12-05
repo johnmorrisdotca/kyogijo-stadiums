@@ -717,6 +717,7 @@
    "id": "adelaide-oval",
    "enwiki": "Adelaide Oval",
    "city": "Adelaide",
+   "cityFrom": "https://www.adelaideoval.com.au/contact-us",
    "sports": [
     "cricket",
     "australian-football"
@@ -970,6 +971,7 @@
    "id": "kyle-field",
    "enwiki": "Kyle Field",
    "city": "College Station",
+   "cityFrom": "https://12thman.com/facilities/kyle-field/",
    "sports": [
     "american-football"
    ],
