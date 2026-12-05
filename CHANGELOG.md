@@ -7,6 +7,13 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-06
+
+### Fixed
+
+- **The package description counts forty-three sports,** as the code, the README and the docs do. It said forty.
+- **One Japanese spelling of "browser", `ブラウザー`.** The race feed page, the where-to-find page, the feed list's Japanese line and the circuits demo page wrote `ブラウザ`; the rest of the package, with about seventy uses, writes `ブラウザー`.
+
 ## [1.0.0] - 2026-12-03
 
 This is the first stable version. From here the package follows semantic versioning: a patch fixes without changing any drawing, a minor adds venues, surfaces and options and redraws venues (always listed here and in `revisions.json`), and a major removes an id or an export or breaks the API. A venue id is never removed. To keep a drawing looking exactly as it does, pin an exact version: old versions stay on npm and on the CDN. It also holds everything of 0.64.0, which was never published.
