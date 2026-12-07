@@ -15,7 +15,7 @@ import { VENUE_OSM } from "./venues.osm.data.ts";
 import { WALK_INDEX } from "./walk.index.ts";
 import { WALK_DATA } from "./walk.data.ts";
 
-/** The districts the demo opens (the same as `scripts/bundle-lib.mjs`). */
+/** The districts the demo opens (the same as `scripts/bundle-lib.ts`). */
 const PRESETS: Record<string, string[]> = {
   pair: ["bc-place:cfl", "rogers-arena"],
   alone: ["rogers-arena"],

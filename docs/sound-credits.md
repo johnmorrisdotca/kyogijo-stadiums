@@ -18,4 +18,4 @@ Made in the browser and in no file: the goal horn (one chord held, never a tune)
 
 ## What a sport loads
 
-A sport loads only the files its venue's bed and its cues use, and only after its sound is turned on. The most any sport loads is under 110 kB as Opus and under 190 kB as AAC; a test (`src/sound.files.test.js`) holds every sport's set under 160 kB and 250 kB.
+A sport loads only the files its venue's bed and its cues use, and only after its sound is turned on. The most any sport loads is under 110 kB as Opus and under 190 kB as AAC; a test (`src/sound.files.test.mts`) holds every sport's set under 160 kB and 250 kB.

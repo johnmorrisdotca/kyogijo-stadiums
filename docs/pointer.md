@@ -37,4 +37,4 @@ It answers `null` where there is nothing to ask: a drawing made without `pointer
 
 ## Tests
 
-The unit tests round-trip every frame of every sport, wide and tall, in boxes of three shapes (`src/pointer.test.ts`, with a page worked out from the viewBox and the group's transform), and the browser tests (`e2e/pointer.demo.mjs`) click real drawings in Chromium and in WebKit: the element under the computed page position is the mark that was drawn there, wide, tall, with padding and cropped to a range.
+The unit tests round-trip every frame of every sport, wide and tall, in boxes of three shapes (`src/pointer.test.ts`, with a page worked out from the viewBox and the group's transform), and the browser tests (`e2e/pointer.demo.ts`) click real drawings in Chromium and in WebKit: the element under the computed page position is the mark that was drawn there, wide, tall, with padding and cropped to a range.

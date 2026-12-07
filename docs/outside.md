@@ -51,7 +51,7 @@ The seats are the ones the district already holds for each venue and configurati
 The mask is the cells of a grid half a metre across, on the ground round the venues, where a person may stand. It is made from [OpenStreetMap](https://www.openstreetmap.org/copyright) in two steps, and the crowd is worked out from it when it is asked for.
 
 1. **`pnpm walk:fetch`** asks OpenStreetMap, through the Overpass API, for everything mapped within 350 metres of the venues: one request, a pause after it, a User-Agent that names the project, and the answer kept as it came in `data-sources/walk/<date>/osm-vancouver.json`. The raw file is ODbL 1.0 data and stays apart from the package's other files.
-2. **`pnpm walk`** (`scripts/build-walk.mjs`, by the rules of `scripts/walk-rules.mjs`) lays the features flat in metres from the district's middle, simplifies them to 30 centimetres and writes them to `src/walk/<district>.data.ts` (one file for each district, and `src/walk.data.ts` as the table of them all), in quarter-metres: lines with a width and rings, and nothing else (no name, no id, no tag). The file is a derived database under the ODbL, with the credit at its head.
+2. **`pnpm walk`** (`scripts/build-walk.ts`, by the rules of `scripts/walk-rules.ts`) lays the features flat in metres from the district's middle, simplifies them to 30 centimetres and writes them to `src/walk/<district>.data.ts` (one file for each district, and `src/walk.data.ts` as the table of them all), in quarter-metres: lines with a width and rings, and nothing else (no name, no id, no tag). The file is a derived database under the ODbL, with the credit at its head.
 
 **What a person may stand on:** the paths and sidewalks (a footway at its `width`, 2.4 metres for a sidewalk and 2 for any other path), steps, pedestrian streets, plazas and squares, parks and gardens that are open to all, platforms, a shared cycle path, and a band 5 metres wide round each venue's building, which is its own ground.
 
@@ -59,7 +59,7 @@ The mask is the cells of a grid half a metre across, on the ground round the ven
 
 **What is left out:** crossings and traffic islands (they are on the carriageway), anything above or below street level (a viaduct, a tunnel, a corridor, an overpass), a private or paid garden, parking and grass that no one has marked as a place to stand, pitches, and piers.
 
-The mask is held to the raw answer, not only to itself: `src/outside.raw.test.js` reads the file OpenStreetMap returned and checks all 73,371 people against it with plain geometry. None stands on a carriageway, a cycle track or a railway (within a metre, which is what half-metre cells and simplified lines allow), none inside a building or in water, and every one is on ground someone may stand on.
+The mask is held to the raw answer, not only to itself: `src/outside.raw.test.mts` reads the file OpenStreetMap returned and checks all 73,371 people against it with plain geometry. None stands on a carriageway, a cycle track or a railway (within a metre, which is what half-metre cells and simplified lines allow), none inside a building or in water, and every one is on ground someone may stand on.
 
 ## Where the people stand
 
@@ -74,7 +74,7 @@ A crowd of 73,371 is not 73,371 elements. It is two typed arrays of positions an
 - **Level of detail.** A person is 0.55 metres across. Where that is under 1.2 pixels (a district seen whole) a person is one pixel and the crowd is read as density, the alpha of a pixel saying how many stand on it; where it is more, each is a small disc. The 3D view paints at 1.4 times the floor's own size, and at 2.4 times (3,072 pixels wide at most) once the view is zoomed in past 1.5.
 - **Nothing animates.** The canvas is painted when the level, the size, the zoom's detail or the theme's colour changes, and never because the view turned or a pointer moved. A reader who prefers reduced motion sees the same crowd, still; the hover rule of the demo's 3D views is the view's, not the crowd's.
 
-Measured at 100 percent, BC Place and Rogers Arena together, 73,371 people (`pnpm outside:cost` for Node; `e2e/district.demo.mjs` for the browser; Chromium on a desktop Mac, 1,280 by 900):
+Measured at 100 percent, BC Place and Rogers Arena together, 73,371 people (`pnpm outside:cost` for Node; `e2e/district.demo.ts` for the browser; Chromium on a desktop Mac, 1,280 by 900):
 
 | | Cost |
 | --- | --- |

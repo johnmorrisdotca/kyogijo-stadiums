@@ -304,33 +304,33 @@ src/
 ├── names.ts            the names of a place: the aliases, the lookup by any name and the official name
 ├── parks.ts            the ballparks, their fences, walls, quirks, names and their sources
 ├── ballpark.ts         what a drawing asks of a park's walls and quirks (`walls`, `quirks`), and the words that name them
-├── parks.data.ts       made by scripts/build-parks.mjs from scripts/parks.data.json
+├── parks.data.ts       made by scripts/build-parks.ts from scripts/parks.data.json
 ├── parks.core.ts       a park's types and the functions that need no table (its fence in a season, its walls, quirks and names), and the table of the parks held for the drawing
-├── parks.index.ts      made by scripts/build-parks.mjs: every park's key and names with the import() of its own file
-├── parks.walls.ts      made by scripts/build-parks.mjs: the keys of the parks with no wall height, apart from the table
-├── parks/              made by scripts/build-parks.mjs: one file for each park (`fenway-park.data.ts`), read when that park is asked for
+├── parks.index.ts      made by scripts/build-parks.ts: every park's key and names with the import() of its own file
+├── parks.walls.ts      made by scripts/build-parks.ts: the keys of the parks with no wall height, apart from the table
+├── parks/              made by scripts/build-parks.ts: one file for each park (`fenway-park.data.ts`), read when that park is asked for
 ├── parks-entry.ts      the parks' entry
 ├── grounds.ts          the soccer grounds
-├── grounds.data.ts     made by scripts/build-grounds.mjs
+├── grounds.data.ts     made by scripts/build-grounds.ts
 ├── grounds.core.ts     a ground's types and the functions that need no table (its names in a year), and the table of the grounds held for the drawing
-├── grounds.index.ts    made by scripts/build-grounds.mjs: every ground's key and names with the import() of its own file
-├── grounds/            made by scripts/build-grounds.mjs: one file for each ground (`old-trafford.data.ts`), read when that ground is asked for
+├── grounds.index.ts    made by scripts/build-grounds.ts: every ground's key and names with the import() of its own file
+├── grounds/            made by scripts/build-grounds.ts: one file for each ground (`old-trafford.data.ts`), read when that ground is asked for
 ├── grounds-entry.ts    the grounds' entry
 ├── arenas.ts           the hockey and basketball arenas: their names, seats and the rink or court sizes the sources publish
-├── arenas.data.ts      made by scripts/build-arenas.mjs from scripts/arenas.data.json
+├── arenas.data.ts      made by scripts/build-arenas.ts from scripts/arenas.data.json
 ├── arenas.core.ts      an arena's types and the functions that need no table (the rink or court size in a year, its names), and the table of the arenas held for the drawing
-├── arenas.index.ts     made by scripts/build-arenas.mjs: every arena's key and names with the import() of its own file
-├── arenas/             made by scripts/build-arenas.mjs: one file for each arena (`td-garden.data.ts`), read when that arena is asked for
+├── arenas.index.ts     made by scripts/build-arenas.ts: every arena's key and names with the import() of its own file
+├── arenas/             made by scripts/build-arenas.ts: one file for each arena (`td-garden.data.ts`), read when that arena is asked for
 ├── venue-data.ts       the venues' data one file each, read when asked for (`loadVenueDataFor`, `loadArena`, `loadPark`, `loadGround`), and the venues' names without reading any (`venueName`)
 ├── full.ts             imports every arena, park and ground, every real venue and the words in both languages, and fills the table of drawing parts, so that they are held for the drawing: every entry but the lean district imports it
 ├── venue-data-entry.ts the venue data entry
 ├── arenas-entry.ts     the arenas' entry
 ├── venues.ts           the real venues of the NHL's arenas: the building, how the rink lies, and a bowl fitted inside it from the seats, tiers and roof the sources give, and the table of the venues held for the drawing (`loadVenue` reads one)
 ├── venues.geo.ts       the plane geometry of a building's outline: its metres, its main hall and axis, and the drawing's frame
-├── venues.data.ts      made by scripts/build-venues.mjs from scripts/venues.data.json: every venue's facts, with their sources, in one table
-├── venues.osm.data.ts  made by scripts/build-venues.mjs from data-sources/venues/: every venue's outline, what OpenStreetMap gave, ODbL 1.0, kept apart
-├── venues.index.ts     made by scripts/build-venues.mjs: every venue's key with the import() of its two files
-├── venues/             made by scripts/build-venues.mjs: two files for each venue (`honda-center.data.ts`, the facts, and `honda-center.osm.data.ts`, what OpenStreetMap gave, kept apart for their licences), read when that venue is asked for
+├── venues.data.ts      made by scripts/build-venues.ts from scripts/venues.data.json: every venue's facts, with their sources, in one table
+├── venues.osm.data.ts  made by scripts/build-venues.ts from data-sources/venues/: every venue's outline, what OpenStreetMap gave, ODbL 1.0, kept apart
+├── venues.index.ts     made by scripts/build-venues.ts: every venue's key with the import() of its two files
+├── venues/             made by scripts/build-venues.ts: two files for each venue (`honda-center.data.ts`, the facts, and `honda-center.osm.data.ts`, what OpenStreetMap gave, kept apart for their licences), read when that venue is asked for
 ├── venues.all.ts       holds every venue for the drawing: `full.ts` imports it, the lean district does not
 ├── venues-entry.ts     the venues' entry
 ├── venue.real.ts       a real venue's walls and roof, raised in 3D
@@ -347,8 +347,8 @@ src/
 ├── flythrough.dom.ts   the fly-through in a page: the layers under one camera, the clock, the controls and keys, reduced motion, the live region
 ├── flythrough-entry.ts the fly-through's entry
 ├── stadiums.ts         the real stadiums of football and soccer: the building, how the field lies, and a bowl fitted inside it from the seats of each configuration, the bowls and the roof the sources give
-├── stadiums.data.ts    made by scripts/build-stadiums.mjs from scripts/stadiums.data.json: the facts, with their sources
-├── stadiums.osm.data.ts made by scripts/build-stadiums.mjs from data-sources/stadiums/: what OpenStreetMap gave (outline, roof, opening), ODbL 1.0, kept apart
+├── stadiums.data.ts    made by scripts/build-stadiums.ts from scripts/stadiums.data.json: the facts, with their sources
+├── stadiums.osm.data.ts made by scripts/build-stadiums.ts from data-sources/stadiums/: what OpenStreetMap gave (outline, roof, opening), ODbL 1.0, kept apart
 ├── stadiums-entry.ts   the stadiums' entry
 ├── district.ts         a district: several real venues placed on one plan at their real relative positions and orientations, tight (neighbours) or at the distances of a city, in 2D
 ├── district.circuit.ts the table of the circuits' code a district lays a circuit with, filled by `circuits.held.ts`
@@ -359,11 +359,11 @@ src/
 ├── district.api.ts     everything the district entries export
 ├── district-lean-entry.ts the lean district's entry: the district with no venue's data, walkable ground or words held until `loadVenueDataFor`, `loadOutside` and `loadStrings` have read the ones it shows
 ├── gates.ts            the gates of a venue: points on the building's outline with the way each faces, and how each is known
-├── osm.context.data.ts made by scripts/build-osm-context.mjs from data-sources/walk/: the buildings and streets round a district from OpenStreetMap, ODbL 1.0, kept apart
+├── osm.context.data.ts made by scripts/build-osm-context.ts from data-sources/walk/: the buildings and streets round a district from OpenStreetMap, ODbL 1.0, kept apart
 ├── osm-entry.ts        the OpenStreetMap context's entry
 ├── cityctx.ts          which areas of the surroundings go with a choice of venues (`contextFor`)
-├── cityctx.data.ts     the list of the files below (made by scripts/build-cityctx.mjs): every area of Seattle, New York, Montreal and Vancouver's nature, joined, for the cityctx entry
-├── cityctx.seattle-city.data.ts   the city of Seattle between its three venues: buildings, streets and land cover (made by scripts/build-cityctx.mjs from data-sources/cityctx/, ODbL 1.0 with the Cities' open data, kept apart)
+├── cityctx.data.ts     the list of the files below (made by scripts/build-cityctx.ts): every area of Seattle, New York, Montreal and Vancouver's nature, joined, for the cityctx entry
+├── cityctx.seattle-city.data.ts   the city of Seattle between its three venues: buildings, streets and land cover (made by scripts/build-cityctx.ts from data-sources/cityctx/, ODbL 1.0 with the Cities' open data, kept apart)
 ├── cityctx.seattle-sodo.data.ts   Seattle's SoDo, round Lumen Field and T-Mobile Park: buildings, streets, land cover and trees (the same)
 ├── cityctx.seattle-center.data.ts Seattle Center, round Climate Pledge Arena: buildings, streets, land cover and trees (the same)
 ├── cityctx.vancouver-nature.data.ts Vancouver's water, green and trees round BC Place and Rogers Arena (the same)
@@ -384,24 +384,24 @@ src/
 ├── outside.paint.ts    the crowd as RGBA bytes in a frame: one loop, no element, density where far and discs where near
 ├── outside.dom.ts      the crowd's canvas on a page, in the 3D view's floor and over the 2D plan, painted when something it shows changes
 ├── walk.ts             the walkable mask of a district: half-metre cells rasterised from the features of its data, and the table of the districts' data held for the drawing (`loadOutside` reads one)
-├── walk.data.ts        made by scripts/build-walk.mjs from data-sources/walk/: every district's data in one table, ODbL 1.0, kept apart
-├── walk.index.ts       made by scripts/build-walk.mjs: every district with its venues and the import() of its own file
-├── walk/               made by scripts/build-walk.mjs: one file for each district (`vancouver.data.ts`), what stands in a crowd's way or holds it, read when that district's crowd is shown
+├── walk.data.ts        made by scripts/build-walk.ts from data-sources/walk/: every district's data in one table, ODbL 1.0, kept apart
+├── walk.index.ts       made by scripts/build-walk.ts: every district with its venues and the import() of its own file
+├── walk/               made by scripts/build-walk.ts: one file for each district (`vancouver.data.ts`), what stands in a crowd's way or holds it, read when that district's crowd is shown
 ├── walk.full.ts        holds the data of every district for the drawing: the district entry imports it, the lean district does not
 ├── context.ts          the buildings round a district: an area's layers in one frame, the buildings placed in the district's, flat on its floor and as blocks in 3D
 ├── landmarks.ts        an area's famous landmarks, each by its own shape: a dome, a big wheel, the jets of a fountain, a name over its buildings, on the floor and in 3D
 ├── kodokan.ts          the Kodokan as a venue of a district: its main dojo in the air on the 7th floor, in PLATEAU's building
-├── kodokan.data.ts     the Kodokan's building and the room's place in it (made by scripts/build-plateau.mjs)
+├── kodokan.data.ts     the Kodokan's building and the room's place in it (made by scripts/build-plateau.ts)
 ├── plateau.credit.ts   the credit that goes with PLATEAU's buildings, in English and in Japanese
-├── plateau.data.ts     Tokyo Dome City's buildings from Project PLATEAU, simplified at build time (made by scripts/build-plateau.mjs)
+├── plateau.data.ts     Tokyo Dome City's buildings from Project PLATEAU, simplified at build time (made by scripts/build-plateau.ts)
 ├── plateau-entry.ts    the PLATEAU entry
 ├── atlas.ts            every park, ground and arena with its place, its tenants and the surfaces it offers, and the filters
 ├── tenants.ts          the clubs that played in a place: their types, the sport each draws as and the leagues that ask for no surface
-├── tenants.data.ts     made by scripts/build-tenants.mjs from scripts/tenants.wikidata.json
+├── tenants.data.ts     made by scripts/build-tenants.ts from scripts/tenants.wikidata.json
 ├── atlas-entry.ts      the atlas' entry
 ├── catalogue.ts        the catalogue: every venue drawn today, being built or wanted, and the lookups over it
 ├── catalogue.types.ts  the catalogue's types, the shape of catalogue.json
-├── catalogue.data.ts   made by scripts/build-catalogue.mjs from the package's data, scripts/catalogue.data.json and data-sources/catalogue/ (and the revisions of scripts/revisions.json)
+├── catalogue.data.ts   made by scripts/build-catalogue.ts from the package's data, scripts/catalogue.data.json and data-sources/catalogue/ (and the revisions of scripts/revisions.json)
 ├── catalogue-entry.ts  the catalogue's entry
 ├── renamed.ts          the venues renamed after a release, old id to new, and the lookups' way to the id a venue has now
 ├── special.ts          a special game: the host and the guest as one surface, where the guest stands and how it fits
@@ -478,7 +478,7 @@ The demo is not bundled: a page loads the modules it imports, as the files `tsc`
 - **Data is read for what is shown.** An area of surroundings (`areas.ts`), an arena, a park and a ground (`venue-data.ts`) are one file each, read with a dynamic `import()` when a page is about to draw them. The tables of every record (`arenas.data.ts` and its two like) are only for the entries that have always had every venue.
 - **Whole or lean is the entry's choice, not the drawing's.** The drawing reads venues from tables (`heldArena`, `heldPark`, `heldGround`) and the layers from `draw.parts.ts`; `full.ts` fills them, and every entry imports it except the lean district's (`district-lean`); the real venues (`venues.all.ts`), the words (`strings.ts`) and the walkable ground (`walk.full.ts`) are held the same way, by the entries that always had them. A lean page names what it will draw (`loadVenueDataFor`, `loadOutside`, `loadStrings`), and the same drawing comes out, character for character (`src/venue-data.test.ts`).
 - **A module is imported for what it gives.** A file that imports another only to export it again takes that file along for every page that imports it (`leagues.ts` took the 70 KB of the league sources that way); the entry that exports a thing imports it from the file it is in.
-- **A budget.** `node scripts/bundle-report.mjs` lists the scripts and data of every page, raw and gzipped, with first paint at full speed and at 4 times slower CPU and the machine's load (`pnpm bundles`; `--base <another site/>` measures two builds a run at a time). `scripts/bundle-budget.json` holds each page to a little over where it is, `e2e/bundles.demo.mjs` fails a page that grows past it, and CI runs that file in a job of its own (`pnpm bundles:budget` writes a new budget when a page has got lighter, or heavier on purpose).
+- **A budget.** `node scripts/bundle-report.ts` lists the scripts and data of every page, raw and gzipped, with first paint at full speed and at 4 times slower CPU and the machine's load (`pnpm bundles`; `--base <another site/>` measures two builds a run at a time). `scripts/bundle-budget.json` holds each page to a little over where it is, `e2e/bundles.demo.ts` fails a page that grows past it, and CI runs that file in a job of its own (`pnpm bundles:budget` writes a new budget when a page has got lighter, or heavier on purpose).
 
 ## The docs site
 
@@ -486,18 +486,18 @@ The demo is not bundled: a page loads the modules it imports, as the files `tsc`
 
 ```text
 scripts/
-├── site.mjs            builds the demo, the API reference and the docs site into site/
-├── docs-pages.mjs      docs/*.md as pages: the contents, the search index, the pager, the links
-├── docs-assets.mjs     reads the docs' stylesheet and script from docs-site/ (the search box, the contents, the copy buttons, pictures drawn when they come near)
-├── docs-nav.mjs        the contents by task and by sport, the places and the gallery's groups, with their names in Japanese
-├── docs-hub.mjs        the home page's tiles and the gallery's index, made from the gallery's own pictures
-├── docs-gallery.mjs    the gallery and the frames' drawings: code that is run, and the picture it draws
-├── docs-made.mjs       the tables of docs/*.md made from the source: frames, units, limits
-├── docs-examples.mjs   what an example says it prints, and how to hold it to what it prints
-└── api.mjs             the API reference, read from the doc comments with the TypeScript compiler
+├── site.ts            builds the demo, the API reference and the docs site into site/
+├── docs-pages.ts      docs/*.md as pages: the contents, the search index, the pager, the links
+├── docs-assets.ts     reads the docs' stylesheet and script from docs-site/ (the search box, the contents, the copy buttons, pictures drawn when they come near)
+├── docs-nav.ts        the contents by task and by sport, the places and the gallery's groups, with their names in Japanese
+├── docs-hub.ts        the home page's tiles and the gallery's index, made from the gallery's own pictures
+├── docs-gallery.ts    the gallery and the frames' drawings: code that is run, and the picture it draws
+├── docs-made.ts       the tables of docs/*.md made from the source: frames, units, limits
+├── docs-examples.ts   what an example says it prints, and how to hold it to what it prints
+└── api.ts             the API reference, read from the doc comments with the TypeScript compiler
 ```
 
-- A page of the docs is a Markdown file of `docs/`, listed in `NAV` of `docs-nav.mjs` with its title in Japanese. A link in it is to another page by its file (`./soccer.md#data-providers`), and `resolveLink` turns it into the page's address on the site, or on GitHub for a file of the repository; a test holds every link, and every anchor, of the README and of every page.
+- A page of the docs is a Markdown file of `docs/`, listed in `NAV` of `docs-nav.ts` with its title in Japanese. A link in it is to another page by its file (`./soccer.md#data-providers`), and `resolveLink` turns it into the page's address on the site, or on GitHub for a file of the repository; a test holds every link, and every anchor, of the README and of every page.
 - `<!-- made:frames -->` and its end comment mark a table `pnpm docs:make` writes from the code; `<!-- site:frames -->` marks where the build draws the same spot in every frame. Both are comments, so on GitHub the page reads as it is.
 - The gallery's pages are not Markdown: each picture is the value of a snippet of code, run by the build against the built package, and the snippet is shown beside it. A test runs every snippet against the source.
-- Every `ts` example of the README and of every page is run by `src/docs.examples.test.js` against the source, and again, type-checked, by `pnpm test:readme` against the built package; what a block prints is held to the comment lines after its `console.log`.
+- Every `ts` example of the README and of every page is run by `src/docs.examples.test.mts` against the source, and again, type-checked, by `pnpm test:readme` against the built package; what a block prints is held to the comment lines after its `console.log`.

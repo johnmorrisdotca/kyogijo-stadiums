@@ -158,7 +158,7 @@ describe("the landmarks' shapes", () => {
 describe("the district of Las Vegas in 3D", () => {
   it("stays inside the district's budget of planes, a little under Seattle's three venues, and names each landmark", () => {
     const model = buildDistrictTurn(LV());
-    // Seattle's three venues are held to 2,300 planes (e2e/perf.demo.mjs); this district is held to 2,100.
+    // Seattle's three venues are held to 2,300 planes (e2e/perf.demo.ts); this district is held to 2,100.
     expect(model.planes.length).toBeLessThanOrEqual(2100);
     for (const key of ["sphere", "high-roller", "fountains-of-bellagio", "caesars-palace"]) expect(model.planes.some((p) => p.id === `lm-${key}-name`), key).toBe(true);
     expect(model.planes.some((p) => p.id === "ci-name")).toBe(true);
