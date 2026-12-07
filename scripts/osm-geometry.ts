@@ -1,17 +1,20 @@
 // What the build scripts that read an Overpass answer (scripts/build-walk.ts, scripts/build-osm-context.ts) share: a way or a relation as rings, a line simplified, a path packed into whole steps. Pure.
 
+import type { LonLat } from "../src/venues.geo.ts";
+import type { OsmElement, OsmPoint } from "./source-data.d.ts";
+
 /** The rings a way or a relation is: a closed way is one; a multipolygon's outer and inner ways are joined end to end. Lines (open ways) are `lines`. */
-export function geometryOf(element) {
-  const point = (p) => [p.lon, p.lat];
-  const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+export function geometryOf(element: OsmElement): { rings: { role: "outer" | "inner"; points: LonLat[] }[]; line: LonLat[] } {
+  const point = (p: OsmPoint): LonLat => [p.lon, p.lat];
+  const same = (a: LonLat, b: LonLat) => a[0] === b[0] && a[1] === b[1];
   if (element.type === "way") {
     const line = (element.geometry ?? []).map(point);
     return line.length > 3 && same(line[0], line[line.length - 1]) ? { rings: [{ role: "outer", points: line }], line } : { rings: [], line };
   }
-  const parts = { outer: [], inner: [] };
+  const parts: Record<"outer" | "inner", LonLat[][]> = { outer: [], inner: [] };
   for (const m of element.members ?? []) if (m.type === "way" && (m.role === "outer" || m.role === "inner") && (m.geometry ?? []).length > 1) parts[m.role].push(m.geometry.map(point));
-  const rings = [];
-  for (const role of ["outer", "inner"]) {
+  const rings: { role: "outer" | "inner"; points: LonLat[] }[] = [];
+  for (const role of ["outer", "inner"] as const) {
     const pool = parts[role];
     while (pool.length > 0) {
       const ring = pool.shift();
@@ -30,11 +33,11 @@ export function geometryOf(element) {
 }
 
 /** Douglas-Peucker on an open line, in metres. */
-export function simplifiedLine(points, tolerance) {
+export function simplifiedLine(points: readonly LonLat[], tolerance: number) {
   if (points.length < 3) return points;
   const keep = new Array(points.length).fill(false);
   keep[0] = keep[points.length - 1] = true;
-  const run = (from, to) => {
+  const run = (from: number, to: number) => {
     const [p, q] = [points[from], points[to]];
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     let at = -1;
@@ -55,7 +58,7 @@ export function simplifiedLine(points, tolerance) {
 }
 
 /** Whole units of `unit` metres from the first point, then the step from each point to the next: `[x0, y0, dx, dy, ...]`. */
-export function packed(points, unit) {
+export function packed(points: readonly LonLat[], unit: number) {
   const whole = points.map(([x, y]) => [Math.round(x / unit), Math.round(y / unit)]);
   const out = [];
   let prev = [0, 0];

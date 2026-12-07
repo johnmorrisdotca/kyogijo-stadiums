@@ -4,7 +4,6 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
-// @ts-expect-error the page script is plain JavaScript
 import { backgroundOptions } from "../scripts/backgrounds.ts";
 import { BACKGROUND_PRESETS, FAMILY_BACKGROUNDS_VERSION, backgroundSvg, contrastRatio, parseColor } from "../scripts/family-backgrounds.ts";
 

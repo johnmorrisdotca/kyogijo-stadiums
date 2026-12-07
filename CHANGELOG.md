@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Build and maintenance scripts, repository tests and browser specs use TypeScript. The Pages build still serves the demo as JavaScript.
+
 ## [1.2.1] - 2026-12-06
 
 ### Fixed

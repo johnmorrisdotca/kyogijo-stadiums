@@ -9,7 +9,9 @@ import { URL } from "node:url";
  * `kind` is the folder and the file stem (`arenas`), `type` the type of a record (`ArenaData`), `constant` the record's export (`ARENA`) and `index` the index's (`ARENA_INDEX`);
  * `records` are the records, `text(record)` writes one as a TypeScript object literal, `by` names the generator and its source for the header.
  */
-export function writeVenueFiles({ kind, type, constant, index, records, text, by }) {
+export function writeVenueFiles<T extends { id: string; name: string; nameJa?: string }>({
+  kind, type, constant, index, records, text, by,
+}: { kind: string; type: string; constant: string; index: string; records: readonly T[]; text: (record: T) => string; by: string }) {
   const dir = new URL(`../src/${kind}/`, import.meta.url);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });

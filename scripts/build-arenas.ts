@@ -75,7 +75,7 @@ ${arenas.map(entry).join(",\n")},
 ];
 `;
 writeFileSync(new URL("../src/arenas.data.ts", import.meta.url), text);
-writeVenueFiles({ kind: "arenas", type: "ArenaData", constant: "ARENA", index: "ARENA_INDEX", records: arenas, text: entry, by: "scripts/build-arenas.ts from scripts/arenas.data.json" });
+writeVenueFiles({ kind: "arenas", type: "ArenaData", constant: "ARENA", index: "ARENA_INDEX", records: arenas, text: entry, by: "scripts/build-arenas.mjs from scripts/arenas.data.json" });
 
 // docs/arenas.md: every arena, for people.
 const COUNTRY = { US: "United States", CA: "Canada" };

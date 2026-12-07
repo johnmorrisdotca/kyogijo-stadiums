@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 /** The relative files a script imports or re-exports, by their text (`import ... from "./x.js"`, `export ... from "./x.js"`, `import "./x.js"`); not the ones it asks for later with `import()`. */
-export function importsOf(code) {
+export function importsOf(code: string) {
   const found = [];
   const pattern = /(?:^|[\n;])\s*(?:import|export)\s*(?:[\w*${},\s]*?\bfrom\s*)?(["'])(\.{1,2}\/[^"'\n]+)\1/g;
   for (let match = pattern.exec(code); match !== null; match = pattern.exec(code)) found.push(match[2]);
@@ -13,7 +13,7 @@ export function importsOf(code) {
 }
 
 /** The files a page's module scripts import, and the ones those import, as paths from the page's own folder, each once, in the order they are first met. */
-export function closureOf(html, page, root) {
+export function closureOf(html: string, page: string, root: string) {
   const pageDir = dirname(page);
   const queue = [];
   const scripts = /<script\b([^>]*)>([\s\S]*?)<\/script>/g;
@@ -37,7 +37,7 @@ export function closureOf(html, page, root) {
 }
 
 /** Put the list in the head of every page of a built site that has a module script. Returns how many files each page now preloads. */
-export function addModulePreloads(siteDir) {
+export function addModulePreloads(siteDir: string) {
   const root = resolve(siteDir);
   const done = {};
   for (const name of readdirSync(root).filter((file) => file.endsWith(".html"))) {

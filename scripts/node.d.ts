@@ -19,7 +19,7 @@ declare class Buffer extends Uint8Array {
   static byteLength(text: string): number;
   static compare(left: Uint8Array, right: Uint8Array): number;
   static concat(parts: readonly Uint8Array[]): Buffer;
-  static from(input: string | ArrayLike<number> | ArrayBuffer, encodingOrOffset?: string | number, length?: number): Buffer;
+  static from(input: string | ArrayLike<number> | ArrayBufferLike, encodingOrOffset?: string | number, length?: number): Buffer;
   equals(other: Uint8Array): boolean;
   lastIndexOf(value: number | string | Uint8Array, offset?: number, encoding?: string): number;
   copy(target: Uint8Array, targetStart?: number, sourceStart?: number, sourceEnd?: number): number;
@@ -142,5 +142,5 @@ declare module "node:timers" {
 }
 
 declare module "node:util" {
-  export function format(format: unknown, ...args: unknown[]): string;
+  export function format(...args: unknown[]): string;
 }

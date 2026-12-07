@@ -107,7 +107,7 @@ ${data.map(entry).join(",\n")},
 ];
 `;
 writeFileSync(new URL("../src/grounds.data.ts", import.meta.url), text);
-writeVenueFiles({ kind: "grounds", type: "GroundData", constant: "GROUND", index: "GROUND_INDEX", records: data, text: entry, by: "scripts/build-grounds.ts from scripts/grounds.data.json and scripts/grounds.editions.json" });
+writeVenueFiles({ kind: "grounds", type: "GroundData", constant: "GROUND", index: "GROUND_INDEX", records: data, text: entry, by: "scripts/build-grounds.mjs from scripts/grounds.data.json and scripts/grounds.editions.json" });
 
 // docs/grounds.md: every ground, for people.
 const COUNTRY = { UY: "Uruguay", IT: "Italy", FR: "France", BR: "Brazil", CH: "Switzerland", SE: "Sweden", CL: "Chile", GB: "United Kingdom", MX: "Mexico", DE: "Germany", AR: "Argentina", ES: "Spain", US: "United States", JP: "Japan", ZA: "South Africa", RU: "Russia", QA: "Qatar", CA: "Canada", CN: "China", AU: "Australia", PT: "Portugal", KR: "South Korea", NL: "Netherlands" };

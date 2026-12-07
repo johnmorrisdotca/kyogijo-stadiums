@@ -6,6 +6,8 @@
 // floor. No name, id or tag is copied. A venue's own building is in the answer too, and the district leaves out whatever is a venue's.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { URL } from "node:url";
+import "../src/arenas.ts";
+import "../src/parks.ts";
 import "../src/grounds.ts";
 import "../src/venues.all.ts";
 import { districtMember } from "../src/district.ts";

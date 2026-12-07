@@ -87,6 +87,8 @@ A release that adds something a reader can see (a new surface or event type, a l
 
 ### Commands and rules
 
+Use Node 22.18 or later to run the repository scripts with built-in TypeScript type stripping. The demo and the documentation site serve their browser scripts as plain JavaScript.
+
 ```sh
 pnpm check          # lint, types, tests, the build and the packed package
 pnpm test:package   # pack it as npm does, install it in an empty project, import every entry

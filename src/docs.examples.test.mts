@@ -49,7 +49,7 @@ describe("the examples of the README and of every page of docs/", () => {
           writeFileSync(path, `${code}\nexport {};\n`);
           const printed = [];
           const spy = vi.spyOn(globalThis.console, "log").mockImplementation((...args) => {
-            printed.push(format(args[0], ...args.slice(1)));
+            printed.push(format(...args));
           });
           try {
             await import(/* @vite-ignore */ pathToFileURL(path).href);
