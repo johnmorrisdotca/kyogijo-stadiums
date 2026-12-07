@@ -24,7 +24,7 @@ const JUDGING_SHORT = JSON.stringify([{ l: "", o: [["Aiko Mori", "J-1042"], ["Da
 const address = (query) => `/?lang=en&help=off&${query}`;
 
 /** Wait for the page to be at rest: two frames, so that a picture drawn at the felt's shape has been laid in. */
-const settle = (page: Page) => page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+const settle = (page: Page) => page.evaluate(() => new Promise<number>((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 /** Zoom a 3D view in by `steps` presses of the plus key, and wait for it to rest. */
 const zoomed = (steps) => async (page) => {
   await page.locator(".ky-turn-view").focus();

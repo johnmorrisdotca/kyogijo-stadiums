@@ -12,13 +12,17 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const data = JSON.parse(readFileSync(join(root, "scripts/sounds.data.json"), "utf8"));
+type Sound = {
+  name: string; raw: string; highpass?: number; from: number; seconds: number;
+  loop?: boolean; fade?: number; rms?: number; peak?: number; kbps: number;
+};
+const data: { sounds: Sound[] } = JSON.parse(readFileSync(join(root, "scripts/sounds.data.json"), "utf8"));
 const RAW = join(root, "data-sources/sounds/raw");
 const OUT = join(root, "demo/sounds");
 const RATE = 48000;
 
 /** A raw file as one channel of 32-bit floats at 48 kHz, high-passed at 80 Hz (the rumble of a hall and a microphone's handling). */
-function decode(file, highpass = 80) {
+function decode(file: string, highpass = 80) {
   const ran = spawnSync("ffmpeg", ["-v", "error", "-i", join(RAW, file), "-ac", "1", "-ar", String(RATE), "-af", `highpass=f=${highpass}`, "-f", "f32le", "-"], { maxBuffer: 1 << 30 });
   if (ran.status !== 0) throw new Error(`ffmpeg could not read ${file}: ${ran.stderr}`);
   const bytes = ran.stdout;
@@ -26,17 +30,17 @@ function decode(file, highpass = 80) {
 }
 
 /** Samples written by ffmpeg in a format. */
-function encode(samples, out, args) {
+function encode(samples: Float32Array, out: string, args: string[]) {
   const ran = spawnSync("ffmpeg", ["-v", "error", "-y", "-f", "f32le", "-ar", String(RATE), "-ac", "1", "-i", "-", ...args, "-map_metadata", "-1", out], { input: Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength) });
   if (ran.status !== 0) throw new Error(`ffmpeg could not write ${out}: ${ran.stderr}`);
 }
 
-const rms = (s) => Math.sqrt(s.reduce((sum, v) => sum + v * v, 0) / s.length);
-const peak = (s) => s.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
-const db = (gain) => 20 * Math.log10(gain);
+const rms = (s: Float32Array) => Math.sqrt(s.reduce((sum, v) => sum + v * v, 0) / s.length);
+const peak = (s: Float32Array) => s.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+const db = (gain: number) => 20 * Math.log10(gain);
 
 /** A loop from `seg`: its first `length` samples, with the `fade` samples after them crossfaded (equal power) into its start, so that its end runs into its start. */
-function seamless(seg, length, fade) {
+function seamless(seg: Float32Array, length: number, fade: number) {
   const out = seg.slice(0, length);
   for (let i = 0; i < fade; i++) {
     const x = i / fade;
@@ -46,7 +50,7 @@ function seamless(seg, length, fade) {
 }
 
 /** A one-shot's short fades in and out, so that it neither clicks nor stops dead. */
-function edges(s, fadeIn = 0.005, fadeOut = 0.08) {
+function edges(s: Float32Array, fadeIn = 0.005, fadeOut = 0.08) {
   const a = Math.round(fadeIn * RATE);
   const b = Math.min(s.length, Math.round(fadeOut * RATE));
   for (let i = 0; i < a; i++) s[i] *= i / a;
@@ -54,7 +58,7 @@ function edges(s, fadeIn = 0.005, fadeOut = 0.08) {
   return s;
 }
 
-function make(entry) {
+function make(entry: Sound) {
   const all = decode(entry.raw, entry.highpass);
   const from = Math.round(entry.from * RATE);
   const length = Math.round(entry.seconds * RATE);

@@ -8,10 +8,10 @@
 // once then; a script that never comes shows the page after three seconds. Nobody else waits for anything.
 import { FAMILY_WORDS } from "./family-template.mjs";
 
-const escapeText = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const escapeText = (text: unknown) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The tiny classic script and the rule it needs, for <head>: it sets <html lang> and holds a Japanese page back; the page's script lets it go with `releasePage`. */
-export function firstPaintHead(id, { theme = false } = {}) {
+export function firstPaintHead(id: string, { theme = false } = {}) {
   const script = `(function(){var d=document.documentElement,q=new URLSearchParams(location.search),k=null,t=null,l=q.get("lang");try{k=localStorage.getItem(${JSON.stringify(`${id}.page.lang`)});t=localStorage.getItem(${JSON.stringify(`${id}.theme`)})}catch(e){}if(l!=="ja"&&l!=="en")l=k==="ja"||k==="en"?k:String(navigator.language).toLowerCase().indexOf("ja")===0?"ja":"en";d.lang=l;if(l==="ja")d.setAttribute("data-first","ja");${theme ? 't=q.get("theme")||t;if(t==="light"||t==="dark")d.setAttribute("data-theme",t);' : ""}})();`;
   const rule = "html[data-first] body{visibility:hidden;animation:ky-first 0s 3s forwards}@keyframes ky-first{to{visibility:visible}}";
   return `<script>${script}</script>\n    <style id="first-paint">${rule}</style>`;
@@ -26,7 +26,7 @@ export const RELEASE_PAGE = `document.documentElement.removeAttribute("data-firs
  * `data-say-title` ask for, and the pressed language button. `own` is the page's table of English words, laid over the family's.
  * A key the table lacks is an error, so that no word is left for the script to fill. An element that already has text keeps it.
  */
-export function sayEnglish(html, own = {}) {
+export function sayEnglish(html: string, own: Record<string, string> = {}) {
   const words = { ...FAMILY_WORDS.en, ...own };
   const word = (key) => {
     if (!(key in words)) throw new Error(`first paint: the key "${key}" has no English word`);

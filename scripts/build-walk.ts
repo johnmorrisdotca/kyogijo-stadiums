@@ -148,8 +148,6 @@ const text = `// Made by ${by}: do not edit by hand.
 // Every district's data in one table, for the entries that have always had it (the lean district reads one district's file when it is asked to: \`loadOutside\`). The data is in \`walk/<district>.data.ts\`, one file each.
 //
 ${licence()}
-import type { WalkData } from "../src/walk.ts";
-import type { LonLat } from "../src/venues.geo.ts";
 import { WALK_UNIT } from "./walk.ts";
 import type { WalkData } from "./walk.ts";
 ${Object.keys(built).map((id) => `import { WALK as ${ident(id)} } from ${JSON.stringify(`./walk/${id}.data.ts`)};`).join("\n")}

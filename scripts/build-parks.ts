@@ -111,7 +111,7 @@ export const PARK_DATA: ParkData[] = ${json};
 writeFileSync(new URL("../src/parks.data.ts", import.meta.url), text);
 // The parks none of whose fence has a wall height the article gives: `PARKS_WITHOUT_WALL_HEIGHTS`, which needs the key and not the table.
 const without = parks.filter((park) => (park.walls ?? []).length === 0).map((park) => park.id);
-writeVenueFiles({ kind: "parks", type: "ParkData", constant: "PARK", index: "PARK_INDEX", records: parks, text: layout, by: "scripts/build-parks.ts from scripts/parks.data.json" });
+writeVenueFiles({ kind: "parks", type: "ParkData", constant: "PARK", index: "PARK_INDEX", records: parks, text: layout, by: "scripts/build-parks.mjs from scripts/parks.data.json" });
 writeFileSync(
   new URL("../src/parks.walls.ts", import.meta.url),
   `// Made by scripts/build-parks.mjs from scripts/parks.data.json: do not edit by hand.
