@@ -48,7 +48,7 @@ It is 1.1 MB as it is and about 105 kB compressed, as a web server sends it; the
 | `games[].frame` | The frame its timeline is in (`"nhl-api"`), a frame of that surface: the same as the file's `timeline.from`. |
 | `games[].title` | The game's name in English and Japanese (`{ en, ja }`). |
 
-An entry that lacks one of these is left out. A test (`src/example-games.test.js`) holds the index to the folder: every file in it is listed, and each line agrees with its file's surface and frame.
+An entry that lacks one of these is left out. A test (`src/example-games.test.mts`) holds the index to the folder: every file in it is listed, and each line agrees with its file's surface and frame.
 
 ## Play it
 
@@ -92,4 +92,4 @@ The score at a time is the goals at or before it (`timeline.events`, `kind: "goa
 
 ## How it is made
 
-`scripts/game-fiction.mjs` makes it, pure and seeded, so that the same play-by-play gives the same game every time; `node scripts/make-game.mjs <play-by-play.json>` writes the file. The play-by-play is read from a file kept outside the repository and is never committed: only the made-up game is. Its dead time is the package's own: the face-off spot after each stoppage is `hockeyFaceoffDot`, the line-up `hockeyFormation`, and `addDeadTime` with `HOCKEY_RULES` opens each stoppage into the walk to the line-up ([hockey's rules](./replay.md#hockeys-rules)). The play-by-play does not say where a side not at fault chose the spot's side after icing or a penalty, or where the puck crossed the line for an offside, so those sides are the source's face-off's; nothing else of its face-offs is kept. Its test (`scripts/game-fiction.test.mjs`) runs on a few invented plays, and `src/replay.stoppage.test.ts` holds the file to the rules.
+`scripts/game-fiction.ts` makes it, pure and seeded, so that the same play-by-play gives the same game every time; `node scripts/make-game.ts <play-by-play.json>` writes the file. The play-by-play is read from a file kept outside the repository and is never committed: only the made-up game is. Its dead time is the package's own: the face-off spot after each stoppage is `hockeyFaceoffDot`, the line-up `hockeyFormation`, and `addDeadTime` with `HOCKEY_RULES` opens each stoppage into the walk to the line-up ([hockey's rules](./replay.md#hockeys-rules)). The play-by-play does not say where a side not at fault chose the spot's side after icing or a penalty, or where the puck crossed the line for an offside, so those sides are the source's face-off's; nothing else of its face-offs is kept. Its test (`scripts/game-fiction.test.ts`) runs on a few invented plays, and `src/replay.stoppage.test.ts` holds the file to the rules.

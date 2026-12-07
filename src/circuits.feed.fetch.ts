@@ -118,7 +118,7 @@ export async function loadRaceFeed(address: string, options: { fetch?: Fetch; si
     return openF1Feed({ laps: data, ...(pit === undefined ? {} : { pit }), ...(drivers === undefined ? {} : { drivers }) });
   }
   const read = readRaceFeed(data);
-  if (!read.ok) throw new RaceFeedError("format", read.error);
+  if (!read.ok) throw new RaceFeedError("format", (read as { ok: false; error: string }).error);
   return read.feed;
 }
 

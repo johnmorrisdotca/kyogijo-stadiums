@@ -39,7 +39,7 @@ console.log(race.laps, end.standings.map((s) => s.car.driver.code).join(" "), en
 
 **Between the moments a feed gives, the cars run at the lap's own speeds.** A feed says when each car crossed the line, not where it was in between: `raceFromFeed` runs each car round the lap at the speeds the circuit's line allows ([`paceProfile`](./circuits.md#a-race)), stretched to meet each crossing, so it is slow in the turns and quick on the straights, as a car is. A pit stop takes the car down the pit lane between its `in` and `out`. A car still running when a live feed ends goes on round at its last lap's pace. **Location samples are laid on the circuit's own line**: a feed's positions are in its own frame, which is not the drawing's, so each sample is placed by how far round the lap it is (along the path one car drew over a whole lap, from the timing line), never by its numbers, and the dots stay on the road.
 
-`raceToFeed(race)` writes any race in this format: the demo's **sample feed** is the package's own simulated race written so, at `examples/races/las-vegas-sample.json` on the demo's site (made by `node scripts/make-sample-race.mjs`; a test holds the file to what the script makes). It is listed first among the suggestions, as *Sample feed (made up)*.
+`raceToFeed(race)` writes any race in this format: the demo's **sample feed** is the package's own simulated race written so, at `examples/races/las-vegas-sample.json` on the demo's site (made by `node scripts/make-sample-race.ts`; a test holds the file to what the script makes). It is listed first among the suggestions, as *Sample feed (made up)*.
 
 ## OpenF1-style rows
 
