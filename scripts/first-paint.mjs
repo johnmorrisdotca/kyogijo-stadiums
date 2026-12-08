@@ -6,7 +6,7 @@
 // script decides it. English is what the HTML says. A reader who will read Japanese would see English words, then Japanese, so
 // for that reader the page is held back (invisible, but laid out) until the page's script has set the words, and shown at
 // once then; a script that never comes shows the page after three seconds. Nobody else waits for anything.
-import { FAMILY_WORDS } from "./family-template.mjs";
+import { FAMILY_WORDS } from "@johnmorrisdotca/kazoku-ui/family-template";
 
 const escapeText = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 

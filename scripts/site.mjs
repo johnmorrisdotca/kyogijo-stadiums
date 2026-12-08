@@ -13,7 +13,7 @@ import { atlasMapSvg } from "./atlas-map.mjs";
 import { buildDocs } from "./docs-pages.mjs";
 import { framesBlockHtml, framesFiles, galleryData, galleryPageHtml, libraryFrom } from "./docs-gallery.mjs";
 import { galleryIndexBlock, homeBlock } from "./docs-hub.mjs";
-import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "./family-template.mjs";
+import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
 import { iconLinks } from "./icon-links.mjs";
 import { firstPaintHead, sayEnglish } from "./first-paint.mjs";

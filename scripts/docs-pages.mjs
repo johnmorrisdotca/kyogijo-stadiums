@@ -18,7 +18,7 @@ import { Marked } from "marked";
 
 import { DOCS_CSS, DOCS_JS } from "./docs-assets.mjs";
 import { GUIDES, NAV, NAV_WORDS, PLACES, SPORTS } from "./docs-nav.mjs";
-import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "./family-template.mjs";
+import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { iconLinks } from "./icon-links.mjs";
 import { RELEASE_PAGE, firstPaintHead, sayEnglish } from "./first-paint.mjs";
 

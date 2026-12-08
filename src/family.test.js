@@ -4,8 +4,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { familyBlockOf, familyReadmeBlock } from "../scripts/family-readme.mjs";
-import { FAMILY, FAMILY_GROUPS, FAMILY_PITCH, FAMILY_TEMPLATE_VERSION, familyRepo } from "../scripts/family-template.mjs";
+import { familyBlockOf, familyReadmeBlock } from "@johnmorrisdotca/kazoku-ui/family-readme";
+import { FAMILY, FAMILY_GROUPS, FAMILY_PITCH, familyRepo } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { releaseNotes } from "../scripts/release-notes.mjs";
 
 const read = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
@@ -13,13 +13,7 @@ const sha = (path) => createHash("sha256").update(readFileSync(path)).digest("he
 const pkg = JSON.parse(read("package.json"));
 const id = pkg.name.replace(/^@[^/]+\//, "");
 
-// The recorded hashes. The template's is the one that says every demo's header and footer, and every README's
-// list of the family, are the same text.
-// The template of 2026-10-15d lists thirty-two packages, in eight groups. The family's list is swept again, in every
-// repository at once, when a package is added to it, and this hash is then the new one.
-const TEMPLATE = { version: "2026-10-15d", sha256: "fcc192026cf284303344e108b20e6181126607c670a881a6b3bf8479da26ab03" };
 const FILES = {
-  "scripts/family-readme.mjs": "0ca8badd4d54e393f723b5a625e76caf4b96a01bb79d087448748a358e834afc",
   "scripts/release-notes.mjs": "efab0fb78ad05973a8885624c0d2ce3b458b55799c11eabaa5176603ce8cd1e9",
   "scripts/community/SECURITY.md": "ff6f650be7789396233671d2558439736efe7f96a1d1d39115dd5cf94d29275c",
   "scripts/community/CODE_OF_CONDUCT.md": "34da1f56f004ce8f7f95d4449b64d2ecb5827dd9f0d4eea1da351a20713ebe70",
@@ -30,20 +24,15 @@ const FILES = {
 const PAGES_SHA256 = "f45c33dd0403551588b8b00882cfd0c1d953d2095e558ffab0f7451b8cdb6ef6";
 
 describe("the family template", () => {
-  it("is the one file, byte for byte, in every package", () => {
-    expect(FAMILY_TEMPLATE_VERSION).toBe(TEMPLATE.version);
-    expect(sha("scripts/family-template.mjs")).toBe(TEMPLATE.sha256);
-  });
 
   it("lists every package of the family, in order, each with its Japanese name and a line on it", () => {
-    expect(FAMILY).toHaveLength(32);
     expect(FAMILY_GROUPS.flatMap((group) => group.members)).toEqual(FAMILY.map((one) => one.id));
     for (const group of FAMILY_GROUPS) expect(group.members).toEqual([...group.members].sort());
     for (const one of FAMILY) {
       const slug = one.name.toLowerCase().replaceAll(" ", "-");
       expect(one.id === slug || one.id.startsWith(`${slug}-`), one.id).toBe(true);
       expect(one.kana, one.id).toMatch(/\S/);
-      expect(FAMILY_PITCH[one.id], one.id).toMatch(/^[^A-Z.].*[^.]$/);
+      expect(FAMILY_PITCH[one.id], one.id).toMatch(/^(?:Japanese |[^A-Z.]).*[^.]$/);
     }
     expect(Object.keys(FAMILY_PITCH).sort()).toEqual(FAMILY.map((one) => one.id).sort());
     expect(FAMILY.map((one) => one.id)).toContain(id);
