@@ -29,7 +29,9 @@ test("the whole page, with every park and ground shown, does not scroll sideways
   await expect(page.locator(`${at("park-grid")} .park`)).toHaveCount(94);
   await expect(page.locator(`${at("ground-grid")} .park`)).toHaveCount(64);
   await noSidewaysScroll(page);
-  await page.locator('[data-lang="ja"]').click();
+  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+  await page.keyboard.press("Escape");
   await expect(page.locator(at("parks-count"))).toHaveText("94球場中94球場");
   await noSidewaysScroll(page);
 });
@@ -126,7 +128,9 @@ test("a curling sheet has its own choice of the top house, the bottom house or f
   await page.locator(`${at("orientation")} button[data-value="landscape"]`).click();
   const wide = await svg(page).getAttribute("viewBox");
   expect(wide.split(" ").slice(2)).toEqual([String(w), String(h)]);
-  await page.locator('[data-lang="ja"]').click();
+  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+  await page.keyboard.press("Escape");
   await expect(page.locator(`${at("sheet")} button`)).toHaveText(["シート全体", "上のハウス", "下のハウス", "折りたたみ"]);
   // Another sport has no such choice.
   await pickSurface(page, "nhl");

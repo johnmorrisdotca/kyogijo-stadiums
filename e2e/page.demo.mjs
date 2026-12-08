@@ -234,7 +234,9 @@ test("the status, the size and the swap change what is drawn", async ({ page }) 
 
 test("the page speaks Japanese when asked, and the drawing with it", async ({ page }) => {
   await open(page, "?sport=nhl&lang=en&help=off");
-  await page.locator('[data-lang="ja"]').click();
+  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+  await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   expect(await svg(page).locator("title").textContent()).toContain("試合終了");
   expect(await page.locator("#try-title").textContent()).toBe("試してみる");
@@ -242,7 +244,9 @@ test("the page speaks Japanese when asked, and the drawing with it", async ({ pa
   await pickSurface(page, "mlb");
   await page.locator(at("park")).selectOption("tokyo-dome");
   expect(await svg(page).locator("desc").textContent()).toContain("東京ドーム");
-  await page.locator('[data-lang="en"]').click();
+  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator('kazoku-language-picker button[data-v="en"]').click();
+  await page.keyboard.press("Escape");
   expect(await page.locator("#try-title").textContent()).toBe("Try it");
 });
 

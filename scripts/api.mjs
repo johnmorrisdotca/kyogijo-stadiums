@@ -151,7 +151,7 @@ export function apiPage({ id, name, icon, api = apiBody() }) {
       ${familyUnreviewed({ id })}
       ${familyFooter({ id })}
     </main>
-    <script>${FAMILY_SCRIPT}</script>
+    <script>${FAMILY_SCRIPT}</script>\n<script type="module" src="kazoku-parts.js"></script>
     <script>familyLanguage({ id: ${JSON.stringify(id)}, words: ${JSON.stringify(API_WORDS)} });${RELEASE_PAGE}</script>
   </body>
 </html>

@@ -325,3 +325,9 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 #stage .ky-replay .ky-controls svg { width: 22px; height: 22px; max-width: none; }
 /* In 3D the replay's controls are on the felt, under the view's: the felt's ink, as the flat replay's are. */
 #felt .ky-turn-replay .ky-controls { color: var(--felt-ink); }
+
+/* Until the Menu's script has run, keep its place and show none of its links, so the page below does not move when it does. */
+@media (scripting: enabled) {
+  kazoku-menu:not(:defined) { display: inline-block; min-height: 48px; min-width: 6rem; }
+  kazoku-menu:not(:defined) > * { display: none; }
+}

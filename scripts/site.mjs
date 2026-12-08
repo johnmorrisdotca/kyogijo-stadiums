@@ -724,7 +724,7 @@ const page = `<!doctype html>
       </section>
       ${familyFooter({ id })}
     </main>
-    <script>${FAMILY_SCRIPT}</script>
+    <script>${FAMILY_SCRIPT}</script>\n<script type="module" src="kazoku-parts.js"></script>
     <script type="module" src="demo.js"></script>
   </body>
 </html>

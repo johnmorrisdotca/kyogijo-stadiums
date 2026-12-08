@@ -157,6 +157,8 @@ test("in Japanese the kinds and sports say their Japanese names, the sports in g
   expect(await names(sports(page))).toEqual(["アイスホッケー", "カーリング", "スケート"]);
   await expect(page.getByRole("radio", { name: "アイスホッケー 再生できる架空の試合あり" })).toBeVisible();
   // Back in English, the order is the English one again.
-  await page.locator('[data-lang="en"]').first().click();
+  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator('kazoku-language-picker button[data-v="en"]').click();
+  await page.keyboard.press("Escape");
   expect(await names(sports(page))).toEqual(["Curling", "Ice hockey", "Ice skating"]);
 });

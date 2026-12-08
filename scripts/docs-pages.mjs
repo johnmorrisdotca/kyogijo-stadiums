@@ -359,7 +359,7 @@ ${article}
       ${familyUnreviewed({ id })}
       ${familyFooter({ id })}
     </main>
-    <script>${FAMILY_SCRIPT}</script>
+    <script>${FAMILY_SCRIPT}</script>\n<script type="module" src="../kazoku-parts.js"></script>
     <script src="search-index.js"></script>
     <script src="docs.js"></script>
     <script>familyLanguage({ id: ${JSON.stringify(id)}, words: window.KYOGIJO_DOCS_WORDS, onChange: window.kyDocs.setLanguage });window.kyDocs.setLanguage(document.documentElement.lang);${RELEASE_PAGE}</script>

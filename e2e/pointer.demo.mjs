@@ -71,7 +71,9 @@ test("each sport shows each of its providers, and Japanese names the zone in Jap
   // Ten providers and the surface's own.
   await expect(page.locator(`${at("point-table")} tr`)).toHaveCount(11);
   await expect(page.locator(at("point-zone"))).toContainText("Attacking third");
-  await page.locator('[data-lang="ja"]').click();
+  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+  await page.keyboard.press("Escape");
   await expect(page.locator(at("point-zone"))).toContainText("アタッキングサード");
   await page.locator(at("point-sport")).selectOption("nba");
   await stage(page).click({ position: { x: box.width * 0.85, y: box.height / 2 } });

@@ -117,7 +117,9 @@ test("in Japanese the contents and the search are in Japanese, and the page says
   const box = page.locator(at("docs-search"));
   await box.fill("座標");
   await expect(page.locator(`${at("docs-results")} a`).first()).toContainText("座標系");
-  await page.locator("[data-lang=en]").click();
+  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator('kazoku-language-picker button[data-v="en"]').click();
+  await page.keyboard.press("Escape");
   await expect(page.locator(`${at("docs-nav")} a[href="frames.html"]`)).toHaveText("Coordinate frames");
   await expect(page.locator(".docs-english")).toBeHidden();
 });
