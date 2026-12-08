@@ -235,7 +235,7 @@ test("lights a stadium with a preset on request, in the plan and in 3D, with a c
   expect(errors).toEqual([]);
 });
 
-// Decided 2026-11-02 (KYOGIJO-STADIUMS-18): the facts and the choices were two open folds one under the other. They are tabs, the choices first.
+// John, 2026-11-02 (KYOGIJO-STADIUMS-18): the facts and the choices were two open folds one under the other. They are tabs, the choices first.
 test("the facts and the choices are two tabs on one screen", async ({ page }) => {
   await open(page, "?lang=en");
   await expect(page.getByTestId("pane-tabs").getByRole("tab")).toHaveCount(2);

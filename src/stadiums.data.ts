@@ -35,7 +35,7 @@ export const STADIUM_DATA: RealStadiumData[] = [
     "wikidata": "Q1193117",
     "park": "t-mobile-park",
     "en": {"title": "T-Mobile Park", "revision": 1379419810},
-    "looks": {"brickWalls": "the brief (2026-10-22): the ballpark's facade is brick; the English article does not say so, so it is drawn as a wall in a brick tone, nothing more (no courses, no arches)"},
+    "looks": {"brickWalls": "the brief (John's, 2026-10-22): the ballpark's facade is brick; the English article does not say so, so it is drawn as a wall in a brick tone, nothing more (no courses, no arches)"},
     "configs": {"mlb": {"sport": "mlb", "seats": 47368, "source": "wikipedia", "read": "the infobox's capacity for baseball, 47,368"}},
     "wikidataSeats": [47476],
     "tiers": {"count": 4, "basis": "documented", "tierSeats": {"lower": 20521, "upper": 22075, "bleachers": 3666}, "read": "the article's levels: the Main Level of 20,521 seats (most of the lower bowl), the Club Level of 4,123, the Suite Level of 2,050 and the View Level of 15,902, and two bleacher sections of 3,666"},
