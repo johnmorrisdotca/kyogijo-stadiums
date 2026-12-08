@@ -411,7 +411,7 @@ test("in a wide face (Verdana, DejaVu Sans) every line of the board stays inside
   for (const item of rows) expect(item.ok, item.text).toBe(true);
 });
 
-// John, 2026-11-02 (KYOGIJO-STADIUMS-18): the choices, the print and the table were folds, one under another. They are tabs: one pane on the screen at a time.
+// Decided 2026-11-02 (KYOGIJO-STADIUMS-18): the choices, the print and the table were folds, one under another. They are tabs: one pane on the screen at a time.
 test("the choices, the print and the table are tabs on one screen, not folds one under another", async ({ page }) => {
   await open(page, "?lang=en");
   const bar = page.getByTestId("pane-tabs");
