@@ -25,8 +25,8 @@ importers:
         specifier: 1.5.0
         version: 1.5.0
       '@johnmorrisdotca/kazoku-ui':
-        specifier: ^1.3.0
-        version: 1.3.0(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.6.0)(typescript@5.9.3)
+        specifier: ^1.3.1
+        version: 1.3.1(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.6.0)(typescript@5.9.3)
       '@johnmorrisdotca/taisen-brackets':
         specifier: 0.17.1
         version: 0.17.1(@johnmorrisdotca/dougu-sports@0.13.0)(@johnmorrisdotca/hata@1.5.0)
@@ -283,8 +283,8 @@ packages:
     resolution: {integrity: sha512-CAzssK6RXy0rRlCP+v5XLNSr1A+RK7dESqyzB/hz/VRNUySlESSiNsAO+6r5DAQ2oi7iII5ruI79BqJA7X5wCA==}
     engines: {node: '>=24'}
 
-  '@johnmorrisdotca/kazoku-ui@1.3.0':
-    resolution: {integrity: sha512-HUO6W4CUGsRyIvrGmZ8hRLgcMB/77/CfbbhzvgLGcsUGVrXQX0j4SSCXPJFpgf5qP3mNe5/dIwWcZpieezk2Vw==}
+  '@johnmorrisdotca/kazoku-ui@1.3.1':
+    resolution: {integrity: sha512-e02DsIAwz/70FO17RUGM69t6TznMsgmyxsgnx50B/cn6zgnyD3tVAGw+k9bkB+2GEF0P7INVX2a49T7y2FhqHA==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1355,7 +1355,7 @@ snapshots:
 
   '@johnmorrisdotca/hata@1.5.0': {}
 
-  '@johnmorrisdotca/kazoku-ui@1.3.0(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.6.0)(typescript@5.9.3)':
+  '@johnmorrisdotca/kazoku-ui@1.3.1(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.6.0)(typescript@5.9.3)':
     optionalDependencies:
       esbuild: 0.28.2
       marked: 18.1.1
