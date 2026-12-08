@@ -239,7 +239,9 @@ test("in Japanese the sections say everything in Japanese, and the search reads 
   await press(page, "parks-status", "past", testInfo);
   await expect(page.locator(at("parks-era")).locator("option").nth(1)).toHaveText(/年代$/);
   // A change of language keeps the filters and says them in the new language.
-  await page.locator('[data-lang="en"]').click();
+  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator('kazoku-language-picker button[data-v="en"]').click();
+  await page.keyboard.press("Escape");
   await expect(page.locator(at("parks-count"))).toHaveText("44 of 94 parks");
   await expect(pressed(page, "parks-status")).toHaveText("Past");
 });
