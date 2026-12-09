@@ -10,8 +10,8 @@ import { at, serve } from "./demo.mjs";
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
-// The URL that was reported to jump (Chrome, dark mode), and the page as it opens with nothing asked.
-const REPORTED_URL = "?sport=nba&league=gleague&place=mazda-stadium-hiroshima";
+// The URL the owner saw jump (Chrome, dark mode), and the page as it opens with nothing asked.
+const JOHN = "?sport=nba&league=gleague&place=mazda-stadium-hiroshima";
 
 /**
  * Serve `site/` slowly, as a network does: the page and its stylesheets at once, every script after a pause, so that the
@@ -48,7 +48,7 @@ async function watchShifts(page) {
   });
 }
 
-for (const [name, query] of [["by default", ""], ["at the reported address", REPORTED_URL]]) {
+for (const [name, query] of [["by default", ""], ["at the address the owner used", JOHN]]) {
   test(`does not jump when the script takes over, ${name}`, async ({ page, browserName }, testInfo) => {
     test.skip(browserName !== "chromium", "only Chromium reports layout shifts");
     await page.emulateMedia({ colorScheme: "dark" });
@@ -211,7 +211,7 @@ test.describe("with JavaScript off", () => {
 
 // ----- When the script runs it takes the page over, and moves nothing.
 
-for (const [name, query] of [["by default", ""], ["at the reported address", REPORTED_URL]]) {
+for (const [name, query] of [["by default", ""], ["at the address the owner used", JOHN]]) {
   test(`keeps the stage's box and the drawing in it, ${name}`, async ({ page }) => {
     await serveSlowly(page, 700);
     await page.goto(`http://kyogijo.test/${query}`, { waitUntil: "commit" });
