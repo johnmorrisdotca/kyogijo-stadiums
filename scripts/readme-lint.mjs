@@ -49,7 +49,7 @@ export const BANNED = [
 export const BUDGET_DESK = 200 * 1024;
 export const BUDGET_OTHER = 120 * 1024;
 export const BUDGET_TOTAL = 2 * 1024 * 1024;
-// Kyogijo Stadiums only (John, 2026-10-20, for the README's turning pictures): a moving picture is an animated WebP named `turning-<what>-desk-<light|dark>.webp`. It has a budget of its own (1 MB a file, 3 MB together) and is
+// Kyogijo Stadiums only (decided 2026-10-20, for the README's turning pictures): a moving picture is an animated WebP named `turning-<what>-desk-<light|dark>.webp`. It has a budget of its own (1 MB a file, 3 MB together) and is
 // not counted in the 2 MB of the still pictures. It is the whole of this file's difference from the family's copy.
 export const MOVING = /^turning-/;
 export const BUDGET_MOVING = 1024 * 1024;
