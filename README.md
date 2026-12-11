@@ -124,6 +124,20 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 </tr>
 </table>
 
+**A race from its results** ([the results feed](./docs/athletics.md#a-race-from-a-results-feed))
+
+<table align="center">
+<tr>
+<td align="center" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/sprint-3d-desk-dark.webp">
+<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/sprint-3d-desk-light.webp" alt="The sample 100 m meeting's final in 3D with the camera following the action: eight runners in their lanes on the finish straight, the race clock at 7.1 seconds, and under the view the results board with each runner's lane, name, country, reaction time and 60 m split." width="500">
+</picture>
+<br><em>The final of a made-up 100 m meeting, with its race clock and results board</em>
+</td>
+</tr>
+</table>
+
 **Districts and the fly-through** ([districts](./docs/district.md), [the fly-through](./docs/flythrough.md))
 
 <table align="center">
