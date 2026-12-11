@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The race bar and podium pictures have a generator.** `pnpm screenshots:readme` (or `ONLY=replay-bar-race,circuits-race-podium node scripts/readme-pictures.mjs`) now takes `replay-bar-race` and `circuits-race-podium`, light and dark, and the pictures in `docs/pictures/` are retaken by it. No change to the package.
+
 ## [1.2.1] - 2026-12-06
 
 ### Fixed
