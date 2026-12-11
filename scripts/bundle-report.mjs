@@ -2,7 +2,7 @@
 // drawn, at full speed and with the CPU slowed 4 times, each with the machine's load at the time (a loaded machine makes a time worthless: run again when it is quiet). The budget (`bundle-budget.json`) is held by
 // `e2e/bundles.demo.mjs`; this prints the table for the changelog.
 //
-//   node scripts/bundle-report.mjs [--site site] [--base other-site] [--port 6961] [--pages home,venues,district:alone] [--throttle 1,4] [--runs 3] [--no-paint] [--files] [--markdown] [--out file.json]
+//   node scripts/bundle-report.mjs [--site site] [--base other-site] [--port 7129] [--pages home,venues,district:alone] [--throttle 1,4] [--runs 3] [--no-paint] [--files] [--markdown] [--out file.json]
 //                                  [--budget [--write scripts/bundle-budget.json]]
 //
 // `--base` is another build of the demo (an earlier release's `site/`): each page is measured on both, a run of one and then a run of the other, so that the load of the machine falls on both alike, and the table shows
@@ -20,7 +20,7 @@ const arg = (name, fallback) => {
   return at < 0 ? fallback : process.argv[at + 1];
 };
 const flag = (name) => process.argv.includes(`--${name}`);
-const PORT = Number(arg("port", "6961"));
+const PORT = Number(arg("port", "7129"));
 const SITES = [{ label: "after", dir: resolve(arg("site", "site")), port: PORT }, ...(arg("base", "") === "" ? [] : [{ label: "before", dir: resolve(arg("base", "")), port: PORT + 1 }])];
 const ONLY = arg("pages", "").split(",").filter(Boolean);
 const THROTTLES = flag("no-paint") ? [] : arg("throttle", "1,4").split(",").map(Number);

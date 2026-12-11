@@ -544,7 +544,7 @@ createServer((request, response) => {
   const sport = new URL(request.url ?? "/", "http://localhost").searchParams.get("sport") === "nba" ? "nba" : "nhl";
   response.writeHead(200, { "content-type": "image/svg+xml", "cache-control": "public, max-age=3600" });
   response.end(drawKyogijo({ sport, away: { name: "USA", score: 3 }, home: { name: "Canada", score: 2 }, status: "final" }));
-}).listen(6900);
+}).listen(7125);
 ```
 
 ### Shots on the rink, in the provider's numbers

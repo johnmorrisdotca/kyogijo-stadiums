@@ -120,7 +120,7 @@ createServer((request, response) => {
   const svg = drawKyogijo({ sport: url.searchParams.get("sport") === "nba" ? "nba" : "nhl", away: { name: "USA", score: 3 }, home: { name: "Canada", score: 2 }, status: "final" });
   response.writeHead(200, { "content-type": "image/svg+xml", "cache-control": "public, max-age=3600" });
   response.end(svg);
-}).listen(6900);
+}).listen(7125);
 ```
 
 `image/svg+xml` の応答は `<img>` の `src` にも、メールにも、Open Graph のカードにも使えます。同じオプションからは同じバイト列ができるので、CDN が URL をキーにしてキャッシュできます。ブラウザー側とフレームは[埋め込みのガイド](embed-in-a-page.md)にあります。

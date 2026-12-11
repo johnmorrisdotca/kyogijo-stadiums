@@ -120,7 +120,7 @@ createServer((request, response) => {
   const svg = drawKyogijo({ sport: url.searchParams.get("sport") === "nba" ? "nba" : "nhl", away: { name: "USA", score: 3 }, home: { name: "Canada", score: 2 }, status: "final" });
   response.writeHead(200, { "content-type": "image/svg+xml", "cache-control": "public, max-age=3600" });
   response.end(svg);
-}).listen(6900);
+}).listen(7125);
 ```
 
 An `image/svg+xml` response can be used as the `src` of an `<img>`, in an email, or in an Open Graph card, and the same options give the same bytes, so a CDN can cache it by its address. The [embedding guide](embed-in-a-page.md) has the browser side and the frame.

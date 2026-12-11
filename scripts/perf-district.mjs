@@ -1,7 +1,7 @@
 // Measures the district page and its 3D view in a real browser: how long the page takes to its first paint, what it weighs, how many elements and 3D planes it
 // holds, what a turn step costs, and how much memory the composited layers take at a device pixel ratio. Used to find where the page's time goes, and to show what a change did to it; `e2e/perf.demo.mjs` holds the counts that decide it.
 //
-//   node scripts/perf-district.mjs [--site site] [--port 6960] [--browsers chromium,webkit] [--profiles desk,desk2,phone] [--throttle 1,4] [--presets a,b] [--steps 60] [--quality high,medium,low,auto] [--settle 20000] [--out file.json]
+//   node scripts/perf-district.mjs [--site site] [--port 7128] [--browsers chromium,webkit] [--profiles desk,desk2,phone] [--throttle 1,4] [--presets a,b] [--steps 60] [--quality high,medium,low,auto] [--settle 20000] [--out file.json]
 //
 // It serves the built site (`pnpm site`) on 127.0.0.1 itself. A turn step is one pointer move on the 3D view, as a drag makes it; the time is taken to the end of the
 // frame it causes. The throttle slows the CPU (Chromium only). `--quality` measures each tier (`?quality=`); `auto` first turns the view for up to `--settle` milliseconds, until the tier has not changed for four seconds, and the row says the tier it
@@ -19,7 +19,7 @@ const arg = (name, fallback) => {
   return at < 0 ? fallback : process.argv[at + 1];
 };
 const SITE = resolve(arg("site", "site"));
-const PORT = Number(arg("port", "6960"));
+const PORT = Number(arg("port", "7128"));
 const BROWSERS = arg("browsers", "chromium,webkit").split(",");
 const PROFILES = arg("profiles", "desk,phone").split(",");
 const THROTTLES = arg("throttle", "1,4").split(",").map(Number);
