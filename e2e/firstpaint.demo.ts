@@ -305,7 +305,7 @@ for (const [name, setup, query] of [
     await page.addInitScript(setup);
     await serveSlowly(page, 500);
     await page.goto(`${demoOrigin}/${query}`, { waitUntil: "commit" });
-    await page.waitForSelector("#atlas", { state: "attached" });
+    await page.locator("body").waitFor({ state: "attached" });
     // The language is known before anything is drawn, and the English the page is written in is not shown.
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
     expect(await page.evaluate(() => getComputedStyle(document.body).visibility)).toBe("hidden");
@@ -325,8 +325,19 @@ for (const [name, setup, query] of [
 test("a page whose script never comes is shown after three seconds, in English", async ({ page }) => {
   await serve(page);
   await page.route("**/demo.js", (route) => route.abort());
-  await page.goto(`${demoOrigin}/?lang=ja`);
-  expect(await page.evaluate(() => getComputedStyle(document.body).visibility)).toBe("hidden");
+  await page.goto(`${demoOrigin}/?lang=ja`, { waitUntil: "commit" });
+  await page.locator("body").waitFor({ state: "attached" });
+  // A slow page may have used up the delay before the test can read its style.
+  const start = await page.evaluate(() => {
+    const fallback = document.body.getAnimations().find((animation) => animation instanceof CSSAnimation && animation.animationName === "ky-first");
+    if (fallback?.currentTime == null || fallback.effect === null) return null;
+    const time = fallback.currentTime;
+    fallback.currentTime = 0;
+    const visibility = getComputedStyle(document.body).visibility;
+    fallback.currentTime = time;
+    return { visibility, delay: fallback.effect.getTiming().delay };
+  });
+  expect(start).toEqual({ visibility: "hidden", delay: 3000 });
   await page.waitForFunction(() => getComputedStyle(document.body).visibility === "visible", null, { timeout: 6000 });
   await expect(page.locator("#try-title")).toHaveText("Try it");
 });

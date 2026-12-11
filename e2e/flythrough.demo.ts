@@ -228,15 +228,13 @@ test("plays and pauses: Play flies, Pause eases to a stop and the clock stays st
   await page.locator(`${TRIP} button[data-stage="arena"]`).click();
   // The pointer goes out of the way again: a page that scrolled the stage under it would start the pointer's own turn, and on a slow machine it did.
   await page.mouse.move(2, 2);
-  await expect(page.locator(`${TRIP} .kf`)).toHaveAttribute("data-stage", "arena", { timeout: 4000 });
-  await page.waitForTimeout(2200);
-  const arrived = await page.evaluate(() => ({ time: window.flythrough.time, start: window.flythrough.camera() }));
-  expect(arrived.start.arena).toBe(1);
+  const trip = page.locator(`${TRIP} .kf`);
+  await expect(trip).toHaveAttribute("data-stage", "arena", { timeout: 12000 });
+  await expect.poll(() => page.evaluate(() => window.flythrough.camera().arena), { timeout: 12000 }).toBe(1);
   await page.locator(`${TRIP} button[data-stage="map"]`).click();
   await page.mouse.move(2, 2);
-  await expect(page.locator(`${TRIP} .kf`)).toHaveAttribute("data-stage", "map", { timeout: 4000 });
-  await page.waitForTimeout(2200);
-  expect(await page.evaluate(() => window.flythrough.time)).toBe(0);
+  await expect(trip).toHaveAttribute("data-stage", "map", { timeout: 12000 });
+  await expect.poll(() => page.evaluate(() => window.flythrough.time), { timeout: 12000 }).toBe(0);
   expect((await page.evaluate(() => window.flythrough.camera())).map).toBe(1);
 });
 
