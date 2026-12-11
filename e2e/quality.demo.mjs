@@ -40,6 +40,19 @@ const query = (page) => new URL(page.url()).searchParams;
 const floorMatrix = (page) => page.locator(`${STAGE} .ky-turn-floor`).first().evaluate((el) => getComputedStyle(el).transform);
 /** Where the floor is in the view: the box of its drawing, the same at every tier whatever the size its layer is made at. */
 const floorBox = (page) => page.locator(`${STAGE} .ky-turn-floor`).first().evaluate((el) => { const r = el.getBoundingClientRect(); const v = el.closest(".ky-turn-view").getBoundingClientRect(); return [r.left - v.left, r.top - v.top, r.width, r.height]; });
+/** The floor's box once it has stopped moving: the view's elements are replaced when the district's context arrives, and a read in between finds the old floor gone. */
+const restingBox = async (page) => {
+  let found;
+  await expect.poll(async () => {
+    const read = () => floorBox(page).catch(() => undefined);
+    const a = await read();
+    await page.waitForTimeout(120);
+    const b = await read();
+    found = b;
+    return a !== undefined && b !== undefined && a.every((n, i) => n === b[i]);
+  }).toBe(true);
+  return found;
+};
 const sameBox = (a, b, message) => a.forEach((n, i) => expect(Math.abs(n - b[i]), `${message} (${i}: ${n} / ${b[i]})`).toBeLessThan(0.75));
 const press = async (page, button) => {
   if (test.info().project.use.hasTouch === true) await button.tap();
@@ -135,16 +148,18 @@ test("a press changes the tier without moving the camera, and the view goes on t
 test("a drag that has turned the view is kept across a change of tier", async ({ page }, info) => {
   test.skip(info.project.use.hasTouch === true, "the drag is the mouse's");
   await open(page, "view=3d&viewpoint=broadcast");
+  // The opening glide to the viewpoint is over before the drag takes the view over from where it is: the same drag then ends at the same angle however busy the machine is.
+  await restingBox(page);
   const stage = page.locator(`${STAGE} .ky-turn-view`);
   const box = await stage.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 160, box.y + box.height / 2 + 40, { steps: 8 });
   await page.mouse.up();
-  const before = await floorBox(page);
+  const before = await restingBox(page);
   for (const tier of ["low", "medium", "high"]) {
     await press(page, page.locator(`${BAR} button[data-quality="${tier}"]`));
-    sameBox(await floorBox(page), before, tier);
+    sameBox(await restingBox(page), before, tier);
   }
 });
 

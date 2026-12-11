@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **A browser test of the drag across a change of tier no longer fails now and then.** It read the floor's box while the view's elements were being replaced (when the district's context arrives), so a busy machine sometimes found the old floor gone. It now waits for the box to rest. 600 runs under heavy load: none failed (before: about one in a hundred). No change to the package.
+
 ## [1.2.1] - 2026-12-06
 
 ### Fixed
