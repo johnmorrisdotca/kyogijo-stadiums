@@ -3,7 +3,7 @@
 // hidden or the view is out of sight.
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 import { fakeAudio } from "./fake-audio.ts";
 
 const at = (id) => `[data-testid="${id}"]`;
@@ -18,7 +18,7 @@ async function open(page, path) {
   page.on("request", (request) => request.url().includes("/sounds/") && sounds.push(new URL(request.url()).pathname.replace(/^\/sounds\//, "")));
   await page.addInitScript(fakeAudio);
   await serve(page);
-  await page.goto(`http://kyogijo.test/${path}`);
+  await page.goto(`${demoOrigin}/${path}`);
   return { errors, sounds };
 }
 
@@ -131,11 +131,11 @@ test.describe("the surface's sound in Try it (index.html)", () => {
     await expect(page.locator(at("try-sound"))).toBeVisible();
     await page.locator(at("try-sound-toggle")).click();
     await expect(levels).toHaveText(["Quiet", "Murmur", "Engaged", "Loud", "Roar"]);
-    await page.goto("http://kyogijo.test/?sport=kyudo&crowd=1");
+    await page.goto(`${demoOrigin}/?sport=kyudo&crowd=1`);
     await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
     await page.locator(at("try-sound-toggle")).click();
     await expect(levels).toHaveText(["Quiet", "Murmur"]);
-    await page.goto("http://kyogijo.test/?sport=soccer&crowd=0");
+    await page.goto(`${demoOrigin}/?sport=soccer&crowd=0`);
     await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
     await page.locator(at("try-sound-toggle")).click();
     await expect(page.locator(at("try-sound-volume"))).toBeVisible();
@@ -228,7 +228,7 @@ test.describe("what is made", () => {
     // An OfflineAudioContext renders the samples into memory and plays nothing; Chromium's is the one held here.
     test.skip(browserName !== "chromium", "rendered in Chromium");
     await serve(page);
-    await page.goto("http://kyogijo.test/venues.html");
+    await page.goto(`${demoOrigin}/venues.html`);
     const out = await page.evaluate(async () => {
       const { createKyogijoSound } = (await import("./dist/sound-entry.js" as string) as typeof import("../src/sound-entry.ts"));
       const files = Object.fromEntries(["murmur", "applause", "water", "whistle", "bell", "ooh", "cheer"].map((n) => [n, `sounds/${n}.ogg`]));

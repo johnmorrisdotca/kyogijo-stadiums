@@ -2,7 +2,7 @@
 // scene on the same machine, with the same CPU slowing.
 /* global PointerEvent, performance, MessageChannel */
 import type { BrowserContext, Page } from "@playwright/test";
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 export const STAGE = '[data-testid="stage"]';
 
@@ -41,7 +41,7 @@ export async function openView(page: Page, address: string) {
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/${address}`);
+  await page.goto(`${demoOrigin}/${address}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(`${STAGE} .ky-turn[data-mode="3d"]`);
   return errors;

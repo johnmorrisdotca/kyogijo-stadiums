@@ -3,7 +3,7 @@
 // credit is shown, nothing is sent anywhere, no word is stretched, and nothing is wider than the screen.
 import { expect, test } from "@playwright/test";
 
-import { noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
 
 const TRIP = '[data-testid="trip"]';
 const STAGE = `${TRIP} .kf-stage`;
@@ -13,9 +13,9 @@ async function open(page, query = "") {
   const outside = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-  page.on("request", (request) => !request.url().startsWith("http://kyogijo.test/") && !request.url().startsWith("data:") && outside.push(request.url()));
+  page.on("request", (request) => !request.url().startsWith(`${demoOrigin}/`) && !request.url().startsWith("data:") && outside.push(request.url()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/flythrough.html${query}`);
+  await page.goto(`${demoOrigin}/flythrough.html${query}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(`${STAGE} .kf-map-box svg`, { state: "attached" });
   return { errors, outside };
@@ -268,12 +268,12 @@ test("draws light and dark, forced or following the device, with the credit and 
   await open(page, "?theme=dark");
   await expect(page.locator(`${TRIP} .kf`)).toHaveAttribute("data-theme", "dark");
   const dark = await page.locator(STAGE).evaluate((el) => getComputedStyle(el).backgroundColor);
-  await page.goto("http://kyogijo.test/flythrough.html?theme=light");
+  await page.goto(`${demoOrigin}/flythrough.html?theme=light`);
   await page.waitForSelector('body[data-ready="true"]');
   const light = await page.locator(STAGE).evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(dark).not.toBe(light);
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("http://kyogijo.test/flythrough.html");
+  await page.goto(`${demoOrigin}/flythrough.html`);
   await page.waitForSelector('body[data-ready="true"]');
   expect(await page.locator(STAGE).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(dark);
   for (const button of await page.locator(`${TRIP} button`).all()) {

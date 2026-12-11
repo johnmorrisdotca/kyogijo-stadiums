@@ -1,7 +1,7 @@
 // The Atlas of the demo: the map with a marker on every place, the filters, the list, and the surface drawn for the chosen place.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, serve, tap, chosenSurface } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, serve, tap, chosenSurface } from "./demo.ts";
 
 /** Open the demo and wait until the atlas has drawn its markers; returns what the page complains of. */
 async function openAtlas(page, query = "?lang=en&help=off") {
@@ -9,7 +9,7 @@ async function openAtlas(page, query = "?lang=en&help=off") {
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/${query}`);
+  await page.goto(`${demoOrigin}/${query}`);
   await page.waitForSelector(`${at("atlas-map")}[data-atlas="ready"] .atlas-mark`);
   return errors;
 }

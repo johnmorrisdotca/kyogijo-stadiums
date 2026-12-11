@@ -3,7 +3,7 @@
 // refusal, and a live follow that asks again every 15 seconds only while the page is shown and stops when the game is over or the server says no.
 import { expect, test } from "@playwright/test";
 
-import { at, open } from "./demo.ts";
+import { demoOrigin, at, open } from "./demo.ts";
 
 /** A made-up NHL-style play-by-play: invented sides and players, a few plays. */
 const stub = (state = "LIVE", plays = 4) => ({
@@ -63,7 +63,7 @@ test.describe("bring your own feed", () => {
     await page.locator(at("feed-load")).click();
     await expect(status(page)).toHaveText(/^Playing CAN – JPN: \d+ events\.$/);
     await expect(page.locator("#game-stage .ky-turn-replay")).toBeVisible();
-    expect(asked.filter((url) => !url.startsWith("http://kyogijo.test/"))).toEqual([]);
+    expect(asked.filter((url) => !url.startsWith(`${demoOrigin}/`))).toEqual([]);
     expect(errors).toEqual([]);
   });
 

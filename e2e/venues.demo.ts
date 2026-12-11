@@ -2,7 +2,7 @@
 // listed under the picture, the roof and walls on request in 3D, English and Japanese, nothing sent anywhere and nothing wider than the screen.
 import { expect, test } from "@playwright/test";
 
-import { noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 /** The divisions drawn, with their arenas: a division's tabs are its arenas, in the order of the data. */
@@ -30,9 +30,9 @@ async function open(page, query = "", motion = "reduce") {
   const outside = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-  page.on("request", (request) => !request.url().startsWith("http://kyogijo.test/") && !request.url().startsWith("data:") && outside.push(request.url()));
+  page.on("request", (request) => !request.url().startsWith(`${demoOrigin}/`) && !request.url().startsWith("data:") && outside.push(request.url()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/venues.html${query}`);
+  await page.goto(`${demoOrigin}/venues.html${query}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(`${STAGE} svg.kyogijo, ${STAGE} .ky-turn`);
   return { errors, outside };
@@ -92,13 +92,13 @@ test("chooses a division, and draws each of its eight, with the arrow only where
       expect(inside, id).toBe(true);
     }
   }
-  await page.goto("http://kyogijo.test/venues.html?venue=rogers-arena");
+  await page.goto(`${demoOrigin}/venues.html?venue=rogers-arena`);
   await expect(page.locator('#tabs button[aria-selected="true"]')).toHaveText("Rogers Arena");
   // An address that names a venue of another division opens on that division; one that names a division opens on its first arena.
-  await page.goto("http://kyogijo.test/venues.html?venue=canada-life-centre");
+  await page.goto(`${demoOrigin}/venues.html?venue=canada-life-centre`);
   await expect(page.locator('#divisions button[aria-pressed="true"]')).toHaveText("Central");
   await expect(page.locator('#tabs button[aria-selected="true"]')).toHaveText("Canada Life Centre");
-  await page.goto("http://kyogijo.test/venues.html?division=central");
+  await page.goto(`${demoOrigin}/venues.html?division=central`);
   await expect(page.locator('#tabs button[aria-selected="true"]')).toHaveText("United Center");
 });
 
@@ -217,7 +217,7 @@ test("shows the LED boards on request, in the plan and in 3D, kept in the addres
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-cr-board`)).toHaveCount(1);
   expect(page.url()).toContain("boards=1");
   // The address brings them back, in 3D too: ribbons on the fascia and a scoreboard hung over the ice.
-  await page.goto("http://kyogijo.test/venues.html?venue=td-garden&view=3d&boards=1");
+  await page.goto(`${demoOrigin}/venues.html?venue=td-garden&view=3d&boards=1`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
   await expect(chip(page, "boards")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(`${STAGE} .ky-up-ribbon`).first()).toBeAttached();
@@ -280,17 +280,17 @@ test("lights the venue with a preset on request, in the plan and in 3D, kept in 
   expect(page.url()).not.toContain("lighting=");
   expect(page.url()).not.toContain("wash=");
   // The address brings a preset back, in 3D: the preset on the root and, for the concert, the wash a plane of its own; an old address's night=1 and lights=1 too.
-  await page.goto("http://kyogijo.test/venues.html?venue=td-garden&view=3d&lighting=concert");
+  await page.goto(`${demoOrigin}/venues.html?venue=td-garden&view=3d&lighting=concert`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
   await expect(lighting(page)).toHaveValue("concert");
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-lighting", "concert");
   await expect(page.locator(`${STAGE} [data-part="light-wash"]`)).toHaveCount(1);
-  await page.goto("http://kyogijo.test/venues.html?venue=td-garden&view=3d&lights=1&wash=blue");
+  await page.goto(`${demoOrigin}/venues.html?venue=td-garden&view=3d&lights=1&wash=blue`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
   await expect(lighting(page)).toHaveValue("lightsDown");
   await expect(wash(page)).toHaveValue("blue");
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-lighting", "lightsDown");
-  await page.goto("http://kyogijo.test/venues.html?venue=td-garden&view=3d&night=1");
+  await page.goto(`${demoOrigin}/venues.html?venue=td-garden&view=3d&night=1`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
   await expect(lighting(page)).toHaveValue("night");
   expect(errors).toEqual([]);

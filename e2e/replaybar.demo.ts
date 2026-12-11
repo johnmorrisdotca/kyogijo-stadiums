@@ -2,16 +2,16 @@
 // speeds as buttons (no dropdown), loop, back to the start and a step, and the places for the buttons other features add.
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 test.use({ reducedMotion: "no-preference" });
 
 async function bare(page) {
   await serve(page);
-  await page.route("http://kyogijo.test/bare.html", (route) =>
+  await page.route(`${demoOrigin}/bare.html`, (route) =>
     route.fulfill({ contentType: "text/html", body: '<!doctype html><meta charset="utf-8"><body style="margin:0"><div id="flat" style="width:900px"></div><div id="rink" style="width:900px"></div><div id="race" style="width:900px"></div><div id="race3" style="width:900px"></div></body>' }),
   );
-  await page.goto("http://kyogijo.test/bare.html");
+  await page.goto(`${demoOrigin}/bare.html`);
   await page.evaluate(async () => {
     const { mountKyogijo } = (await import("./dist/mount-entry.js" as string) as typeof import("../src/mount-entry.ts"));
     const { mountKyogijoTurn } = (await import("./dist/turn-entry.js" as string) as typeof import("../src/turn-entry.ts"));

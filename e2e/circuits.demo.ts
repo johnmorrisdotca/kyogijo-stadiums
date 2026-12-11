@@ -2,7 +2,7 @@
 // drawn while it is idle (no animation frame asked for, no element changed), the auto-turn stops while the page is hidden and while the view is out of sight and does not start again by itself, and turning it adds no element.
 import { expect, test } from "@playwright/test";
 
-import { noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 
@@ -11,7 +11,7 @@ async function open(page, path) {
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/${path}`);
+  await page.goto(`${demoOrigin}/${path}`);
   await page.waitForSelector('body[data-ready="true"]');
   return errors;
 }
@@ -164,7 +164,7 @@ test("links each circuit to the district page, where it stands among its surroun
 test("with the race on, the district link takes the race along at its speed and moment, and the district plays it on the Strip", async ({ page }) => {
   const errors = await open(page, "circuits.html?race=1&speed=60&t=600");
   await page.waitForSelector(`${STAGE} .ky-race`);
-  const href = new URL(await page.locator('[data-testid="city"]').getAttribute("href"), "http://kyogijo.test/");
+  const href = new URL(await page.locator('[data-testid="city"]').getAttribute("href"), `${demoOrigin}/`);
   expect(href.searchParams.get("race")).toBe("1");
   expect(href.searchParams.get("speed")).toBe("60");
   expect(href.searchParams.get("t")).toBe("600");

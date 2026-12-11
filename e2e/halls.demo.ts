@@ -1,14 +1,14 @@
 // The tournament layouts page: a preset, a hall, the stadium switched on and off, the fit said in words, light and dark, Japanese, and nothing wider than the screen.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, serve, tap } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, serve, tap } from "./demo.ts";
 
 async function open(page, query = "") {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/halls.html${query}`);
+  await page.goto(`${demoOrigin}/halls.html${query}`);
   await page.waitForSelector('body[data-ready="true"] svg.kyogijo');
   return errors;
 }
@@ -69,7 +69,7 @@ test("it follows light and dark and speaks Japanese", async ({ page }) => {
 
 test("the main demo leads to the layouts: a link in its header, and under a sport that has layouts a link that chooses its preset; the page leads back", async ({ page }) => {
   await serve(page);
-  await page.goto("http://kyogijo.test/?sport=judo&lang=en&help=off");
+  await page.goto(`${demoOrigin}/?sport=judo&lang=en&help=off`);
   await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
   await expect(page.locator('header nav a[href="halls.html"]')).toHaveText("Tournament layouts");
   const link = page.locator(at("hall-link"));
@@ -77,11 +77,11 @@ test("the main demo leads to the layouts: a link in its header, and under a spor
   await expect(link).toHaveText("See it as a tournament floor");
   await expect(link).toHaveAttribute("href", "halls.html?preset=judo-1x3");
   // A sport with no layout has no link.
-  await page.goto("http://kyogijo.test/?sport=nhl&lang=en&help=off");
+  await page.goto(`${demoOrigin}/?sport=nhl&lang=en&help=off`);
   await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
   await expect(page.locator("#hall-link")).toBeHidden();
   // The link in Japanese carries the language, and the layouts page leads back to the demo with the sport of its layout.
-  await page.goto("http://kyogijo.test/?sport=tabletennis&lang=ja&help=off");
+  await page.goto(`${demoOrigin}/?sport=tabletennis&lang=ja&help=off`);
   await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
   await expect(page.locator(at("hall-link"))).toHaveAttribute("href", "halls.html?preset=tabletennis-4&lang=ja");
   await page.locator(at("hall-link")).click();
@@ -266,7 +266,7 @@ test("the stadium round the floor has LED boards on request: ribbons round it in
   await expect(page.locator(`${STAGE} svg .ky-cr-ribbon`)).toHaveCount(1);
   await expect(page.locator(`${STAGE} svg .ky-cr-board`)).toHaveCount(0);
   expect(new URL(page.url()).searchParams.get("boards")).toBe("1");
-  await page.goto("http://kyogijo.test/halls.html?preset=tabletennis-4&view=3d&stadium=on&boards=1");
+  await page.goto(`${demoOrigin}/halls.html?preset=tabletennis-4&view=3d&stadium=on&boards=1`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
   await expect(page.locator("#boards")).toBeChecked();
   await expect(page.locator(`${STAGE} .ky-up-ribbon`).first()).toBeAttached();
@@ -287,7 +287,7 @@ test("the stadium round the floor can be lit with a preset, in the plan and in 3
   await expect(page.locator(`${STAGE} svg .ky-down`)).toHaveCount(1);
   const params = new URL(page.url()).searchParams;
   expect([params.get("lighting"), params.get("wash")]).toEqual(["lightsDown", "blue"]);
-  await page.goto("http://kyogijo.test/halls.html?preset=tabletennis-4&view=3d&stadium=on&lighting=concert");
+  await page.goto(`${demoOrigin}/halls.html?preset=tabletennis-4&view=3d&stadium=on&lighting=concert`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-lighting", "concert");
   await expect(page.locator(`${STAGE} [data-part="light-wash"]`)).toHaveCount(1);

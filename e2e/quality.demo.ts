@@ -4,7 +4,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 const BAR = '[data-testid="quality"]';
@@ -30,7 +30,7 @@ async function open(page: Page, query: string, tune?: Window["__kyogijoQualityTu
   // A page lets a test set how the frames are judged (the real defaults wait seconds): nothing else about the page changes.
   if (tune !== undefined) await page.addInitScript((value) => { window.__kyogijoQualityTuning = value; }, tune);
   await serve(page);
-  await page.goto(`http://kyogijo.test/district.html?${query}`);
+  await page.goto(`${demoOrigin}/district.html?${query}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(`${STAGE} .ky-turn[data-mode="3d"]`);
   return errors;
@@ -54,7 +54,7 @@ for (const tier of TIERS) {
     page.on("pageerror", (error) => errors.push(String(error)));
     await serve(page);
     for (const [name, preset] of Object.entries(PRESETS)) {
-      await page.goto(`http://kyogijo.test/district.html?${preset}${preset === "" ? "" : "&"}view=3d&viewpoint=broadcast&quality=${tier}`);
+      await page.goto(`${demoOrigin}/district.html?${preset}${preset === "" ? "" : "&"}view=3d&viewpoint=broadcast&quality=${tier}`);
       await page.waitForSelector('body[data-ready="true"]');
       await page.waitForSelector(`${STAGE} .ky-turn[data-mode="3d"]`);
       await expect(root(page), name).toHaveAttribute("data-tier", tier);
@@ -78,7 +78,7 @@ test("the page draws at `auto` by default, starting on high, keeps no `quality` 
   await press(page, page.locator(`${BAR} button[data-quality="auto"]`));
   expect(query(page).has("quality")).toBe(false);
   // A bad value is the default.
-  await page.goto("http://kyogijo.test/district.html?view=3d&quality=ultra");
+  await page.goto(`${demoOrigin}/district.html?view=3d&quality=ultra`);
   await page.waitForSelector('body[data-ready="true"]');
   await expect(root(page)).toHaveAttribute("data-quality", "auto");
 });
@@ -89,12 +89,12 @@ test("the quality bar says what was asked for and what is drawn, in English and 
   await expect(page.locator(`${BAR} .label`)).toHaveText("Quality");
   await press(page, page.locator(`${BAR} button[data-quality="auto"]`));
   await expect(page.locator(NOW)).toHaveText(/Auto: drawn at (High|Medium|Low) for now\./);
-  await page.goto("http://kyogijo.test/district.html?view=3d&quality=medium&lang=ja");
+  await page.goto(`${demoOrigin}/district.html?view=3d&quality=medium&lang=ja`);
   await page.waitForSelector('body[data-ready="true"]');
   await expect(page.locator(`${BAR} .label`)).toHaveText("画質");
   await expect(page.locator(NOW)).toHaveText("画質を中に固定しています。");
   await expect(page.locator(`${BAR} button[data-quality="auto"]`)).toHaveText("自動");
-  await page.goto("http://kyogijo.test/district.html?view=2d");
+  await page.goto(`${demoOrigin}/district.html?view=2d`);
   await page.waitForSelector('body[data-ready="true"]');
   await expect(page.locator(BAR)).toBeHidden();
 });

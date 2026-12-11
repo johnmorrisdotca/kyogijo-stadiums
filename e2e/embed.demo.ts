@@ -1,7 +1,7 @@
 // The four ways in: the snippets the page writes, the custom element it shows, and the frame.
 import { expect, test } from "@playwright/test";
 
-import { at, open, serve, svg } from "./demo.ts";
+import { demoOrigin, at, open, serve, svg } from "./demo.ts";
 
 test("the snippet for each way in says what is on the stage", async ({ page }) => {
   await open(page, "?sport=nhl&lang=en&help=off");
@@ -68,7 +68,7 @@ test("the frame draws what its address says, and fits its box", async ({ page })
   await serve(page);
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  await page.goto("http://kyogijo.test/embed.html?sport=nhl&away=USA&aflag=US&home=Canada&hflag=CA&ascore=3&hscore=2&acolor=1c3f7a&hcolor=d52b1e&status=final-ot&competition=Cup+Final%2C+Game+7");
+  await page.goto(`${demoOrigin}/embed.html?sport=nhl&away=USA&aflag=US&home=Canada&hflag=CA&ascore=3&hscore=2&acolor=1c3f7a&hcolor=d52b1e&status=final-ot&competition=Cup+Final%2C+Game+7`);
   await page.waitForSelector('#frame[data-ready="true"] svg.kyogijo');
   expect(await page.locator("svg title").textContent()).toBe("USA 3, Canada 2, Final/OT");
   // The frame plugs Hata's flags in, so each flag code in the address is a picture on its side.
@@ -84,7 +84,7 @@ test("the frame draws what its address says, and fits its box", async ({ page })
 test("the frame turns tall in a tall box, and keeps hostile addresses as text", async ({ page }) => {
   await serve(page);
   await page.setViewportSize({ width: 300, height: 600 });
-  await page.goto("http://kyogijo.test/embed.html?sport=nfl&away=%3Cscript%3Ealert(1)%3C/script%3E&home=B&acolor=red%3Bfill%3Aurl(x)&alogo=javascript%3Aalert(1)");
+  await page.goto(`${demoOrigin}/embed.html?sport=nfl&away=%3Cscript%3Ealert(1)%3C/script%3E&home=B&acolor=red%3Bfill%3Aurl(x)&alogo=javascript%3Aalert(1)`);
   await page.waitForSelector('#frame[data-ready="true"] svg.kyogijo');
   await expect(page.locator("#frame")).toHaveAttribute("data-orientation", "portrait");
   expect(await page.locator("script:not([type])").count()).toBe(0);

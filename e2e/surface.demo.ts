@@ -2,7 +2,7 @@
 // surface and brings its kind and sport back; arrow keys move along each row; a surface with an example game is marked.
 import { expect, test } from "@playwright/test";
 
-import { at, chosenSurface, noSidewaysScroll, open, serve, svg } from "./demo.ts";
+import { demoOrigin, at, chosenSurface, noSidewaysScroll, open, serve, svg } from "./demo.ts";
 
 const kinds = (page) => page.locator(at("surface-kinds"));
 const sports = (page) => page.locator(at("surface-sports"));
@@ -122,8 +122,8 @@ test("the marks follow the index the page fetches, not a list of their own", asy
   await serve(page);
   // An index with a game on a tennis court and one on the CFL's field, and none on the ice.
   const game = (id, sport) => ({ id, sport, file: `${id}.json`, frame: "nhl-api", title: { en: id, ja: id } });
-  await page.route("http://kyogijo.test/examples/games/index.json", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ kind: "kyogijo-games", version: 1, games: [game("a-tennis-game", "tennis"), game("a-cfl-game", "cfl")] }) }));
-  await page.goto("http://kyogijo.test/?lang=en&help=off&sport=cfl");
+  await page.route(`${demoOrigin}/examples/games/index.json`, (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ kind: "kyogijo-games", version: 1, games: [game("a-tennis-game", "tennis"), game("a-cfl-game", "cfl")] }) }));
+  await page.goto(`${demoOrigin}/?lang=en&help=off&sport=cfl`);
   await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
   await expect(page.locator(at("sport"))).toHaveAttribute("data-games", "ready");
   expect(await marked(page).evaluateAll((all) => all.map((b) => b.dataset.chip ?? b.dataset.value).sort())).toEqual(["cfl", "football", "tennis"]);

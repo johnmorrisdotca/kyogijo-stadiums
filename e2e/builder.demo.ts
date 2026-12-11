@@ -1,14 +1,14 @@
 // The builder page: the four ways in with a sample of each, the starts by sport, Japanese, the way into the stage's Embed section, and nothing wider than the screen.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, serve, tap } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, serve, tap } from "./demo.ts";
 
 async function open(page, query = "") {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/builder.html${query}`);
+  await page.goto(`${demoOrigin}/builder.html${query}`);
   await page.waitForSelector('body[data-ready="true"]');
   return errors;
 }

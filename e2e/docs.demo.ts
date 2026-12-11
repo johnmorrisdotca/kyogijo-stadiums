@@ -1,9 +1,9 @@
 // The documentation pages of the demo site (site/docs/): the contents, the pager and the links between pages, the search box over the titles and
 // headings, the gallery with its code and copy buttons, the frames and the comparison, in English and Japanese, light and dark, at a phone's
-// width and a desk's. Each test opens the built site without a port, as the demo's tests do.
+// width and a desk's. Like the demo tests, it serves the built site through intercepted browser requests.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, serve } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, open, serve } from "./demo.ts";
 
 /** Open a page of the docs and collect what it complains of. */
 async function docs(page, path = "", query = "lang=en&help=off") {
@@ -12,7 +12,7 @@ async function docs(page, path = "", query = "lang=en&help=off") {
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
   const [base, hash] = path.split("#");
-  await page.goto(`http://kyogijo.test/docs/${base}?${query}${hash ? `#${hash}` : ""}`);
+  await page.goto(`${demoOrigin}/docs/${base}?${query}${hash ? `#${hash}` : ""}`);
   await page.waitForSelector(at("docs-article"));
   return errors;
 }
@@ -189,7 +189,7 @@ test("every other gallery page has its pictures and its code", async ({ page }) 
     await noSidewaysScroll(page);
   }
   // The heat map is drawn: cells in its colours, and a legend.
-  await page.goto("http://kyogijo.test/docs/gallery-data.html?lang=en&help=off");
+  await page.goto(`${demoOrigin}/docs/gallery-data.html?lang=en&help=off`);
   await page.locator("#heatmap").scrollIntoViewIfNeeded();
   await expect(page.locator("#heatmap svg path").first()).toBeAttached();
   await page.locator("#chart-nba").scrollIntoViewIfNeeded();
@@ -220,7 +220,7 @@ test("the layouts page draws grids and grounds, and every item has a download an
   expect(svg).toContain("Four surfaces");
   await noSidewaysScroll(page);
   // Japanese words on the buttons.
-  await page.goto("http://kyogijo.test/docs/gallery-layouts.html?lang=ja&help=off");
+  await page.goto(`${demoOrigin}/docs/gallery-layouts.html?lang=ja&help=off`);
   await expect(page.locator("#grid-card").locator(at("gallery-download"))).toHaveText("SVGを保存");
   await expect(page.locator("#grid-card").locator(at("gallery-open"))).toHaveText("ページで開く");
 });
@@ -233,14 +233,14 @@ test("the page of an item draws it again with the package from jsDelivr, and kee
   );
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
-  await page.goto("http://kyogijo.test/docs/gallery/grid-card.html");
+  await page.goto(`${demoOrigin}/docs/gallery/grid-card.html`);
   await expect(page.locator("#art svg")).toHaveAttribute("data-from", "cdn");
   await expect(page.locator("#status")).toContainText("published package");
   expect(errors).toEqual([]);
   // An entry the published package does not have: the picture stays and the page says why.
   await page.unroute("https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/layouts/+esm");
   await page.route("https://cdn.jsdelivr.net/**", (route) => route.fulfill({ status: 404, body: "" }));
-  await page.goto("http://kyogijo.test/docs/gallery/grid-card.html");
+  await page.goto(`${demoOrigin}/docs/gallery/grid-card.html`);
   await expect(page.locator("#status")).toContainText("could not draw this");
   await expect(page.locator("#art svg.kyogijo-grid")).toHaveAttribute("viewBox", "0 0 1200 675");
 });
@@ -286,7 +286,7 @@ test("the demo and the API reference link to the docs", async ({ page }) => {
   await open(page, "?lang=en&help=off");
   await expect(page.locator('header a[href="docs/"]')).toHaveText("Docs");
   await serve(page);
-  await page.goto("http://kyogijo.test/api.html?lang=en&help=off");
+  await page.goto(`${demoOrigin}/api.html?lang=en&help=off`);
   await expect(page.locator('header a[href="docs/"]')).toHaveText("Docs");
   await page.locator('header a[href="docs/"]').click();
   await expect(page).toHaveURL(/\/docs\/$/);

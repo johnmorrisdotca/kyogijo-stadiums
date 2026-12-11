@@ -2,7 +2,7 @@
 // them, a choice of other venues asks for the new area's file when it is chosen, and turning the surroundings off asks for none. Every preset draws in 3D and in 2D without a page error.
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 const AREA_FILE = /\/dist\/(?:osm\.context|plateau|cityctx\.[a-z-]+)\.data\.js$/;
 const VANCOUVER = ["osm.context.data.js", "cityctx.vancouver-nature.data.js"];
@@ -34,7 +34,7 @@ async function watch(page, query, view = "3d") {
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   page.on("request", (request) => AREA_FILE.test(new URL(request.url()).pathname) && asked.push(new URL(request.url()).pathname.split("/").pop()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/district.html?${query}${query === "" ? "" : "&"}view=${view}&viewpoint=broadcast`);
+  await page.goto(`${demoOrigin}/district.html?${query}${query === "" ? "" : "&"}view=${view}&viewpoint=broadcast`);
   await page.waitForSelector('body[data-ready="true"]');
   if (view === "3d") await page.waitForSelector('[data-testid="stage"] .ky-turn[data-mode="3d"]');
   return { asked, errors };
@@ -54,7 +54,7 @@ for (const preset of PRESETS) {
 
 test("the head preloads no area's file, so that a page does not fetch the areas it does not show", async ({ page }) => {
   await serve(page);
-  await page.goto("http://kyogijo.test/district.html");
+  await page.goto(`${demoOrigin}/district.html`);
   const links = await page.evaluate(() => [...document.querySelectorAll('head link[rel="modulepreload"]')].map((link) => link.getAttribute("href")));
   expect(links.length).toBeGreaterThan(100);
   expect(links.filter((href) => AREA_FILE.test(href.replace(/^\./, "")))).toEqual([]);

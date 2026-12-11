@@ -3,7 +3,7 @@
 // compiled library that `pnpm site` copies to `site/dist`, and no port is opened.
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 test.skip(({ browserName }) => browserName !== "chromium", "the canvas and the style are held to Chromium's");
 test.describe.configure({ timeout: 120_000 });
@@ -38,7 +38,7 @@ for (const scheme of ["light", "dark"] as const) {
     const page = await context.newPage();
     await serve(page);
     // A page of the docs that draws nothing, so that its stylesheet holds only the page's own: the drawings carry theirs.
-    await page.goto("http://kyogijo.test/docs/limits.html");
+    await page.goto(`${demoOrigin}/docs/limits.html`);
     const result = await page.evaluate(
       async ({ DRAWINGS, scheme }) => {
         const { sceneFromSvg } = (await import("/dist/scene-entry.js" as string) as typeof import("../src/scene-entry.ts"));
@@ -107,7 +107,7 @@ test("a canvas drawn by drawToCanvas differs from the browser's own drawing of t
   const context = await browser.newContext({ deviceScaleFactor: 1 });
   const page = await context.newPage();
   await serve(page);
-  await page.goto("http://kyogijo.test/docs/");
+  await page.goto(`${demoOrigin}/docs/`);
   const result = await page.evaluate(async (DRAWINGS) => {
     const { drawToCanvas } = (await import("/dist/canvas-entry.js" as string) as typeof import("../src/canvas-entry.ts"));
     const make = new Function(`return (async () => { ${DRAWINGS}; return drawings; })()`);

@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 import { expect, test } from "@playwright/test";
 
-import { at, open, pickSurface, serve } from "./demo.ts";
+import { demoOrigin, at, open, pickSurface, serve } from "./demo.ts";
 import { COUNTERS, framesOver } from "./budget.lib.ts";
 
 const GAME = "canada-japan.json";
@@ -21,7 +21,7 @@ async function venues(page, query = "") {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   await serve(page);
-  await page.goto(`http://kyogijo.test/venues.html${query}`);
+  await page.goto(`${demoOrigin}/venues.html${query}`);
   await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
   return errors;
 }
@@ -324,9 +324,9 @@ test.describe("Play a game follows the index of the games", () => {
     await serve(page);
     const index = JSON.parse(readFileSync("site/examples/games/index.json", "utf8"));
     index.games.push({ id: "a-rally", sport: "tennis", file: "a-rally.json", frame: "tennis", title: { en: "A made-up rally", ja: "架空のラリー" } });
-    await page.route("http://kyogijo.test/examples/games/index.json", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(index) }));
-    await page.route("http://kyogijo.test/examples/games/a-rally.json", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(rally) }));
-    await page.goto("http://kyogijo.test/?lang=en&help=off&sport=tennis");
+    await page.route(`${demoOrigin}/examples/games/index.json`, (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(index) }));
+    await page.route(`${demoOrigin}/examples/games/a-rally.json`, (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(rally) }));
+    await page.goto(`${demoOrigin}/?lang=en&help=off&sport=tennis`);
     const button = page.locator(at("bar-game"));
     await expect(button).toBeVisible();
     await expect(button).toHaveAttribute("title", /A made-up rally/);
@@ -342,11 +342,11 @@ test.describe("Play a game follows the index of the games", () => {
 
   test("an index with no game for the rink takes the button away everywhere it was", async ({ page }) => {
     await serve(page);
-    await page.route("http://kyogijo.test/examples/games/index.json", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ kind: "kyogijo-games", version: 1, games: [] }) }));
-    await page.goto("http://kyogijo.test/?lang=en&help=off");
+    await page.route(`${demoOrigin}/examples/games/index.json`, (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ kind: "kyogijo-games", version: 1, games: [] }) }));
+    await page.goto(`${demoOrigin}/?lang=en&help=off`);
     await expect(page.locator(at("bar-game"))).toBeHidden();
     await expect(page.locator(at("feature-game"))).toBeHidden();
-    await page.goto("http://kyogijo.test/venues.html?view=3d");
+    await page.goto(`${demoOrigin}/venues.html?view=3d`);
     await expect(page.locator("body")).toHaveAttribute("data-ready", "true");
     await page.waitForTimeout(300);
     await expect(page.locator(at("game"))).toBeHidden();

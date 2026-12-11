@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
-import { at, serve } from "./demo.ts";
+import { demoOrigin, at, serve } from "./demo.ts";
 
 interface LayoutShift extends PerformanceEntry {
   hadRecentInput: boolean;
@@ -24,7 +24,7 @@ const JOHN = "?sport=nba&league=gleague&place=mazda-stadium-hiroshima";
  * browser paints what the HTML holds before the script can change anything.
  */
 async function serveSlowly(page, delay = 400, exact = false) {
-  await page.route("http://kyogijo.test/**", async (route) => {
+  await page.route(`${demoOrigin}/**`, async (route) => {
     const { pathname } = new URL(route.request().url());
     const file = join(site, pathname.endsWith("/") ? `${pathname}index.html` : pathname);
     if (!existsSync(file)) return route.fulfill({ status: 404, body: "" });
@@ -60,7 +60,7 @@ for (const [name, query] of [["by default", ""], ["at the address the owner used
     await page.emulateMedia({ colorScheme: "dark" });
     await watchShifts(page);
     await serveSlowly(page);
-    await page.goto(`http://kyogijo.test/${query}`);
+    await page.goto(`${demoOrigin}/${query}`);
     await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
     // The map, the examples and the rest come in after the first view; give them time to land.
     await page.waitForFunction(() => document.querySelectorAll("#atlas-list li").length > 0, null, { timeout: 15000 });
@@ -78,7 +78,7 @@ for (const path of ["docs/", "docs/getting-started.html", "docs/gallery-fields.h
     await page.emulateMedia({ colorScheme: "dark" });
     await watchShifts(page);
     await serveSlowly(page, 250, true);
-    await page.goto(`http://kyogijo.test/${path}`);
+    await page.goto(`${demoOrigin}/${path}`);
     await page.waitForLoadState("load");
     await page.waitForTimeout(1500);
     const [total, shifts] = await page.evaluate(() => [window.__shift, window.__shifts]);
@@ -94,7 +94,7 @@ test.describe("with JavaScript off", () => {
 
   test("the demo has its drawing, its words and its controls", async ({ page }) => {
     await serve(page);
-    await page.goto("http://kyogijo.test/");
+    await page.goto(`${demoOrigin}/`);
     // The drawing: the rink, with both teams and the score, in a box that has not collapsed.
     const drawing = page.locator(`${at("stage")} svg.kyogijo`);
     await expect(drawing).toHaveAttribute("data-sport", "nhl");
@@ -140,7 +140,7 @@ test.describe("with JavaScript off", () => {
 
   test("the parks and the grounds have their filters, their count and their first cards", async ({ page }) => {
     await serve(page);
-    await page.goto("http://kyogijo.test/");
+    await page.goto(`${demoOrigin}/`);
     // The default views, drawn into the page: the MLB parks in use today and the grounds of the World Cup finals.
     await expect(page.locator("#parks-body .park")).toHaveCount(30);
     await expect(page.locator("#grounds-body .park")).toHaveCount(28);
@@ -172,7 +172,7 @@ test.describe("with JavaScript off", () => {
 
   test("the sports and the pitches have their chips, their count and their first cards", async ({ page }) => {
     await serve(page);
-    await page.goto("http://kyogijo.test/");
+    await page.goto(`${demoOrigin}/`);
     // Every card is in the page, with its name; the six a desk shows first are drawn, and each of the others is a box of the same size.
     await expect(page.locator("#gallery-body figure.card")).toHaveCount(43);
     await expect(page.locator("#pitches-body figure.card")).toHaveCount(17);
@@ -202,7 +202,7 @@ test.describe("with JavaScript off", () => {
   for (const path of ["docs/", "docs/getting-started.html", "docs/gallery-fields.html", "api.html"]) {
     test(`${path} has its header, its words and its footer`, async ({ page }) => {
       await serve(page);
-      await page.goto(`http://kyogijo.test/${path}`);
+      await page.goto(`${demoOrigin}/${path}`);
       const empty = await page.evaluate(() => [...document.querySelectorAll("[data-say]")].filter((el) => el.textContent.trim() === "" && (el as HTMLElement).dataset.say !== "name").map((el) => (el as HTMLElement).dataset.say));
       expect(empty).toEqual([]);
       await expect(page.locator("header .intro p").first()).not.toBeEmpty();
@@ -220,7 +220,7 @@ test.describe("with JavaScript off", () => {
 for (const [name, query] of [["by default", ""], ["at the address the owner used", JOHN]]) {
   test(`keeps the stage's box and the drawing in it, ${name}`, async ({ page }) => {
     await serveSlowly(page, 700);
-    await page.goto(`http://kyogijo.test/${query}`, { waitUntil: "commit" });
+    await page.goto(`${demoOrigin}/${query}`, { waitUntil: "commit" });
     await page.waitForSelector("#atlas", { state: "attached" });
     expect(await page.locator(at("stage")).getAttribute("data-ready")).toBe("false");
     const before = await page.locator(at("stage")).boundingBox();
@@ -248,7 +248,7 @@ for (const [name, query] of [["by default", ""], ["at the address the owner used
 const SECTIONS = ["gallery", "pitches", "parks", "grounds"];
 async function onlyThePlaces(page, delay) {
   await serveSlowly(page, delay);
-  await page.goto("http://kyogijo.test/", { waitUntil: "commit" });
+  await page.goto(`${demoOrigin}/`, { waitUntil: "commit" });
   await page.waitForSelector("#grounds-body .park", { state: "attached" });
   await page.addStyleTag({ content: `main > :not(${SECTIONS.map((id) => `#${id}`).join("):not(")}) { display: none !important; }` });
   // Putting the rest aside moved the two sections itself: count from here.
@@ -304,7 +304,7 @@ for (const [name, setup, query] of [
     if (browserName === "chromium") await watchShifts(page);
     await page.addInitScript(setup);
     await serveSlowly(page, 500);
-    await page.goto(`http://kyogijo.test/${query}`, { waitUntil: "commit" });
+    await page.goto(`${demoOrigin}/${query}`, { waitUntil: "commit" });
     await page.waitForSelector("#atlas", { state: "attached" });
     // The language is known before anything is drawn, and the English the page is written in is not shown.
     await expect(page.locator("html")).toHaveAttribute("lang", "ja");
@@ -325,7 +325,7 @@ for (const [name, setup, query] of [
 test("a page whose script never comes is shown after three seconds, in English", async ({ page }) => {
   await serve(page);
   await page.route("**/demo.js", (route) => route.abort());
-  await page.goto("http://kyogijo.test/?lang=ja");
+  await page.goto(`${demoOrigin}/?lang=ja`);
   expect(await page.evaluate(() => getComputedStyle(document.body).visibility)).toBe("hidden");
   await page.waitForFunction(() => getComputedStyle(document.body).visibility === "visible", null, { timeout: 6000 });
   await expect(page.locator("#try-title")).toHaveText("Try it");

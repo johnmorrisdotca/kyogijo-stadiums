@@ -1,7 +1,7 @@
 // The demo's Background menu: none by default, the family's twenty-five when asked, in the page's light or dark, and presentation only: the surface the package draws is the same string with or without one.
 import { expect, test } from "@playwright/test";
 
-import { at, open, svg } from "./demo.ts";
+import { demoOrigin, at, open, svg } from "./demo.ts";
 
 const felt = (page) => page.locator("#felt").evaluate((node) => node.style.backgroundImage);
 
@@ -48,7 +48,7 @@ test("the address names the background, and a name the menu does not have is non
   const errors = await open(page, "?sport=nba&lang=en&help=off&background=glow&theme=dark");
   await expect(page.locator(at("background"))).toHaveValue("glow");
   await expect.poll(() => felt(page)).toContain("data:image/svg+xml");
-  await page.goto("http://kyogijo.test/?lang=en&help=off&background=nope");
+  await page.goto(`${demoOrigin}/?lang=en&help=off&background=nope`);
   await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
   await expect(page.locator(at("background"))).toHaveValue("");
   expect(await felt(page)).toBe("");

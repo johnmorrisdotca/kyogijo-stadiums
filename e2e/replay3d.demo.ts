@@ -2,15 +2,15 @@
 // nothing that grows over ten loops; nothing left after destroy), on a page of its own with the package and the examples' game, and the demo's game section and the hero's Play a game.
 import { expect, test } from "@playwright/test";
 
-import { at, open, serve } from "./demo.ts";
+import { demoOrigin, at, open, serve } from "./demo.ts";
 import { COUNTERS, framesOver } from "./budget.lib.ts";
 
 /** A page with nothing on it but the package, the game and a box for the view, below `offset` pixels of nothing. */
 async function bare(page, offset = 0) {
   await page.addInitScript(COUNTERS);
   await serve(page);
-  await page.route("http://kyogijo.test/bare.html", (route) => route.fulfill({ contentType: "text/html", body: `<!doctype html><meta charset="utf-8"><body style="margin:0"><div style="height:${offset}px"></div><div id="rink" style="width:900px"></div></body>` }));
-  await page.goto("http://kyogijo.test/bare.html");
+  await page.route(`${demoOrigin}/bare.html`, (route) => route.fulfill({ contentType: "text/html", body: `<!doctype html><meta charset="utf-8"><body style="margin:0"><div style="height:${offset}px"></div><div id="rink" style="width:900px"></div></body>` }));
+  await page.goto(`${demoOrigin}/bare.html`);
   await page.evaluate(async () => {
     const { mountKyogijoTurn } = (await import("./dist/turn-entry.js" as string) as typeof import("../src/turn-entry.ts"));
     const game = await (await fetch("./examples/games/canada-japan.json")).json();

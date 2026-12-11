@@ -3,14 +3,14 @@ import { readFileSync } from "node:fs";
 
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, serve, tap } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, serve, tap } from "./demo.ts";
 
 async function open(page, query = "") {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/catalogue.html${query}`);
+  await page.goto(`${demoOrigin}/catalogue.html${query}`);
   await page.waitForSelector('body[data-ready="true"] [data-testid="card"]');
   return errors;
 }
@@ -35,7 +35,7 @@ test("shows the supported venues a page at a time, the ones drawn in their build
 
 test("is linked from the home page's atlas", async ({ page }) => {
   await serve(page);
-  await page.goto("http://kyogijo.test/?lang=en&help=off");
+  await page.goto(`${demoOrigin}/?lang=en&help=off`);
   await expect(page.locator(at("catalogue-link"))).toHaveAttribute("href", "catalogue.html");
 });
 

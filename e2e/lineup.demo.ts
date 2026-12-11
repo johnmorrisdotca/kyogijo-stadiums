@@ -1,7 +1,7 @@
 // The address holds every control and restores it; the link button copies it; a click drops a point and reads its place; a lineup is a layer; the pages have an icon file.
 import { expect, test } from "@playwright/test";
 
-import { at, open, openGroups, serve, svg, tap, pickSurface } from "./demo.ts";
+import { demoOrigin, at, open, openGroups, serve, svg, tap, pickSurface } from "./demo.ts";
 
 const query = (page) => new URL(page.url()).searchParams;
 
@@ -101,7 +101,7 @@ test("a click while the toggle is off drops nothing", async ({ page }) => {
 test("every page has an icon file, and none carries an inline one", async ({ page }) => {
   for (const path of ["", "api.html", "docs/team-shape.html", "docs/gallery.html"]) {
     await serve(page);
-    const response = await page.goto(`http://kyogijo.test/${path}`);
+    const response = await page.goto(`${demoOrigin}/${path}`);
     expect(response.status(), path).toBe(200);
     const links = await page.locator('link[rel~="icon"], link[rel="apple-touch-icon"]').evaluateAll((all) => all.map((link) => link.getAttribute("href")));
     expect(links.length, path).toBe(2);

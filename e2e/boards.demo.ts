@@ -2,7 +2,7 @@
 // and, in 3D, a layer that stays where it is when the view turns, tips and zooms.
 import { expect, test } from "@playwright/test";
 
-import { noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 const CLEAR = 0.34;
@@ -12,9 +12,9 @@ async function open(page, query = "") {
   const outside = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-  page.on("request", (request) => !request.url().startsWith("http://kyogijo.test/") && !request.url().startsWith("data:") && outside.push(request.url()));
+  page.on("request", (request) => !request.url().startsWith(`${demoOrigin}/`) && !request.url().startsWith("data:") && outside.push(request.url()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/boards.html${query}`);
+  await page.goto(`${demoOrigin}/boards.html${query}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(`${STAGE} svg.kyogijo, ${STAGE} .ky-turn`);
   return { errors, outside };

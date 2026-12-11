@@ -2,7 +2,7 @@
 // race followed while it is live, only while the page is visible. Every address is a made-up stub on a host that does not exist: no test makes a real request, and one that tried would fail the test.
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 const STUB = {
@@ -29,7 +29,7 @@ async function open(page, path, stubs = {}) {
     return stub(route);
   });
   await serve(page);
-  await page.goto(`http://kyogijo.test/${path}`);
+  await page.goto(`${demoOrigin}/${path}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(`${STAGE} .ky-race`);
   return { errors, outside };

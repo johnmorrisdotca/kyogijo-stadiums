@@ -2,14 +2,14 @@
 // (off while looking at the field, on among a district's streets), and restored from the address.
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 async function open(page, path) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/${path}`);
+  await page.goto(`${demoOrigin}/${path}`);
   await page.waitForSelector(".ky-turn, .kf-3d .ky-turn", { state: "attached", timeout: 15000 });
   return errors;
 }
@@ -50,7 +50,7 @@ test("the stadiums page: Roof is a pill, off by default, in the address, and rai
 test("the stadiums page reads the address: roof=1 alone is the roof and the walls, roof=1&walls=0 the roof alone", async ({ page }) => {
   await open(page, "stadiums.html?view=3d&roof=1");
   await expect(page.locator("#walls")).toBeChecked();
-  await page.goto("http://kyogijo.test/stadiums.html?view=3d&roof=1&walls=0");
+  await page.goto(`${demoOrigin}/stadiums.html?view=3d&roof=1&walls=0`);
   await page.waitForSelector(".ky-turn");
   await expect(page.locator("#walls")).not.toBeChecked();
   await expect(page.locator("#roof")).toBeChecked();
@@ -90,7 +90,7 @@ test("the venues page and the home page's featured arena: a Roof chip, off by de
   await chip.click();
   await expect.poll(() => roofParam(page)).toBe("1");
   await expect.poll(() => roofs(page)).toBeGreaterThan(0);
-  await page.goto("http://kyogijo.test/?fview=3d");
+  await page.goto(`${demoOrigin}/?fview=3d`);
   await page.waitForSelector("#feature-stage .ky-turn");
   const featured = page.locator('#feature-bar [data-testid="part-roof"]');
   await expect(featured).toHaveAttribute("aria-pressed", "false");
@@ -110,7 +110,7 @@ test("the fly-through page: Roof is a pill, on as the path flies it, off for the
   await page.evaluate(() => window.flythrough.goTo("arena"));
   await expect(page.locator(".kf-3d")).toHaveAttribute("data-roof", "0");
   // From the address.
-  await page.goto("http://kyogijo.test/flythrough.html?roof=0");
+  await page.goto(`${demoOrigin}/flythrough.html?roof=0`);
   await page.waitForSelector('body[data-ready="true"]');
   await expect(page.locator("#roof")).not.toBeChecked();
   expect(errors).toEqual([]);

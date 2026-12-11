@@ -1,7 +1,7 @@
 // No control of any demo page is left in the browser's own style: every visible button and select has been styled (a border, a ground or a shape of its own), in light and in dark, on the desk and on a phone.
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 const PAGES = ["", "stadiums.html", "stadiums.html?view=3d", "district.html", "district.html?view=3d", "halls.html", "judging.html", "boards.html", "flythrough.html", "venues.html", "venues.html?view=3d", "embed.html", "catalogue.html", "api.html", "docs/", "docs/gallery.html", "docs/gallery-venues.html"];
 
@@ -36,7 +36,7 @@ for (const scheme of ["light", "dark"] as const) {
     test(`${path === "" ? "the home page" : path} has no control in the browser's own style (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await serve(page);
-      await page.goto(`http://kyogijo.test/${path}`);
+      await page.goto(`${demoOrigin}/${path}`);
       await page.waitForSelector("svg.kyogijo, .ky-turn", { timeout: 4000 }).catch(() => undefined);
       await page.waitForTimeout(500);
       // Shut groups hide some controls: open them all.

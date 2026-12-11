@@ -2,6 +2,8 @@
 import process from "node:process";
 import { defineConfig, devices } from "@playwright/test";
 
+export const demoOrigin = `http://kyogijo.test:${process.env.PLAYWRIGHT_PORT ?? "7126"}`;
+
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
 export default defineConfig({
@@ -15,7 +17,7 @@ export default defineConfig({
   // On the runner a test that fails is played once more, and the report says "flaky" for one that passed the second time: a slow machine does not cost an hour, and the flake is still seen.
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
-  use: { reducedMotion: "reduce", locale: "en-US" },
+  use: { baseURL: demoOrigin, reducedMotion: "reduce", locale: "en-US" },
   projects: [
     { name: "chromium-phone", use: { ...devices["Desktop Chrome"], ...phone } },
     { name: "chromium-desk", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },

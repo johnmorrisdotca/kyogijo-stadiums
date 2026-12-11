@@ -23,6 +23,8 @@ jobs:
   demo:
     name: demo (${{ matrix.project }} ${{ matrix.shard }})
     runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_PORT: 7126
     # Playwright's own image, whose tag is the version of @playwright/test in the lockfile (src/ci.test.mts holds the two together): the browsers and what they need are in it. Installing the browsers with their system packages took 55 of a shard's 70 minutes, fetching 200 packages from a slow mirror.
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble
@@ -98,6 +100,8 @@ jobs:
   bundles:
     name: bundles (bytes per page)
     runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_PORT: 7126
     container:
       image: mcr.microsoft.com/playwright:v1.64.0-noble
       options: --ipc=host --init

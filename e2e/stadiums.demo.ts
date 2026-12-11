@@ -2,7 +2,7 @@
 // English and Japanese, nothing sent anywhere and nothing wider than the screen.
 import { expect, test } from "@playwright/test";
 
-import { noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 
@@ -11,9 +11,9 @@ async function open(page, query = "") {
   const outside = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-  page.on("request", (request) => !request.url().startsWith("http://kyogijo.test/") && !request.url().startsWith("data:") && outside.push(request.url()));
+  page.on("request", (request) => !request.url().startsWith(`${demoOrigin}/`) && !request.url().startsWith("data:") && outside.push(request.url()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/stadiums.html${query}`);
+  await page.goto(`${demoOrigin}/stadiums.html${query}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(`${STAGE} svg.kyogijo, ${STAGE} .ky-turn`);
   return { errors, outside };
@@ -190,7 +190,7 @@ test("shows the LED boards of a stadium or of Korakuen Hall on request, in the p
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-cr-ribbon`)).toHaveCount(1);
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-cr-board`)).toHaveCount(1);
   expect(new URL(page.url()).searchParams.get("boards")).toBe("1");
-  await page.goto("http://kyogijo.test/stadiums.html?stadium=lumen-field&view=3d&boards=1");
+  await page.goto(`${demoOrigin}/stadiums.html?stadium=lumen-field&view=3d&boards=1`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
   await expect(page.locator("#boards")).toBeChecked();
   await expect(page.locator(`${STAGE} .ky-up-ribbon`).first()).toBeAttached();
@@ -220,7 +220,7 @@ test("lights a stadium with a preset on request, in the plan and in 3D, with a c
   await page.locator("#wash").selectOption("none");
   await page.locator("#lighting").selectOption("intro");
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-cr-wash`)).toHaveCount(1);
-  await page.goto("http://kyogijo.test/stadiums.html?stadium=lumen-field&view=3d&lighting=concert&boards=1");
+  await page.goto(`${demoOrigin}/stadiums.html?stadium=lumen-field&view=3d&lighting=concert&boards=1`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
   await expect(page.locator("#lighting")).toHaveValue("concert");
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-lighting", "concert");
@@ -229,7 +229,7 @@ test("lights a stadium with a preset on request, in the plan and in 3D, with a c
   await expect(page.locator(`${STAGE} .ky-turn`)).not.toHaveAttribute("data-lighting", /.*/);
   expect(new URL(page.url()).searchParams.get("lighting")).toBeNull();
   // An old address's night=1 is the night.
-  await page.goto("http://kyogijo.test/stadiums.html?stadium=bc-place&night=1");
+  await page.goto(`${demoOrigin}/stadiums.html?stadium=bc-place&night=1`);
   await page.waitForSelector(`${STAGE} svg.kyogijo`);
   await expect(page.locator("#lighting")).toHaveValue("night");
   expect(errors).toEqual([]);

@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 
 const { crowdStands, drawKyogijo } = (await import("../dist/index.js" as string) as typeof import("../src/index.ts"));
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 const STADIUMS = [
   ["bc-place", ["cfl", "soccer"]],
@@ -166,7 +166,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.setViewportSize({ width: 1000, height: 700 });
       await page.emulateMedia({ colorScheme: scheme });
       await serve(page);
-      await page.goto("http://kyogijo.test/stadiums.html");
+      await page.goto(`${demoOrigin}/stadiums.html`);
       await page.waitForSelector('body[data-ready="true"]');
       const [one, two] = [await overhead(page, stadium, sports[0]), await overhead(page, stadium, sports[1])];
       const result = await diffOwned(page, one.normal, two.normal, [[one.normal, one.taken], [two.normal, two.taken]]);

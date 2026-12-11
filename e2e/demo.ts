@@ -1,4 +1,4 @@
-// What every demo test starts from: the built demo in `site/`, served to the page without a port, and the helpers a
+// What every demo test starts from: the built demo in `site/`, served through intercepted browser requests, and the helpers a
 // test plays with.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -7,13 +7,17 @@ import { fileURLToPath } from "node:url";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { expect } from "@playwright/test";
 
+import { demoOrigin } from "../playwright.config.mjs";
+
+export { demoOrigin };
+
 const site = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
 
-/** Serve `site/` to a page at http://kyogijo.test/. */
+/** Serve `site/` to the page at the configured demo origin. */
 export async function serve(page: Page) {
   if (!existsSync(join(site, "index.html"))) throw new Error("site/ is not built: run `pnpm site` first (`pnpm test:demo` does)");
-  await page.route("http://kyogijo.test/**", (route) => {
+  await page.route(`${demoOrigin}/**`, (route) => {
     const { pathname } = new URL(route.request().url());
     const file = join(site, pathname.endsWith("/") ? `${pathname}index.html` : pathname);
     if (!existsSync(file)) return route.fulfill({ status: 404, body: "" });
@@ -36,7 +40,7 @@ export const svg = (page: Page) => page.locator(`${at("stage")} svg.kyogijo`);
 export async function open(page: Page, query = "") {
   const errors = listen(page);
   await serve(page);
-  await page.goto(`http://kyogijo.test/${query}`);
+  await page.goto(`${demoOrigin}/${query}`);
   await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
   return errors;
 }

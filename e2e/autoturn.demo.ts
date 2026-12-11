@@ -2,7 +2,7 @@
 // afterwards does not turn it again. The turn is read from the browser's own drawing of the floor, not from the button.
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 const PAGES = [
@@ -19,7 +19,7 @@ async function open(page, path) {
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/${path}`);
+  await page.goto(`${demoOrigin}/${path}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(`${STAGE} .ky-turn[data-mode="3d"]`);
   return errors;

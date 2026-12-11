@@ -2,7 +2,7 @@
 // tilt and zoom (and whether it turns) go on from where they were, and the turn made by hand is in the address as yaw, pitch and zoom.
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 const VIEW = `${STAGE} .ky-turn-view`;
@@ -12,7 +12,7 @@ async function open(page, path, query = "") {
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/${path}${query}`);
+  await page.goto(`${demoOrigin}/${path}${query}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(`${STAGE} .ky-turn[data-mode="3d"]`);
   return errors;

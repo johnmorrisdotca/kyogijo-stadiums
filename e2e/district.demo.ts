@@ -2,7 +2,7 @@
 // turn kept in the address, English and Japanese, nothing sent anywhere and nothing wider than the screen.
 import { expect, test } from "@playwright/test";
 
-import { noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 
@@ -11,9 +11,9 @@ async function open(page, query = "") {
   const outside = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-  page.on("request", (request) => !request.url().startsWith("http://kyogijo.test/") && !request.url().startsWith("data:") && outside.push(request.url()));
+  page.on("request", (request) => !request.url().startsWith(`${demoOrigin}/`) && !request.url().startsWith("data:") && outside.push(request.url()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/district.html${query}`);
+  await page.goto(`${demoOrigin}/district.html${query}`);
   await page.waitForSelector('body[data-ready="true"]');
   return { errors, outside };
 }
@@ -639,7 +639,7 @@ test("the Montreal Tower stands in the Olympic Stadium's 3D view at every tier o
   page.on("pageerror", (error) => errors.push(String(error)));
   await serve(page);
   for (const quality of ["high", "medium", "low"]) {
-    await page.goto(`http://kyogijo.test/district.html?venues=olympic-stadium-montreal&view=3d&viewpoint=broadcast&quality=${quality}&yaw=120&pitch=75`);
+    await page.goto(`${demoOrigin}/district.html?venues=olympic-stadium-montreal&view=3d&viewpoint=broadcast&quality=${quality}&yaw=120&pitch=75`);
     await page.waitForSelector('body[data-ready="true"] [data-testid="stage"] .ky-turn[data-mode="3d"]');
     const shaft = page.locator(`${STAGE} [data-part*="tower-"]`);
     expect(await shaft.count(), quality).toBeGreaterThanOrEqual(50);
@@ -673,7 +673,7 @@ test("Las Vegas: the Strip Circuit and T-Mobile Arena on one ground among the St
   expect(page.url()).toContain("circuit=las-vegas");
   expect(page.url()).toContain("venues=t-mobile-arena");
   // The address alone opens it again, and in Japanese the names are the Japanese ones.
-  await page.goto("http://kyogijo.test/district.html?venues=t-mobile-arena&circuit=las-vegas&labels=1&lang=ja");
+  await page.goto(`${demoOrigin}/district.html?venues=t-mobile-arena&circuit=las-vegas&labels=1&lang=ja`);
   await page.waitForSelector('body[data-ready="true"]');
   await expect(page.locator(`${STAGE} [data-name="sphere"]`)).toHaveText("スフィア");
   await expect(page.locator(`${STAGE} [data-name="circuit"]`)).toHaveText("ラスベガス・ストリップ・サーキット");

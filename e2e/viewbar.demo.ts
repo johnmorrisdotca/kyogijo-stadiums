@@ -2,7 +2,7 @@
 // and a toggle pressed while the view turns neither stops it nor sends it back. The venues page has its own tests of the same (venues.demo.ts); the home page's featured arena is here for its bar.
 import { expect, test } from "@playwright/test";
 
-import { noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
 
 /** The pages that turn something, with the bar over the view, what to press while it turns, and a query that opens each on its 3D view. */
 const PAGES = [
@@ -20,7 +20,7 @@ async function open(page, path) {
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/${path}`);
+  await page.goto(`${demoOrigin}/${path}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(".ky-turn[data-mode=\"3d\"], .kf");
   return errors;
@@ -128,7 +128,7 @@ test("the home page: the featured arena's bar and the playground's bar press whi
   page.on("pageerror", (error) => errors.push(String(error)));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await serve(page);
-  await page.goto("http://kyogijo.test/?fv=climate-pledge-arena&fspin=on");
+  await page.goto(`${demoOrigin}/?fv=climate-pledge-arena&fspin=on`);
   await page.waitForSelector('#feature-stage .ky-turn[data-mode="3d"]');
   const screen = page.viewportSize();
   const bar = await page.locator("#feature-bar").boundingBox();
@@ -147,7 +147,7 @@ test("the home page: the featured arena's bar and the playground's bar press whi
   }
   await turning();
   // The playground's own: the crowd and its roof on the 3D view.
-  await page.goto("http://kyogijo.test/?view=3d&sport=nhl");
+  await page.goto(`${demoOrigin}/?view=3d&sport=nhl`);
   await page.waitForSelector('#stage .ky-turn[data-mode="3d"]');
   await page.locator("#stage-bar").scrollIntoViewIfNeeded();
   const pplay = page.locator('#stage .ky-turn-controls button[data-act="play"]');

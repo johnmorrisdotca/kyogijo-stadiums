@@ -3,7 +3,7 @@
 // address keeps the race, its speed and where it was left. And its freeze and leak rules: no frame asked for while it is paused, hidden or out of sight; nothing made as it plays; destroy leaves nothing.
 import { expect, test } from "@playwright/test";
 
-import { noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 
@@ -12,7 +12,7 @@ async function open(page, path) {
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/${path}`);
+  await page.goto(`${demoOrigin}/${path}`);
   await page.waitForSelector('body[data-ready="true"]');
   await page.waitForSelector(path.includes("race=1") ? `${STAGE} .ky-race` : `${STAGE} svg.kyogijo`);
   return errors;
@@ -637,8 +637,8 @@ const COUNTERS = () => {
 async function bare(page, ground = "circuit") {
   await page.addInitScript(COUNTERS);
   await serve(page);
-  await page.route("http://kyogijo.test/bare.html", (route) => route.fulfill({ contentType: "text/html", body: '<!doctype html><meta charset="utf-8"><body style="margin:0"><div id="race" style="width:900px"></div></body>' }));
-  await page.goto("http://kyogijo.test/bare.html");
+  await page.route(`${demoOrigin}/bare.html`, (route) => route.fulfill({ contentType: "text/html", body: '<!doctype html><meta charset="utf-8"><body style="margin:0"><div id="race" style="width:900px"></div></body>' }));
+  await page.goto(`${demoOrigin}/bare.html`);
   await page.evaluate(async (on) => {
     const race = { circuit: "las-vegas", laps: 3, cars: 8, seed: 4 };
     const mount =

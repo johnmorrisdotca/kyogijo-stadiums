@@ -2,7 +2,7 @@
 // links lead on to the venues, the tournament layouts in 3D and the judging page.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, serve } from "./demo.ts";
 
 const STAGE = at("feature-stage");
 const chip = (page, part) => page.locator(`${at("feature-bar")} ${at(`part-${part}`)}`);
@@ -13,7 +13,7 @@ async function open(page, query = "", motion = "no-preference") {
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`http://kyogijo.test/${query}`);
+  await page.goto(`${demoOrigin}/${query}`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
   return errors;
 }

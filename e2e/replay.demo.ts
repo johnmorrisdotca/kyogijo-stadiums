@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 
 import { replayPlay } from "../demo/replay-data.js";
-import { at, noSidewaysScroll, open, serve } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, open, serve } from "./demo.ts";
 
 const RINK = '[data-testid="replay-rink"]';
 const PITCH = '[data-testid="replay-pitch"]';
@@ -392,7 +392,7 @@ test("the pitch replays too, and nothing is fetched", async ({ page }) => {
   await seek(page, 21, PITCH);
   expect(await clock(page, PITCH)).toBe("0:21 / 0:24");
   await expect(page.locator(`${PITCH} g[id$="replay-event-lines"]`)).toHaveCount(1);
-  expect(requests.filter((url) => !url.startsWith("http://kyogijo.test/"))).toEqual([]);
+  expect(requests.filter((url) => !url.startsWith(`${demoOrigin}/`))).toEqual([]);
   await noSidewaysScroll(page);
 });
 
@@ -443,10 +443,10 @@ test("the mount keeps the replay when it is updated, and gives the surface back 
 
 test("the docs have a Replay page in the contents, and the gallery draws a frame of a replay from the code beside it", async ({ page }) => {
   await serve(page);
-  await page.goto("http://kyogijo.test/docs/replay.html");
+  await page.goto(`${demoOrigin}/docs/replay.html`);
   await expect(page.locator("h1#replay")).toHaveText("Replay");
   await expect(page.locator('[data-testid="docs-nav"] a[href="replay.html"]')).toBeAttached();
-  await page.goto("http://kyogijo.test/docs/gallery-data.html");
+  await page.goto(`${demoOrigin}/docs/gallery-data.html`);
   for (const id of ["replay-rink", "replay-pitch"]) {
     const item = page.locator(`#${id}`);
     await item.scrollIntoViewIfNeeded();

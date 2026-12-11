@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 import { DISTRICT_PRESETS, PAGES, isData } from "../scripts/bundle-lib.ts";
 
 const BUDGET = JSON.parse(readFileSync(new URL("../scripts/bundle-budget.json", import.meta.url), "utf8"));
@@ -23,7 +23,7 @@ async function watch(page, path) {
     if (/\.(?:js|mjs|json)(?:\?|$)/.test(response.url())) bodies.push(response.body().then((body) => files.push({ url: new URL(response.url()).pathname, bytes: body.length, gzip: gzipSync(body).length, data: isData(response.url()) }), () => {}));
   });
   await serve(page);
-  await page.goto(`http://kyogijo.test/${path}`);
+  await page.goto(`${demoOrigin}/${path}`);
   await page.waitForSelector('[data-ready="true"]');
   // A page that sits still after it is drawn fetches nothing more; a short wait lets the last file land.
   await page.waitForTimeout(400);

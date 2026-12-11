@@ -4,7 +4,7 @@
 /* global PointerEvent, performance */
 import { expect, test } from "@playwright/test";
 
-import { serve } from "./demo.ts";
+import { demoOrigin, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 
@@ -33,7 +33,7 @@ for (const budget of TIER_BUDGETS) {
     await serve(page);
     const planes: Record<string, number> = {};
     for (const tier of ["high", "medium", "low"]) {
-      await page.goto(`http://kyogijo.test/district.html?${budget.query}&view=3d&viewpoint=broadcast&quality=${tier}`);
+      await page.goto(`${demoOrigin}/district.html?${budget.query}&view=3d&viewpoint=broadcast&quality=${tier}`);
       await page.waitForSelector('body[data-ready="true"]');
       await page.waitForSelector(`${STAGE} .ky-turn[data-mode="3d"]`);
       planes[tier] = await page.evaluate((stage) => document.querySelectorAll(`${stage} .ky-up`).length, STAGE);
@@ -52,7 +52,7 @@ for (const budget of BUDGETS) {
     page.on("pageerror", (error) => errors.push(String(error)));
     await serve(page);
     // (Pinned to the High tier: on a slow runner the frame governor of `auto` drops to a lower tier while the view is dragged, which has fewer planes and none left out, so that the count of faces left out after the turn reads 0; the tiers have their own tests above.)
-    await page.goto(`http://kyogijo.test/district.html?${budget.query}&view=3d&viewpoint=broadcast&quality=high`);
+    await page.goto(`${demoOrigin}/district.html?${budget.query}&view=3d&viewpoint=broadcast&quality=high`);
     await page.waitForSelector('body[data-ready="true"]');
     await page.waitForSelector(`${STAGE} .ky-turn[data-mode="3d"]`);
     const counts = await page.evaluate((stage) => {
@@ -93,7 +93,7 @@ for (const budget of BUDGETS) {
 test("every page of the demo that has a script of modules asks for them all from its head, so that the files come together", async ({ page }) => {
   await serve(page);
   for (const name of ["district.html", "stadiums.html", "venues.html", "halls.html"]) {
-    await page.goto(`http://kyogijo.test/${name}`);
+    await page.goto(`${demoOrigin}/${name}`);
     const links = await page.evaluate(() => [...document.querySelectorAll('head link[rel="modulepreload"]')].map((link) => link.getAttribute("href")));
     expect(links.length, name).toBeGreaterThan(100);
     expect(new Set(links).size, `${name} lists a file twice`).toBe(links.length);
