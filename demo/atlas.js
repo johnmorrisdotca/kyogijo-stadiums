@@ -331,8 +331,8 @@ export async function initAtlas({ say, lang, onTry }) {
     box_.innerHTML = `<div class="fam-felt atlas-surface" data-testid="atlas-surface">${drawKyogijo(options)}</div>
       <h3 class="atlas-name"></h3>
       <dl class="atlas-facts">${rows.map(([key]) => `<div><dt>${key}</dt><dd></dd></div>`).join("")}</dl>
-      ${floors.length === 0 ? "" : '<ul class="atlas-tenants atlas-floors" data-testid="atlas-floors"></ul>'}
-      ${place.tenants.length === 0 ? "" : '<h4 class="atlas-tenants-title"></h4><ul class="atlas-tenants" data-testid="atlas-tenants"></ul>'}
+      ${floors.length === 0 ? "" : '<ul class="atlas-tenants atlas-floors" role="list" data-testid="atlas-floors" tabindex="0"></ul>'}
+      ${place.tenants.length === 0 ? "" : '<h4 class="atlas-tenants-title" id="atlas-tenants-title"></h4><ul class="atlas-tenants" role="list" aria-labelledby="atlas-tenants-title" data-testid="atlas-tenants" tabindex="0"></ul>'}
       <div class="fam-actions"><button type="button" class="fam-button" data-primary="true" id="atlas-try" data-testid="atlas-try"></button><a class="atlas-link" target="_blank" rel="noopener"></a></div>
       ${surfaces.length < 2 ? "" : '<div class="fam-actions atlas-also" data-testid="atlas-also"><span class="atlas-also-label"></span></div>'}`;
     box_.querySelector(".atlas-name").textContent = nameOf(place);

@@ -1,0 +1,2 @@
+/* The family stylesheet applies a separate muted colour in dark mode. */
+:root { --muted: #5d625b; }

@@ -142,6 +142,7 @@ export function apiPage({ id, name, icon, api = apiBody() }: { id: string; name:
     ${icon === undefined ? iconLinks("") : `<link rel="icon" href="${icon}" />`}
     ${firstPaintHead(id)}
     <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="text-contrast.css" />
     <link rel="stylesheet" href="api.css" />
   </head>
   <body>

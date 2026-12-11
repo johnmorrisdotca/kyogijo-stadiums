@@ -219,7 +219,7 @@ function cardHtml(name, id, say, lang, late = false) {
   const mark = late ? " data-late" : "";
   const image = late ? "" : one.image;
   if (cfg.element === "figure") return `<figure class="card" data-${cfg.kind}="${escapeHtml(id)}"><div class="card-stage pf-img"${mark}>${image}</div><figcaption>${escapeHtml(one.name)}</figcaption></figure>`;
-  return `<button type="button" class="park" data-${cfg.kind}="${escapeHtml(id)}" aria-label="${escapeHtml(`${one.name}, ${one.sub}`)}"><span class="pf-img" style="aspect-ratio:${one.ratio}"${mark}>${image}</span><span class="park-name">${escapeHtml(one.name)}</span><span class="park-sub">${escapeHtml(one.sub)}</span></button>`;
+  return `<button type="button" class="park" data-${cfg.kind}="${escapeHtml(id)}"><span class="pf-img" aria-hidden="true" style="aspect-ratio:${one.ratio}"${mark}>${image}</span><span class="park-name">${escapeHtml(one.name)}</span><span class="park-sub">${escapeHtml(one.sub)}</span></button>`;
 }
 
 const gridHtml = (name, ids, say, lang, eager = Infinity) => (ids.length === 0 ? `<p class="pf-empty">${escapeHtml(say(KINDS[name].words.none))}</p>` : ids.map((id, at) => cardHtml(name, id, say, lang, at >= eager)).join(""));

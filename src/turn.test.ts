@@ -857,7 +857,7 @@ describe("the auto-turn's controls", () => {
 
   it("has a Reverse button beside Auto-turn, pressed only while it turns clockwise, in the page's language", () => {
     const plain = turnMarkup({ sport: "volleyball" });
-    expect(plain).toMatch(/<button type="button" data-act="reverse" aria-pressed="false" aria-label="Turn the other way" title="Turn the other way">Reverse<\/button>/);
+    expect(plain).toMatch(/<button type="button" data-act="reverse" aria-pressed="false" title="Turn the other way">Reverse<\/button>/);
     expect(turnMarkup({ sport: "volleyball" }, { direction: "clockwise" })).toContain('data-act="reverse" aria-pressed="true"');
     expect(turnMarkup({ sport: "volleyball", language: "ja" })).toContain(">逆回転</button>");
     expect(turnMarkup({ sport: "volleyball" }, { controls: false })).not.toContain('data-act="reverse"');

@@ -85,7 +85,7 @@ export function controlsMarkup(words: FlythroughWords, stages: readonly StageId[
     `<button type="button" data-act="back" aria-keyshortcuts="ArrowLeft">◀ ${esc(words.back)}</button>` +
     `<button type="button" data-act="play" data-wide aria-pressed="${playing}" aria-keyshortcuts="Space"><span data-glyph aria-hidden="true">${playing ? "❚❚" : "▶"}</span> <span data-word>${esc(playing ? words.pause : words.play)}</span></button>` +
     `<button type="button" data-act="next" aria-keyshortcuts="ArrowRight">${esc(words.next)} ▶</button>` +
-    `<ol class="kf-group" role="group" aria-label="${esc(words.stages)}">${chips}</ol>` +
+    `<ol class="kf-group" role="list" aria-label="${esc(words.stages)}">${chips}</ol>` +
     `</div>`
   );
 }

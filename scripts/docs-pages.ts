@@ -330,6 +330,7 @@ export function docsPage({ id, name, icon, slug, title, description, article, he
     ${icon === undefined ? iconLinks("../") : `<link rel="icon" href="${icon}" />`}
     ${firstPaintHead(id)}
     <link rel="stylesheet" href="../family.css" />
+    <link rel="stylesheet" href="../text-contrast.css" />
     <link rel="stylesheet" href="docs.css" />${drawings}
   </head>
   <body class="docs-page">

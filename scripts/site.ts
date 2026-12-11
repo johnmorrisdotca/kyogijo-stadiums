@@ -265,6 +265,7 @@ const page = `<!doctype html>
     ${THUMBNAIL_HEAD}
     ${firstPaintHead(id, { theme: true })}
     <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="text-contrast.css" />
     <link rel="stylesheet" href="kyogijo.css" />
     <style id="kyogijo-style">${style}</style>
   </head>
@@ -517,7 +518,7 @@ const page = `<!doctype html>
           <div class="fam-tabs" role="tablist" id="embed-tabs" data-testid="embed-tabs"></div>
           <div class="fam-panel" id="embed-panel" role="tabpanel" aria-live="polite">
             <p class="fam-muted" id="embed-note"></p>
-            <pre><code id="embed-code" data-testid="embed-code"></code></pre>
+            <pre tabindex="0"><code id="embed-code" data-testid="embed-code"></code></pre>
             <div class="fam-actions">
               <button type="button" class="fam-button" data-primary="true" id="embed-copy" data-testid="embed-copy" data-say="copy"></button>
               <button type="button" class="fam-button" id="embed-link" data-testid="embed-link" data-say="copyLink"></button>
