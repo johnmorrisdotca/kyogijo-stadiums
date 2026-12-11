@@ -7,7 +7,7 @@
 //     milliseconds would not. A ratio's budget is twice what it measured (and at least one more), so it catches a view twice as slow as it was and not a noisy minute.
 //
 // The tier is pinned (`quality=` in the address) because `auto` steps down when a runner's frames are slow, and a step changes what is counted: the budgets say what each class is held at, and the governor has its own tests (e2e/quality.demo.ts).
-// To make the budgets again after a change that is meant: `DEVICE_MEASURE=file.jsonl pnpm exec playwright test --project=device-desk` (and the other two) writes what each page measured, and the budgets are those numbers with the margins above.
+// To measure again after a change to the budgets, set PLAYWRIGHT_PORT=7126 and DEVICE_MEASURE=file.jsonl when running one of the device projects.
 import { appendFileSync, readFileSync } from "node:fs";
 import process from "node:process";
 import { expect, test } from "@playwright/test";
