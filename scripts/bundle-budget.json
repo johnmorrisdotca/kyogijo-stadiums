@@ -70,7 +70,7 @@
     "dataKB": 645
   },
   "boards": {
-    "totalKB": 3330,
+    "totalKB": 3340,
     "totalGzipKB": 950,
     "dataKB": 725
   },
@@ -88,5 +88,10 @@
     "totalKB": 2435,
     "totalGzipKB": 770,
     "dataKB": 70
+  },
+  "sprint": {
+    "totalKB": 3415,
+    "totalGzipKB": 980,
+    "dataKB": 620
   }
 }

@@ -354,22 +354,44 @@ export interface RaceReplay {
   summary: string;
   /** The time of the last runner to finish, in seconds. */
   duration: number;
+  /** What to say beside it: the places between the known times are modelled. */
+  note: string;
 }
 
 const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
-/** The distance a runner has run at a time, by the reaction time, the splits and the finish: straight lines between them, standing until the reaction. */
+/**
+ * The shape of a sprint: the speed of a runner `t` seconds after leaving the blocks is proportional to the double exponential `e^(-t/SLOW) - e^(-t/RISE)`, the form the sprint modelling literature fits to
+ * the speed of a 100 m (a fast rise to the top speed, then a slow fall; Aftalion, "How to run 100 meters?", arXiv:1606.09497; "Advancing 100m sprint performance prediction", PLOS ONE, 2024). The two time constants are ours: with them a 10 s race tops out at about 6.4 s
+ * at roughly 12 m/s and has lost 2 % of it by the line. Only the shape is the model's: how far a runner has run is made to meet every time the data gives (the final time, and any split).
+ */
+export const SPRINT_CURVE = Object.freeze({ rise: 1.5, slow: 100 });
+
+/** How far a runner on the shape of a sprint has run in `t` seconds of running, in units of its top speed: the integral of the double exponential. */
+const sprintRun = (t: number): number => (t <= 0 ? 0 : SPRINT_CURVE.slow * (1 - Math.exp(-t / SPRINT_CURVE.slow)) - SPRINT_CURVE.rise * (1 - Math.exp(-t / SPRINT_CURVE.rise)));
+
+/** The races whose run is modelled with the sprint's shape: those of 200 m or less. */
+export const SPRINT_MODELLED_UP_TO = 200;
+
+/**
+ * The distance a runner has run at a time, by the reaction time, the splits and the finish. Standing until the reaction. Between the known times (the reaction, each split, the finish) a race of 200 m or less
+ * follows the shape of a sprint (`SPRINT_CURVE`): fast out of the blocks, near the top speed in the middle, a little slower at the line, so that a runner with only a final time is where a sprinter is, and every
+ * known time is met exactly. A longer race is run in straight lines between them.
+ */
 export function distanceRun(runner: AthleticsRunner, total: number, t: number): number {
   const rt = isNum(runner.reaction) ? runner.reaction : 0.15;
   if (t <= rt) return 0;
   const pts: [number, number][] = [[rt, 0]];
   for (const s of [...(runner.splits ?? [])].sort((a, b) => a.time - b.time)) if (s.time > rt && s.time < runner.time && s.distance > 0 && s.distance < total) pts.push([s.time, s.distance]);
   pts.push([runner.time, total]);
+  const sprint = total <= SPRINT_MODELLED_UP_TO;
   for (let i = 1; i < pts.length; i += 1) {
     if (t <= pts[i][0]) {
       const [t0, d0] = pts[i - 1];
       const [t1, d1] = pts[i];
-      return d0 + ((t - t0) / (t1 - t0)) * (d1 - d0);
+      if (!sprint) return d0 + ((t - t0) / (t1 - t0)) * (d1 - d0);
+      const q0 = sprintRun(t0 - rt);
+      return d0 + ((sprintRun(t - rt) - q0) / (sprintRun(t1 - rt) - q0)) * (d1 - d0);
     }
   }
   // After the finish: carry on at the pace of the last stretch, slowing to a stop over three seconds.
@@ -481,7 +503,7 @@ export function raceReplay(runners: readonly AthleticsRunner[], options: RaceRep
   events.sort((a, b) => a.t - b.t);
   const timeline: ReplayTimeline = { frames, events, from: "athletics", units: "m" };
   const summary = fill(w.data.summaryReplay, { n: runners.length, race: raceName });
-  return { timeline, options: { ...o, title }, look: { trail: 0, scale: 0.5, numbers: true, hold: 2 }, title, summary, duration };
+  return { timeline, options: { ...o, title }, look: { trail: 0, scale: 0.5, numbers: true, hold: 2 }, title, summary, duration, note: w.data.modelled };
 }
 
 // ----- field events

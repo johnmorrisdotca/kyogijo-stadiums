@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Kyogijo Stadiums: sprint results</title>
+    <meta name="description" content="A sprint meeting played back on the track, heat after heat to the final, in 2D and 3D: each runner's reaction at the gun, the splits, the places and the times, and slow motion for the last 20 m." />
+    <style>
+      :root { color-scheme: light dark; --bg: #f6f4ee; --ink: #10151b; --muted: #434b54; --card: #fff; --line: #b9b3a3; --accent: #1f5fa8; --tab: #10151b; --tab-ink: #fff; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #0d1218; --ink: #f6f3ea; --muted: #bcc3cb; --card: #18212a; --line: #475463; --accent: #7fb2ee; --tab: #f6f3ea; --tab-ink: #0d1218; } }
+      :root[data-theme="light"] { color-scheme: light; --bg: #f6f4ee; --ink: #10151b; --muted: #434b54; --card: #fff; --line: #b9b3a3; --accent: #1f5fa8; --tab: #10151b; --tab-ink: #fff; }
+      :root[data-theme="dark"] { color-scheme: dark; --bg: #0d1218; --ink: #f6f3ea; --muted: #bcc3cb; --card: #18212a; --line: #475463; --accent: #7fb2ee; --tab: #f6f3ea; --tab-ink: #0d1218; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+      main { max-width: 1280px; margin: 0 auto; padding: 12px 16px 24px; }
+      h1 { font-size: 1.4rem; margin: 0 0 2px; }
+      p.lede { margin: 0 0 12px; color: var(--muted); }
+      .back { margin: 0 0 6px; }
+      a { color: var(--accent); }
+      [hidden] { display: none !important; }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      #stage { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+      #stage > svg.kyogijo, #stage .kf > .kf-stage > svg.kyogijo { display: block; width: 100%; height: auto; max-height: calc(100vh - 190px); }
+      label { display: grid; gap: 4px; min-width: 0; font-size: .9rem; color: var(--muted); }
+      select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 44px; }
+      details { margin-top: 8px; }
+      summary { cursor: pointer; min-height: 36px; font-weight: 700; display: flex; align-items: center; }
+      table { border-collapse: collapse; font-size: .9rem; width: 100%; }
+      th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+      td.num { font-variant-numeric: tabular-nums; }
+      .table-wrap { overflow-x: auto; }
+      .note { color: var(--muted); font-size: .9rem; margin: 8px 0; }
+      #error { color: #c0392b; font-weight: 700; }
+      #source-box, #board-box { margin: 0 0 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+      #board-box { margin: 10px 0 0; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+      .row + .row { margin-top: 8px; }
+      .chip, #bar .seg button { font: inherit; font-weight: 700; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+      .chip[aria-pressed="true"], #bar .seg button[aria-pressed="true"] { border-color: var(--tab); background: var(--tab); color: var(--tab-ink); }
+      .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+      #rounds { margin: 0 0 10px; }
+      .feed-url { flex: 1 1 260px; }
+      .feed-url input, #feed-text { font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 44px; width: 100%; }
+      #feed-status { margin: 8px 0 0; font-weight: 700; min-height: 1.45em; }
+      #feed-status[data-kind="error"] { color: #c0392b; }
+      #board-head { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; margin: 4px 0 8px; font-weight: 700; }
+      #board-head output { font-variant-numeric: tabular-nums; }
+    </style>
+    <link rel="stylesheet" href="./check-pill.css" />
+  </head>
+  <body>
+    <main>
+      <p class="back" data-first><a href="./" id="back" data-testid="back"></a></p>
+      <h1 id="title" data-first></h1>
+      <p class="lede" id="lede"></p>
+      <p id="error" role="alert" hidden data-first></p>
+      <section id="source-box" data-testid="source-box" data-first>
+        <div class="row">
+          <div class="seg" role="group" id="sources" data-testid="sources"><button type="button" class="chip" id="source-sample" data-testid="source-sample"></button></div>
+          <label class="feed-url"><span id="l-feed-url"></span><input id="feed-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" data-testid="feed-url" /></label>
+          <button type="button" class="chip" id="feed-load" data-testid="feed-load"></button>
+        </div>
+        <details id="feed-more">
+          <summary id="l-feed-more"></summary>
+          <textarea id="feed-text" rows="4" spellcheck="false" data-testid="feed-text"></textarea>
+          <div class="row"><button type="button" class="chip" id="feed-paste" data-testid="feed-paste"></button><label><span id="l-feed-file"></span><input id="feed-file" type="file" accept=".json,application/json" data-testid="feed-file" /></label></div>
+        </details>
+        <p id="feed-status" role="status" data-testid="feed-status"></p>
+      </section>
+      <div class="seg" id="rounds" role="group" data-testid="rounds" data-first></div>
+      <div id="bar" data-testid="bar" role="group" data-first>
+        <div class="seg" id="views" role="group" data-testid="views"><button type="button" data-view="2d" data-testid="view-2d">2D</button><button type="button" data-view="3d" data-testid="view-3d">3D</button></div>
+        <div id="sound" data-testid="sound"></div>
+      </div>
+      <div hidden>
+        <label class="check"><input id="slow" type="checkbox" checked data-testid="slow" /><span id="l-slow"></span></label>
+        <label><span id="l-language"></span><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></label>
+        <label><span id="l-theme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
+      </div>
+      <div id="stage" data-testid="stage" data-first></div>
+      <p class="note" id="note" data-testid="note"></p>
+      <section id="board-box" data-testid="board-box">
+        <div id="board-head"><span id="board-name" data-testid="board-name"></span><span><span id="l-clock"></span> <output id="board-clock" data-testid="board-clock"></output></span><span id="board-phase" data-testid="board-phase"></span></div>
+        <div class="table-wrap"><table id="board" data-testid="board"><thead></thead><tbody></tbody></table></div>
+      </section>
+      <p class="note" id="credit" data-testid="credit"></p>
+      <p class="note" id="terms" data-testid="terms"></p>
+      <p class="note"><a href="./docs/athletics.html#a-race-from-a-results-feed" id="docs"></a></p>
+    </main>
+    <script type="module">
+      // A sprint meeting played back on the track: a results feed (the made-up sample, an address, pasted text or a file) played round after round, flat or in 3D, with a board of the places, the times, the
+      // reactions at the gun and the splits, and slow motion for the last 20 m. The reader's own browser reads the feed; nothing is sent anywhere and nothing is stored. The page makes no timers: the replay
+      // asks for frames only while it plays in sight.
+      import { loadResultsFeed, resultsFeedFromText, roundsReplay } from "./dist/athletics-entry.js";
+      import { mountKyogijo } from "./dist/mount-entry.js";
+      import { mountKyogijoTurn } from "./dist/turn-entry.js";
+      import { replaceAddress } from "./address.js";
+      import { hoverOf, wayOf, writeWay } from "./turn-way.js";
+      import { quietTitles } from "./quiet.js";
+      import { mountSoundBar } from "./sound-bar.js";
+      import { fitView, moveToBar } from "./view-bar.js";
+      quietTitles();
+
+      const WORDS = {
+        en: {
+          title: "Sprint results", pageTitle: "Kyogijo Stadiums: sprint results", pageDescription: "A sprint meeting played back on the track, heat after heat to the final, in 2D and 3D: each runner's reaction at the gun, the splits, the places and the times, and slow motion for the last 20 m.",
+          lede: "A sprint meeting played back on the track, round after round: each runner's reaction at the gun, the splits, the places and the times. Choose a feed, then a round.",
+          back: "Back to the Kyogijo Stadiums demo", docs: "The results feed page of the docs",
+          sample: "Sample feed (made up)", feedUrl: "A results feed's address", play: "Play", feedMore: "More options", paste: "Play what is pasted", pasteLabel: "Paste a results feed", file: "Choose a file",
+          reading: "Reading the feed…", playing: "Rounds in this feed: {rounds}.", failed: "This feed cannot be played.",
+          terms: "Your browser reads the address you give: nothing goes through a server of ours and nothing is kept. You are responsible for following the terms of the source you use.",
+          source: "Source: {credit}",
+          rounds: "Rounds", view: "View", slow: "Slow finish", slowNote: "Slow motion for the last 20 m.", language: "Language", theme: "Theme", auto: "As the device", light: "Light", dark: "Dark",
+          boardLabel: "Results board", clock: "Race clock", waiting: "On the blocks", running: "Running", finished: "Finished",
+          place: "Place", lane: "Lane", athlete: "Athlete", country: "Country", time: "Time", reaction: "Reaction", split: "Split", dq: "DQ", dns: "DNS", dnf: "DNF",
+        },
+        ja: {
+          title: "短距離走の結果", pageTitle: "競技場 Kyogijo Stadiums：短距離走の結果", pageDescription: "短距離走の大会を、予選から決勝までトラックの上で再生します。2Dと3Dに対応。号砲への反応時間、スプリット、順位、記録が見られ、ラスト20mはスロー再生です。",
+          lede: "短距離走の大会を、1レースずつトラックの上で再生します。号砲への反応時間、スプリット、順位、記録が見られます。最初にフィードを選び、次にレースを選んでください。",
+          back: "競技場 Kyogijo Stadiums のデモに戻る", docs: "ドキュメントの「結果フィード」ページ",
+          sample: "サンプルのフィード（架空）", feedUrl: "結果フィードのアドレス", play: "再生", feedMore: "そのほかの方法", paste: "貼り付けたものを再生", pasteLabel: "結果フィードを貼り付け", file: "ファイルを選ぶ",
+          reading: "フィードを読み込んでいます…", playing: "このフィードには{rounds}レースが入っています。", failed: "このフィードは再生できません。",
+          terms: "入力したアドレスは、お使いのブラウザーが直接読み込みます。kyogijoのサーバーは経由せず、何も保存しません。使うフィードの提供元が定める利用条件を守る責任は、利用者にあります。",
+          source: "出典：{credit}",
+          rounds: "レース", view: "表示", slow: "ゴール前をスロー再生", slowNote: "ラスト20mはスロー再生です。", language: "言語", theme: "テーマ", auto: "端末に合わせる", light: "ライト", dark: "ダーク",
+          boardLabel: "結果ボード", clock: "レース時計", waiting: "スタート前", running: "レース中", finished: "レース終了",
+          place: "順位", lane: "レーン", athlete: "選手", country: "国", time: "記録", reaction: "反応時間", split: "スプリット", dq: "失格", dns: "欠場", dnf: "途中棄権",
+        },
+      };
+      const SAMPLE = "examples/results/100m-sample.json";
+      const $ = (id) => document.getElementById(id);
+      const params = new URLSearchParams(location.search);
+      const words = () => WORDS[$("language").value];
+      const fillIn = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => String(values[key]));
+      const choose = (id, value, allowed) => { if (allowed.includes(value)) $(id).value = value; };
+
+      choose("language", params.get("lang"), ["en", "ja"]);
+      choose("theme", params.get("theme"), ["light", "dark"]);
+      if (params.get("slow") === "0") $("slow").checked = false;
+      const state = {
+        view: params.get("view") === "3d" ? "3d" : "2d",
+        feed: undefined,
+        source: params.has("feed") && params.get("feed") !== "sample" ? "address" : "sample",
+        address: params.has("feed") && params.get("feed") !== "sample" ? params.get("feed") : "",
+        round: Number.isInteger(Number(params.get("round"))) && Number(params.get("round")) > 0 ? Number(params.get("round")) - 1 : 0,
+      };
+      let play;
+      let playKey = "";
+      let current;
+      let userSpeed = 1;
+      let adjusting = false;
+      let loading = 0;
+      let paintedKey = "";
+      let paintedRound = -1;
+      let sound;
+      let stopFollowing;
+
+      function syncUrl() {
+        const next = new URLSearchParams(location.search);
+        const set = (key, value) => (value === null ? next.delete(key) : next.set(key, value));
+        set("view", state.view === "3d" ? "3d" : null);
+        set("lang", $("language").value === "ja" ? "ja" : null);
+        set("theme", $("theme").value === "auto" ? null : $("theme").value);
+        set("slow", $("slow").checked ? null : "0");
+        set("feed", state.source === "address" && state.address !== "" ? state.address : null);
+        set("round", paintedRound > 0 ? String(paintedRound + 1) : null);
+        writeWay(next);
+        replaceAddress(next.size === 0 ? location.pathname : `?${next}`);
+      }
+
+      function say(text, kind = "") {
+        $("feed-status").textContent = text;
+        if (kind === "") delete $("feed-status").dataset.kind;
+        else $("feed-status").dataset.kind = kind;
+      }
+
+      function paintNote() {
+        $("note").textContent = play === undefined ? "" : $("slow").checked ? `${play.note}${$("language").value === "ja" ? "" : " "}${words().slowNote}` : play.note;
+      }
+
+      function labelPage() {
+        const w = words();
+        document.documentElement.lang = $("language").value;
+        document.title = w.pageTitle;
+        document.querySelector('meta[name="description"]').setAttribute("content", w.pageDescription);
+        for (const key of ["title", "lede", "back", "docs", "terms"]) $(key).textContent = w[key];
+        $("source-sample").textContent = w.sample;
+        $("l-feed-url").textContent = w.feedUrl;
+        $("feed-load").textContent = w.play;
+        $("l-feed-more").textContent = w.feedMore;
+        $("feed-paste").textContent = w.paste;
+        $("feed-text").setAttribute("aria-label", w.pasteLabel);
+        $("l-feed-file").textContent = w.file;
+        $("rounds").setAttribute("aria-label", w.rounds);
+        $("views").setAttribute("aria-label", w.view);
+        $("board").setAttribute("aria-label", w.boardLabel);
+        $("l-slow").textContent = w.slow;
+        $("l-language").textContent = w.language;
+        $("l-theme").textContent = w.theme;
+        $("l-clock").textContent = w.clock;
+        for (const option of $("theme").options) option.textContent = w[option.value];
+        $("source-sample").setAttribute("aria-pressed", String(state.source === "sample"));
+        const head = $("board").tHead;
+        head.replaceChildren();
+        const tr = head.insertRow();
+        for (const key of ["place", "lane", "athlete", "country", "time", "reaction", "split"]) tr.append(Object.assign(document.createElement("th"), { textContent: w[key] }));
+        const back = new URLSearchParams();
+        if ($("language").value === "ja") back.set("lang", "ja");
+        $("back").href = back.size === 0 ? "./" : `./?${back}`;
+      }
+
+      /** The board at a time, written only when what it shows changes: the places, the times, the order, the splits passed. */
+      function paintBoard(t) {
+        const w = words();
+        const board = play.boardAt(t);
+        $("board-name").textContent = board.name;
+        const clock = board.clock.toFixed(1);
+        if ($("board-clock").value !== clock) $("board-clock").value = clock;
+        if ($("board-phase").textContent !== w[board.phase]) $("board-phase").textContent = w[board.phase];
+        if (board.round !== paintedRound) {
+          paintedRound = board.round;
+          for (const button of $("rounds").children) button.setAttribute("aria-pressed", String(Number(button.dataset.round) === board.round));
+          syncUrl();
+        }
+        const key = JSON.stringify([board.round, board.phase, board.rows.map((r) => [r.lane, r.place, r.time, r.status, r.note, r.splits.length])]);
+        if (key === paintedKey) return;
+        paintedKey = key;
+        const cell = (text, num = false) => {
+          const td = document.createElement("td");
+          td.textContent = text;
+          if (num) td.className = "num";
+          return td;
+        };
+        $("board").tBodies[0].replaceChildren(
+          ...board.rows.map((r) => {
+            const tr = document.createElement("tr");
+            tr.dataset.lane = String(r.lane);
+            const last = r.splits[r.splits.length - 1];
+            tr.append(
+              cell(r.place === undefined ? (r.status === undefined ? "" : w[r.status]) : String(r.place), true),
+              cell(String(r.lane), true),
+              cell(r.name),
+              cell(r.country ?? ""),
+              cell(r.time === undefined ? "" : `${r.time}${r.note === undefined ? "" : ` ${r.note}`}`, true),
+              cell(r.reaction ?? "", true),
+              cell(last === undefined ? "" : `${last.distance}${$("language").value === "ja" ? "m" : " m"} ${last.time}`, true),
+            );
+            return tr;
+          }),
+        );
+      }
+
+      /** The speed the controller should have now: the reader's own, times the slow motion's while its window is on and the toggle is. */
+      function adjust(replayState) {
+        const target = $("slow").checked ? Math.min(4, Math.max(0.25, userSpeed * play.speedAt(replayState.t))) : userSpeed;
+        if (Math.abs(replayState.speed - target) < 1e-9) return;
+        adjusting = true;
+        current.handle.setSpeed(target);
+        adjusting = false;
+      }
+
+      function onChange(change) {
+        if (change.reason === "speed" && !adjusting) userSpeed = change.state.speed;
+        adjust(change.state);
+        paintBoard(change.state.t);
+      }
+
+      function unmount() {
+        if (current === undefined) return undefined;
+        const at = current.handle.state();
+        stopFollowing?.();
+        stopFollowing = undefined;
+        current.unsubscribe();
+        current.handle.destroy();
+        current.holder.destroy();
+        current = undefined;
+        $("stage").replaceChildren();
+        return at;
+      }
+
+      function mount(at) {
+        const stage = $("stage");
+        const host = document.createElement("div");
+        stage.append(host);
+        const theme = $("theme").value;
+        const options = { ...play.options, language: $("language").value, ...(theme === "auto" ? {} : { theme }) };
+        const settings = { ...play.look, speed: userSpeed, ...(at === undefined ? {} : { start: at.t - at.start, loop: at.loop }) };
+        let holder;
+        let handle;
+        if (state.view === "3d") {
+          holder = mountKyogijoTurn(host, options, { preset: "broadcast", ...wayOf(syncUrl) });
+          handle = holder.replay(play.timeline, settings);
+          hoverOf(host, holder);
+        } else {
+          holder = mountKyogijo(host, { ...options, range: "home-straight" });
+          handle = holder.replay(play.timeline, settings);
+        }
+        current = { holder, handle, unsubscribe: handle.subscribe(onChange) };
+        sound.update();
+        stopFollowing = sound.follow(handle, { periods: play.timeline.periods });
+        adjust(handle.state());
+        paintBoard(handle.state().t);
+        $("stage").classList.toggle("rv-fit", state.view === "3d");
+        fitStage();
+      }
+
+      function drawRounds() {
+        $("rounds").replaceChildren(
+          ...play.rounds.map((round, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "chip";
+            button.dataset.round = String(index);
+            button.textContent = round.name;
+            button.setAttribute("aria-pressed", String(index === paintedRound));
+            return button;
+          }),
+        );
+      }
+
+      /** Draw the page for the feed and the settings: the replay is made again only when the feed or the language changed, and the view again, from the same moment, for anything else. */
+      function draw(seekRound) {
+        $("error").hidden = true;
+        const theme = $("theme").value;
+        if (theme === "auto") delete document.documentElement.dataset.theme;
+        else document.documentElement.dataset.theme = theme;
+        if (state.feed === undefined) return;
+        const key = $("language").value;
+        let at = unmount();
+        if (play === undefined || playKey !== key) {
+          play = roundsReplay(state.feed, { language: $("language").value });
+          playKey = key;
+          paintedKey = "";
+          paintedRound = -1;
+          drawRounds();
+        }
+        try {
+          mount(seekRound === undefined ? at : undefined);
+          if (seekRound !== undefined) current.handle.seek(play.rounds[Math.min(seekRound, play.rounds.length - 1)].start);
+        } catch (error) {
+          $("error").textContent = String(error.message);
+          $("error").hidden = false;
+        }
+        paintNote();
+        $("credit").textContent = play.credit === undefined ? "" : fillIn(words().source, { credit: play.credit });
+        for (const button of $("views").children) button.setAttribute("aria-pressed", String(button.dataset.view === state.view));
+        paintedKey = "";
+        paintBoard(current.handle.state().t);
+        syncUrl();
+        document.body.dataset.ready = "true";
+      }
+
+      async function useFeed(read, source, address, round) {
+        const mine = ++loading;
+        say(words().reading);
+        try {
+          const feed = await read();
+          if (mine !== loading) return;
+          state.feed = feed;
+          state.source = source;
+          state.address = address;
+          playKey = "";
+          paintedRound = -1;
+          say(fillIn(words().playing, { rounds: feed.rounds.length }));
+          $("source-sample").setAttribute("aria-pressed", String(source === "sample"));
+          draw(round ?? 0);
+        } catch (error) {
+          if (mine !== loading) return;
+          say(`${words().failed} ${error.message}`, "error");
+        }
+      }
+      const fromAddress = (address) => () => loadResultsFeed(address, { base: location.href });
+      const fromText = (text) => async () => {
+        const read = resultsFeedFromText(text);
+        if (!read.ok) throw new Error(read.error);
+        return read.feed;
+      };
+
+      $("source-sample").addEventListener("click", () => {
+        $("feed-url").value = new URL(SAMPLE, location.href).href;
+        useFeed(fromAddress(SAMPLE), "sample", "");
+      });
+      $("feed-load").addEventListener("click", () => {
+        const address = $("feed-url").value.trim();
+        if (address !== "") useFeed(fromAddress(address), "address", address);
+      });
+      $("feed-url").addEventListener("keydown", (event) => { if (event.key === "Enter") $("feed-load").click(); });
+      $("feed-paste").addEventListener("click", () => useFeed(fromText($("feed-text").value), "pasted", ""));
+      $("feed-file").addEventListener("change", async () => {
+        const file = $("feed-file").files?.[0];
+        if (file !== undefined) useFeed(fromText(await file.text()), "pasted", "");
+      });
+      $("rounds").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-round]");
+        if (button === null || current === undefined) return;
+        current.handle.seek(play.rounds[Number(button.dataset.round)].start);
+        if (current.handle.state().motion === "smooth") current.handle.play();
+      });
+      $("views").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-view]");
+        if (button === null || button.dataset.view === state.view) return;
+        state.view = button.dataset.view;
+        draw();
+      });
+      $("slow").addEventListener("change", () => {
+        paintNote();
+        if (current !== undefined) adjust(current.handle.state());
+        syncUrl();
+      });
+      $("theme").addEventListener("change", () => draw());
+      $("language").addEventListener("change", () => {
+        labelPage();
+        draw();
+      });
+
+      moveToBar($("bar"), ["slow", "language", "theme"]);
+      sound = mountSoundBar({ bar: $("sound"), chipClass: "chip", host: $("stage"), lang: () => $("language").value, context: () => ({ sport: "athletics", view: state.view === "3d" ? "3d" : "2d" }) });
+      labelPage();
+      const fitStage = fitView($("stage"));
+      if (state.source === "address") {
+        $("feed-url").value = state.address;
+        useFeed(fromAddress(state.address), "address", state.address, state.round);
+      } else {
+        $("feed-url").value = new URL(SAMPLE, location.href).href;
+        useFeed(fromAddress(SAMPLE), "sample", "", state.round);
+      }
+    </script>
+  </body>
+</html>

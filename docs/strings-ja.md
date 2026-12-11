@@ -332,6 +332,9 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `athletics.data.summaryResults` | {winner} won the {race} in {time}. | {race}は{winner}が記録{time}で優勝しました。 |
 | `athletics.data.summaryMarks` | {n} attempts, the best {best} by {who}. | 試技は{n}回で、最高記録は{who}の{best}です。 |
 | `athletics.data.summaryReplay` | {n} athletes run the {race}. | {race}を{n}選手が走ります。 |
+| `athletics.data.modelled` | Modelled between the known times. | 分かっているタイムのあいだは、計算で補っています。 |
+| `athletics.data.summaryRounds` | {n} races of the {race}, one after another. | {race}の{n}レースを続けて再生します。 |
+| `athletics.data.slowMotion` | Slow motion for the last {m} m. | ラスト{m}mはスロー再生です。 |
 | `athletics.data.columns.place` | Place | 順位 |
 | `athletics.data.columns.lane` | Lane | レーン |
 | `athletics.data.columns.athlete` | Athlete | 選手 |

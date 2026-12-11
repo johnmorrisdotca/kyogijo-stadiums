@@ -103,6 +103,39 @@ console.log(JSON.stringify(throws.totals));
 
 Athletics has its own frame, `athletics`: metres from the middle of the track, x along the straights and y down, so that a data provider's numbers lie on the track as the frame says ([frames](./frames.md)). A heat layer counts into the zone set `athletics-track` (the finish straight, the first bend, the back straight, the second bend and the infield).
 
+## A race from a results feed
+
+A results feed is **kyogijo's open results timeline**, a small JSON format any file, program or source can write: a `kind` of `"kyogijo-results"`, a `version` of `1`, a `sport` of `"athletics"`, an `event` (`100m`, `110m-hurdles`, `200m` and the other races of one run, not a relay), an optional `title` and `credit` (where the data is from, and its licence, shown with the board), and `rounds`: each a `name` (`Heat 1`, `Final`) and its `athletes`, each a `lane`, a `name` and, where the feed has them, a `country`, a `reaction` (seconds from the gun), `splits` (`{ distance, time }` from the gun), a `time`, a `place`, a `status` (`dq`, `dns` or `dnf`) and a short `note` (`Q`). The feed is the reader's: their browser reads the address they give, the text they paste or the file they choose, nothing goes through a server of ours and nothing is kept.
+
+```ts
+import { readResultsFeed, roundsReplay } from "@johnmorrisdotca/kyogijo-stadiums/athletics";
+
+const read = readResultsFeed({
+  kind: "kyogijo-results", version: 1, sport: "athletics", event: "100m",
+  rounds: [
+    { name: "Heat 1", athletes: [{ lane: 4, name: "Made-up A", reaction: 0.15, time: 10.12 }, { lane: 5, name: "Made-up B", reaction: 0.17, time: 10.3 }] },
+    { name: "Final", athletes: [{ lane: 4, name: "Made-up C", reaction: 0.14, time: 9.9, splits: [{ distance: 60, time: 6.4 }] }, { lane: 5, name: "Made-up D", reaction: 0.16, time: 10.02 }] },
+  ],
+});
+if (!read.ok) throw new Error(read.error);
+const play = roundsReplay(read.feed);
+const final = play.rounds[1];
+console.log(play.rounds.length, play.boardAt(final.gun - 1).phase, play.boardAt(final.end + 1).rows.map((row) => `${row.place} ${row.name} ${row.time}`).join(", "));
+console.log(play.speedAt(final.slow!.from + 0.1), play.note);
+// 2 waiting 1 Made-up C 9.90, 2 Made-up D 10.02
+// 0.25 Modelled between the known times.
+```
+
+**Read strictly.** `readResultsFeed` refuses what is not this format with a sentence that says why (not an object, another `kind` or `version`, an event that is not a race of one run, no round with a runner who finished), leaves behind every field it does not name, skips a runner with no lane or no name or in a lane already taken, drops a time that is not a number and keeps every text as text: a name is never markup on the page. `resultsFeedFromText` reads pasted text or a file's; `loadResultsFeed(address)` reads an `http` or `https` address with the reader's own browser, sending no cookie and no referrer, and throws a `ResultsFeedError` whose `kind` and message say what went wrong: a source that does not let pages on other sites read it (CORS), with the way round it (paste its answer, or save it and choose the file), a refusal, too many requests, another status, an answer that is too big (5 MB), not JSON, not a feed.
+
+**Every round, back to back.** `roundsReplay(feed)` makes one replay of all the rounds: the runners stand on the blocks for two seconds, the gun goes, each runner leaves at his reaction time, the finish and the board stay for six seconds, and the next round follows on the same track. The timeline has a period for each race, counted up from the gun, so a scoreboard in the 3D view shows the race clock, and its events are the gun and each finish, which [the sound](./sound.md) reads as the start and the finish. `boardAt(t)` is the results board at any moment: the lanes before the gun, the order on the track on the way (with each split once it is passed), and the places and times once they are in, with each runner's reaction time; `boardTable(board)` writes it as an HTML table, every cell escaped. `speedAt(t)` is the speed to play at: a quarter for the last 20 m of each race (`slowMetres`, `slowSpeed`), and 1 elsewhere. The package changes no speed itself: a page asks the controller to, as the demo does. A runner who did not start or finish is on the board and not on the track.
+
+**Modelled between the known times.** A feed gives the moment a runner left the blocks, perhaps a split, and the final time; it does not say where the runner was in between. In a race of 200 m or less `distanceRun` puts the runner on **the shape of a sprint**: the speed is a double exponential of the time, `e^(-t/100 s) - e^(-t/1.5 s)`, the form the sprint-modelling literature fits to a 100 m (Aftalion, *How to run 100 meters?*, arXiv:1606.09497, which cites it; the *Advancing 100m sprint performance prediction* paper of PLOS ONE, 2024, which fits it): quick out of the blocks, near the top speed from about 6 s, and a little slower at the line. The two time constants are ours (`SPRINT_CURVE`), chosen so that a 10 s race tops out at about 12 m/s after about 6 s and has lost 2 % of it at the line; the shape is fitted to meet every time the feed gives exactly, so a final time alone is enough. The replay's `note` says so, in English and in Japanese: *Modelled between the known times.* A longer race is run in straight lines between its known times.
+
+![The sprint page's flat view of the sample meeting's final: eight runners, each a numbered disc in its lane on the finish straight at about 60 m, the replay bar with the position slider, the note that the places between the known times are modelled, and the results board with the lanes, names, countries, reaction times and 60 m splits](./pictures/sprint-desk-light.webp)
+
+**The demo** plays the made-up sample feed at [sprint.html](https://johnmorrisdotca.github.io/kyogijo-stadiums/sprint.html): five heats, three semi-finals and a final of invented athletes, played one after another in 2D and 3D, with the board, the sound and the slow motion for the last 20 m. The file is `examples/results/100m-sample.json`, made by `node scripts/make-sample-results.mjs`. Real results, such as the Olympic 100 m finals, go in as a feed of the reader's own; they are never part of the package, whose licence is MIT.
+
 ## The Japanese words
 
 The Japanese words of this page, with the rule books they were read in and the everyday words that are aliases, are in [the terminology](./terminology.md#athletics).
