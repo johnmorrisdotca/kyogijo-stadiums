@@ -58,7 +58,7 @@ const clean = (stops: readonly string[] | undefined, what: string): string[] | u
 export function resolveRamp(ramp: HeatRamp | undefined, fallback: HeatRampName = "ember"): ResolvedRamp {
   const given = ramp ?? fallback;
   if (typeof given === "string") {
-    if (!Object.prototype.hasOwnProperty.call(HEAT_RAMPS, given)) throw new RangeError(`Unknown ramp "${given}": use ${HEAT_RAMP_NAMES.join(", ")}, or a list of colours`);
+    if (!Object.hasOwn(HEAT_RAMPS, given)) throw new RangeError(`Unknown ramp "${given}": use ${HEAT_RAMP_NAMES.join(", ")}, or a list of colours`);
     const def = HEAT_RAMPS[given];
     return { name: given, kind: def.kind, light: [...def.light], dark: [...def.dark] };
   }

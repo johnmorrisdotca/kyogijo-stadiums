@@ -16,4 +16,17 @@ const demoDist = {
   },
 };
 
-export default defineConfig({ plugins: [demoDist], test: { testTimeout: 30_000, setupFiles: ["./src/all-venues.fixture.ts"] } });
+export default defineConfig({
+  plugins: [demoDist],
+  test: {
+    testTimeout: 30_000,
+    setupFiles: ["./src/all-venues.fixture.ts"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,mts,js,mjs}", "demo/**/*.js", "scripts/**/*.{ts,mts,js,mjs}"],
+      exclude: ["**/*.test.*", "**/*.fixture.ts", "**/*.d.ts", "src/**/*.data.ts", "demo/boards-data.js"],
+      reporter: ["text-summary", "html", "json-summary"],
+      thresholds: { lines: 72, branches: 68, functions: 69, statements: 70 },
+    },
+  },
+});

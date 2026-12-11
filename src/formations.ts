@@ -237,12 +237,12 @@ export const formationsOf = (sport: FormationSport): Formation[] => Object.value
 
 /** A formation by id, or an error that lists the ids. */
 export function formationById(id: string): Formation {
-  if (!Object.prototype.hasOwnProperty.call(FORMATIONS, id)) throw new RangeError(`Unknown formation "${id}": use one of ${FORMATION_IDS.join(", ")}`);
+  if (!Object.hasOwn(FORMATIONS, id)) throw new RangeError(`Unknown formation "${id}": use one of ${FORMATION_IDS.join(", ")}`);
   return FORMATIONS[id];
 }
 
 /** The name of a position in a language: the sport's name for its id, or the id itself when the sport has none. */
 export function positionName(sport: FormationSport, id: string, language: "en" | "ja"): string {
   const names = POSITION_NAMES[sport];
-  return Object.prototype.hasOwnProperty.call(names, id) ? names[id][language] : id;
+  return Object.hasOwn(names, id) ? names[id][language] : id;
 }

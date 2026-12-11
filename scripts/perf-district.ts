@@ -81,7 +81,7 @@ async function measure(browserName, profileName, throttle, name, baseQuery, qual
   let files = 0;
   const bodies = [];
   page.on("response", (response) => {
-    if (/\.(js|mjs)(\?|$)/.test(response.url())) bodies.push(response.body().then((b) => { bytes += b.length; gzip += gzipSync(b).length; files += 1; }, () => {}));
+    if (/\.(js|mjs)(\?|$)/.test(response.url())) bodies.push(response.body().then((b) => { bytes += b.length; gzip += gzipSync(b).length; files += 1; }, () => undefined));
   });
   await page.addInitScript(() => {
     window.__ready = 0;

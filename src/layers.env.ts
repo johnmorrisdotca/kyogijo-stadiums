@@ -16,7 +16,7 @@ import { FEET_PER, SURFACE_UNITS, isUnit, type Unit } from "./units.ts";
 
 export const isNum = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 export const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
-export const own = (table: object, key: string): boolean => Object.prototype.hasOwnProperty.call(table, key);
+export const own = (table: object, key: string): boolean => Object.hasOwn(table, key);
 export const opacityOf = (value: unknown): number | undefined => (isNum(value) ? clamp01(value) : undefined);
 
 /** What a drawing's layers are drawn against. */

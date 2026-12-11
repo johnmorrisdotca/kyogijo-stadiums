@@ -173,7 +173,7 @@ export function statusLabel(status: string | undefined, language: Language = "en
   // A cricket innings: "innings-2", "Innings 2" or "第2イニング".
   const innings = /^(?:innings-?(\d{1,2})|第(\d{1,2})イニング)$/.exec(key);
   if (innings !== null) return fill(KYOGIJO_STRINGS[language].field.inningsStatus, { n: Number(innings[1] ?? innings[2]) });
-  return Object.prototype.hasOwnProperty.call(words, key) ? words[key as keyof typeof words] : status.trim();
+  return Object.hasOwn(words, key) ? words[key as keyof typeof words] : status.trim();
 }
 
 const numeric = (value: number | string | undefined): number | undefined => {

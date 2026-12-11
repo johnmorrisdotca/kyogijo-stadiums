@@ -24,7 +24,7 @@ export const GROUNDS: Readonly<Record<string, Ground>> = Object.freeze(Object.fr
 export const GROUND_IDS: readonly string[] = Object.freeze(GROUND_DATA.map((data) => data.id));
 
 /** The ground with a key, or `undefined`. */
-export const groundById = (id: string | undefined): Ground | undefined => (id !== undefined && Object.prototype.hasOwnProperty.call(GROUNDS, currentId(id)) ? GROUNDS[currentId(id)] : undefined);
+export const groundById = (id: string | undefined): Ground | undefined => (id !== undefined && Object.hasOwn(GROUNDS, currentId(id)) ? GROUNDS[currentId(id)] : undefined);
 
 /**
  * The grounds that answer to a name, best match first: the everyday names, then the official and cited names, the sponsors' and the names the ground had in some years, then the

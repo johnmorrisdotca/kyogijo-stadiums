@@ -18,7 +18,7 @@ describe("a race on a district's ground", () => {
     // The district is all there under the cars: its venue, and the circuit on its ground.
     expect(svg).toContain('data-venue="t-mobile-arena"');
     expect(svg).toContain('data-circuit="las-vegas"');
-    expect(svg.startsWith(drawDistrict(options).replace(/<desc[^]*$/, ""))).toBe(true);
+    expect(svg.startsWith(drawDistrict(options).replace(/<desc[\s\S]*$/, ""))).toBe(true);
     // Each car is where the circuit's own race has it at that moment, put through the district's placing.
     const plan = planDistrict(options);
     const moment = momentAt(simulateRace(options), 200);

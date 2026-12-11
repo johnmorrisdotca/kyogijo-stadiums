@@ -136,7 +136,7 @@ export const FRAMES: Record<string, Frame> = {};
  */
 export function registerFrame(frame: Frame, replace = false): Frame {
   if (typeof frame.name !== "string" || frame.name === "") throw new RangeError("a frame needs a name");
-  if (!replace && Object.prototype.hasOwnProperty.call(FRAMES, frame.name)) throw new RangeError(`a frame named "${frame.name}" is registered already`);
+  if (!replace && Object.hasOwn(FRAMES, frame.name)) throw new RangeError(`a frame named "${frame.name}" is registered already`);
   if (frame.size === "fixed" && typeof frame.landmarks === "function") throw new RangeError(`the fixed frame "${frame.name}" has its landmarks as a function`);
   if (frame.size === "variable" && typeof frame.landmarks !== "function") throw new RangeError(`the variable frame "${frame.name}" needs its landmarks as a function of the surface's size`);
   FRAMES[frame.name] = frame;
@@ -145,7 +145,7 @@ export function registerFrame(frame: Frame, replace = false): Frame {
 
 /** The frame with a name, or an error that lists the names. */
 export function frameByName(name: string): Frame {
-  if (!Object.prototype.hasOwnProperty.call(FRAMES, name)) throw new RangeError(`Unknown frame "${name}": use one of ${Object.keys(FRAMES).join(", ")}`);
+  if (!Object.hasOwn(FRAMES, name)) throw new RangeError(`Unknown frame "${name}": use one of ${Object.keys(FRAMES).join(", ")}`);
   return FRAMES[name];
 }
 

@@ -20,7 +20,7 @@ async function watch(page, path) {
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   page.on("response", (response) => {
-    if (/\.(?:js|mjs|json)(?:\?|$)/.test(response.url())) bodies.push(response.body().then((body) => files.push({ url: new URL(response.url()).pathname, bytes: body.length, gzip: gzipSync(body).length, data: isData(response.url()) }), () => {}));
+    if (/\.(?:js|mjs|json)(?:\?|$)/.test(response.url())) bodies.push(response.body().then((body) => files.push({ url: new URL(response.url()).pathname, bytes: body.length, gzip: gzipSync(body).length, data: isData(response.url()) }), () => undefined));
   });
   await serve(page);
   await page.goto(`${demoOrigin}/${path}`);

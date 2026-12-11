@@ -104,8 +104,8 @@ describe("sceneToGeoJSON", () => {
   it("puts a ring inside another as a hole of it, wound the other way", () => {
     const collection = sceneToGeoJSON({ sport: "nhl", id: "h" });
     const boards = collection.features.find((f) => f.properties.class === "ky-boards");
-    expect(boards?.geometry.type).toBe("Polygon");
-    const rings = (boards?.geometry as { coordinates: Position[][] }).coordinates;
+    expect.assert(boards?.geometry.type === "Polygon");
+    const rings = boards.geometry.coordinates;
     expect(rings.length).toBe(2);
     // The boards are the ring between two outlines: the hole is the playing surface.
     const x = (r: Position[]): number[] => r.map((p) => p[0]);

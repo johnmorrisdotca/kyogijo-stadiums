@@ -59,7 +59,7 @@ export function candidates(sport: FormationSport, player: LineupPlayer, ids: Rea
   const own = typeof player.pos === "string" ? player.pos.trim() : String(player.pos);
   const code = codeOf(player.pos);
   const line = typeof player.line === "number" && Number.isInteger(player.line) && player.line > 1 ? String(player.line) : "";
-  const listed = Object.prototype.hasOwnProperty.call(LINEUP_CODES[sport], code) ? LINEUP_CODES[sport][code] : [];
+  const listed = Object.hasOwn(LINEUP_CODES[sport], code) ? LINEUP_CODES[sport][code] : [];
   const base = [own, code, ...listed];
   const wanted = line === "" ? base : base.map((id) => `${id}${line}`);
   return [...new Set(wanted)].filter((id) => ids.has(id));

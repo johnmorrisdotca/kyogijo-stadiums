@@ -398,7 +398,10 @@ await takePictures({
         const { drawSurface } = (await import("/dist/index.js" as string) as typeof import("../src/index.ts"));
         // Each drawing has its own id, so the ballpark drawn twice keeps its own patterns.
         let drawn = 0;
-        const draw = (options, style) => drawSurface({ orientation: "landscape", theme, id: `thumbnail-${(drawn += 1)}`, ...options }).replace("<svg ", `<svg style="${style};display:block" `);
+        const draw = (options, style) => {
+          drawn += 1;
+          return drawSurface({ orientation: "landscape", theme, id: `thumbnail-${drawn}`, ...options }).replace("<svg ", `<svg style="${style};display:block" `);
+        };
         const rink = draw({ sport: "nhl" }, "width:520px;height:auto");
         const stage = `<div id="thumbnail-stage" style="display:flex;gap:24px;align-items:center;padding:12px;width:max-content">${draw({ sport: "mlb", park: "hanshin-koshien-stadium" }, "height:540px;width:auto")}<div style="display:flex;flex-direction:column;gap:24px">${rink}${draw({ sport: "nba" }, "width:520px;height:auto")}</div></div>`;
         const icon = `<div id="thumbnail-icon" style="padding:8px;width:max-content">${draw({ sport: "mlb", park: "hanshin-koshien-stadium" }, "height:540px;width:auto")}</div>`;

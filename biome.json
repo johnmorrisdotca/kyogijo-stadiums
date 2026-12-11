@@ -1,0 +1,90 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "extends": ["@johnmorrisdotca/kazoku-ui/biome.json"],
+  "files": {
+    "includes": [
+      "**",
+      "!!data-sources",
+      "!src/**/*.data.ts",
+      "!src/arenas.index.ts",
+      "!src/grounds.index.ts",
+      "!src/parks.index.ts",
+      "!src/parks.walls.ts",
+      "!src/venues.index.ts",
+      "!src/walk.index.ts",
+      "!demo/boards-data.js",
+      "!examples/games/canada-japan.json",
+      "!scripts/tenants.wikidata.json"
+    ]
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true
+  },
+  "linter": {
+    "domains": { "playwright": "none", "test": "none" },
+    "rules": {
+      "complexity": { "noImportantStyles": "off" },
+      "style": { "noDescendingSpecificity": "off", "noNonNullAssertion": "off" },
+      "suspicious": {
+        "noEmptyInterface": "error",
+        "useIterableCallbackReturn": { "level": "error", "options": { "checkForEach": false } }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["demo/**/*.html"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noLabelWithoutControl": "off",
+            "useAnchorContent": "off",
+            "useHeadingContent": "off",
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["demo/demo.js"],
+      "javascript": { "globals": ["familyLanguage"] }
+    },
+    {
+      "includes": ["scripts/**/*.ts", "e2e/**/*.ts", "src/**/*.test.mts"],
+      "linter": { "rules": { "suspicious": { "noImplicitAnyLet": "off" } } }
+    },
+    {
+      "includes": ["e2e/**/*.{demo,device}.ts", "src/**/*.test.{ts,mts,js}"],
+      "linter": {
+        "domains": { "test": "recommended" },
+        "rules": { "suspicious": { "noAssignInExpressions": "off" } }
+      }
+    },
+    {
+      "includes": ["e2e/**/*.{demo,device}.ts"],
+      "linter": { "domains": { "playwright": "recommended" } }
+    },
+    {
+      "includes": ["src/fields.test.ts", "src/overlay.order.test.ts"],
+      "linter": { "rules": { "suspicious": { "noExportsInTest": "off" } } }
+    },
+    {
+      "includes": ["e2e/fake-audio.ts"],
+      "linter": { "rules": { "suspicious": { "noEmptyBlockStatements": "off" } } }
+    },
+    {
+      "includes": ["scripts/docs-site/docs.js"],
+      "linter": {
+        "rules": {
+          "complexity": { "useArrowFunction": "off", "useOptionalChain": "off" },
+          "correctness": { "noInnerDeclarations": "off" },
+          "suspicious": { "noRedundantUseStrict": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["src/flythrough.dom.ts", "src/turn.dom.ts"],
+      "linter": { "rules": { "correctness": { "noVoidTypeReturn": "off" } } }
+    }
+  ]
+}

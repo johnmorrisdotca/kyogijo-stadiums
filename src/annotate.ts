@@ -336,10 +336,13 @@ function landmarkNotes(env: NoteEnv, g: Ground, off: Reach): Part {
         const lo = centre - w / 2;
         const hi = centre + w / 2;
         // The first row where the word clears its neighbours and no leader runs through a word; failing that, the first row where it clears them.
-        const fits = (row: number, keepClear: boolean): boolean =>
-          (rows[row] ??= []).every((iv) => iv.hi <= lo || iv.lo >= hi) && (!keepClear || rows.slice(0, row).every((r) => r.every((iv) => mark.x < iv.lo - 0.3 * s || mark.x > iv.hi + 0.3 * s)));
+        const fits = (row: number, keepClear: boolean): boolean => {
+          rows[row] ??= [];
+          return rows[row].every((iv) => iv.hi <= lo || iv.lo >= hi) && (!keepClear || rows.slice(0, row).every((r) => r.every((iv) => mark.x < iv.lo - 0.3 * s || mark.x > iv.hi + 0.3 * s)));
+        };
         const row = [0, 1, 2, 3, 4].find((r) => fits(r, true)) ?? [0, 1, 2, 3, 4].find((r) => fits(r, false)) ?? 4;
-        (rows[row] ??= []).push({ lo, hi });
+        rows[row] ??= [];
+        rows[row].push({ lo, hi });
         used = Math.max(used, row + 1);
         const near = edge + out * (start + row * pitch);
         svg += stroke(`M${num(mark.x)} ${num(mark.y)}L${num(centre)} ${num(near)}`, s * 0.1);

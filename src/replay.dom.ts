@@ -277,7 +277,7 @@ export function replayDriver(doc: Document, timeline: ReplayTimeline, settings: 
   const bar = barBox.el;
   if (settings.controls === false) bar.hidden = true;
 
-  let sync: (change: ReplayChange | undefined) => void = () => {};
+  let sync: (change: ReplayChange | undefined) => void = () => undefined;
   let follow: FollowControls;
   const buildBar = (): void => {
     const w = words();

@@ -67,7 +67,10 @@ const labelled = new WeakMap();
  */
 export function gameTimeline(game, lang, goalWords) {
   let made = labelled.get(game);
-  if (made === undefined) labelled.set(game, (made = {}));
+  if (made === undefined) {
+    made = {};
+    labelled.set(game, made);
+  }
   if (made[lang] !== undefined) return made[lang];
   const names = new Map([...game.rosters.home, ...game.rosters.away].map((p) => [p.id, p.name[lang] ?? p.name.en]));
   const frames = game.timeline.frames.map((frame) => ({ t: frame.t, objects: frame.objects.map((o) => (names.has(o.id) ? { ...o, label: names.get(o.id) } : o)) }));

@@ -44,14 +44,14 @@ export function leavesOf(svg: string): Leaf[] {
 }
 
 /** The markings among these leaves that come after the first overlay leaf. */
-export function after(leaves: Leaf[]): string[] {
+export function selectorsAfter(leaves: Leaf[]): string[] {
   const first = leaves.findIndex((l) => l.overlay && !l.carpet);
   if (first < 0) return [];
   return leaves.slice(first + 1).filter((l) => !l.overlay && !l.carpet).map((l) => `${l.node.name}.${l.node.attrs.class ?? ""}`);
 }
 
 /** The markings of a drawing that come after the first overlay leaf: none, when the order is right. */
-export const paintedOver = (svg: string): string[] => after(leavesOf(svg));
+export const paintedOver = (svg: string): string[] => selectorsAfter(leavesOf(svg));
 
 const away = { name: "Carolina", abbr: "CAR", score: 1, color: "#b5121b", logo: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4'/%3E%3C/svg%3E" };
 const home = { name: "Vegas", abbr: "VGK", score: 2, color: "#b4975a" };
@@ -121,11 +121,11 @@ describe("what is laid over a surface comes after its markings", () => {
 
   it("finds a marking painted over a mark: the check does fail on the order it guards against", () => {
     const leaves = leavesOf(drawKyogijo({ sport: "nhl", ...game, markShape: "round" }));
-    expect(after(leaves)).toEqual([]);
+    expect(selectorsAfter(leaves)).toEqual([]);
     // The marks and the names first, the markings after them: the order of version 0.10.1, where the lines ran across the marks.
     const wrong = [...leaves.filter((l) => l.overlay), ...leaves.filter((l) => !l.overlay)];
-    expect(after(wrong).length).toBeGreaterThan(20);
-    expect(after(wrong)).toContain("path.ky-red");
-    expect(after(wrong)).toContain("circle.ky-red-fill");
+    expect(selectorsAfter(wrong).length).toBeGreaterThan(20);
+    expect(selectorsAfter(wrong)).toContain("path.ky-red");
+    expect(selectorsAfter(wrong)).toContain("circle.ky-red-fill");
   });
 });

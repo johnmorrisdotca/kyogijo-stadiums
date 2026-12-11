@@ -305,7 +305,7 @@ describe("the formations", () => {
         expect(p.x).toBeLessThanOrEqual(Math.max(...frame.x));
         expect(p.y).toBeGreaterThanOrEqual(Math.min(...frame.y));
         expect(p.y).toBeLessThanOrEqual(Math.max(...frame.y));
-        expect(Object.prototype.hasOwnProperty.call(POSITION_NAMES[f.sport], p.id), `${f.sport} ${p.id} has a name`).toBe(true);
+        expect(Object.hasOwn(POSITION_NAMES[f.sport], p.id), `${f.sport} ${p.id} has a name`).toBe(true);
         expect(positionName(f.sport, p.id, "ja")).toMatch(/[぀-ヿ一-鿿]/u);
         expect(positionName(f.sport, p.id, "en")).toMatch(/^[A-Za-z0-9 ,()-]+$/);
       }

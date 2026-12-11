@@ -237,9 +237,9 @@ const isSize = (value: unknown): value is SoccerSize => typeof value === "object
  * ```
  */
 export function soccerSpec(pitch?: SoccerPitchId | SoccerSize | string, defaultUnit: NonNullable<SoccerSize["unit"]> = "m"): SoccerSpec {
-  if (typeof pitch === "string") return Object.prototype.hasOwnProperty.call(SOCCER_PITCHES, pitch) ? SOCCER_PITCHES[pitch as SoccerPitchId] : SOCCER_PITCHES.fifa;
+  if (typeof pitch === "string") return Object.hasOwn(SOCCER_PITCHES, pitch) ? SOCCER_PITCHES[pitch as SoccerPitchId] : SOCCER_PITCHES.fifa;
   if (!isSize(pitch)) return SOCCER_PITCHES.fifa;
-  const unit = pitch.unit !== undefined && Object.prototype.hasOwnProperty.call(UNIT, pitch.unit) ? UNIT[pitch.unit] : UNIT[defaultUnit];
+  const unit = pitch.unit !== undefined && Object.hasOwn(UNIT, pitch.unit) ? UNIT[pitch.unit] : UNIT[defaultUnit];
   const length = pitch.length * unit;
   const width = pitch.width * unit;
   if (!(Number.isFinite(length) && Number.isFinite(width) && length > 0 && width > 0 && length <= 400 && width <= 400)) return SOCCER_PITCHES.fifa;

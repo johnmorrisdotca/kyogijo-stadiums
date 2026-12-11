@@ -3,7 +3,10 @@ dist/
 site/
 test-results/
 playwright-report/
+coverage/
 *.tgz
+.env*
+!.env.example
 .cache/
 .readme-examples/
 .DS_Store

@@ -177,7 +177,7 @@
       const w = () => WORDS[lang()];
       const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => String(values[key]));
       const num = (n) => n.toLocaleString(lang() === "ja" ? "ja-JP" : "en-US");
-      const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       const plain = (text) => String(text ?? "").normalize("NFKC").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
       /** Each tab's venues: the wanted tab has the new venues and the buildings wanted of venues drawn as a field only. */
@@ -234,17 +234,17 @@
         const where = city(entry) ?? "";
         const teams = (entry.teams ?? []).map((team) => (lang() === "ja" ? team.nameJa ?? team.name : team.name));
         const links = [
-          entry.demo !== undefined ? `<a href="./${escape(entry.demo)}" data-testid="see">${t.see}</a>` : "",
-          `<a href="https://www.wikidata.org/wiki/${escape(entry.wikidata)}">${t.wikidata}</a>`,
+          entry.demo !== undefined ? `<a href="./${escapeHtml(entry.demo)}" data-testid="see">${t.see}</a>` : "",
+          `<a href="https://www.wikidata.org/wiki/${escapeHtml(entry.wikidata)}">${t.wikidata}</a>`,
         ].filter(Boolean).join("");
-        return `<article class="card" data-sport="${escape(entry.sports[0])}" data-id="${escape(entry.id)}" data-testid="card">
-          <div class="head">${flag}<span>${escape(country(entry.country))}</span>${badge(entry)}</div>
-          <h3>${escape(name(entry))}</h3>
-          <p>${escape(where)}</p>
-          <div class="tags">${entry.sports.map((sport) => `<span class="tag" data-sport="${escape(sport)}">${escape(sportName(sport))}</span>`).join("")}</div>
-          ${teams.length > 0 ? `<p>${escape(teams.join(lang() === "ja" ? "、" : ", "))}</p>` : ""}
+        return `<article class="card" data-sport="${escapeHtml(entry.sports[0])}" data-id="${escapeHtml(entry.id)}" data-testid="card">
+          <div class="head">${flag}<span>${escapeHtml(country(entry.country))}</span>${badge(entry)}</div>
+          <h3>${escapeHtml(name(entry))}</h3>
+          <p>${escapeHtml(where)}</p>
+          <div class="tags">${entry.sports.map((sport) => `<span class="tag" data-sport="${escapeHtml(sport)}">${escapeHtml(sportName(sport))}</span>`).join("")}</div>
+          ${teams.length > 0 ? `<p>${escapeHtml(teams.join(lang() === "ja" ? "、" : ", "))}</p>` : ""}
           ${entry.capacity !== undefined ? `<p>${fill(t.seats, { n: num(entry.capacity) })}</p>` : ""}
-          ${entry.ticket !== undefined ? `<p>${fill(t.ticket, { ticket: escape(entry.ticket) })}</p>` : ""}
+          ${entry.ticket !== undefined ? `<p>${fill(t.ticket, { ticket: escapeHtml(entry.ticket) })}</p>` : ""}
           <p class="links">${links}</p>
         </article>`;
       }
@@ -255,7 +255,7 @@
           button.type = "button";
           button.dataset.value = value;
           button.setAttribute("aria-pressed", String(value === current));
-          button.innerHTML = `${escape(labelOf(value))}<span class="n">${num(countOf(value))}</span>`;
+          button.innerHTML = `${escapeHtml(labelOf(value))}<span class="n">${num(countOf(value))}</span>`;
           button.addEventListener("click", () => { set(value); state.page = 1; render(); });
           return button;
         }));
@@ -275,14 +275,14 @@
           box.style.color = "inherit";
           box.style.cursor = "pointer";
           const share = (n) => `${(100 * n) / c.venues}%`;
-          box.innerHTML = `<b>${escape(groupName(group))}</b> <p>${fill(t.season, { season: group.season })}</p>
+          box.innerHTML = `<b>${escapeHtml(groupName(group))}</b> <p>${fill(t.season, { season: group.season })}</p>
             <div class="bar" aria-hidden="true"><span class="b-outline" style="width:${share(c.outline)}"></span><span class="b-surface" style="width:${share(c.surface)}"></span></div>
             <p><span class="big">${num(c.outline)}</span> / ${num(c.venues)} ${t.coverage}</p>
             <p>${fill(t.coverageMore, { surface: num(c.surface), notYet: num(c.notYet) })}</p>`;
           box.addEventListener("click", () => { state.tab = c.notYet + c.surface > 0 ? "wanted" : "supported"; state.group = league; state.sport = "all"; state.page = 1; render(); });
           return box;
         }));
-        $("key").innerHTML = [["var(--ok)", t.keyOutline], ["var(--part)", t.keySurface], ["var(--work)", t.keyWorking], ["var(--todo)", t.keyWanted]].map(([colour, text]) => `<span><i style="background:${colour}"></i>${escape(text)}</span>`).join("");
+        $("key").innerHTML = [["var(--ok)", t.keyOutline], ["var(--part)", t.keySurface], ["var(--work)", t.keyWorking], ["var(--todo)", t.keyWanted]].map(([colour, text]) => `<span><i style="background:${colour}"></i>${escapeHtml(text)}</span>`).join("");
       }
 
       let mapApi = null;

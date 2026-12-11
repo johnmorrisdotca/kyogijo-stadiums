@@ -18,7 +18,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - run: pnpm build
   # The demo's browser tests take an hour on one runner: six jobs run at once, each building the demo and playing one project's tests or a share of WebKit's (a failed test is retried once, and the report says it was). Three more play the speed checks per device class (e2e/budgets.device.ts), a minute or two each, in the same image.
   demo:
     name: demo (${{ matrix.project }} ${{ matrix.shard }})

@@ -348,7 +348,8 @@ export function teamTotals(rows: readonly { x?: number | null; y?: number | null
   const out: Record<string, { shots: number; goals: number; xg: number | null }> = {};
   for (const r of rows) {
     if (!hasPlace(r) || typeof r.team !== "string" || r.team === "") continue;
-    const t = (out[r.team] ??= { shots: 0, goals: 0, xg: null });
+    out[r.team] ??= { shots: 0, goals: 0, xg: null };
+    const t = out[r.team];
     t.shots += 1;
     if (r.outcome === "goal") t.goals += 1;
     if (isNum(r.value)) t.xg = round((t.xg ?? 0) + r.value, 2);

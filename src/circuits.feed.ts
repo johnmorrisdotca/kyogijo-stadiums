@@ -147,7 +147,10 @@ function lapShares(feed: RaceFeed, crossed: Map<string, number[]>): Map<string, 
   const byCar = new Map<string, { t: number; at: Pt }[]>();
   for (const p of positions) {
     let list = byCar.get(p.car);
-    if (list === undefined) byCar.set(p.car, (list = []));
+    if (list === undefined) {
+      list = [];
+      byCar.set(p.car, list);
+    }
     list.push({ t: p.t, at: [p.x, p.y] });
   }
   for (const list of byCar.values()) list.sort((a, b) => a.t - b.t);

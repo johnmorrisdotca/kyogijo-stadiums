@@ -274,7 +274,7 @@ export function drawGrid(cells: readonly (GridCell | GridDrawing)[], options: Gr
   const o = options;
   const language: Language = o.language === "ja" ? "ja" : "en";
   const words = KYOGIJO_STRINGS[language];
-  const preset = o.preset !== undefined && Object.prototype.hasOwnProperty.call(GRID_PRESETS, o.preset) ? GRID_PRESETS[o.preset] : undefined;
+  const preset = o.preset !== undefined && Object.hasOwn(GRID_PRESETS, o.preset) ? GRID_PRESETS[o.preset] : undefined;
   const theme = o.theme === "light" || o.theme === "dark" ? o.theme : undefined;
 
   const drawn = cells.map((cell) => svgOf(cell, o));

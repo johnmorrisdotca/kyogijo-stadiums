@@ -109,6 +109,6 @@ export const lookNames = (sport: BudoKind): string[] => Object.keys(BUDO_LOOKS[s
 /** The look a name asks for, or the sport's first. @throws Error for a name the sport has no look of. */
 export function lookOf(sport: BudoKind, name: unknown): string {
   if (name === undefined) return lookNames(sport)[0];
-  if (typeof name !== "string" || !Object.prototype.hasOwnProperty.call(BUDO_LOOKS[sport], name)) throw new Error(`Unknown look "${String(name)}" for "${sport}": use one of ${lookNames(sport).join(", ")}`);
+  if (typeof name !== "string" || !Object.hasOwn(BUDO_LOOKS[sport], name)) throw new Error(`Unknown look "${String(name)}" for "${sport}": use one of ${lookNames(sport).join(", ")}`);
   return name;
 }

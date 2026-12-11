@@ -159,7 +159,7 @@ export const STADIUMS: Readonly<Record<string, RealStadium>> = Object.freeze(Obj
 export const STADIUM_IDS: readonly string[] = Object.freeze(STADIUM_DATA.map((data) => data.id));
 
 /** The stadium with a key, or `undefined`. */
-export const stadiumById = (id: string | undefined): RealStadium | undefined => (id !== undefined && Object.prototype.hasOwnProperty.call(STADIUMS, currentId(id)) ? STADIUMS[currentId(id)] : undefined);
+export const stadiumById = (id: string | undefined): RealStadium | undefined => (id !== undefined && Object.hasOwn(STADIUMS, currentId(id)) ? STADIUMS[currentId(id)] : undefined);
 
 /** The stadium whose Wikidata item is `Q612227`, or `undefined`. */
 export const stadiumByWikidata = (wikidata: string | undefined): RealStadium | undefined => Object.values(STADIUMS).find((s) => s.wikidata === wikidata);
@@ -278,7 +278,7 @@ function shut(rings: readonly StandRing[], closedSeats: number, area: number): {
       const seatsOf = (w: number): number => Math.round(areaOfOutline({ kind: "poly", points: sectorPolygon(region, hole, 6.5 - w / 2, 6.5 + w / 2) }) / area);
       let width = step;
       let made = seatsOf(width);
-      for (let i = 0; made < left && width + step < 8; i += 1) {
+      while (made < left && width + step < 8) {
         const next = seatsOf(width + step);
         if (Math.abs(next - left) > Math.abs(made - left)) break;
         [width, made] = [width + step, next];

@@ -28,7 +28,7 @@ export type EmblemRenderer = (id: string, options?: EmblemDrawOptions) => string
 // `IsAny`: the type of an import that did not resolve is `any`, which is turned into `string` here.
 type Known<T> = 0 extends 1 & T ? string : T;
 // A block comment, so that the declaration file keeps it: where the package is not installed the import is `any` and says nothing.
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// biome-ignore lint/suspicious/noTsIgnore: The consumer can use the declarations without the optional emblem package.
 /** @ts-ignore optional: resolves only where @johnmorrisdotca/dougu-sports is installed; elsewhere it is `any`, which `Known` turns into `string`. */
 type DouguId = import("@johnmorrisdotca/dougu-sports/emblems").EmblemId;
 

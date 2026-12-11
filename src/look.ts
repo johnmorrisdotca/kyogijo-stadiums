@@ -197,7 +197,7 @@ export const LOOKS: Readonly<Record<LookName, Look>> = { grass: GRASS, night: NI
 export const LOOK_NAMES = Object.freeze(Object.keys(LOOKS) as LookName[]);
 
 /** True when a value names a look. */
-export const isLook = (value: unknown): value is LookName => typeof value === "string" && Object.prototype.hasOwnProperty.call(LOOKS, value);
+export const isLook = (value: unknown): value is LookName => typeof value === "string" && Object.hasOwn(LOOKS, value);
 
 /** What the net sports' courts paint besides the surface and the apron, when a look does not say: the free zone in the second tone, a painted area in the key's, the net in the line's. */
 const withNet = (palette: Palette): Palette => ({ free: palette.alt, area: palette.key, net: palette.line, ...palette });

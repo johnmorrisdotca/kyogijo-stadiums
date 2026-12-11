@@ -1263,7 +1263,7 @@ function tryPlace(place, surface) {
   change();
   $("try").scrollIntoView({ behavior: "smooth", block: "start" });
 }
-let atlas = { relabel() {} };
+let atlas = { relabel() { /* No view is mounted. */ } };
 const pick = (kind, id) => tryPlace({ kind, id });
 const grids = ["gallery", "pitches", "parks", "grounds"].map((name) => mountPlaceGrid(name, { say, lang: () => language.lang, onPick: pick }));
 

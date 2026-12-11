@@ -25,7 +25,7 @@ const FIRST = "fenway-park";
 /** Set up the atlas. `say(key)` and `lang()` give the page's words and language; `onTry(place, surface)` opens a place's surface in the playground. */
 export async function initAtlas({ say, lang, onTry }) {
   const host = $("atlas-map");
-  if (host === null) return { relabel() {} };
+  if (host === null) return { relabel() { /* No view is mounted. */ } };
   const style = document.createElement("style");
   style.textContent = ATLAS_MARK_STYLE;
   document.head.append(style);

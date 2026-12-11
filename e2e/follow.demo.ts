@@ -264,11 +264,11 @@ test.describe("the follow camera", () => {
       document.body.append(el);
       const first = (el as import("../src/element.ts").KyogijoField).replay.state().follow;
       el.setAttribute("follow", "off");
-      const result = { first, then: (el as import("../src/element.ts").KyogijoField).replay.state().follow, buttons: el.shadowRoot.querySelectorAll(".ky-follow button").length };
+      const result = { first, after: (el as import("../src/element.ts").KyogijoField).replay.state().follow, buttons: el.shadowRoot.querySelectorAll(".ky-follow button").length };
       el.remove();
       return result;
     });
-    expect(out).toEqual({ first: "puck", then: "off", buttons: 3 });
+    expect(out).toEqual({ first: "puck", after: "off", buttons: 3 });
   });
 });
 

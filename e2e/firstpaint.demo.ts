@@ -296,7 +296,7 @@ test("the sports, pitches, parks and grounds do not jump when the script runs", 
 // ----- A reader of Japanese is not shown English first.
 
 for (const [name, setup, query] of [
-  ["asked for in the address", () => {}, "?lang=ja"],
+  ["asked for in the address", () => undefined, "?lang=ja"],
   ["kept on the device", () => window.localStorage.setItem("kyogijo-stadiums.page.lang", "ja"), ""],
 ]) {
   test(`a page in Japanese is held back, then shown in Japanese, with no jump: ${name}`, async ({ page, browserName }) => {

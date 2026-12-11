@@ -75,7 +75,7 @@ export async function loadPage(browser: import("@playwright/test").Browser, url:
   const files: { url: string; bytes: number; gzip: number; data: boolean }[] = [];
   page.on("response", (response) => {
     if (!/\.(?:js|mjs|json)(?:\?|$)/.test(response.url())) return;
-    bodies.push(response.body().then((body) => { files.push({ url: new URL(response.url()).pathname, bytes: body.length, gzip: gzipSync(body).length, data: isData(response.url()) }); }, () => {}));
+    bodies.push(response.body().then((body) => { files.push({ url: new URL(response.url()).pathname, bytes: body.length, gzip: gzipSync(body).length, data: isData(response.url()) }); }, () => undefined));
   });
   await page.addInitScript(() => {
     window.__ready = 0;

@@ -67,7 +67,7 @@ export function shapePath(shape: Exclude<MarkShape, "circle">, cx: number, cy: n
 }
 
 /** True for a shape drawn as a polygon, not a circle. */
-export const isPolygon = (shape: string): shape is Exclude<MarkShape, "circle"> => Object.prototype.hasOwnProperty.call(CORNERS, shape);
+export const isPolygon = (shape: string): shape is Exclude<MarkShape, "circle"> => Object.hasOwn(CORNERS, shape);
 
 const length = (a: P, b: P): number => Math.hypot(b[0] - a[0], b[1] - a[1]);
 

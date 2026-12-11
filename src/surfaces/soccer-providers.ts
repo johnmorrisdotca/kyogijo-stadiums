@@ -277,7 +277,7 @@ const STANDARD: PitchMetres = { length: 105, width: 68 };
  */
 export function soccerFrame(frame: SoccerProviderId | SoccerFrame | string | undefined, pitch: PitchMetres = STANDARD): SoccerFrame | undefined {
   if (typeof frame === "string") {
-    if (!Object.prototype.hasOwnProperty.call(SOCCER_PROVIDERS, frame)) return undefined;
+    if (!Object.hasOwn(SOCCER_PROVIDERS, frame)) return undefined;
     const length = Number.isFinite(pitch.length) && pitch.length > 0 ? pitch.length : STANDARD.length;
     const width = Number.isFinite(pitch.width) && pitch.width > 0 ? pitch.width : STANDARD.width;
     const made = SOCCER_PROVIDERS[frame as SoccerProviderId].frame(length, width);
@@ -418,4 +418,4 @@ function asFrame(p: SoccerProvider): Frame {
   };
 }
 
-for (const id of SOCCER_PROVIDER_IDS) if (!Object.prototype.hasOwnProperty.call(FRAMES, id)) registerFrame(asFrame(SOCCER_PROVIDERS[id]));
+for (const id of SOCCER_PROVIDER_IDS) if (!Object.hasOwn(FRAMES, id)) registerFrame(asFrame(SOCCER_PROVIDERS[id]));

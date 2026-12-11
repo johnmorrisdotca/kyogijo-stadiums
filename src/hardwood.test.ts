@@ -296,7 +296,7 @@ describe("every renderer", () => {
   it("is painted by the canvas: a gradient for each of the sheen and the edge, and tiles for the boards", () => {
     const calls: string[] = [];
     const ctx = new Proxy({} as Record<string, unknown>, {
-      get: (t, name: string) => (name in t ? t[name] : name === "createLinearGradient" ? () => (calls.push(name), { addColorStop() {} }) : (...args: unknown[]) => void (args.length >= 0 && calls.push(name))),
+      get: (t, name: string) => (name in t ? t[name] : name === "createLinearGradient" ? () => (calls.push(name), { addColorStop() { /* The test only records that a gradient was requested. */ } }) : (...args: unknown[]) => void (args.length >= 0 && calls.push(name))),
       set: (t, name: string, v) => ((t[name] = v), true),
     }) as unknown as CanvasContext;
     const box = drawToCanvas(ctx, wood, { width: 1200 });

@@ -116,7 +116,7 @@ function proseOf(text, allowed) {
     }
     line = line
       .replace(/\[日本語\]\([^)]*(?:\.ja\.md|ja\/[^)]*\.md)\)/g, "")
-      .replace(/(``+)[^]*?\1/g, "")
+      .replace(/(``+)[\s\S]*?\1/g, "")
       .replace(/`[^`]*`/g, "")
       .replace(/\]\([^)]*\)/g, "]")
       .replace(/\b(?:href|src|srcset|id|class|style)="[^"]*"/g, "")

@@ -30,7 +30,7 @@ export function ballType(type: string | undefined): string | undefined {
   if (typeof type !== "string" || type.trim() === "") return undefined;
   const key = type.trim().toLowerCase().replace(/[_-]+/g, " ");
   const exact: Record<string, string> = { single: "single", "1b": "single", double: "double", "2b": "double", triple: "triple", "3b": "triple", "home run": "home run", homer: "home run", hr: "home run", out: "out" };
-  if (Object.prototype.hasOwnProperty.call(exact, key)) return exact[key];
+  if (Object.hasOwn(exact, key)) return exact[key];
   // Every way of being put out (a flyout, a groundout, a double play, a fielder's choice, a sacrifice) is an out.
   return /out|play|sac|fielder|choice/.test(key) ? "out" : key;
 }

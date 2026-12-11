@@ -124,7 +124,7 @@ export function createReplayBar(spec: ReplayBarSpec): ReplayBar {
     return s;
   };
   const slots: ReplayBarSlots = { follow: slot("follow"), sound: slot("sound"), extra: slot("extra") };
-  let sync: () => void = () => {};
+  let sync: () => void = () => undefined;
 
   const build = (): void => {
     const w = spec.words();

@@ -14,4 +14,4 @@
 export const RENAMED_IDS: Readonly<Record<string, string>> = {};
 
 /** The id a venue has now: an id that was renamed gives the id it became, and any other id is returned as it is. */
-export const currentId = <T extends string | undefined>(id: T): T => (id !== undefined && Object.prototype.hasOwnProperty.call(RENAMED_IDS, id) ? (RENAMED_IDS[id] as T) : id);
+export const currentId = <T extends string | undefined>(id: T): T => (id !== undefined && Object.hasOwn(RENAMED_IDS, id) ? (RENAMED_IDS[id] as T) : id);

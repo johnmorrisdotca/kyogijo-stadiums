@@ -20,7 +20,7 @@ import { placeById, placesBy } from "./dist/atlas-entry.js";
 import { gameOf, teamOf } from "./games.js";
 import { replaceAddress } from "./address.js";
 
-const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const sentence = (say, key, values = {}) => say(key).replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
 
 const hasFinal = (ground) => ground.tournaments.some((t) => t.final);
@@ -218,11 +218,11 @@ function cardHtml(name, id, say, lang, late = false) {
   const one = cardParts(name, id, say, lang);
   const mark = late ? " data-late" : "";
   const image = late ? "" : one.image;
-  if (cfg.element === "figure") return `<figure class="card" data-${cfg.kind}="${escape(id)}"><div class="card-stage pf-img"${mark}>${image}</div><figcaption>${escape(one.name)}</figcaption></figure>`;
-  return `<button type="button" class="park" data-${cfg.kind}="${escape(id)}" aria-label="${escape(`${one.name}, ${one.sub}`)}"><span class="pf-img" style="aspect-ratio:${one.ratio}"${mark}>${image}</span><span class="park-name">${escape(one.name)}</span><span class="park-sub">${escape(one.sub)}</span></button>`;
+  if (cfg.element === "figure") return `<figure class="card" data-${cfg.kind}="${escapeHtml(id)}"><div class="card-stage pf-img"${mark}>${image}</div><figcaption>${escapeHtml(one.name)}</figcaption></figure>`;
+  return `<button type="button" class="park" data-${cfg.kind}="${escapeHtml(id)}" aria-label="${escapeHtml(`${one.name}, ${one.sub}`)}"><span class="pf-img" style="aspect-ratio:${one.ratio}"${mark}>${image}</span><span class="park-name">${escapeHtml(one.name)}</span><span class="park-sub">${escapeHtml(one.sub)}</span></button>`;
 }
 
-const gridHtml = (name, ids, say, lang, eager = Infinity) => (ids.length === 0 ? `<p class="pf-empty">${escape(say(KINDS[name].words.none))}</p>` : ids.map((id, at) => cardHtml(name, id, say, lang, at >= eager)).join(""));
+const gridHtml = (name, ids, say, lang, eager = Infinity) => (ids.length === 0 ? `<p class="pf-empty">${escapeHtml(say(KINDS[name].words.none))}</p>` : ids.map((id, at) => cardHtml(name, id, say, lang, at >= eager)).join(""));
 const total = (name) => KINDS[name].ids.length;
 const countText = (name, state, n, say) => sentence(say, KINDS[name].words[state.q.trim() === "" ? "count" : "found"], { n, total: total(name) });
 const atDefault = (name, state) => JSON.stringify(state) === JSON.stringify(defaults(KINDS[name]));
@@ -235,25 +235,25 @@ function controlHtml(name, c, state, say, lang) {
   const hidden = c.shown !== undefined && !c.shown(state) ? " hidden" : "";
   const inner =
     c.type === "seg"
-      ? `<div class="fam-seg${c.chips ? " pf-chips" : ""}" role="group" aria-labelledby="${labelId}" data-control="${c.key}" data-testid="${name}-${c.key}">${values.map((v) => `<button type="button" data-value="${escape(v)}" aria-pressed="${state[c.key] === v}"${searching ? " disabled" : ""}${c.title?.(say, v) ? ` title="${escape(c.title(say, v))}"` : ""}>${escape(c.text(say, v, lang))}</button>`).join("")}</div>`
-      : `<select class="fam-field" aria-labelledby="${labelId}" data-control="${c.key}" data-testid="${name}-${c.key}"${searching ? " disabled" : ""}>${values.map((v) => `<option value="${escape(v)}"${state[c.key] === v ? " selected" : ""}>${escape(c.text(say, v, lang))}</option>`).join("")}</select>`;
-  return `<div class="pf-field" data-field="${c.key}"${hidden}><span class="fam-label" id="${labelId}">${escape(label)}</span>${inner}</div>`;
+      ? `<div class="fam-seg${c.chips ? " pf-chips" : ""}" role="group" aria-labelledby="${labelId}" data-control="${c.key}" data-testid="${name}-${c.key}">${values.map((v) => `<button type="button" data-value="${escapeHtml(v)}" aria-pressed="${state[c.key] === v}"${searching ? " disabled" : ""}${c.title?.(say, v) ? ` title="${escapeHtml(c.title(say, v))}"` : ""}>${escapeHtml(c.text(say, v, lang))}</button>`).join("")}</div>`
+      : `<select class="fam-field" aria-labelledby="${labelId}" data-control="${c.key}" data-testid="${name}-${c.key}"${searching ? " disabled" : ""}>${values.map((v) => `<option value="${escapeHtml(v)}"${state[c.key] === v ? " selected" : ""}>${escapeHtml(c.text(say, v, lang))}</option>`).join("")}</select>`;
+  return `<div class="pf-field" data-field="${c.key}"${hidden}><span class="fam-label" id="${labelId}">${escapeHtml(label)}</span>${inner}</div>`;
 }
 
 /** The whole body of a section: the filters, the count, the grid and the button that opens the rest. Cards after the first `eager` have no drawing yet. */
 export function bodyHtml(name, state, say, lang, eager = Infinity) {
   const cfg = KINDS[name];
   const ids = matching(name, state);
-  const search = cfg.words.search === undefined ? "" : `\n    <label class="pf-field pf-search"><span class="fam-label">${escape(say(cfg.words.search))}</span><input class="fam-field" type="search" data-testid="${name}-search" value="${escape(state.q)}" placeholder="${escape(say(cfg.words.placeholder))}" autocomplete="off" maxlength="60" /></label>`;
+  const search = cfg.words.search === undefined ? "" : `\n    <label class="pf-field pf-search"><span class="fam-label">${escapeHtml(say(cfg.words.search))}</span><input class="fam-field" type="search" data-testid="${name}-search" value="${escapeHtml(state.q)}" placeholder="${escapeHtml(say(cfg.words.placeholder))}" autocomplete="off" maxlength="60" /></label>`;
   const figures = cfg.element === "figure";
-  return `<div class="pf" role="search" aria-label="${escape(say(cfg.words.filter))}">
+  return `<div class="pf" role="search" aria-label="${escapeHtml(say(cfg.words.filter))}">
   <div class="pf-bar">
     ${cfg.controls.map((c) => controlHtml(name, c, state, say, lang)).join("\n    ")}${search}
   </div>
-  <div class="pf-status"><output class="pf-count" data-testid="${name}-count" aria-live="polite">${escape(countText(name, state, ids.length, say))}</output><button type="button" class="fam-button pf-reset" data-testid="${name}-reset"${atDefault(name, state) ? " hidden" : ""}>${escape(say("gridReset"))}</button></div>
+  <div class="pf-status"><output class="pf-count" data-testid="${name}-count" aria-live="polite">${escapeHtml(countText(name, state, ids.length, say))}</output><button type="button" class="fam-button pf-reset" data-testid="${name}-reset"${atDefault(name, state) ? " hidden" : ""}>${escapeHtml(say("gridReset"))}</button></div>
 </div>
-<div class="parks pf-grid${figures ? " pf-cards" : ""}" id="${cfg.gridId}" data-testid="${cfg.gridId}" data-open="${state.open}" data-n="${ids.length}"${figures ? ` role="group" aria-label="${escape(say(cfg.words.title))}"` : ""}>${gridHtml(name, ids, say, lang, eager)}</div>
-<div class="fam-actions pf-more"><button type="button" class="fam-button" data-testid="${name}-more" aria-expanded="${state.open}" aria-controls="${cfg.gridId}">${escape(state.open ? say("gridLess") : sentence(say, cfg.words.more, { n: ids.length }))}</button></div>`;
+<div class="parks pf-grid${figures ? " pf-cards" : ""}" id="${cfg.gridId}" data-testid="${cfg.gridId}" data-open="${state.open}" data-n="${ids.length}"${figures ? ` role="group" aria-label="${escapeHtml(say(cfg.words.title))}"` : ""}>${gridHtml(name, ids, say, lang, eager)}</div>
+<div class="fam-actions pf-more"><button type="button" class="fam-button" data-testid="${name}-more" aria-expanded="${state.open}" aria-controls="${cfg.gridId}">${escapeHtml(state.open ? say("gridLess") : sentence(say, cfg.words.more, { n: ids.length }))}</button></div>`;
 }
 
 const signature = (state, lang) => JSON.stringify([state, lang]);
@@ -262,7 +262,7 @@ const signature = (state, lang) => JSON.stringify([state, lang]);
 export function prerender(name, say) {
   const cfg = KINDS[name];
   const state = defaults(cfg);
-  return { attributes: `data-first="${escape(signature(state, "en"))}"`, html: bodyHtml(name, state, say, "en", cfg.eager) };
+  return { attributes: `data-first="${escapeHtml(signature(state, "en"))}"`, html: bodyHtml(name, state, say, "en", cfg.eager) };
 }
 
 /**
@@ -272,7 +272,7 @@ export function prerender(name, say) {
 export function mountPlaceGrid(name, { say, lang, onPick }) {
   const cfg = KINDS[name];
   const root = document.getElementById(`${name}-body`);
-  if (root === null) return { relabel() {} };
+  if (root === null) return { relabel() { /* No view is mounted. */ } };
   const state = readState(name, new URLSearchParams(location.search));
   let shown = "";
   let ids = [];

@@ -535,7 +535,7 @@ export const FEATURE_INFO: Readonly<Record<string, readonly Feature[]>> = Object
  */
 export const FEATURES: Readonly<Record<string, readonly string[]>> = Object.freeze(Object.fromEntries(Object.entries(FEATURE_INFO).map(([sport, list]) => [sport, Object.freeze(list.map((one) => one.name))])));
 
-const has = (table: object, key: string): boolean => Object.prototype.hasOwnProperty.call(table, key);
+const has = (table: object, key: string): boolean => Object.hasOwn(table, key);
 
 /** The features a drawing was asked to colour, as `[name, colour]`: a colour that is not safe is left out, and a name the sport does not have is an error that lists the names. */
 export function featureColours(sport: Sport | string, given: Readonly<Record<string, string>> | undefined): [string, string][] {

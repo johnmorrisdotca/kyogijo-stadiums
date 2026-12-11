@@ -689,7 +689,7 @@ function budoZones(ctx: ZoneContext): ZoneShape[] {
 
 /** The zones of a set on the surface the context describes. Throws for a set that is not for the surface's sport. */
 export function buildZoneSet(id: ZoneSetId, ctx: ZoneContext): ZoneSet {
-  if (!Object.prototype.hasOwnProperty.call(ZONE_SETS, id)) throw new RangeError(`Unknown zone set "${String(id)}": use one of ${ZONE_SET_IDS.join(", ")}`);
+  if (!Object.hasOwn(ZONE_SETS, id)) throw new RangeError(`Unknown zone set "${String(id)}": use one of ${ZONE_SET_IDS.join(", ")}`);
   const def = ZONE_SETS[id];
   if (!def.sports.includes(ctx.o.sport)) throw new RangeError(`The zone set "${id}" is for ${def.sports.join(", ")}, not ${ctx.o.sport}`);
   if (id === "baseball-retrosheet") {

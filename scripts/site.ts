@@ -23,12 +23,12 @@ import { WORDS } from "../demo/words.js";
 
 const id = "kyogijo-stadiums";
 
-const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const help = (en, ja) => `data-help-en="${escape(en)}" data-help-ja="${escape(ja)}"`;
+const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const help = (en, ja) => `data-help-en="${escapeHtml(en)}" data-help-ja="${escapeHtml(ja)}"`;
 // The playground's controls, in their first state: a choice has its buttons with the one that is on pressed, a field has its value.
 const seg = (name, label, en, ja) => {
   const { kind, values, get } = SEGS.find((one) => one.id === name);
-  const buttons = values.map((value) => `<button type="button" data-value="${value}" aria-pressed="${get(first) === value}"${kind === "status" && model.hiddenStatus(first.sport, value) ? " hidden" : ""}>${escape(labels[kind](value))}</button>`).join("");
+  const buttons = values.map((value) => `<button type="button" data-value="${value}" aria-pressed="${get(first) === value}"${kind === "status" && model.hiddenStatus(first.sport, value) ? " hidden" : ""}>${escapeHtml(labels[kind](value))}</button>`).join("");
   return `<div class="setup fam-row" ${help(en, ja)}><span class="fam-label" data-say="${label}"></span><div class="fam-seg" role="group" data-say-label="${label}" id="${name}" data-testid="${name}">${buttons}</div></div>`;
 };
 /** The surface picker (demo/surface-kinds.js): a row of kinds, the sports of the kind, and a row of a sport's own surfaces, with the address's surface chosen by the first script. */
@@ -37,7 +37,7 @@ const field = (name, label, attrs = "") => `<label class="setup fam-row"><span c
 /** A picker of ready-made emblems: a grid of tiles, each the emblem itself in the style that is on, named for a screen reader. `rowId` is the row that hides it. */
 const tiles = (name, rowId, label, en, ja) => {
   const { values, get } = SEGS.find((one) => one.id === name);
-  const buttons = values.map((value) => `<button type="button" data-value="${value}" aria-pressed="${get(first) === value}" aria-label="${escape(emblemName(value, "en"))}" title="${escape(emblemName(value, "en"))}">${renderEmblem(first.emblemLine ? `${value}/line` : value, { size: 34 })}</button>`).join("");
+  const buttons = values.map((value) => `<button type="button" data-value="${value}" aria-pressed="${get(first) === value}" aria-label="${escapeHtml(emblemName(value, "en"))}" title="${escapeHtml(emblemName(value, "en"))}">${renderEmblem(first.emblemLine ? `${value}/line` : value, { size: 34 })}</button>`).join("");
   return `<div class="setup fam-row tiles-row" id="${rowId}"${hid(rowId)} ${help(en, ja)}><span class="fam-label" data-say="${label}"></span><div class="fam-seg emblem-tiles" role="group" data-say-label="${label}" id="${name}" data-testid="${name}">${buttons}</div></div>`;
 };
 const toggle = (name, label) => `<button type="button" class="fam-chip" id="${name}" data-testid="${name}" aria-pressed="${toggled[name]}" data-say="${label}"${name in hidden && hidden[name] ? " hidden" : ""}></button>`;

@@ -77,7 +77,7 @@ export const SURFACE_UNITS: Readonly<Record<Sport, Unit>> = Object.freeze({
 });
 
 /** True when `unit` is one of the six. */
-export const isUnit = (unit: unknown): unit is Unit => typeof unit === "string" && Object.prototype.hasOwnProperty.call(FEET_PER, unit);
+export const isUnit = (unit: unknown): unit is Unit => typeof unit === "string" && Object.hasOwn(FEET_PER, unit);
 
 function factor(unit: Unit): number {
   if (!isUnit(unit)) throw new RangeError(`Unknown unit "${String(unit)}": use one of ${UNITS.join(", ")}`);

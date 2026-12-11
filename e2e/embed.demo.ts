@@ -27,7 +27,7 @@ test("the snippet for each way in says what is on the stage", async ({ page }) =
 });
 
 test("the snippet follows the controls, and copying says so", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
   await open(page, "?sport=nba&lang=en&help=off");
   await page.locator('#embed-tabs button[data-tab="element"]').click();
   await page.locator(at("home-name")).fill("Hoop Dreams");

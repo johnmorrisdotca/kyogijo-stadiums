@@ -19,7 +19,7 @@ const MIDFIELD = 60;
 /** The formation a layer names, checked. */
 export function formationOf(layer: FormationLayer): Formation {
   const f = typeof layer.formation === "string" ? formationById(layer.formation) : layer.formation;
-  if (typeof f !== "object" || f === null || !Array.isArray(f.positions) || f.positions.length === 0 || typeof f.frame !== "string" || !Object.prototype.hasOwnProperty.call(FRAMES, f.frame)) throw new TypeError("a formation of your own has a frame (the name of a registered frame) and a list of positions");
+  if (typeof f !== "object" || f === null || !Array.isArray(f.positions) || f.positions.length === 0 || typeof f.frame !== "string" || !Object.hasOwn(FRAMES, f.frame)) throw new TypeError("a formation of your own has a frame (the name of a registered frame) and a list of positions");
   const seen = new Set<string>();
   for (const p of f.positions) {
     if (!isNum(p.x) || !isNum(p.y) || typeof p.id !== "string" || p.id === "") throw new TypeError("a position has an id and an x and a y");
@@ -68,7 +68,9 @@ export function drawFormation(layer: FormationLayer, env: Env): Made {
   const k = FEET_PER[unitOfLayer(layer, env)];
   // The marks are as big as is usual, and no bigger than the positions allow (a football line stands shoulder to shoulder).
   let nearest = Infinity;
-  spots.forEach((a, i) => spots.forEach((b, j) => (j > i ? (nearest = Math.min(nearest, Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]))) : undefined)));
+  spots.forEach((a, i) => {
+    for (const b of spots.slice(i + 1)) nearest = Math.min(nearest, Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]));
+  });
   const size = isNum(layer.size) && layer.size > 0 ? layer.size * k : Math.min(env.base * 2.6, Math.max(env.base * 1.6, nearest * 0.9));
   const lineup = (layer.data ?? []).length > 0;
   const mode = layer.labels === "position" || layer.labels === "number" || layer.labels === "name" || layer.labels === "none" ? layer.labels : lineup ? "number" : "position";

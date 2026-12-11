@@ -83,7 +83,7 @@ const scalePath = (d: string, h: number, ox: number, oy: number): string =>
  * A string of digits as one path of strokes, centred on `(cx, cy)`, `h` tall, upright. `stroke-width` is `strokeWidth(h)`. Characters that are not digits are left out.
  */
 export function digitsD(text: string, h: number, cx: number, cy: number): string {
-  const digits = [...text].filter((c) => Object.prototype.hasOwnProperty.call(GLYPHS, c));
+  const digits = [...text].filter((c) => Object.hasOwn(GLYPHS, c));
   const width = digitsWidth(digits.join(""), h);
   let x = cx - width / 2;
   const top = cy - h / 2;

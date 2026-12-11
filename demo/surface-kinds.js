@@ -92,9 +92,9 @@ export function surfaceOf(choice) {
 
 // ----- The markup, as the page's build writes it (English) and the page's script keeps it.
 
-const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** The small mark of a surface that has an example game: a play sign for the eye and its words for a screen reader. */
-const markHtml = (say, on) => `<span class="sk-game" data-testid="surface-game" data-say-title="surfaceGame" title="${escape(say("surfaceGame"))}"${on ? "" : " hidden"}><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 1.5 8.5 5 2 8.5Z" fill="currentColor"/></svg><span class="fam-sr" data-say="surfaceGame">${escape(say("surfaceGame"))}</span></span>`;
+const markHtml = (say, on) => `<span class="sk-game" data-testid="surface-game" data-say-title="surfaceGame" title="${escapeHtml(say("surfaceGame"))}"${on ? "" : " hidden"}><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 1.5 8.5 5 2 8.5Z" fill="currentColor"/></svg><span class="fam-sr" data-say="surfaceGame">${escapeHtml(say("surfaceGame"))}</span></span>`;
 const radio = (attrs, checked, label) => `<button type="button" role="radio" ${attrs} aria-checked="${checked}" tabindex="${checked ? 0 : -1}">${label}</button>`;
 
 /**
@@ -108,16 +108,16 @@ const radio = (attrs, checked, label) => `<button type="button" role="radio" ${a
 export function pickerHtml(sports, sport, say, games = []) {
   const { kind, chip: on, variant } = choiceOf(sport);
   const hasGame = (surfaces) => surfaces.some((one) => games.includes(one));
-  const kinds = SURFACE_KINDS.map((one) => radio(`data-kind="${one}"`, one === kind, `<span data-say="surfaceKind_${one}">${escape(say(`surfaceKind_${one}`))}</span>`)).join("");
+  const kinds = SURFACE_KINDS.map((one) => radio(`data-kind="${one}"`, one === kind, `<span data-say="surfaceKind_${one}">${escapeHtml(say(`surfaceKind_${one}`))}</span>`)).join("");
   const chips = orderedChips(sports, say, "en").map((chip) => {
     const attrs = `data-kind="${chip.kind}" data-chip="${chip.id}" data-surfaces="${chip.surfaces.join(" ")}"${chip.surfaces.length === 1 ? ` data-value="${chip.id}"` : ""}${chip.kind === kind ? "" : " hidden"}`;
-    return radio(attrs, chip.id === on, `<span data-say="${chip.word}">${escape(say(chip.word))}</span>${markHtml(say, hasGame(chip.surfaces))}`);
+    return radio(attrs, chip.id === on, `<span data-say="${chip.word}">${escapeHtml(say(chip.word))}</span>${markHtml(say, hasGame(chip.surfaces))}`);
   }).join("");
-  const variants = Object.entries(SURFACE_GROUPS).flatMap(([group, surfaces]) => surfaces.filter((one) => sports.includes(one)).map((one) => radio(`data-group="${group}" data-value="${one}"${group === on ? "" : " hidden"}`, one === variant, `<span data-say="sport_${one}">${escape(say(`sport_${one}`))}</span>${markHtml(say, games.includes(one))}`))).join("");
+  const variants = Object.entries(SURFACE_GROUPS).flatMap(([group, surfaces]) => surfaces.filter((one) => sports.includes(one)).map((one) => radio(`data-group="${group}" data-value="${one}"${group === on ? "" : " hidden"}`, one === variant, `<span data-say="sport_${one}">${escapeHtml(say(`sport_${one}`))}</span>${markHtml(say, games.includes(one))}`))).join("");
   return `<div class="sk-picker" id="sport" data-testid="sport">`
-    + `<div class="fam-seg sk-row sk-kinds" role="radiogroup" id="surface-kinds" data-testid="surface-kinds" data-say-label="surfaceKinds" aria-label="${escape(say("surfaceKinds"))}">${kinds}</div>`
-    + `<div class="fam-seg sk-row sk-sports" role="radiogroup" id="surface-sports" data-testid="surface-sports" data-say-label="sport" aria-label="${escape(say("sport"))}">${chips}</div>`
-    + `<div class="fam-seg sk-row sk-variants" role="radiogroup" id="surface-variants" data-testid="surface-variants" data-say-label="surfaceVariant" aria-label="${escape(say("surfaceVariant"))}"${variant === null ? " hidden" : ""}>${variants}</div>`
+    + `<div class="fam-seg sk-row sk-kinds" role="radiogroup" id="surface-kinds" data-testid="surface-kinds" data-say-label="surfaceKinds" aria-label="${escapeHtml(say("surfaceKinds"))}">${kinds}</div>`
+    + `<div class="fam-seg sk-row sk-sports" role="radiogroup" id="surface-sports" data-testid="surface-sports" data-say-label="sport" aria-label="${escapeHtml(say("sport"))}">${chips}</div>`
+    + `<div class="fam-seg sk-row sk-variants" role="radiogroup" id="surface-variants" data-testid="surface-variants" data-say-label="surfaceVariant" aria-label="${escapeHtml(say("surfaceVariant"))}"${variant === null ? " hidden" : ""}>${variants}</div>`
     + `</div>`;
 }
 

@@ -239,7 +239,7 @@ describe("the gallery", () => {
   });
 
   it("writes each page as one HTML file that imports the published major version from jsDelivr, runs the snippet and keeps the build's picture", async () => {
-    const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+    const AsyncFunction = Object.getPrototypeOf(async () => undefined).constructor;
     const runs = [];
     const major = String(lib[MAIN].VERSION).split(".")[0];
     for (const page of data) {
@@ -279,7 +279,7 @@ describe("the gallery", () => {
     const entry = data[0].sections[0].items[0];
     const html = galleryPageHtml({ ...data[0], sections: [{ ...data[0].sections[0], items: [entry] }] }).files.find((file) => file.path.endsWith(".html")).content;
     const script = /<script type="module">\n([\s\S]*?)<\/script>/.exec(html)[1];
-    const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+    const AsyncFunction = Object.getPrototypeOf(async () => undefined).constructor;
     const seen: Record<string, { innerHTML: string; textContent: string }> = {};
     const document = { getElementById: (id) => (seen[id] ??= { textContent: "", innerHTML: "kept" }) };
     await new AsyncFunction("document", "__import", script.replaceAll("await import(", "await __import("))(document, () => Promise.reject(new Error("404")));

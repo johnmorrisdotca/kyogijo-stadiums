@@ -86,7 +86,7 @@ export const BOARD: Readonly<Record<NetSport, "sets" | "games" | "total">> = Obj
 });
 
 /** True for a sport whose court is one of these. */
-export const isNetSport = (sport: string): sport is NetSport => Object.prototype.hasOwnProperty.call(BOARD, sport);
+export const isNetSport = (sport: string): sport is NetSport => Object.hasOwn(BOARD, sport);
 
 /** True for a league of one of these courts. */
 export const isNetLeague = (league: League): league is NetLeague => isNetSport(league.family);

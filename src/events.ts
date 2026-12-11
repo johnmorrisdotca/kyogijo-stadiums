@@ -30,7 +30,7 @@ export const EVENTS: Readonly<Record<string, SpecialEvent>> = Object.freeze(Obje
 export const EVENT_IDS: readonly string[] = Object.freeze(Object.keys(EVENTS));
 
 /** The game with a key, or `undefined`. */
-export const eventById = (id: string | undefined): SpecialEvent | undefined => (id !== undefined && Object.prototype.hasOwnProperty.call(EVENTS, id) ? EVENTS[id] : undefined);
+export const eventById = (id: string | undefined): SpecialEvent | undefined => (id !== undefined && Object.hasOwn(EVENTS, id) ? EVENTS[id] : undefined);
 
 /**
  * The options that draw a game: its sport and season, its host and where its surface stands in it. Spread them into `drawKyogijo` with a score or without.

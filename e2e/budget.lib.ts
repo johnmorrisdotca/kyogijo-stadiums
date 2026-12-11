@@ -47,10 +47,16 @@ export const COUNTERS = () => {
   const key = (target: EventTarget, type: string, options?: boolean | EventListenerOptions) => {
     const capture = typeof options === "boolean" ? options : options?.capture === true;
     let ids = keys.get(target);
-    if (ids === undefined) keys.set(target, (ids = new Map()));
+    if (ids === undefined) {
+      ids = new Map();
+      keys.set(target, ids);
+    }
     const name = `${type}|${capture}`;
     let byListener = ids.get(name);
-    if (byListener === undefined) ids.set(name, (byListener = new Map()));
+    if (byListener === undefined) {
+      byListener = new Map();
+      ids.set(name, byListener);
+    }
     return byListener;
   };
   const keys = new WeakMap<EventTarget, Map<string, Map<EventListenerOrEventListenerObject, symbol>>>();

@@ -106,7 +106,9 @@ export function drawLineup(layer: LineupLayer, env: Env): Made {
   // The marks are as big as is usual and no bigger than the first line's places allow; the second line's are smaller.
   const first = spots.filter((s) => (rel.get(s.id) ?? 1) >= 1);
   let nearest = Infinity;
-  first.forEach((a, i) => first.forEach((b, j) => (j > i ? (nearest = Math.min(nearest, Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]))) : undefined)));
+  first.forEach((a, i) => {
+    for (const b of first.slice(i + 1)) nearest = Math.min(nearest, Math.hypot(a.at[0] - b.at[0], a.at[1] - b.at[1]));
+  });
   // A football line stands shoulder to shoulder, so sizing by the nearest neighbour would shrink the offence and not the defence: both teams get one size.
   const football = env.o.sport === "nfl" || env.o.sport === "ifaf";
   const base = isNum(layer.size) && layer.size > 0 ? layer.size * k : football ? env.base * 2.4 : Math.min(env.base * 3.4, Math.max(env.base * 2, (Number.isFinite(nearest) ? nearest : env.base * 2) * 0.9));

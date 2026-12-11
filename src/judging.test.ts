@@ -22,7 +22,7 @@ const FIVE = [
 const kata = (mats: JudgingOptions["mats"] = [{ officials: FIVE }], rest: Partial<JudgingOptions> = {}): JudgingOptions => ({ style: "kata", mats, seatNames: true, ...rest });
 /** The text of every `<text>` of a drawing, in order. */
 const texts = (svg: string, cls: string): string[] => [...svg.matchAll(new RegExp(`<text class="${cls}"[^>]*>([^<]*)</text>`, "g"))].map((m) => m[1]);
-const unescape = (s: string): string => s.replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
+const unescapeHtml = (s: string): string => s.replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
 
 describe("the seats of a kata area", () => {
   it("are five, the central judge in the middle, numbered from the left as the plan lies with the shomen at the top", () => {
@@ -279,7 +279,7 @@ describe("the drawing", () => {
     expect(svg).not.toContain("<b>");
     expect(svg).not.toContain("<svg onload");
     expect(svg).toContain("&lt;script&gt;");
-    expect(unescape(judgingTable(kata([{ officials: [{ seat: 1, name: hostile }] }])))).toContain(hostile);
+    expect(unescapeHtml(judgingTable(kata([{ officials: [{ seat: 1, name: hostile }] }])))).toContain(hostile);
     expect(judgingTable(kata([{ officials: [{ seat: 1, name: hostile }] }]))).not.toContain("<script");
   });
 
