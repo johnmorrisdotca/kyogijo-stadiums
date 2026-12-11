@@ -113,7 +113,7 @@ describe("Rogers Arena's roof and facade", () => {
 
 describe("the gates of a venue", () => {
   it("are eight for BC Place, one of them Gate G on the south side, which the Wikipedia article names, and four for Rogers Arena, on the Pat Quinn Way side and at the north-west", () => {
-    expect(GATE_VENUES).toEqual(["bc-place", "rogers-arena"]);
+    expect(GATE_VENUES).toEqual(["bc-place", "rogers-arena", "lumen-field", "t-mobile-park"]);
     const bcGates = venueGates("bc-place");
     expect(bcGates.map((g) => g.id)).toEqual(["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]);
     expect(bcGates.filter((g) => g.basis === "documented").map((g) => g.name.en)).toEqual(["Gate G"]);
@@ -122,6 +122,20 @@ describe("the gates of a venue", () => {
     expect(venueGates("rogers-arena").map((g) => g.id)).toEqual(["south", "south-west", "south-east", "north-west"]);
     expect(venueGates("td-garden")).toEqual([]);
     expect(venueGates("nowhere")).toEqual([]);
+  });
+
+  it("are six for Lumen Field and four for T-Mobile Park, each named by a source cited with it and put on the side or corner the source gives", () => {
+    const lumen = venueGates("lumen-field");
+    expect(lumen.map((g) => `${g.id} ${g.bearing}`)).toEqual(["north-east 45", "north 0", "north-west 315", "west 270", "south-west 225", "south 180"]);
+    expect(lumen.slice(0, 3).map((g) => g.name.en)).toEqual(["Gate 1 (Northeast Gate)", "Gate 2 (North Gate)", "Gate 3 (Northwest Gate)"]);
+    expect(lumen.slice(3).map((g) => g.name.en)).toEqual(["West gate", "South-west gate", "South gate"]);
+    const mariners = venueGates("t-mobile-park");
+    expect(mariners.map((g) => `${g.name.en} ${g.bearing}`)).toEqual(["Home Plate Gate 225", "Left Field Gate 315", "Center Field Gate 45", "Right Field Gate 135"]);
+    for (const g of [...lumen, ...mariners]) {
+      expect(g.basis, g.key).toBe("documented");
+      expect(g.read, g.key).toMatch(/seahawks\.com|seattle\.gov|sportsfanfocus\.com/);
+      expect(g.name.ja.length, g.key).toBeGreaterThan(2);
+    }
   });
 
   it("stand on the building's outline, each within half a metre of it, facing the way a ray from the middle met it", () => {
@@ -155,7 +169,8 @@ describe("the gates of a venue", () => {
     // Turned with the map: the way a gate faces on the page is its bearing and the map's turn.
     const south = plan.gates.find((g) => g.key === "bc-place:south")!;
     expect(south.angle).toBeCloseTo((180 + plan.turn) % 360, 6);
-    expect(planDistrict({ venues: ["t-mobile-park"], gates: true }).gates).toEqual([]);
+    expect(planDistrict({ venues: ["t-mobile-park"], gates: true }).gates.map((g) => g.name.en)).toEqual(["Home Plate Gate", "Left Field Gate", "Center Field Gate", "Right Field Gate"]);
+    expect(planDistrict({ venues: ["metlife-stadium"], gates: true }).gates).toEqual([]);
   });
 });
 
