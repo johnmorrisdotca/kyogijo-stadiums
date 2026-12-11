@@ -24,9 +24,9 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,mts,js,mjs}", "demo/**/*.js", "scripts/**/*.{ts,mts,js,mjs}"],
-      exclude: ["**/*.test.*", "**/*.fixture.ts", "**/*.d.ts", "src/**/*.data.ts", "demo/boards-data.js"],
+      exclude: ["**/*.test.*", "**/*.fixture.ts", "**/*.d.{ts,mts,cts}", "src/**/*.data.ts", "demo/boards-data.js"],
       reporter: ["text-summary", "html", "json-summary"],
-      thresholds: { lines: 72, branches: 68, functions: 69, statements: 70 },
+      thresholds: { lines: 73, branches: 69, functions: 70, statements: 71 },
     },
   },
 });

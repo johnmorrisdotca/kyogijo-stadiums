@@ -90,10 +90,10 @@ A release that adds something a reader can see (a new surface or event type, a l
 Use Node 22.18 or later to run the repository scripts with built-in TypeScript type stripping. The demo and the documentation site serve their browser scripts as plain JavaScript.
 
 ```sh
-pnpm check          # lint, types, tests, the build and the packed package
+pnpm check          # Biome, types, build, Vitest coverage and packed-package check
 pnpm test:package   # pack it as npm does, install it in an empty project, import every entry
-pnpm test:demo      # build the demo and play it in a real browser (every project, the speed checks per device class included)
-pnpm exec playwright test --project=device-desk   # the speed checks of one device class (device-mid-phone, device-slow-android): docs/quality.md
+PLAYWRIGHT_PORT=7126 pnpm test:demo      # build the demo and run all Playwright projects, including screenshots and axe
+PLAYWRIGHT_PORT=7126 pnpm exec playwright test --project=device-desk   # one device's speed checks: docs/quality.md
 pnpm test:readme    # run the examples of the README and of docs/ against the built package
 pnpm catalogue      # after pnpm build: rewrite catalogue.json and src/catalogue.data.ts from the data, and keep the revision ledger (scripts/revisions.json)
 pnpm catalogue --release   # at a release only: as pnpm catalogue, and stamps the revisions marked next with package.json's new version

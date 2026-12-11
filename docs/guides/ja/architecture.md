@@ -54,9 +54,9 @@ console.log(writeSvg(parseSvg(svg)) === svg, sceneOf({ sport: "nhl", id: "rink" 
 
 | 検査 | 何を確かめるか |
 | --- | --- |
-| `pnpm check` | lint、型、単体テスト（全競技のスナップショット、全見た目のコントラスト、サイズの予算）、ビルド、pack したパッケージ |
+| `pnpm check` | Biome、TypeScript の厳密な型検査、ビルド、Vitest のカバレッジ下限、配布パッケージの検査 |
 | `pnpm test:readme` | README、ドキュメント、これらのガイドのすべての例を、ビルドしたパッケージに対して実行し、コメントに書かれた出力と比べる |
-| `pnpm test:demo` | Chromium と WebKit で、スマートフォン幅とデスクトップ幅のデモを確認。三つの端末クラスの速度確認 |
+| `PLAYWRIGHT_PORT=7126 pnpm test:demo` | Chromium と WebKit でデモを確認し、三つの端末クラスの速度を計測。デスクトップ版 Chromium でスクリーンショットを比較し、axe で検査 |
 | `pnpm docs:check` | ガイドとその日本語版（タイトル、同じコードブロック、リンク、画像）、README と変更履歴、そしてページのテストとすべての例 |
 
 読む人に見える変更を加えたリリースは、npm のページに反映されるまで終わりではありません。新しい画像は `pnpm screenshots:readme` で作り、README かドキュメントに項目を足します。[CONTRIBUTING](../../../CONTRIBUTING.md) を参照してください。

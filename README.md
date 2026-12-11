@@ -759,16 +759,23 @@ Kyogijo Stadiums is one of forty-three packages, each made for the same site, ea
 
 ## Development
 
+Use the pnpm version pinned in `package.json`. Biome lints the source without reformatting it. Vitest enforces minimum V8 coverage for lines, branches, functions and statements. Playwright compares screenshots in Linux Chromium and checks the main pages with axe.
+
 ```sh
 pnpm install
-pnpm check          # lint, types, every test, the build and the packed package
+pnpm check          # Biome, strict types, the build, Vitest coverage and the packed package
+pnpm lint           # Biome
+pnpm typecheck      # TypeScript
+pnpm test:coverage  # Vitest with the coverage floors, report in coverage/
 pnpm test:package   # pack, install and import it, as a user would
-pnpm test:demo      # build the site and play it in a real browser, at a phone's width and a desk's
+PLAYWRIGHT_PORT=7126 pnpm test:demo   # build the site and run the Playwright suite from CI
 pnpm site           # build the demo and the docs site into site/, as the Pages workflow publishes it
 pnpm screenshots:readme   # remake every README picture from the built demo, in light and dark
 pnpm test:readme    # run every example in the README and the docs against the built package
 pnpm docs:make      # rewrite what the docs make from the source: the Japanese words and the tables
 ```
+
+Check `lsof -iTCP:7126 -sTCP:LISTEN` before a local browser run. To run the screenshot and axe checks alone, pass `e2e/quality-checks.demo.ts --project=chromium-desk` to `pnpm test:demo`. In the Linux Playwright image named in CI, add `--update-snapshots` when the drawing intentionally changes.
 
 ## Contributing
 

@@ -10,6 +10,12 @@ All notable changes to this project are written here. The format follows
 ### Changed
 
 - Build and maintenance scripts, repository tests and browser specs use TypeScript. The Pages build still serves the demo as JavaScript.
+- The development gate uses the family Biome configuration, Vitest coverage floors, and pnpm's release-age and install-script checks. Playwright checks screenshots and accessibility on the demo.
+
+### Fixed
+
+- The demo improves text contrast, names controls from their visible text, and exposes scrollable lists and code to the keyboard.
+- Replacing a saved feed keeps the previous copy if storage fails. Playground links for an arena now draw its rink or court.
 
 ## [1.2.1] - 2026-12-06
 

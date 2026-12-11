@@ -54,9 +54,9 @@ The 3D view takes the flat drawing as the floor and stands the rulebook's parts 
 
 | Check | What it holds |
 | --- | --- |
-| `pnpm check` | lint, types, the unit tests (snapshots of every sport, contrast of every look, size budgets), the build and the packed package |
+| `pnpm check` | Biome, strict TypeScript, the build, Vitest with coverage floors and the packed package |
 | `pnpm test:readme` | every example in the README, the docs and these guides, run against the built package, with the output their comments state |
-| `pnpm test:demo` | the demo in Chromium and WebKit at a phone's width and a desk's, and the speed checks of three device classes |
+| `PLAYWRIGHT_PORT=7126 pnpm test:demo` | the demo in Chromium and WebKit, the speed checks of three device classes, and screenshot comparisons and axe in desktop Chromium |
 | `pnpm docs:check` | the guides and their Japanese twins (titles, the same blocks of code, links, pictures), the README and the changelog, then the tests of the pages and every example |
 
 A release that adds something a reader can see is not finished until the npm page shows it: new pictures through `pnpm screenshots:readme`, and a section in the README or the docs. See [CONTRIBUTING](../../CONTRIBUTING.md).
