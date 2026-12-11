@@ -217,7 +217,7 @@ test("the controls are labelled for a screen reader", async ({ page }) => {
   await expect(grounds.getByRole("combobox", { name: "Country" })).toBeAttached();
   await expect(page.getByRole("searchbox", { name: "Find a ground" })).toBeAttached();
   // Every card has one name: the park's, and where it is.
-  await expect(page.getByRole("button", { name: "Fenway Park, MLB · Boston" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Fenway Park MLB · Boston", exact: true })).toHaveCount(1);
   // The long names of the grounds' groups are the buttons' titles.
   await expect(page.locator(`${at("grounds-group")} button[data-value="2026"]`)).toHaveAttribute("title", "Other 2026 World Cup venues");
 });
