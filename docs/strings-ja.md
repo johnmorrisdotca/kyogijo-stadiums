@@ -1829,7 +1829,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `placeHint` | Click the drawing to drop a point | 図をクリックすると点を置けます |
 | `placeAt` | x {x} ft, y {y} ft ({xm} m, {ym} m) | x {x}フィート、y {y}フィート（{xm}m、{ym}m） |
 | `galleryTitle` | Every sport | すべての競技 |
-| `galleryText` | A made-up game on each surface, with the score on it. Filter them by family of sport. | それぞれの競技場に架空の試合を描き、得点を入れています。競技の種類で絞り込めます。 |
+| `galleryText` | A made-up game and its score on each surface, and the track plan on each circuit. Filter them by family of sport. | それぞれの競技場には架空の試合と得点を、サーキットにはコースの図を描いています。競技の種類で絞り込めます。 |
 | `hallsLink` | Tournament layouts: several surfaces on one floor, in a hall, with a stadium round them | 大会向けレイアウト：複数の競技面を1つのフロアに並べ、会場の中に置き、周りにスタンドを描きます |
 | `galleryFilterLabel` | Filter the sports | 競技の絞り込み |
 | `galleryFamily` | Family | 種類 |
