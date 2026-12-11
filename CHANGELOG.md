@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **A game read from the NHL's play-by-play stops its clock.** `nhlPlayByPlay` now writes the stoppages that a face-off follows (a save, a frozen puck, icing, offside, a whistle, a goal, a penalty) with hockey's dead time, so the game clock stands still in each and the puck drops on the feed's own face-off spot, and it serves the penalties by the rules (`hockeyPenaltyEnds`), so the board shows each side's strength and the time left. Every event is still at the feed's own game second.
+
 ## [1.2.1] - 2026-12-06
 
 ### Fixed

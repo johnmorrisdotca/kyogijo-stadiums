@@ -1,9 +1,13 @@
 // An adapter: a play-by-play shaped as the NHL's public one (`plays`, each with `periodDescriptor`, `timeInPeriod`, `typeDescKey` and `details` with `xCoord` and `yCoord` in feet from centre ice; `homeTeam` and
 // `awayTeam` with their `id` and `abbrev`; `rosterSpots`; `gameState`) read into a replay. A play-by-play has events and no tracking: the puck goes from one event's place to the next in a straight line (it is
 // modelled between the known places), the shots, the goals and the whistles are marked where they were, and the clock is the game's (twenty minutes a period). Pure; every value is checked. The shape was read
-// from public descriptions of the answer; tests run on answers we made up.
+// from public descriptions of the answer; tests run on answers we made up. The game clock stands still in a real game's stoppages and so the plays' times do not move across one: where a face-off follows a stoppage, a goal or
+// a penalty, the dead time of the rule set (the puck stays where play stopped, then is out of sight until the drop) is written into the timeline, and the penalties are served by the rules, so that the board's clock stops and its
+// strength and penalty clocks run.
 import { FEED_LIMITS, FeedError, feedText, type FeedGame, type FeedPlayer, type FeedSide } from "./feeds.core.ts";
-import type { ReplayEvent, ReplayFrame, ReplayPeriod } from "./replay.types.ts";
+import { addDeadTime, type DeadStop } from "./replay.deadtime.ts";
+import { HOCKEY_PENALTY_MINUTES, HOCKEY_RULES, hockeyPenaltyEnds, hockeyPenaltyKind, hockeyStopOf, type HockeyCall } from "./replay.hockey.ts";
+import type { ReplayEvent, ReplayFrame, ReplayPenalty, ReplayPeriod } from "./replay.types.ts";
 
 const isNum = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const isObj = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -65,6 +69,11 @@ export function nhlPlayByPlay(json: unknown): FeedGame {
   const periods = new Map<number, ReplayPeriod>();
   const frames: ReplayFrame[] = [];
   const events: ReplayEvent[] = [];
+  const stops: DeadStop[] = [];
+  const calls: (HockeyCall & { minutes: number })[] = [];
+  /** The plays since play last stopped that stop it, until the face-off that restarts it. */
+  let run: { t: number; reason: string; team?: "home" | "away" }[] = [];
+  let runPeriod = 0;
   /** The time a period starts on the game's clock: the lengths of the periods before it. */
   const startOf = (number: number, type: unknown): number => {
     let start = 0;
@@ -87,10 +96,30 @@ export function nhlPlayByPlay(json: unknown): FeedGame {
     const type = typeof play.typeDescKey === "string" ? play.typeDescKey : "";
     // A period starts with the puck at centre ice.
     if (type === "period-start") frames.push({ t, objects: [{ id: "puck", team: "puck", x: 0, y: 0 }] });
-    if (placed) frames.push({ t, objects: [{ id: "puck", team: "puck", x, y }] });
+    const team = sideOf(details.eventOwnerTeamId);
+    const stop = hockeyStopOf(type, typeof details.reason === "string" ? details.reason : undefined);
+    if (runPeriod !== number || type === "period-end") run = [];
+    runPeriod = number;
+    if (stop !== undefined && stop !== "period-end") run.push({ t, reason: stop, ...(type === "penalty" && team !== undefined ? { team } : {}) });
+    let at = t;
+    // A face-off restarts play: the stoppages before it, in one, with the rule set's dead time from the first of them.
+    if (type === "faceoff" && run.length > 0) {
+      const first = run[0].t;
+      const why = run.find((r) => r.reason === "penalty") ?? run.find((r) => r.reason === "goal") ?? run[0];
+      at = Math.round(Math.max(t, first + 0.04) * 100) / 100;
+      // The puck stays where it was when play stopped, whether or not the stoppage's own play has a place.
+      const held = frames.filter((f) => f.t <= first).at(-1);
+      if (held !== undefined && held.t < first) frames.push({ t: first, objects: held.objects });
+      stops.push({ t: first, until: at, reason: why.reason, ...(placed ? { x, y } : {}), ...(why.team === undefined ? {} : { team: why.team }) });
+      run = [];
+    }
+    if (placed) frames.push({ t: at, objects: [{ id: "puck", team: "puck", x, y }] });
+    if (type === "penalty" && team !== undefined) {
+      const penaltyKind = hockeyPenaltyKind(typeof details.typeCode === "string" ? details.typeCode : undefined, isNum(details.duration) ? details.duration : undefined);
+      if (penaltyKind !== undefined) calls.push({ team, kind: penaltyKind, at: t, minutes: HOCKEY_PENALTY_MINUTES[penaltyKind] });
+    }
     const kind = KINDS[type];
     if (kind === undefined) continue;
-    const team = sideOf(details.eventOwnerTeamId);
     const by = isNum(details.scoringPlayerId) ? details.scoringPlayerId : isNum(details.shootingPlayerId) ? details.shootingPlayerId : isNum(details.committedByPlayerId) ? details.committedByPlayerId : undefined;
     events.push({ t, kind, ...(placed ? { x, y } : {}), ...(team === undefined ? {} : { team }), ...(by === undefined ? {} : { by: `p${by}` }) });
   }
@@ -115,10 +144,22 @@ export function nhlPlayByPlay(json: unknown): FeedGame {
     }
   }
   const state = typeof json.gameState === "string" ? json.gameState : "";
+  // The penalties, by the rules on the game clock (the plays' own times): when each player leaves the box, his time run out or a power-play goal.
+  const served = hockeyPenaltyEnds(calls, events.filter((e) => e.kind === "goal" && e.team !== undefined).map((e) => ({ team: e.team as "home" | "away", at: e.t })));
+  const penalties: ReplayPenalty[] = calls.map((c, i) => ({
+    team: c.team,
+    start: c.at,
+    end: Math.max(c.at, served[i].to),
+    minutes: c.minutes,
+    kind: c.kind,
+    ...(served[i].short ? {} : { short: false }),
+    ...(served[i].byGoal ? { endedBy: "goal" as const } : {}),
+  }));
+  const timeline = { from: "nhl-api", frames: ordered, events, periods: [...periods.values()].sort((a, b) => a.start - b.start), ...(penalties.length > 0 ? { penalties } : {}) };
   return {
     format: "nhl",
     sport: "nhl",
-    timeline: { from: "nhl-api", frames: ordered, events, periods: [...periods.values()].sort((a, b) => a.start - b.start) },
+    timeline: stops.length > 0 ? addDeadTime(timeline, stops, HOCKEY_RULES) : timeline,
     teams: { home: side(home), away: side(away) },
     ended: OVER.has(state),
     players,
