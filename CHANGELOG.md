@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Gates for Lumen Field and T-Mobile Park.** `venueGates("lumen-field")` gives six gates (Gate 1 north-east, Gate 2 north and Gate 3 north-west as the Seahawks and the City of Seattle number them, and the west, south-west and south gates a fan's guide names) and `venueGates("t-mobile-park")` the four the Mariners name (Home Plate, Left Field, Center Field, Right Field) on the corners a fan's guide gives, each in English and Japanese with what it was read from. `gates: true` on a district marks them. Lumen Field's other three entry points are not in a source we could read and are left out. The reference drawings are not changed.
+
 ## [1.2.1] - 2026-12-06
 
 ### Fixed
