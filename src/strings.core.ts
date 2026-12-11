@@ -119,6 +119,10 @@ export interface AthleticsData {
   summaryResults: string;
   summaryMarks: string;
   summaryReplay: string;
+  /** What a replay says of its own pace ({n} races of the {race}, {m} metres). */
+  modelled: string;
+  summaryRounds: string;
+  slowMotion: string;
   /** The heads of the results table, and the medals, a reaction time ({t}) and a split ({d}, {t}). */
   columns: { place: string; lane: string; athlete: string; country: string; time: string; reaction: string; splits: string; note: string; distance: string; round: string; valid: string };
   medals: { gold: string; silver: string; bronze: string };

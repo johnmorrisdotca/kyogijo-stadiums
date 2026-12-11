@@ -30,6 +30,7 @@ src/
 ├── fields.types.ts     what a plan is: the shapes in feet, the areas, the goals, the places of the names, the ranges and the landmarks
 ├── fields.kit.ts       the small functions a plan is made of: a line, an arc, a ring, a size held to a range, the outline's path
 ├── fields.style.ts     the colours of the field sports that are not grass: a handball floor, a hockey pitch
+├── athletics.results.ts the results feed of a race (kyogijo's open results timeline), the rounds played back to back with the results board and the slow-motion window
 ├── athletics.style.ts  the athletics stadium's rules and the track looks: red, blue, terracotta and green, the lanes' lines, the infield's mowing
 ├── athletics-entry.ts  the athletics entry (`@johnmorrisdotca/kyogijo-stadiums/athletics`): the plan, the track's geometry, the events and the charts
 ├── skating.style.ts    the skating rinks' colours: the ice, the floor, the warm-up lane, the padding, the furniture and the blue and red lines

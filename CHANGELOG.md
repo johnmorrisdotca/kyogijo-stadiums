@@ -7,6 +7,16 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **A results feed and a replay of every round** (`@johnmorrisdotca/kyogijo-stadiums/athletics`): kyogijo's open results timeline (`kind: "kyogijo-results"`: the event, the rounds, and each runner's lane, name, country, reaction, splits, time, place and status), read strictly by `readResultsFeed` and `resultsFeedFromText`, loaded from an address by the reader's own browser with `loadResultsFeed` (it says in words why a source cannot be read), and played by `roundsReplay`: the heats, semi-finals and final one after another on the same track, with a period and a race clock for each, the gun and each finish as events the sound reads, a results board at any moment (`boardAt`, `boardTable`: the lanes before the gun, the order on the way with the splits passed, the places and times at the end, each reaction time), and the speed to play at for the last 20 m (`speedAt`). First for the straight sprints (the 100 m); every other race of one run works as well, and a relay is refused.
+- **A sample 100 m meeting, made up:** `examples/results/100m-sample.json` (five heats, three semi-finals and a final of invented athletes, with reactions, times and 60 m splits shaped like a championship's), made by `node scripts/make-sample-results.mjs` and held to it by a test. It is the first suggestion of the demo's new sprint page.
+- **The demo's sprint page** (`sprint.html`): the sample feed, an address, a pasted feed or a file, a button for each round, 2D and 3D, the board, sound, and slow motion for the last 20 m.
+
+### Changed
+
+- **A sprint is run on the shape of a sprint.** In a race of 200 m or less `distanceRun` (and so `raceReplay`) runs the athlete between the known times on a double exponential of speed (quick out of the blocks, near the top speed from about 6 s in a 100 m, a little slower at the line) fitted to meet the reaction, every split and the final time exactly, in place of straight lines. Longer races are unchanged. `raceReplay` gives a `note`, *Modelled between the known times.*, in English and Japanese. No drawing of a venue changes.
+
 ## [1.2.1] - 2026-12-06
 
 ### Fixed
