@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **The home page's gallery intro covers the circuits.** It said every card draws a made-up game with a score; the motor-racing cards draw a track plan. Both languages now say so.
+
 ## [1.2.1] - 2026-12-06
 
 ### Fixed
