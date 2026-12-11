@@ -21,7 +21,8 @@ export function readIndex(data) {
   const seen = new Set();
   const out = [];
   for (const g of data.games) {
-    if (g === null || typeof g !== "object" || !ID.test(g.id ?? "") || seen.has(g.id) || !ID.test(g.sport ?? "") || !/^[a-z0-9-]+\.json$/.test(g.file ?? "") || !text(g.frame)) continue;
+    if (g === null || typeof g !== "object" || typeof g.id !== "string" || !ID.test(g.id) || seen.has(g.id)) continue;
+    if (typeof g.sport !== "string" || !ID.test(g.sport) || typeof g.file !== "string" || !/^[a-z0-9-]+\.json$/.test(g.file) || !text(g.frame)) continue;
     if (g.title === null || typeof g.title !== "object" || !text(g.title.en) || !text(g.title.ja)) continue;
     seen.add(g.id);
     out.push({ id: g.id, sport: g.sport, file: g.file, frame: g.frame, title: { en: g.title.en, ja: g.title.ja } });
@@ -63,7 +64,7 @@ const labelled = new WeakMap();
  * The game's timeline in a language: each player's name and number as the label a reader hovers, and each goal's scorer. Made once a language, from the same frames.
  * @param {any} game
  * @param {"en" | "ja"} lang
- * @param {(template: string, values: Record<string, string>) => string} goalWords
+ * @param {(values: { team: string, name: string }) => string} goalWords
  */
 export function gameTimeline(game, lang, goalWords) {
   let made = labelled.get(game);

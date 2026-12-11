@@ -2,9 +2,9 @@
 import { describe, expect, it } from "vitest";
 
 import { drawFrame } from "./replay.ts";
-import type { ReplayTimeline } from "./replay.types.ts";
+import type { ReplayChange, ReplayTimeline } from "./replay.types.ts";
 import { buildTurn } from "./turn.model.ts";
-import { boardKey, hungBoardPlanes, hungBoards } from "./turn.replay.board.ts";
+import { boardFollower, boardKey, hungBoardPlanes, hungBoards } from "./turn.replay.board.ts";
 import { discMarkup, discSize, keepOnFloor, moveDisc, playingArea, replayTurnModel } from "./turn.replay.ts";
 
 const timeline: ReplayTimeline = {
@@ -129,5 +129,45 @@ describe("a replay on the scoreboard hung over the surface", () => {
     const live = hungBoardPlanes(hung, { score: [10, 2], period: 3, clock: "19:20" }).find((p) => p.id === "centre-board-south")!;
     expect(live.svg).not.toContain("<text");
     expect(live.svg.length).toBeGreaterThan(south.svg.length);
+  });
+
+  it("limits clock writes during playback, but shows a goal or seek immediately", () => {
+    const first = replayTurnModel(arena, game, 0);
+    const id = "centre-board-south";
+    const start = first.model.planes.find((plane) => plane.id === id);
+    expect.assert(start !== undefined);
+    const svg = { innerHTML: start.svg };
+    const dataset: Record<string, string> = { part: id };
+    const face = { dataset, querySelector: () => svg };
+    const root = { querySelectorAll: () => [face] } as unknown as ParentNode;
+    let elapsed = 0;
+    const board = boardFollower(game, () => elapsed);
+    board.bind(root, first.model, first.board);
+    expect(dataset).toMatchObject({ score: "0-0", period: "1", clock: "20:00" });
+
+    const tick: ReplayChange = {
+      reason: "tick", crossed: [],
+      state: { t: 1, start: 0, end: 3, playing: true, ended: false, speed: 1, loop: false, motion: "smooth", follow: "off", followHeld: false },
+    };
+    elapsed = 250;
+    board.follow(1, first.model, tick);
+    expect(svg.innerHTML).toBe(start.svg);
+    expect(dataset.clock).toBe("20:00");
+
+    elapsed = 500;
+    board.follow(2, first.model, { ...tick, state: { ...tick.state, t: 2 } });
+    expect(dataset).toMatchObject({ score: "1-0", clock: "6:40" });
+    expect(svg.innerHTML).not.toBe(start.svg);
+
+    board.follow(0, first.model, { ...tick, reason: "seek", state: { ...tick.state, t: 0, playing: false } });
+    expect(svg.innerHTML).toBe(start.svg);
+    expect(dataset).toMatchObject({ score: "0-0", clock: "20:00" });
+
+    elapsed = 1_500;
+    board.follow(1, first.model, tick);
+    expect(dataset.clock).toBe("13:20");
+    board.clear();
+    board.follow(2, first.model);
+    expect(dataset.score).toBe("0-0");
   });
 });

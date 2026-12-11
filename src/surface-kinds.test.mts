@@ -127,6 +127,84 @@ describe("the address", () => {
   });
 });
 
+describe("the options the playground draws from an address", () => {
+  it("keeps the arena of an NHL rink or NBA court in the drawing and in the copied address", async () => {
+    const model = await import("../demo/model.js");
+    for (const sport of ["nhl", "nba", "soccer"]) {
+      const address = new URLSearchParams({ sport, arena: "td-garden", size: "surface" });
+      const state = model.makeState(address);
+      model.loadGame(state, sport, "en");
+      expect(model.optionsFor(state, "en").arena).toBe(sport === "soccer" ? undefined : "td-garden");
+      expect(model.urlPairs(state, "en")).toContainEqual(["arena", sport === "soccer" ? null : "td-garden"]);
+    }
+  });
+
+  it("keeps edited team names, a blank field and valid colours in a copied address", async () => {
+    const model = await import("../demo/model.js");
+    const address = new URLSearchParams({
+      sport: "soccer", aname: "アウェイ", hname: "", acolor: "#777777", hcolor: "not a colour",
+      ascore: "0", hscore: "1", apens: "3", hpens: "4", status: "final-pens", exact: "1", stripes: "0",
+    });
+    const state = model.makeState(address);
+    model.loadGame(state, "soccer", "ja");
+    model.applyParams(state, address);
+    const options = model.optionsFor(state, "ja");
+    expect(options).toMatchObject({
+      away: { name: "アウェイ", color: "#777777", score: 0, penalties: 3 },
+      home: { name: "", score: 1, penalties: 4 },
+      status: "final-pens", exactLines: true, stripes: false,
+    });
+    expect(options.home.color).not.toBe("not a colour");
+    expect(model.urlPairs(state, "ja")).toContainEqual(["hname", ""]);
+  });
+
+  it("keeps valid placed points in a flat game and out of the 3D view", async () => {
+    const model = await import("../demo/model.js");
+    const address = new URLSearchParams({ sport: "nhl", drop: "1", shots: "8,12~not-a-point~-3.5,4.25" });
+    const state = model.makeState(address);
+    model.loadGame(state, "nhl", "en");
+    expect(model.optionsFor(state, "en")).toMatchObject({
+      pointer: true,
+      layers: [{ kind: "points", data: [{ x: 8, y: 12, title: "8, 12" }, { x: -3.5, y: 4.25, title: "-3.5, 4.25" }] }],
+    });
+    expect(model.optionsFor(state, "en", true).pointer).toBeUndefined();
+    expect(model.urlPairs(state, "en")).toContainEqual(["shots", "8,12~-3.5,4.25"]);
+    expect(model.optionsFor({ ...state, view: "3d" }, "en").layers).toBeUndefined();
+  });
+
+  it("draws the chosen court, formation and league without losing team edits", async () => {
+    const model = await import("../demo/model.js");
+    const address = new URLSearchParams({ sport: "nba", court: "twoTone", baseline: "1", hardwood: "1", lineup: "jersey", aname: "Visitors", league: "wnba" });
+    const state = model.makeState(address);
+    model.loadGame(state, "nba", "en");
+    model.applyParams(state, address);
+    const options = model.optionsFor(state, "en");
+    expect(options).toMatchObject({
+      league: "wnba", court: { hardwood: true, baselineText: ["VISITORS", state.home.name.toUpperCase()] },
+      away: { name: "Visitors" },
+    });
+    expect(options.layers).toHaveLength(2);
+    expect(options.layers).toEqual([
+      expect.objectContaining({ kind: "lineup", shape: "jersey", side: "home" }),
+      expect.objectContaining({ kind: "lineup", shape: "jersey", side: "away" }),
+    ]);
+  });
+
+  it("forwards a short swimming course and the race without team decorations", async () => {
+    const model = await import("../demo/model.js");
+    const address = new URLSearchParams({ sport: "swimming", poollook: "water", pooldeck: "tiled", poolcourse: "short", poollanes: "6", poolrace: "pace", poolsection: "1" });
+    const state = model.makeState(address);
+    model.loadGame(state, "swimming", "en");
+    const options = model.optionsFor(state, "en");
+    expect(options).toMatchObject({ pool: { look: "water", deck: "tiled", course: "short", lanes: 6, section: true } });
+    expect(options.pool.race.swimmers.length).toBeGreaterThan(0);
+    expect(options.pool.race.swimmers.every(({ lane }) => lane <= 6)).toBe(true);
+    expect(model.usesFlags(state)).toBe(true);
+    expect(options.away).toBeUndefined();
+    expect(options.home).toBeUndefined();
+  });
+});
+
 describe("the markup", () => {
   const say = sayIn("en");
   const count = (html, pattern) => (html.match(pattern) ?? []).length;

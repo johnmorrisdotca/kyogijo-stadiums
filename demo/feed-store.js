@@ -81,11 +81,10 @@ const dropText = async (feed) => {
  * @returns {Promise<SavedFeed | undefined>}
  */
 export async function saveFeed({ name, game, sport, text }) {
-  const before = savedFeeds().find((f) => f.name === name && f.size === text.length);
-  if (before !== undefined) await removeFeed(before.id);
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
   let where;
-  const local = savedFeeds().filter((f) => f.where === "local").reduce((sum, f) => sum + f.size, 0);
+  const sameFile = (f) => f.name === name && f.size === text.length;
+  const local = savedFeeds().filter((f) => f.where === "local" && !sameFile(f)).reduce((sum, f) => sum + f.size, 0);
   if (local + text.length <= LOCAL_MOST) {
     try {
       localStorage.setItem(KEY(id), text);
@@ -97,10 +96,14 @@ export async function saveFeed({ name, game, sport, text }) {
   if (where === undefined && (await inDb("readwrite", (store) => store.put(text, id))) !== undefined) where = "db";
   if (where === undefined) return undefined;
   const saved = { id, name, game, sport, date: new Date().toISOString(), size: text.length, where };
-  if (!writeList([saved, ...savedFeeds()])) {
+  // Keep the previous file readable until the replacement and its list entry are both saved.
+  const feeds = savedFeeds();
+  const before = feeds.find(sameFile);
+  if (!writeList([saved, ...feeds.filter((f) => f.id !== before?.id)])) {
     await dropText(saved);
     return undefined;
   }
+  if (before !== undefined) await dropText(before);
   return saved;
 }
 
@@ -123,14 +126,13 @@ export async function loadFeedText(id) {
 export async function removeFeed(id) {
   const feed = savedFeeds().find((f) => f.id === id);
   if (feed === undefined) return;
-  await dropText(feed);
-  writeList(savedFeeds().filter((f) => f.id !== id));
+  if (writeList(savedFeeds().filter((f) => f.id !== id))) await dropText(feed);
 }
 
 /** Take every kept feed away. */
 export async function removeAllFeeds() {
-  for (const feed of savedFeeds()) await dropText(feed);
-  writeList([]);
+  const feeds = savedFeeds();
+  if (writeList([])) for (const feed of feeds) await dropText(feed);
 }
 
 /** A size as a reader reads it: `850 KB`, `3.2 MB`. */

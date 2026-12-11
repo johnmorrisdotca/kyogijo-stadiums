@@ -349,13 +349,13 @@ export function optionsFor(s, lang, forCode = false) {
   if (!s.stripes) o.stripes = false;
   if (s.exact) o.exactLines = true;
   if (s.sport === "mlb" && s.park !== "generic") o.park = s.park;
+  if (s.arena !== "none" && (s.sport === "nhl" || s.sport === "nba")) o.arena = s.arena;
   if (s.league !== null && !isOwnLeague(s.sport, s.league)) o.league = s.league;
   if (s.year !== null && hasSeasons(s)) o.year = s.year;
   if (MOW_SPORTS.includes(s.sport) && s.pattern !== "bands") o.stripePattern = s.pattern;
   if (s.sport === "soccer") {
     if (s.pitch !== "fifa") o.pitch = s.pitch;
     if (s.ground !== "none") o.ground = s.ground;
-    if (s.arena !== "none" && (s.sport === "nhl" || s.sport === "nba")) o.arena = s.arena;
     if (s.pitchType !== "none") o.pitchType = s.pitchType;
     if (s.goals !== "box") o.goals = s.goals;
     if (s.half !== "none" && s.size === "surface") o.half = s.half;
