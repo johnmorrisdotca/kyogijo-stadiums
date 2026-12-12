@@ -9,8 +9,6 @@ import { districtMember } from "./district.ts";
 import { metresFrom } from "./venues.geo.ts";
 import { VENUE_ATTRIBUTION } from "./venues.ts";
 
-declare const process: { env: Record<string, string | undefined> };
-
 const PAIR: DistrictOptions = { venues: ["bc-place", "rogers-arena"] };
 const FEET = 3.28084;
 const plan = planDistrict(PAIR);
