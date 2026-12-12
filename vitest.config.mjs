@@ -20,7 +20,7 @@ export default defineConfig({
   plugins: [demoDist],
   test: {
     testTimeout: 30_000,
-    setupFiles: ["./src/all-venues.fixture.ts"],
+    setupFiles: ["./src/all-venues.fixture.ts", ...(process.argv.includes("--coverage") ? ["./src/coverage-clock.fixture.ts"] : [])],
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,mts,js,mjs}", "demo/**/*.js", "scripts/**/*.{ts,mts,js,mjs}"],
