@@ -256,7 +256,6 @@ describe("the crowd as pixels", () => {
   });
 
   it("stays in budget at 100 percent for both venues: no more than 13 stamps a person at any size the views use, and each size painted in well under a quarter of a second", () => {
-    const budget = process.env.COVERAGE_RUN === "1" ? 500 : 250;
     for (const width of [800, 1960, 3072]) {
       const frame = frameOf(plan.view, width);
       let best = Infinity;
@@ -267,7 +266,7 @@ describe("the crowd as pixels", () => {
         best = Math.min(best, performance.now() - started);
       }
       expect(stats.stamps, `${width} px`).toBeLessThanOrEqual(crowd.count * 13);
-      expect(best, `${width} px`).toBeLessThan(budget);
+      expect(best, `${width} px`).toBeLessThan(250);
     }
   });
 

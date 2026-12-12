@@ -20,8 +20,6 @@ export default defineConfig({
   plugins: [demoDist],
   test: {
     testTimeout: 30_000,
-    // V8 coverage slows timed paths, so a timing budget that tests read here is doubled in a coverage run.
-    env: { COVERAGE_RUN: process.argv.includes("--coverage") ? "1" : "" },
     setupFiles: ["./src/all-venues.fixture.ts"],
     coverage: {
       provider: "v8",
