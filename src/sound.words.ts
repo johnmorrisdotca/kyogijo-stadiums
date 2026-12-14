@@ -16,7 +16,7 @@ export interface SoundWords {
 }
 
 /** The sound's words, by language. */
-export const SOUND_WORDS: Readonly<Record<"en" | "ja", SoundWords>> = {
+export const SOUND_WORDS: Readonly<Record<"en" | "ja" | "fr", SoundWords>> = {
   en: {
     sound: "Sound",
     soundTip: "The crowd and the game's sounds, made in your browser. Off until you turn it on.",
@@ -34,5 +34,14 @@ export const SOUND_WORDS: Readonly<Record<"en" | "ja", SoundWords>> = {
     auto: "試合に合わせる",
     levels: { quiet: "静か", murmur: "ざわめき", engaged: "盛り上がり", loud: "歓声", roar: "大歓声" },
     beds: { arena: "アリーナ", stadium: "屋外スタジアム", ballpark: "野球場", hall: "体育館", pool: "プール", dojo: "道場", ring: "リング", track: "陸上競技場" },
+  },
+  fr: {
+    sound: "Son",
+    soundTip: "Les sons de la foule et du match, produits dans votre navigateur. Désactivé jusqu'à ce que vous l'activiez.",
+    volume: "Volume",
+    crowdLevel: "Foule",
+    auto: "Suivre le match",
+    levels: { quiet: "Calme", murmur: "Murmure", engaged: "Animée", loud: "Bruyante", roar: "Rugissante" },
+    beds: { arena: "Aréna", stadium: "Stade à ciel ouvert", ballpark: "Parc de baseball", hall: "Gymnase", pool: "Piscine", dojo: "Dojo", ring: "Ring", track: "Piste" },
   },
 };

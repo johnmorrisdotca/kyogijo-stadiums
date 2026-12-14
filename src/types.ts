@@ -33,7 +33,7 @@ export type Sport = "nfl" | "cfl" | "ifaf" | "nhl" | "nba" | "mlb" | "soccer" | 
 export type Theme = "auto" | "light" | "dark";
 
 /** The language of the words the drawing says itself: its title, its description and its status labels. */
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "fr";
 
 /**
  * How the surface lies. `landscape` is wide, with the teams left and right; `portrait` is tall, turned a quarter, with

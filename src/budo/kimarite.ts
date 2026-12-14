@@ -42,7 +42,7 @@ export function kimariteOf(query: string): Kimarite | undefined {
 }
 
 /** The name of a kimarite in a language: its Japanese name, or its key in capitals-first romanisation; text that is no kimarite is kept as it was written. */
-export function kimariteName(query: string, language: "en" | "ja"): string {
+export function kimariteName(query: string, language: "en" | "ja" | "fr"): string {
   const k = kimariteOf(query);
   if (k === undefined) return query.trim();
   return language === "ja" ? k.ja : k.key.charAt(0).toUpperCase() + k.key.slice(1);

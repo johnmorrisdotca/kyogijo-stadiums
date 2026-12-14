@@ -31,7 +31,7 @@ describe("the seats of a kata area", () => {
     expect(seats.map((s) => s.id)).toEqual(["judge-1", "judge-2", "judge-3", "judge-4", "judge-5"]);
     expect(JUDGING_SEAT_COUNT.kata).toBe(5);
     expect(seats.filter((s) => s.role === "central").map((s) => s.n)).toEqual([3]);
-    expect(seats[2].label).toEqual({ en: "Judge 3, central", ja: "審判員3（中央）" });
+    expect(seats[2].label).toEqual({ en: "Judge 3, central", ja: "審判員3（中央）", fr: "Juge 3, central" });
     expect(Object.isFrozen(JUDGING_SEATS.kata)).toBe(true);
   });
 
@@ -358,7 +358,7 @@ describe("the seats of a contest", () => {
     expect(seats.map((s) => s.id)).toEqual(["referee", "timekeeper", "scorekeeper", "supervisor", "side-judge-1", "side-judge-2"]);
     expect(seats.map((s) => s.where)).toEqual(["mat", "table", "table", "table", "corner", "corner"]);
     expect(seats.filter((s) => s.optional === true).map((s) => s.id)).toEqual(["side-judge-1", "side-judge-2"]);
-    expect(seats[0].label).toEqual({ en: "Referee", ja: "主審" });
+    expect(seats[0].label).toEqual({ en: "Referee", ja: "主審", fr: "Arbitre" });
     expect(seatsOf("shiai", "listed")).toHaveLength(4);
     expect(judgingSetting(shiai()).mats[0].seats.map((a) => a.seat.id)).toEqual(["referee", "timekeeper", "scorekeeper", "supervisor"]);
     expect(judgingSetting(shiai(undefined, { sideJudges: true })).mats[0].seats).toHaveLength(6);

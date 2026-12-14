@@ -99,7 +99,7 @@ const NUMBER_INK = "ky-nm";
 export function drawLineup(layer: LineupLayer, env: Env): Made {
   const made = newMade();
   const words = env.words.team;
-  const language = env.o.language === "ja" ? "ja" : "en";
+  const language = env.o.language === "ja" || env.o.language === "fr" ? env.o.language : "en";
   const { formation, spots, unplaced, stands } = computeLineup(layer, env);
   const k = FEET_PER[unitOfLayer(layer, env)];
   const rel = new Map(spotsOf(formation).map((p) => [p.id, p.size ?? 1]));
@@ -174,7 +174,7 @@ export function drawLineup(layer: LineupLayer, env: Env): Made {
   made.opacity = opacityOf(layer.opacity);
   made.style = `--w:${num(base * 0.07)}`;
   made.marks = `<g class="ky-fm${mine.cls === "" ? "" : ` ${mine.cls}`}">${marks.join("")}</g>${badges.length === 0 ? "" : `<g class="ky-lb">${badges.join("")}</g>`}<g text-anchor="middle">${text.join("")}</g>`;
-  const name = formation.name[language];
+  const name = formation.name[language === "ja" ? "ja" : "en"];
   made.title = fill(words.lineupTitle, { name, n: stands.size });
   const parts: string[] = [];
   const list = spots.filter((s) => stands.has(s.id)).map((s) => fill(words.formationItem, { who: labelOf(stands.get(s.id) as LineupPlayer) || s.id, position: s.name }));
@@ -183,7 +183,7 @@ export function drawLineup(layer: LineupLayer, env: Env): Made {
   if (captain !== undefined) parts.push(fill(words.lineupCaptain, { who: labelOf(captain) }));
   if (formation.sport === "volleyball" && isNum(layer.rotation) && layer.rotation >= 1) parts.push(fill(words.lineupRotation, { n: Math.floor(layer.rotation) }));
   if (unplaced.length > 0) parts.push(fill(words.lineupUnplaced, { list: unplaced.map((p) => labelOf(p) || String(p.pos)).join(env.words.layers.listSep) }));
-  parts.push(formation.about[language]);
+  parts.push(formation.about[language === "ja" ? "ja" : "en"]);
   made.text = parts.join(env.words.said.gap);
   return made;
 }
@@ -192,7 +192,7 @@ export function lineupTables(layer: LineupLayer, env: Env): TeamTable[] {
   const w = env.words.team;
   const l = env.words.layers;
   const { formation, spots, unplaced, stands } = computeLineup(layer, env);
-  const language = env.o.language === "ja" ? "ja" : "en";
+  const language = env.o.language === "ja" || env.o.language === "fr" ? env.o.language : "en";
   const frame = FRAMES[formation.frame];
   const yes = w.captainMark;
   const rows: (string | number | null)[][] = spots.map((s, i) => {
@@ -204,7 +204,7 @@ export function lineupTables(layer: LineupLayer, env: Env): TeamTable[] {
     {
       head: [l.tableNo, w.tablePosition, w.tableName, w.tableNumber, w.tablePlayer, w.tableCaptain, l.tableX, l.tableY],
       rows,
-      title: typeof layer.title === "string" && layer.title !== "" ? layer.title : fill(w.lineupTitle, { name: formation.name[language], n: stands.size }),
+      title: typeof layer.title === "string" && layer.title !== "" ? layer.title : fill(w.lineupTitle, { name: formation.name[language === "ja" ? "ja" : "en"], n: stands.size }),
       note: fill(l.tableFrame, { frame: formation.frame, unit: frame.unit }),
     },
   ];

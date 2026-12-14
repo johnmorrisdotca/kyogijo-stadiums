@@ -111,7 +111,7 @@ export function raceTimeline(options: Pick<SurfaceOptions, "pool">, replay: Race
   const tail = typeof replay.tail === "number" && replay.tail >= 0 ? replay.tail : 3;
   const reaction = typeof replay.reaction === "number" && replay.reaction >= 0 ? replay.reaction : 0.7;
   const block = typeof replay.block === "number" && replay.block >= 0 ? replay.block : 0.4;
-  const words = KYOGIJO_STRINGS[replay.language === "ja" ? "ja" : "en"].pool.chart;
+  const words = KYOGIJO_STRINGS[replay.language === "ja" || replay.language === "fr" ? replay.language : "en"].pool.chart;
   const lanes = new Map<number, LanePlan>(plan.lanes.map((lane) => [lane.number, lane]));
   const L = plan.length;
   const rows = race.rows.map((row) => ({ row, progress: progressOf(row, race.distance, race.splitEvery, reaction) }));

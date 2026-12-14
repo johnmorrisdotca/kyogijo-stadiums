@@ -418,10 +418,11 @@ src/
 ├── ranges.ts           a drawing cropped to a range: the view, the clip, the annotations' room, the score's panel
 ├── ranges.names.ts     the named ranges of each sport and the check of the `range` option
 ├── style.ts            the stylesheet, light and dark
-├── strings.ts          the words in both languages, held for the drawing: reads the two files below (every entry but the lean district imports it)
+├── strings.ts          the words in all three languages, held for the drawing: reads the three files below (every entry but the lean district imports it)
 ├── strings.core.ts     the types of the words, `fill`, the table `KYOGIJO_STRINGS` and `loadStrings`, which reads one language's file
 ├── strings.en.ts       the English words
 ├── strings.ja.ts       the Japanese words
+├── strings.fr.ts       the French words
 ├── text.ts             measuring and fitting a name
 ├── colour.ts           safe colours and picture addresses
 ├── logo.ts             the one path a logo, flag, mark or emblem takes into a drawing: an address, a data address, an SVG document or, with a renderer plugged in, an emblem's id

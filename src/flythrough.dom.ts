@@ -39,7 +39,7 @@ export interface FlythroughStart<M extends { width: number; height: number } = {
   /** The map: chizu's `WORLD`, for instance. */
   map?: M;
   /** Draws the map as an SVG string: chizu's `drawChizu`. It is called with `{ style: true, language }`. */
-  draw?: (map: M, options: { style: boolean; language: Language }) => string;
+  draw?: (map: M, options: { style: boolean; language: "en" | "ja" }) => string;
   /** Puts a longitude and latitude on the map's canvas: chizu's `projectPoint`; `null` where the map has no place for it. */
   project?: (map: M, lon: number, lat: number) => readonly [number, number] | null;
   /** The metres the container's width shows at the start. 9,000 km by default. */
@@ -128,7 +128,7 @@ export function mountFlythrough<M extends { width: number; height: number }>(hos
   const arena = heldArena(venue.id) ?? arenaOfVenue(venue);
   const doc = host.ownerDocument;
   const win = doc.defaultView;
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const words = FLYTHROUGH_WORDS[language];
   const id = settings.id ?? `kf-${venue.id}`;
   const speed = typeof settings.speed === "number" && Number.isFinite(settings.speed) && settings.speed > 0 ? settings.speed : 1;
@@ -157,7 +157,7 @@ export function mountFlythrough<M extends { width: number; height: number }>(hos
     const { map, project } = start;
     frame = mapFrame((a, b) => project(map, a, b), lon, lat);
     if (frame !== undefined) {
-      mapSvg = mapMarkup(start.draw(map, { style: true, language }));
+      mapSvg = mapMarkup(start.draw(map, { style: true, language: language === "ja" ? "ja" : "en" }));
       chizu = true;
     }
   }

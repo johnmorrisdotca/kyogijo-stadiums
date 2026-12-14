@@ -508,7 +508,7 @@ const cell = (value: unknown): string => (isNum(value) ? String(Math.round(value
  * ```
  */
 export function layerTable(layers: readonly Layer[], options: TableOptions = {}): string {
-  const words = KYOGIJO_STRINGS[options.language === "ja" ? "ja" : "en"];
+  const words = KYOGIJO_STRINGS[options.language === "ja" || options.language === "fr" ? options.language : "en"];
   const w = words.layers;
   const maxRows = isNum(options.maxRows) && options.maxRows >= 0 ? Math.floor(options.maxRows) : 500;
   const cls = safeClass(options.className) || "ky-table";

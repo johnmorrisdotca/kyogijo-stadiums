@@ -38,14 +38,14 @@ export interface Gate {
 }
 
 const WIND = [
-  { en: "north", ja: "北" },
-  { en: "north-east", ja: "北東" },
-  { en: "east", ja: "東" },
-  { en: "south-east", ja: "南東" },
-  { en: "south", ja: "南" },
-  { en: "south-west", ja: "南西" },
-  { en: "west", ja: "西" },
-  { en: "north-west", ja: "北西" },
+  { en: "north", ja: "北", fr: "nord" },
+  { en: "north-east", ja: "北東", fr: "nord-est" },
+  { en: "east", ja: "東", fr: "est" },
+  { en: "south-east", ja: "南東", fr: "sud-est" },
+  { en: "south", ja: "南", fr: "sud" },
+  { en: "south-west", ja: "南西", fr: "sud-ouest" },
+  { en: "west", ja: "西", fr: "ouest" },
+  { en: "north-west", ja: "北西", fr: "nord-ouest" },
 ] as const;
 const ours = (reason: string): string => `ours: ${reason}`;
 /** A gate on each of the eight sides of a building: ours, the sources say that a stadium has gates and not where each is. */
@@ -95,10 +95,10 @@ function outlineOf(id: string): { ring: readonly (readonly [number, number])[]; 
 }
 
 /** The name of a gate in a language: the source's where there is one, else its side (`South-west gate`). */
-export function gateName(fact: GateFact, language: "en" | "ja"): string {
-  if (fact.name !== undefined) return fact.name[language];
+export function gateName(fact: GateFact, language: "en" | "ja" | "fr"): string {
+  if (fact.name !== undefined) return fact.name[language === "ja" ? "ja" : "en"];
   const side = WIND.find((w) => w.en === fact.id.replace(/-corner$/, ""));
-  return language === "ja" ? `${side?.ja ?? fact.id}ゲート` : `${(side?.en ?? fact.id).replace(/^./, (c) => c.toUpperCase())} gate`;
+  return language === "ja" ? `${side?.ja ?? fact.id}ゲート` : language === "fr" ? `Porte ${side?.fr ?? fact.id}` : `${(side?.en ?? fact.id).replace(/^./, (c) => c.toUpperCase())} gate`;
 }
 
 /**

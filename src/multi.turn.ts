@@ -131,7 +131,7 @@ export function buildMultiTurn(options: MultiOptions, settings: TurnSettings = {
   const { frame, title, description } = drawn;
   const layout = frame.layout;
   const spec = layout.spec;
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const id = settings.id ?? (typeof options.id === "string" && options.id !== "" ? `${options.id}-turn` : `ky-turn-${hash(JSON.stringify([options, settings.uprights, settings.preset, settings.venue]))}`);
   const only = upOptions.only;
   const keep = (kind: Upright["kind"]): boolean => only === undefined || only.includes(kind);

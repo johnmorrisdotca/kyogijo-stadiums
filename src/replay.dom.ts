@@ -404,7 +404,7 @@ export function createReplayView(host: HTMLElement, timeline: ReplayTimeline, se
   const doc = host.ownerDocument;
   const id = initial.id ?? `ky-r${++counter}`;
   let options: SurfaceOptions | ScoreOptions = { ...initial, id };
-  let language: Language = options.language === "ja" ? "ja" : "en";
+  let language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
 
   const root = doc.createElement("div");
   root.className = "ky-replay";
@@ -453,7 +453,7 @@ export function createReplayView(host: HTMLElement, timeline: ReplayTimeline, se
     stage,
     draw(next) {
       options = { ...next, id };
-      language = options.language === "ja" ? "ja" : "en";
+      language = options.language === "ja" || options.language === "fr" ? options.language : "en";
       // The controls are made again only when the words change: a reader's focus on one of them stays where it is when a score moves.
       driver.setLanguage(language);
       const t = driver.controller.state().t;

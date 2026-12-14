@@ -58,7 +58,7 @@ console.log(lv.names.ja, lv.length.value, lv.corners.value);
 | オプション | 内容 |
 | --- | --- |
 | `circuit` | サーキットのキー（`CIRCUIT_IDS`）：`las-vegas`。それ以外を渡すと、キーの一覧を示すエラーになります。 |
-| `language` | `en`（既定）または `ja`：名前、データの行、説明、表の言語。 |
+| `language` | `en`（既定）、`ja`、`fr`（フランス語）のどれか：名前、データの行、説明、表の言語。 |
 | `theme` | `light` または `dark` を指定するとそのテーマに固定し、省略するとページと端末の設定に従います。色はカスタムプロパティです（`--ky-ci-*`、`KYOGIJO_CIRCUIT_STYLE`）。 |
 | `label` | 左上の名前とデータの行：`true`（既定）または `false`。 |
 | `turns` | コーナーの番号：`true`（既定）または `false`。 |

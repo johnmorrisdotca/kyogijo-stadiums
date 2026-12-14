@@ -6,6 +6,12 @@ import { describe, expect, it } from "vitest";
 import { ERA_SPORTS, eraChanges, eraStates } from "./eras.ts";
 import { FORMATIONS, POSITION_NAMES } from "./formations.ts";
 import { KYOGIJO_STRINGS } from "./strings.ts";
+import { CIRCUIT_WORDS } from "./circuits.words.ts";
+import { RACE_WORDS } from "./circuits.race.words.ts";
+import { FLYTHROUGH_WORDS } from "./flythrough.words.ts";
+import { JUDGING_WORDS } from "./judging.words.ts";
+import { MULTI_WORDS } from "./multi.words.ts";
+import { SOUND_WORDS } from "./sound.words.ts";
 import { EVENT_IDS, EVENTS } from "./events.ts";
 import { ARENA_IDS, ARENAS } from "./arenas.ts";
 import { GROUND_IDS, GROUNDS, groundsHosting } from "./grounds.ts";
@@ -69,6 +75,32 @@ function stringsDocument() {
   for (const f of Object.values(FORMATIONS)) lines.push(`| \`${f.id}\` | ${f.name.en.replace(/\|/g, "\\|")}. ${f.about.en.replace(/\|/g, "\\|")} | ${f.name.ja.replace(/\|/g, "\\|")}。${f.about.ja.replace(/\|/g, "\\|")} |`);
   lines.push("", "## The positions' names (`POSITION_NAMES`)", "", "| Position | English | 日本語 |", "| --- | --- | --- |");
   for (const [sport, names] of Object.entries(POSITION_NAMES)) for (const [id, name] of Object.entries(names)) lines.push(`| \`${sport}.${id}\` | ${name.en} | ${name.ja} |`);
+  return `${lines.join("\n")}\n`;
+}
+
+/** docs/strings-fr.md: every word of the package beside its English, in French, made from the source. */
+function stringsDocumentFr() {
+  const lines = [
+    "# The French of Kyogijo",
+    "",
+    "Made from `src/strings.en.ts`, `src/strings.fr.ts` and the word tables of the circuits, the race, the fly-through, the judging, the tournament layouts and the sound by `pnpm docs:make`; a test holds this file to them. The French has not yet been read by a native reader: a correction is welcome as a *Fix a translation* issue.",
+    "",
+    "## The drawing's words (`KYOGIJO_STRINGS`)",
+    "",
+    "| Key | English | Français |",
+    "| --- | --- | --- |",
+  ];
+  const flat = (words, prefix = "") => Object.entries(words).flatMap(([key, value]) => (typeof value === "string" ? [[`${prefix}${key}`, value]] : flat(value, `${prefix}${key}.`)));
+  const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\u00a0/g, " ");
+  const table = (en, fr) => {
+    const french = Object.fromEntries(flat(fr));
+    for (const [key, text] of flat(en)) lines.push(`| \`${key}\` | ${cell(text)} | ${cell(french[key])} |`);
+  };
+  table(KYOGIJO_STRINGS.en, KYOGIJO_STRINGS.fr);
+  for (const [title, words] of [["a circuit's drawing (`CIRCUIT_WORDS`)", CIRCUIT_WORDS], ["a simulated race (`RACE_WORDS`)", RACE_WORDS], ["the fly-through (`FLYTHROUGH_WORDS`)", FLYTHROUGH_WORDS], ["a judging assignment (`JUDGING_WORDS`)", JUDGING_WORDS], ["a tournament layout (`MULTI_WORDS`)", MULTI_WORDS], ["the sound (`SOUND_WORDS`)", SOUND_WORDS]] as const) {
+    lines.push("", `## The words of ${title}`, "", "| Key | English | Français |", "| --- | --- | --- |");
+    table(words.en, words.fr);
+  }
   return `${lines.join("\n")}\n`;
 }
 
@@ -144,6 +176,7 @@ describe("the words", () => {
   it("are in both languages, every key", () => {
     const shape = (words) => Object.entries(words).flatMap(([key, value]) => (typeof value === "string" ? [key] : Object.entries(value).flatMap(([a, b]) => (typeof b === "string" ? [`${key}.${a}`] : Object.keys(b).map((c) => `${key}.${a}.${c}`))))).sort();
     expect(shape(KYOGIJO_STRINGS.ja)).toEqual(shape(KYOGIJO_STRINGS.en));
+    expect(shape(KYOGIJO_STRINGS.fr)).toEqual(shape(KYOGIJO_STRINGS.en));
     expect(Object.keys(WORDS.ja).sort()).toEqual(Object.keys(WORDS.en).sort());
     for (const language of ["en", "ja"]) for (const [key, text] of rows(WORDS[language])) expect(text, `${language} ${key}`).toMatch(/\S/);
   });
@@ -158,6 +191,15 @@ describe("the words", () => {
     if (process.env.UPDATE_DOCS === "1") writeFileSync("docs/strings-ja.md", made);
     expect(existsSync("docs/strings-ja.md"), "run `pnpm docs:make`").toBe(true);
     expect(readFileSync("docs/strings-ja.md", "utf8"), "docs/strings-ja.md is out of date: run `pnpm docs:make`").toBe(made);
+  });
+});
+
+describe("the French words", () => {
+  it("are listed in docs/strings-fr.md, which is made from them", () => {
+    const made = stringsDocumentFr();
+    if (process.env.UPDATE_DOCS === "1") writeFileSync("docs/strings-fr.md", made);
+    expect(existsSync("docs/strings-fr.md"), "run `pnpm docs:make`").toBe(true);
+    expect(readFileSync("docs/strings-fr.md", "utf8"), "docs/strings-fr.md is out of date: run `pnpm docs:make`").toBe(made);
   });
 });
 

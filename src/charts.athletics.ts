@@ -104,7 +104,7 @@ export interface FieldTotals {
   best: { distance: number; athlete: string | undefined } | null;
 }
 
-const WORDS = (language: "en" | "ja") => wordsOf(language).athletics;
+const WORDS = (language: "en" | "ja" | "fr") => wordsOf(language).athletics;
 
 /** A time in seconds as it is written: `9.58`, `1:40.91`, `2:03:59.40`. */
 export function formatTime(seconds: number, places = 2): string {
@@ -213,7 +213,7 @@ export function laneDraw(entries: readonly AthleticsEntry[], options: AthleticsR
 }
 
 /** The lane draw as an HTML table: lane, athlete, country. Every cell is escaped. */
-function entriesTable(entries: readonly AthleticsEntry[], language: "en" | "ja"): string {
+function entriesTable(entries: readonly AthleticsEntry[], language: "en" | "ja" | "fr"): string {
   const c = WORDS(language).data.columns;
   const rows = entries.map((e) => `<tr><td>${e.lane}</td><td>${esc(e.name)}</td><td>${esc(e.country ?? "")}</td></tr>`).join("");
   return `<table class="ky-table"><thead><tr><th>${c.lane}</th><th>${c.athlete}</th><th>${c.country}</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -311,7 +311,7 @@ function alongLane(plan: AthleticsPlan, marks: RaceMarks, lane: number, distance
 }
 
 /** The results as an HTML table: place, lane, athlete, country, time, reaction, the splits. Every cell is escaped. */
-function resultsTable(results: readonly AthleticsResult[], language: "en" | "ja"): string {
+function resultsTable(results: readonly AthleticsResult[], language: "en" | "ja" | "fr"): string {
   const w = WORDS(language).data;
   const c = w.columns;
   const rows = results
@@ -557,7 +557,7 @@ export function fieldMarks(event: AthleticsFieldEvent, attempts: readonly FieldA
 }
 
 /** The attempts as an HTML table: the round, the athlete, the mark, whether it was valid. The best is in bold. Every cell is escaped. */
-function attemptsTable(attempts: readonly FieldAttempt[], best: FieldAttempt | undefined, language: "en" | "ja"): string {
+function attemptsTable(attempts: readonly FieldAttempt[], best: FieldAttempt | undefined, language: "en" | "ja" | "fr"): string {
   const w = WORDS(language).data;
   const c = w.columns;
   const rows = attempts

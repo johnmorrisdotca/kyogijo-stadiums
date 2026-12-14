@@ -25,7 +25,7 @@ type ChartWords = KyogijoWords["charts"];
 // ----- what the charts share
 
 /** The language of a chart's words. */
-export const languageOf = (o: ChartOptions): Language => (o.language === "ja" ? "ja" : "en");
+export const languageOf = (o: ChartOptions): Language => (o.language === "ja" || o.language === "fr" ? o.language : "en");
 
 /** The words of a chart. */
 export const wordsOf = (language: Language): KyogijoWords => KYOGIJO_STRINGS[language];
@@ -152,7 +152,7 @@ export function entryFlag(entry: { flag?: string; country?: string }, options: C
 /** Put a chart together: the options, the layers and the ways to draw them. */
 export function assemble<T>(options: SurfaceOptions, layers: Layer[], parts: { title: string; summary: string; totals: T; tableLayers?: readonly string[] }): Chart<T> & { key: KeyItem[] } {
   const all = { ...options, layers };
-  const language = options.language === "ja" ? "ja" : "en";
+  const language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const chart = {
     options: all,
     layers,

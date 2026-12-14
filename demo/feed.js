@@ -17,7 +17,7 @@ const sourcesData = () => (sources ??= fetch("examples/feeds/where-to-find.json"
 
 /**
  * Wire the feed controls of the game section.
- * @param {{ say: (key: string) => string, lang: () => "en" | "ja", play: (game: object, how: { live: boolean }) => void, sport: () => string }} page `play` is given a feed read into a game (`readFeed`'s answer)
+ * @param {{ say: (key: string) => string, lang: () => "en" | "ja" | "fr", play: (game: object, how: { live: boolean }) => void, sport: () => string }} page `play` is given a feed read into a game (`readFeed`'s answer)
  */
 export function mountFeedControls(page) {
   const $ = (id) => document.getElementById(id);

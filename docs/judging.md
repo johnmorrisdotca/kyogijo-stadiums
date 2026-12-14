@@ -78,7 +78,7 @@ The rules do not number the judges: **the numbers are ours**, counted from the l
 | `orientation` | `landscape` (the default) puts the chart beside the plan, `portrait` under it. |
 | `focus` | `mat` (the default) shows the whole area; `bench` shows the judges' bench close up, so that the names in the seats are as large as they can be. |
 | `width` | The picture's own width in units, 480 to 2000 (1000 by default). The picture scales to whatever it is shown in; this only sets how large its type is against its width. |
-| `language`, `theme`, `id`, `className`, `title`, `description`, `css` | As for every drawing: English or Japanese, a forced `light` or `dark`, the prefix of the ids, a class, the title and the description, and `css: "none"` to leave the stylesheet (`KYOGIJO_STYLE` and `KYOGIJO_JUDGING_STYLE`) to the page. |
+| `language`, `theme`, `id`, `className`, `title`, `description`, `css` | As for every drawing: English, Japanese or French, a forced `light` or `dark`, the prefix of the ids, a class, the title and the description, and `css: "none"` to leave the stylesheet (`KYOGIJO_STYLE` and `KYOGIJO_JUDGING_STYLE`) to the page. |
 
 `judgingChart(options)` is the chart alone, for a page that puts it beside the 3D view; `judgingDrawing(options)` is the picture with what was worked out (its size, whether the chart is drawn, and for each seat whether its name is in the seat); `judgingTable(options)` is the same thing as a table.
 

@@ -48,7 +48,7 @@ live.textContent = "Goal. USA 3, Canada 2.";
 
 ## 英語と日本語
 
-`language` は `en` か `ja` です。タイトル、説明、ステータスの語、`eraChanges` の各ルール変更の文が切り替わり、デモも両方の言語に対応しています。チーム名、大会名、日付は、渡したとおりに（どの言語でも）書かれます。
+`language` は `en`、`ja`、`fr`（フランス語）のどれかです。タイトル、説明、ステータスの語、`eraChanges` の各ルール変更の文が切り替わり、デモは英語と日本語に対応しています。チーム名、大会名、日付は、渡したとおりに（どの言語でも）書かれます。
 
 ```ts
 import { KYOGIJO_STRINGS, describe } from "@johnmorrisdotca/kyogijo-stadiums";
@@ -57,7 +57,7 @@ const game = { sport: "nhl", away: { name: "USA", score: 3 }, home: { name: "Can
 console.log(describe({ ...game, language: "ja" }).title);
 console.log(Object.keys(KYOGIJO_STRINGS).join());
 // USA 3、Canada 2、試合終了
-// en,ja
+// en,ja,fr
 ```
 
 場所の名前には、それぞれの組があります。球場、スタジアム、アリーナには `name` と `nameJa` があり、球場の日本語名にはかなの読み（`readingJa`）があります。言葉の一覧は[競技場の日本語](../../strings-ja.md)に英語と並べてあり、ルールブックが使う用語は[用語集](../../terminology.md)にあります。日本語はまだネイティブの読み手に読んでもらっていません。デモには、表示するときにその旨が出ます。訂正は [issue](https://github.com/johnmorrisdotca/kyogijo-stadiums/issues) で歓迎します。

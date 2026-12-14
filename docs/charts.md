@@ -34,7 +34,7 @@ console.log(chart.layers.map((layer) => layer.id).join(" "), chart.options.sport
 | `table()` | One HTML table for each layer that holds data, the zones as rows: the table that stands for the drawing for a screen reader. |
 | `totals`, `summary`, `title`, `key` | The numbers behind the chart, a sentence for a caption, the chart's accessible name, and the key as data. |
 
-Options every chart takes: `language` (`en` or `ja`: the chart's words, its key, its zone names and its table), `id` (a prefix for the ids inside the drawing; without it a hash of the chart, so two charts on a page do not share ids), `key`, `legend`, `ramp` and `surface` (options of the drawing laid over the chart's own: `theme`, `orientation`, `colors`, `style: "none"`).
+Options every chart takes: `language` (`en`, `ja` or `fr`: the chart's words, its key, its zone names and its table), `id` (a prefix for the ids inside the drawing; without it a hash of the chart, so two charts on a page do not share ids), `key`, `legend`, `ramp` and `surface` (options of the drawing laid over the chart's own: `theme`, `orientation`, `colors`, `style: "none"`).
 
 Every mark differs in shape as well as in fill (a miss is an open x, a save an open circle, a goal a star), so an outcome is never told by colour alone. The key, the legend, each layer's title and description and the table say the same in words. The outcome words in a table's Outcome column are the data's own (`made`, `goal`), in English whatever the language.
 

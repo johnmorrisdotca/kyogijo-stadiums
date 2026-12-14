@@ -42,7 +42,7 @@ const sizeOf = (plan: DistrictPlan): number => Math.max(plan.view.w, plan.view.h
  */
 export function drawDistrictRace(options: DistrictRaceDrawOptions, given?: CircuitRace): string {
   const { simulateRace, raceAt, carsMarkup, carRadius, words } = circuitSupport().race;
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const plan = planDistrict(options);
   const put = placer(plan);
   const race = given ?? simulateRace(options);

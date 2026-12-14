@@ -2296,6 +2296,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | page `references` | References | 参考資料 |
 | page `parks` | The keys of the ballparks | 球場の識別キー |
 | page `strings-ja` | The Japanese of Kyogijo | 日本語訳の一覧 |
+| page `strings-fr` | The French of Kyogijo | フランス語訳の一覧 |
 | page `terminology` | Terminology: the Japanese words of the docs | 用語集 |
 | page `architecture` | Architecture | アーキテクチャ |
 

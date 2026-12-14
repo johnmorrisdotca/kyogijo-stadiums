@@ -84,7 +84,7 @@ export function judgingSetting(options: JudgingOptions): JudgingSetting {
   const style = options.style;
   const seats = seatsOf(style);
   if (!Array.isArray(options.mats) || options.mats.length < 1 || options.mats.length > JUDGING_MATS_MAX) throw new RangeError(`An assignment has 1 to ${JUDGING_MATS_MAX} mats`);
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const given = options.mats.map((mat, i) => {
     if (typeof mat !== "object" || mat === null) throw new TypeError("a mat is { label, officials }");
     const byId = new Map<string, JudgingAssignment>();

@@ -45,7 +45,7 @@ export function computeFormation(layer: FormationLayer, env: Env): { formation: 
   const f = formationOf(layer);
   if (!(SURFACES[f.sport] ?? []).includes(env.o.sport)) throw new RangeError(`The formation "${f.id}" is for ${f.sport}, not ${env.o.sport}`);
   const unit = unitOfLayer(layer, env);
-  const language = env.o.language === "ja" ? "ja" : "en";
+  const language = env.o.language === "ja" || env.o.language === "fr" ? env.o.language : "en";
   // A football formation is written with the ball at midfield; the layer's line of scrimmage is where the ball lies in the frame, whichever way the offence goes.
   const shift = f.sport === "nfl" && isNum(layer.los) ? (layer.attacking === "left" ? FRAMES[f.frame].x[1] - layer.los : layer.los) - MIDFIELD : 0;
   const given = f.positions.map((p): P => [p.x + shift, p.y]);
@@ -64,7 +64,7 @@ export function drawFormation(layer: FormationLayer, env: Env): Made {
   const made = newMade();
   const words = env.words.team;
   const { formation, spots, unmatched } = computeFormation(layer, env);
-  const language = env.o.language === "ja" ? "ja" : "en";
+  const language = env.o.language === "ja" || env.o.language === "fr" ? env.o.language : "en";
   const k = FEET_PER[unitOfLayer(layer, env)];
   // The marks are as big as is usual, and no bigger than the positions allow (a football line stands shoulder to shoulder).
   let nearest = Infinity;
@@ -100,14 +100,14 @@ export function drawFormation(layer: FormationLayer, env: Env): Made {
     }
   }
   made.marks = `<g class="ky-fm${mine.cls === "" ? "" : ` ${mine.cls}`}">${marks.join("")}</g><g text-anchor="middle">${text.join("")}</g>`;
-  const name = formation.name[language];
+  const name = formation.name[language === "ja" ? "ja" : "en"];
   made.title = fill(words.formationTitle, { name, n: spots.length });
   const parts = [fill(words.formationNote, { list: spots.map((s) => s.name).join(env.words.layers.listSep) })];
   if (lineup) {
     const list = spots.filter((s) => s.player !== undefined).map((s) => fill(words.formationItem, { who: labelOf(s.player as FormationPlayer) || s.id, position: s.name }));
     if (list.length > 0) parts.push(fill(words.formationPlayers, { list: list.join(env.words.layers.listSep) }));
   }
-  parts.push(formation.about[language]);
+  parts.push(formation.about[language === "ja" ? "ja" : "en"]);
   if (unmatched > 0) parts.push(fill(env.words.layers.skipped, { n: unmatched }));
   made.text = parts.join(env.words.said.gap);
   return made;
@@ -117,13 +117,13 @@ export function formationTables(layer: FormationLayer, env: Env): TeamTable[] {
   const w = env.words.team;
   const l = env.words.layers;
   const { formation, spots } = computeFormation(layer, env);
-  const language = env.o.language === "ja" ? "ja" : "en";
+  const language = env.o.language === "ja" || env.o.language === "fr" ? env.o.language : "en";
   const frame = FRAMES[formation.frame];
   return [
     {
       head: [l.tableNo, w.tablePosition, w.tableName, w.tableNumber, w.tablePlayer, l.tableX, l.tableY],
       rows: spots.map((s, i) => [i + 1, s.id, s.name, s.player?.number === undefined ? null : String(s.player.number), s.player?.name ?? null, round(s.given[0], 2), round(s.given[1], 2)]),
-      title: typeof layer.title === "string" && layer.title !== "" ? layer.title : fill(w.formationTitle, { name: formation.name[language], n: spots.length }),
+      title: typeof layer.title === "string" && layer.title !== "" ? layer.title : fill(w.formationTitle, { name: formation.name[language === "ja" ? "ja" : "en"], n: spots.length }),
       note: fill(l.tableFrame, { frame: formation.frame, unit: frame.unit }),
     },
   ];

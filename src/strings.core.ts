@@ -897,7 +897,7 @@ export interface KyogijoWords {
 }
 
 /** The languages the words are in. */
-const LANGUAGES: readonly Language[] = ["en", "ja"];
+const LANGUAGES: readonly Language[] = ["en", "ja", "fr"];
 
 /**
  * The words of the package, by language. Each language is a file of its own (`strings.en.ts`, `strings.ja.ts`), and an entry holds the languages it was given: every entry but the lean district imports `strings.ts`, which holds both, as it always
@@ -912,7 +912,7 @@ export const KYOGIJO_STRINGS: Record<Language, KyogijoWords> = Object.defineProp
         enumerable: true,
         configurable: true,
         get(): KyogijoWords {
-          throw new Error(`the ${language === "en" ? "English" : "Japanese"} words are not read yet: await loadStrings("${language}") before the first draw in ${language}, or use an entry that holds both languages (the main entry, or any but the lean district's)`);
+          throw new Error(`the ${language === "en" ? "English" : language === "ja" ? "Japanese" : "French"} words are not read yet: await loadStrings("${language}") before the first draw in ${language}, or use an entry that holds both languages (the main entry, or any but the lean district's)`);
         },
       },
     ]),
@@ -951,6 +951,7 @@ export function loadStrings(language: Language): Promise<void> {
   const promise: Promise<void> =
     language === "en" ? import("./strings.en.ts").then(() => undefined)
     : language === "ja" ? import("./strings.ja.ts").then(() => undefined)
+    : language === "fr" ? import("./strings.fr.ts").then(() => undefined)
     : Promise.reject(new Error(`no words in ${JSON.stringify(language)}: the languages are ${LANGUAGES.join(", ")}`));
   reading.set(language, promise);
   promise.catch(() => reading.delete(language));

@@ -128,7 +128,7 @@ describe("the lean district", () => {
       const lean = await import("./district-lean-entry.ts");
       await lean.loadVenueDataFor(venues);
       await lean.loadOutside(venues);
-      await Promise.all([lean.loadStrings("en"), lean.loadStrings("ja")]);
+      await Promise.all([lean.loadStrings("en"), lean.loadStrings("ja"), lean.loadStrings("fr")]);
       const context = await lean.loadAreasFor(venues);
       const variants = (api: typeof lean) => [base, { ...base, language: "ja" as const }, { ...base, context, outside: { level: 50 as const } }].flatMap((options) => [api.drawDistrict(options), api.districtTurnMarkup(options)]);
       const leanDrawn = variants(lean);
@@ -226,11 +226,12 @@ describe("the words, one language to a file", () => {
   it("are held by the lean district in no language until loadStrings has read it, and a draw before says which and how", async () => {
     const lean = await import("./district-lean-entry.ts");
     const { KYOGIJO_STRINGS, hasStrings } = await import("./strings.core.ts");
-    expect([hasStrings("en"), hasStrings("ja")]).toEqual([false, false]);
+    expect([hasStrings("en"), hasStrings("ja"), hasStrings("fr")]).toEqual([false, false, false]);
     expect(() => KYOGIJO_STRINGS.en).toThrow(/English words are not read yet.*loadStrings\("en"\)/);
     await lean.loadVenueDataFor(PRESETS.alone);
     expect(() => lean.drawDistrict({ venues: PRESETS.alone })).toThrow(/loadStrings\("en"\)/);
     expect(() => lean.drawDistrict({ venues: PRESETS.alone, language: "ja" })).toThrow(/Japanese words are not read yet.*loadStrings\("ja"\)/);
+    expect(() => lean.drawDistrict({ venues: PRESETS.alone, language: "fr" })).toThrow(/French words are not read yet.*loadStrings\("fr"\)/);
   });
 
   it("are read one language at a time, once, and a language read is drawn in at once, with the other still unread", async () => {
@@ -239,29 +240,33 @@ describe("the words, one language to a file", () => {
     await lean.loadVenueDataFor(PRESETS.alone);
     expect(lean.loadStrings("en")).toBe(lean.loadStrings("en"));
     await lean.loadStrings("en");
-    expect([hasStrings("en"), hasStrings("ja")]).toEqual([true, false]);
+    expect([hasStrings("en"), hasStrings("ja"), hasStrings("fr")]).toEqual([true, false, false]);
     expect(lean.drawDistrict({ venues: PRESETS.alone })).toContain("Rogers Arena");
     expect(() => lean.drawDistrict({ venues: PRESETS.alone, language: "ja" })).toThrow(/loadStrings\("ja"\)/);
     // Switching language in the middle of a session: read the other, and both are drawn.
     await lean.loadStrings("ja");
-    expect([hasStrings("en"), hasStrings("ja")]).toEqual([true, true]);
+    expect([hasStrings("en"), hasStrings("ja"), hasStrings("fr")]).toEqual([true, true, false]);
     expect(lean.drawDistrict({ venues: PRESETS.alone, language: "ja" })).toContain("ロジャーズ");
     expect(lean.drawDistrict({ venues: PRESETS.alone })).toContain("Rogers Arena");
     await expect(lean.loadStrings("ja")).resolves.toBeUndefined();
-    await expect(lean.loadStrings("fr" as never)).rejects.toThrow(/no words in "fr": the languages are en, ja/);
+    await lean.loadStrings("fr");
+    expect(hasStrings("fr")).toBe(true);
+    expect(lean.drawDistrict({ venues: PRESETS.alone, language: "fr" })).toContain("Rogers Arena");
+    await expect(lean.loadStrings("xx" as never)).rejects.toThrow(/no words in "xx": the languages are en, ja, fr/);
   });
 
   it("are the words the full entries have, every key and every character", async () => {
     const lean = await import("./district-lean-entry.ts");
     const { KYOGIJO_STRINGS } = await import("./strings.core.ts");
-    await Promise.all([lean.loadStrings("en"), lean.loadStrings("ja")]);
+    await Promise.all([lean.loadStrings("en"), lean.loadStrings("ja"), lean.loadStrings("fr")]);
     const leanWords = JSON.stringify(KYOGIJO_STRINGS);
     vi.resetModules();
     await import("./strings.ts");
     const full = (await import("./strings.core.ts")).KYOGIJO_STRINGS;
     expect(JSON.stringify(full)).toBe(leanWords);
-    expect(Object.keys(full)).toEqual(["en", "ja"]);
+    expect(Object.keys(full)).toEqual(["en", "ja", "fr"]);
     expect(full.ja.surface.nhl).toMatch(/[぀-ヿ]/u);
+    expect(full.fr.surface.nhl).toBe("Patinoire de hockey de la LNH");
     // The full table is plain data once read: the same object every time.
     expect(full.en).toBe(full.en);
   });

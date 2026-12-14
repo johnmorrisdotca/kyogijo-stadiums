@@ -2,7 +2,7 @@
 
 [日本語](ja/accessibility-and-languages.md) · English
 
-A drawing is a picture, and a picture of a score has to be read by people who cannot see it. This guide lists what each drawing already says for itself, what the page around it still has to do, and how the English and Japanese words work.
+A drawing is a picture, and a picture of a score has to be read by people who cannot see it. This guide lists what each drawing already says for itself, what the page around it still has to do, and how the English, Japanese and French words work.
 
 ## What a drawing says for itself
 
@@ -48,7 +48,7 @@ Give a frame (`<iframe>`) a `title`. Give a data layer its table (`layerTable`),
 
 ## English and Japanese
 
-`language` is `en` or `ja`. It changes the title, the description, the status words and the sentence of each rule change in `eraChanges`; the demo is in both too. Team names, competitions and dates are written as you give them, in any language.
+`language` is `en`, `ja` or `fr`. It changes the title, the description, the status words and the sentence of each rule change in `eraChanges`; the demo is in English and Japanese. Team names, competitions and dates are written as you give them, in any language.
 
 ```ts
 import { KYOGIJO_STRINGS, describe } from "@johnmorrisdotca/kyogijo-stadiums";
@@ -57,7 +57,7 @@ const game = { sport: "nhl", away: { name: "USA", score: 3 }, home: { name: "Can
 console.log(describe({ ...game, language: "ja" }).title);
 console.log(Object.keys(KYOGIJO_STRINGS).join());
 // USA 3、Canada 2、試合終了
-// en,ja
+// en,ja,fr
 ```
 
 Names of places have their own pairs: a park, ground or arena has `name` and `nameJa`, with a reading in kana for the Japanese name of a park (`readingJa`). The words are listed beside their English in [the Japanese of Kyogijo](../strings-ja.md), and the terms the rule books use are in [terminology](../terminology.md). The Japanese has not yet been read by a native reader; the demo says so when it is shown, and a correction is welcome as an [issue](https://github.com/johnmorrisdotca/kyogijo-stadiums/issues).

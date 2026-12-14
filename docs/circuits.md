@@ -58,7 +58,7 @@ A circuit is an entry of its own, `@johnmorrisdotca/kyogijo-stadiums/circuits`, 
 | Option | What it does |
 | --- | --- |
 | `circuit` | The circuit's key (`CIRCUIT_IDS`): `las-vegas`. Any other throws, naming the keys. |
-| `language` | `en` (the default) or `ja`: the name, the line of facts, the description and the table. |
+| `language` | `en` (the default), `ja` or `fr`: the name, the line of facts, the description and the table. |
 | `theme` | `light` or `dark` forces one; left out, the drawing follows the page and the device. The colours are custom properties (`--ky-ci-*`, `KYOGIJO_CIRCUIT_STYLE`). |
 | `label` | The name and the line of facts in the top left: `true` (the default) or `false`. |
 | `turns` | The turns' numbers: `true` (the default) or `false`. In 3D, `false` stands no marker on a post (the pit building still stands). |

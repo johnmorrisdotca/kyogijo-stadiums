@@ -70,7 +70,7 @@ const sortKey = (chip, say, lang) => (lang === "ja" ? (READING_JA[chip.id] ?? sa
  * The chips of every kind, kind by kind in the row's order, each kind's A to Z by the name shown in `lang` (`say` gives a word in that language).
  * @param {readonly string[]} sports
  * @param {(key: string) => string} say
- * @param {"en" | "ja"} lang
+ * @param {"en" | "ja" | "fr"} lang
  */
 export function orderedChips(sports, say, lang) {
   const chips = sportChips(sports);

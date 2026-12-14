@@ -366,7 +366,7 @@ export function eventsBetween(timeline: ReplayTimeline, from: number, to: number
   return prepare(timeline).events.filter((e) => e.t > from && e.t <= to);
 }
 
-const wordsOf = (language: Language | undefined): KyogijoWords["replay"] => KYOGIJO_STRINGS[language === "ja" ? "ja" : "en"].replay;
+const wordsOf = (language: Language | undefined): KyogijoWords["replay"] => KYOGIJO_STRINGS[language === "ja" || language === "fr" ? language : "en"].replay;
 
 const KINDS = ["pass", "shot", "goal", "whistle", "faceoff"] as const;
 const kindWord = (w: KyogijoWords["replay"], kind: string): string => ((KINDS as readonly string[]).includes(kind) ? w[kind as (typeof KINDS)[number]] : kind);
@@ -554,7 +554,7 @@ export function replayLayers(timeline: ReplayTimeline, t: number, look: ReplayLo
 /** The sentence a replay adds to the drawing's description: its length, what it tracks and how many events it holds. It does not change with the time. */
 export function replaySummary(timeline: ReplayTimeline, language: Language = "en"): string {
   const p = prepare(timeline);
-  const words = KYOGIJO_STRINGS[language === "ja" ? "ja" : "en"];
+  const words = KYOGIJO_STRINGS[language === "ja" || language === "fr" ? language : "en"];
   const w = words.replay;
   const counts = new Map<string, number>();
   for (const o of p.first.values()) counts.set(o.team, (counts.get(o.team) ?? 0) + 1);
@@ -603,7 +603,7 @@ export function drawFrame(options: SurfaceOptions | ScoreOptions, timeline: Repl
 
 /** `drawFrame` with only the groups `keep` says yes to: a 3D view keeps the players off its floor, where they stand up instead. */
 export function drawFrameOf(options: SurfaceOptions | ScoreOptions, timeline: ReplayTimeline, t: number, look: ReplayLook = {}, keep: (group: ReplayGroup) => boolean = () => true): string {
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const id = options.id ?? replayId(options, timeline);
   const withId = { ...options, id } as SurfaceOptions | ScoreOptions;
   const layers = replayGroups(timeline, replaySnapshot(timeline, t, look), look, language).filter(keep).map((group) => group.layer);
@@ -632,7 +632,7 @@ export const replayId = (options: SurfaceOptions | ScoreOptions, timeline: Repla
  */
 export function replayTable(timeline: ReplayTimeline, options: { language?: Language; className?: string } = {}): string {
   const p = prepare(timeline);
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const words = KYOGIJO_STRINGS[language];
   const w = words.replay;
   const cls = (options.className ?? "ky-table").replace(/[^\w -]/g, "");

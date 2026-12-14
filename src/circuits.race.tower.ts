@@ -110,8 +110,8 @@ export function podiumData(race: CircuitRace, moment: RaceMoment, language: Lang
     return {
       id: line.car.id,
       position: line.position,
-      name: line.car.driver.name[language],
-      team: line.car.team.name[language],
+      name: line.car.driver.name[language === "ja" ? "ja" : "en"],
+      team: line.car.team.name[language === "ja" ? "ja" : "en"],
       colour: line.car.team.colour,
       ink: line.car.team.ink,
       time: !finished ? w.podium.pending : done !== undefined ? raceTimeText(done) : standingGap(line, language, "gap"),
@@ -121,7 +121,7 @@ export function podiumData(race: CircuitRace, moment: RaceMoment, language: Lang
   const f = moment.fastest;
   return {
     lines,
-    fastest: f === undefined ? "" : fill(w.podium.fastest, { code: race.cars[f.index].driver.code, name: race.cars[f.index].driver.name[language], time: lapTime(f.time), lap: f.lap }),
+    fastest: f === undefined ? "" : fill(w.podium.fastest, { code: race.cars[f.index].driver.code, name: race.cars[f.index].driver.name[language === "ja" ? "ja" : "en"], time: lapTime(f.time), lap: f.lap }),
     final: lines.length > 0 && lines.every((l) => l.finished),
   };
 }

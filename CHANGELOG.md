@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- French (`fr`) for the `language` option: the drawing's words, the circuit, fly-through, judging, multi-sport and sound words, and `loadStrings("fr")` for the lean district. The words are listed in `docs/strings-fr.md`.
+
 ### Changed
 
 - Build and maintenance scripts, repository tests and browser specs use TypeScript. The Pages build still serves the demo as JavaScript.

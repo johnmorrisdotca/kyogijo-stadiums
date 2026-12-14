@@ -224,7 +224,7 @@ export type LayerKind = Layer["kind"];
 
 /** What `layerTable` takes. */
 export interface TableOptions {
-  language?: "en" | "ja";
+  language?: "en" | "ja" | "fr";
   /** The most rows to write for one layer. 500 by default; the caption says when rows are left out. */
   maxRows?: number;
   /** A class for each table. `ky-table` by default. */

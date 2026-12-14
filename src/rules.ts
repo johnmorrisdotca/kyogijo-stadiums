@@ -351,7 +351,7 @@ function setsJudge(sets: () => ZoneSet[]): Judge {
 }
 
 function ruled(sport: Sport, options: ZoneOptions): Ruled {
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const surface: Record<string, unknown> = { sport };
   for (const key of PICK) if (options[key] !== undefined) surface[key] = options[key];
   const key = JSON.stringify([surface, language]);
@@ -475,7 +475,7 @@ export function zoneResolver(sport: Sport, options: ZoneOptions = {}): (x: numbe
  * The name of a zone id in a language: the rules engine's own ids have words in both; any other id (a zone set's) comes back as it is. A court of `league: "fiba"` has the words of FIBA's rule book, which the
  * Japan Basketball Association follows: the restricted area is the no-charge semicircle (ノーチャージセミサークル); in the NBA and the leagues that follow its words it is the restricted area (リストリクテッドエリア).
  */
-export const zoneName = (id: string, language: Language = "en", league?: string): string => nameOf(id, language === "ja" ? "ja" : "en", undefined, league);
+export const zoneName = (id: string, language: Language = "en", league?: string): string => nameOf(id, language === "ja" || language === "fr" ? language : "en", undefined, league);
 
 const holds = (sport: Sport, id: string) => (point: PlaceLike, options: ZoneOptions = {}): boolean => zoneAt(sport, point, options).zones.includes(id);
 

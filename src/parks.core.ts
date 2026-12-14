@@ -175,7 +175,7 @@ export interface Park extends Omit<ParkData, "points" | "unit" | "periods" | "wa
 }
 
 /** The address of the revision of an article that a park's figures were read from. */
-export function parkSourceUrl(source: ParkSource, language: "en" | "ja" = "en"): string {
+export function parkSourceUrl(source: ParkSource, language: "en" | "ja" | "fr" = "en"): string {
   return `https://${language}.wikipedia.org/w/index.php?title=${encodeURIComponent(source.title.replace(/ /g, "_"))}&oldid=${source.revision}`;
 }
 

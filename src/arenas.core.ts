@@ -145,6 +145,6 @@ export function arenaOfficialName(arena: Arena, language: Language = "en", year?
 }
 
 /** The address of the revision of an article that an arena's facts were read from. */
-export function arenaSourceUrl(source: ArenaSource, language: "en" | "ja" = "en"): string {
+export function arenaSourceUrl(source: ArenaSource, language: "en" | "ja" | "fr" = "en"): string {
   return `https://${language}.wikipedia.org/w/index.php?title=${encodeURIComponent(source.title.replace(/ /g, "_"))}&oldid=${source.revision}`;
 }

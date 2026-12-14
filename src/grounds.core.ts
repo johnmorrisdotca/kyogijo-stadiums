@@ -139,6 +139,6 @@ export function groundNameIn(ground: Ground, year?: number, language: Language =
 }
 
 /** The address of the revision of an article that a ground's facts were read from. */
-export function groundSourceUrl(source: GroundSource, language: "en" | "ja" = "en"): string {
+export function groundSourceUrl(source: GroundSource, language: "en" | "ja" | "fr" = "en"): string {
   return `https://${language}.wikipedia.org/w/index.php?title=${encodeURIComponent(source.title.replace(/ /g, "_"))}&oldid=${source.revision}`;
 }

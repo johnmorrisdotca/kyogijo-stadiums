@@ -242,7 +242,7 @@ export function formationById(id: string): Formation {
 }
 
 /** The name of a position in a language: the sport's name for its id, or the id itself when the sport has none. */
-export function positionName(sport: FormationSport, id: string, language: "en" | "ja"): string {
+export function positionName(sport: FormationSport, id: string, language: "en" | "ja" | "fr"): string {
   const names = POSITION_NAMES[sport];
-  return Object.hasOwn(names, id) ? names[id][language] : id;
+  return Object.hasOwn(names, id) ? names[id][language === "ja" ? "ja" : "en"] : id;
 }

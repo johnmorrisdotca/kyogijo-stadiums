@@ -39,7 +39,7 @@ const QUIRK_NAMES: readonly QuirkName[] = ["hill", "overhang", "pole", "flagpole
 export function ballparkFor(o: SurfaceOptions): Ballpark | undefined {
   const park = heldPark(o.park);
   if (park === undefined) return undefined;
-  const language: Language = o.language === "ja" ? "ja" : "en";
+  const language: Language = o.language === "ja" || o.language === "fr" ? o.language : "en";
   const unit: BallparkUnit = ["m", "cm", "mm"].includes(lengthUnit(o)) ? "m" : "ft";
   const asked = o.walls === true || (typeof o.walls === "object" && o.walls !== null);
   const wall = typeof o.walls === "object" && o.walls !== null ? o.walls : {};

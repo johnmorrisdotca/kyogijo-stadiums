@@ -98,7 +98,7 @@ function dateIn(iso: string, language: Language): string {
 function hostName(o: SurfaceOptions, language: Language): string {
   const host = o.host as HostOptions;
   const event = eventById(o.event);
-  if (event !== undefined) return event.venue[language];
+  if (event !== undefined) return event.venue[language === "ja" ? "ja" : "en"];
   if (host.name !== undefined) return language === "ja" ? (host.nameJa ?? host.name) : host.name;
   const park = heldPark(host.park);
   if (park !== undefined) return parkNameIn(park, language);
@@ -122,10 +122,10 @@ export function specialText(o: SurfaceOptions, language: Language, guestName?: s
   const event = eventById(o.event);
   const parts: string[] = [];
   if (event !== undefined) {
-    parts.push(fill(special.game, { event: event.name[language], date: event.dates.map((day) => dateIn(day, language)).join(special.and) }));
-    if (event.basis.kind === "published") parts.push(fill(special.published, { note: event.basis.note[language] }));
+    parts.push(fill(special.game, { event: event.name[language === "ja" ? "ja" : "en"], date: event.dates.map((day) => dateIn(day, language)).join(special.and) }));
+    if (event.basis.kind === "published") parts.push(fill(special.published, { note: event.basis.note[language === "ja" ? "ja" : "en"] }));
     else parts.push(fill(special.convention, { rule: special.rules[event.basis.rule] }));
-    if (event.note !== undefined) parts.push(event.note[language]);
+    if (event.note !== undefined) parts.push(event.note[language === "ja" ? "ja" : "en"]);
   }
   const fit = fitOf(o);
   parts.push(fit.inside ? fill(special.inside, { guest, host }) : fill(special.hangs, { guest, host, pct: Math.round(fit.outside * 100) }));

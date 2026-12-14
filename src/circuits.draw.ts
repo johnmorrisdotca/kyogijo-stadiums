@@ -33,13 +33,13 @@ const right = ([dx, dy]: Pt): Pt => [-dy, dx];
 const add = (a: Pt, b: Pt, k = 1): Pt => [a[0] + b[0] * k, a[1] + b[1] * k];
 
 /** The metres of a length in the words' own way: one decimal of a kilometre. */
-const km = (metres: number, language: Language): string => (metres / 1000).toLocaleString(language === "ja" ? "ja-JP" : "en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const km = (metres: number, language: Language): string => (metres / 1000).toLocaleString(language === "ja" ? "ja-JP" : language === "fr" ? "fr-CA" : "en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
 /** The words of a circuit's drawing: its title and its description, sentence by sentence. */
 export function circuitText(plan: CircuitPlan, language: Language, standing?: string): { title: string; description: string } {
   const c = plan.circuit;
   const w = CIRCUIT_WORDS[language];
-  const name = c.names[language];
+  const name = c.names[language === "ja" ? "ja" : "en"];
   const gap = language === "ja" ? "" : " ";
   const parts = [
     fill(w.lap, { name, km: km(c.length.value, language), measured: km(plan.measured, language) }),
@@ -172,7 +172,7 @@ function arrows(plan: CircuitPlan, k: number): string {
 /** A circuit's drawing and what was worked out to make it. */
 export function circuitDrawing(options: CircuitOptions): CircuitDrawing {
   const circuit = circuitOf(options.circuit);
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const words = CIRCUIT_WORDS[language];
   const plan = circuitPlan(circuit);
   const label = options.label !== false;
@@ -220,7 +220,7 @@ export function circuitDrawing(options: CircuitOptions): CircuitDrawing {
   body += el("g", { class: "ky-ci-turns" }, turns);
   // The name and the facts in the top left; the north arrow in the top right; the scale bar and the credit along the foot.
   if (label) {
-    body += el("text", { class: "ky-ci-name", x: viewBox.x + pad * 0.6, y: viewBox.y + 36 * k, "font-size": num(26 * k) }, esc(circuit.names[language]));
+    body += el("text", { class: "ky-ci-name", x: viewBox.x + pad * 0.6, y: viewBox.y + 36 * k, "font-size": num(26 * k) }, esc(circuit.names[language === "ja" ? "ja" : "en"]));
     body += el("text", { class: "ky-ci-facts", x: viewBox.x + pad * 0.6, y: viewBox.y + 60 * k, "font-size": num(16 * k) }, esc(fill(words.facts, { km: km(circuit.length.value, language), turns: circuit.corners.value })));
   }
   if (framed) {
@@ -276,7 +276,7 @@ export function drawCircuit(options: CircuitOptions): string {
  * ```
  */
 export function circuitTable(options: CircuitOptions): string {
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const w = CIRCUIT_WORDS[language].table;
   const plan = circuitPlan(circuitOf(options.circuit));
   const c = plan.circuit;
@@ -293,5 +293,5 @@ export function circuitTable(options: CircuitOptions): string {
   ];
   const head = `<thead><tr><th scope="col">${esc(w.fact)}</th><th scope="col">${esc(w.value)}</th><th scope="col">${esc(w.basis)}</th></tr></thead>`;
   const body = rows.map(([a, b, d]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td><td>${esc(d)}</td></tr>`).join("");
-  return `<table class="ky-table" data-kind="circuit"><caption>${esc(fill(w.caption, { name: c.names[language] }))}</caption>${head}<tbody>${body}</tbody></table>`;
+  return `<table class="ky-table" data-kind="circuit"><caption>${esc(fill(w.caption, { name: c.names[language === "ja" ? "ja" : "en"] }))}</caption>${head}<tbody>${body}</tbody></table>`;
 }

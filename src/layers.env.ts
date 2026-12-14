@@ -161,7 +161,7 @@ export function newMade(): Made {
 }
 
 export function envFor(o: SurfaceOptions | ScoreOptions, turned: boolean | undefined, range?: Box, upright?: number, zone?: Env["zone"]): Env {
-  const language = o.language === "ja" ? "ja" : "en";
+  const language = o.language === "ja" || o.language === "fr" ? o.language : "en";
   const outline = outlineOf(o);
   const teams = o as Partial<ScoreOptions>;
   const quarter = turned ?? (isPortrait(o) && o.sport !== "mlb");

@@ -172,6 +172,7 @@ export const NAV: { id: string; en: string; ja: string; pages: { slug: string; e
       { slug: "references", ja: "参考資料" },
       { slug: "parks", ja: "球場の識別キー" },
       { slug: "strings-ja", ja: "日本語訳の一覧" },
+      { slug: "strings-fr", ja: "フランス語訳の一覧" },
       { slug: "terminology", ja: "用語集" },
       { slug: "architecture", ja: "アーキテクチャ" },
     ],

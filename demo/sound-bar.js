@@ -59,7 +59,7 @@ export function writeSound(params, choice, prefix = "", fallback = "auto") {
  * @param {object} options
  * @param {HTMLElement} options.bar where the controls go (hidden when the surface has no sound)
  * @param {HTMLElement} options.host the surface's view: the sound stops while it is out of sight
- * @param {() => "en" | "ja"} options.lang the page's language
+ * @param {() => "en" | "ja" | "fr"} options.lang the page's language
  * @param {() => import("./dist/sound-entry.js").SoundContext} options.context the surface, venue, crowd and view now
  * @param {string} [options.prefix] the prefix of the parameters in the address
  * @param {string} [options.id] the prefix of the controls' test ids

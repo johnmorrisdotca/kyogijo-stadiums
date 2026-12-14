@@ -161,7 +161,7 @@ export function playAlpha(moment: number): number {
  */
 export function playMarkup(moment: number, options: { id: string; language?: Language }): string {
   const t = Math.min(playMoment(moment), PLAY_SECONDS);
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const surface = { sport: "nhl", id: options.id, language } as SurfaceOptions;
   return renderLayers(surface, replayLayers(ILLUSTRATIVE_PLAY, t, PLAY_LOOK, language)).svg;
 }

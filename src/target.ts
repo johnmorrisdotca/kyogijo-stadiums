@@ -369,7 +369,7 @@ function shortNumber(n: number): string {
 export function drawTarget(shots: readonly TargetShot[], options: TargetOptions): TargetDrawing {
   if (!Array.isArray(shots)) throw new TypeError("shots is a list of shots");
   if (!(TARGET_SPORTS as readonly string[]).includes(options.sport)) throw new RangeError(`Unknown target "${String(options.sport)}": use one of ${TARGET_SPORTS.join(", ")}`);
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const all = words(language);
   const t = all.target;
   const f = frameOf(options.sport, options);

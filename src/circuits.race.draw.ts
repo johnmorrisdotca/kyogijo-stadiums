@@ -21,7 +21,7 @@ export const carRadius = (k: number): number => 11 * k;
 /** The markup of one car's dot: a circle in the team's colour, edged in the ground's, with its position on it, laid at the origin (the page moves it with `transform`). */
 export function carMarkup(line: RaceStanding, r: number, language: Language): string {
   const w = RACE_WORDS[language];
-  const label = fill(w.car, { position: line.position, name: line.car.driver.name[language], team: line.car.team.name[language] });
+  const label = fill(w.car, { position: line.position, name: line.car.driver.name[language === "ja" ? "ja" : "en"], team: line.car.team.name[language === "ja" ? "ja" : "en"] });
   const inner =
     el("circle", { class: "ky-ci-car-dot", r: num(r), fill: line.car.team.colour, "stroke-width": num(r * 0.2) }) +
     el("text", { class: "ky-ci-car-n", y: num(r * 0.4), "font-size": num(r * (line.position >= 10 ? 1 : 1.15)), fill: line.car.team.ink }, String(line.position));
@@ -73,7 +73,7 @@ export interface RaceDrawing extends CircuitDrawing {
 
 /** The race, the drawing of its circuit and the moment, with the cars on it: the race the options make, or one given (from a feed). */
 export function raceDrawing(options: RaceDrawOptions, given?: CircuitRace): RaceDrawing {
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const race = given ?? simulateRace(options);
   const moment = raceAt(race, options.t ?? 0);
   const drawn = circuitDrawing(options);
@@ -117,8 +117,8 @@ export function drawRace(options: RaceDrawOptions): string {
  * ```
  */
 export function raceBoard(moment: RaceMoment, language: Language = "en"): string {
-  const w = RACE_WORDS[language === "ja" ? "ja" : "en"].board;
-  const lang: Language = language === "ja" ? "ja" : "en";
+  const w = RACE_WORDS[language === "ja" || language === "fr" ? language : "en"].board;
+  const lang: Language = language === "ja" || language === "fr" ? language : "en";
   const heads = [w.position, w.driver, w.team, w.gap, w.interval, w.last, w.best, w.stops];
   const cols = ["pos", "driver", "team", "gap", "interval", "last", "best", "stops"];
   const head = `<thead><tr>${heads.map((h, i) => `<th scope="col" data-col="${cols[i]}">${esc(h)}</th>`).join("")}</tr></thead>`;
@@ -126,8 +126,8 @@ export function raceBoard(moment: RaceMoment, language: Language = "en"): string
     const fastest = moment.fastest?.index === line.index;
     const cells = [
       `<th scope="row" data-col="pos">${line.position}</th>`,
-      `<td data-col="driver"><span class="ky-race-swatch" style="background:${esc(line.car.team.colour)}"></span><span class="ky-race-code">${esc(line.car.driver.code)}</span> <span class="ky-race-name">${esc(line.car.driver.name[lang])}</span></td>`,
-      `<td data-col="team">${esc(line.car.team.name[lang])}</td>`,
+      `<td data-col="driver"><span class="ky-race-swatch" style="background:${esc(line.car.team.colour)}"></span><span class="ky-race-code">${esc(line.car.driver.code)}</span> <span class="ky-race-name">${esc(line.car.driver.name[lang === "ja" ? "ja" : "en"])}</span></td>`,
+      `<td data-col="team">${esc(line.car.team.name[lang === "ja" ? "ja" : "en"])}</td>`,
       `<td data-col="gap">${esc(line.status === "pit" ? w.pit : standingGap(line, lang, "gap"))}</td>`,
       `<td data-col="interval">${esc(standingGap(line, lang, "interval"))}</td>`,
       `<td data-col="last">${line.last === undefined ? "" : lapTime(line.last)}</td>`,

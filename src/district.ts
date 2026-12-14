@@ -327,7 +327,7 @@ export function planDistrict(options: DistrictOptions): DistrictPlan {
   // (An unknown circuit throws here, naming the keys.)
   const circuit = options.circuit === undefined ? undefined : circuitSupport().circuitOf(options.circuit);
   if (options.venues.length === 0 && circuit === undefined) throw new Error("a district needs a venue or a circuit");
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const mode: DistrictMode = options.mode === "city" ? "city" : "neighbours";
   const members = options.venues.map((v) => districtMember(v, language, options.floor));
   const keys = new Set<string>();
@@ -482,27 +482,27 @@ export const districtId = (options: DistrictOptions): string => (typeof options.
 
 /** The title and the description of a district, in its language: what is drawn, where each venue stands from the first, how far apart they are, and the credit. */
 export function describeDistrict(options: DistrictOptions, plan: DistrictPlan = planDistrict(options)): { title: string; description: string } {
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const lap = plan.circuit?.plan.circuit;
-  const names = [...(lap === undefined ? [] : [lap.names[language]]), ...plan.members.map((p) => p.member.name[language])];
+  const names = [...(lap === undefined ? [] : [lap.names[language === "ja" ? "ja" : "en"]]), ...plan.members.map((p) => p.member.name[language === "ja" ? "ja" : "en"])];
   const words = KYOGIJO_STRINGS[language].said;
-  const list = language === "ja" ? (names.length > 1 ? `${names.slice(0, -1).join("、")}と${names[names.length - 1]}` : names[0]) : names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
-  const title = plan.members.length === 0 && lap !== undefined ? fillWords(circuitSupport().words[language].districtTitle, { name: lap.names[language] }) : language === "ja" ? `${list}の位置関係` : `${list}: where they stand`;
+  const list = language === "ja" ? (names.length > 1 ? `${names.slice(0, -1).join("、")}と${names[names.length - 1]}` : names[0]) : names.length > 1 ? `${names.slice(0, -1).join(", ")} ${language === "fr" ? "et" : "and"} ${names[names.length - 1]}` : names[0];
+  const title = plan.members.length === 0 && lap !== undefined ? fillWords(circuitSupport().words[language === "ja" ? "ja" : "en"].districtTitle, { name: lap.names[language === "ja" ? "ja" : "en"] }) : language === "ja" ? `${list}の位置関係` : language === "fr" ? `${list}\u00a0: leur position relative` : `${list}: where they stand`;
   const gap = language === "ja" ? "" : " ";
   const first = plan.between[0];
-  const nameOf = (key: string): string => plan.members.find((p) => p.member.key === key)!.member.name[language];
-  const apart = first === undefined ? "" : language === "ja" ? `${gap}${nameOf(first.a)}と${nameOf(first.b)}の中心は約${Math.round(first.metres)}m離れています。` : `${gap}The middles of ${nameOf(first.a)} and ${nameOf(first.b)} are about ${Math.round(first.metres)} metres apart.`;
+  const nameOf = (key: string): string => plan.members.find((p) => p.member.key === key)!.member.name[language === "ja" ? "ja" : "en"];
+  const apart = first === undefined ? "" : language === "ja" ? `${gap}${nameOf(first.a)}と${nameOf(first.b)}の中心は約${Math.round(first.metres)}m離れています。` : language === "fr" ? `${gap}Les centres de ${nameOf(first.a)} et de ${nameOf(first.b)} sont à environ ${Math.round(first.metres)} mètres l'un de l'autre.` : `${gap}The middles of ${nameOf(first.a)} and ${nameOf(first.b)} are about ${Math.round(first.metres)} metres apart.`;
   const cw = lap === undefined ? undefined : circuitSupport().words[language];
-  const km = lap === undefined ? "" : (lap.length.value / 1000).toLocaleString(language === "ja" ? "ja-JP" : "en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const km = lap === undefined ? "" : (lap.length.value / 1000).toLocaleString(language === "ja" ? "ja-JP" : language === "fr" ? "fr-CA" : "en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   // A district of a circuit alone says what the circuit's own plan does; with venues, the venues' sentence, then the circuit's.
   const text =
     plan.members.length === 0 && lap !== undefined
-      ? fillWords(cw!.districtAlone, { name: lap.names[language], km })
-      : `${fillWords(words.district, { count: String(plan.members.length), mode: words[plan.mode === "city" ? "districtCity" : "districtNeighbours"] })}${lap === undefined ? "" : `${gap}${fillWords(cw!.inDistrict, { name: lap.names[language], km })}`}`;
+      ? fillWords(cw!.districtAlone, { name: lap.names[language === "ja" ? "ja" : "en"], km })
+      : `${fillWords(words.district, { count: String(plan.members.length), mode: words[plan.mode === "city" ? "districtCity" : "districtNeighbours"] })}${lap === undefined ? "" : `${gap}${fillWords(cw!.inDistrict, { name: lap.names[language === "ja" ? "ja" : "en"], km })}`}`;
   const level = options.outside?.level ?? 0;
   const standing = level > 0 ? Math.round(plan.members.filter((p) => walkIdFor([p.member.id]) !== undefined).reduce((sum, p) => sum + p.member.seats, 0) * level / 100) : 0;
-  const crowd = standing > 0 ? `${gap}${fillWords(words.districtOutside, { percent: String(level), people: String(standing).replace(/\B(?=(\d{3})+(?!\d))/g, ",") })}` : "";
-  const credits = [...new Set([...(plan.context?.attribution[language] ?? []), ...plan.members.flatMap((p) => (p.member.attribution === undefined ? [] : [p.member.attribution[language]]))])];
+  const crowd = standing > 0 ? `${gap}${fillWords(words.districtOutside, { percent: String(level), people: String(standing).replace(/\B(?=(\d{3})+(?!\d))/g, language === "fr" ? "\u00a0" : ",") })}` : "";
+  const credits = [...new Set([...(plan.context?.attribution[language === "ja" ? "ja" : "en"] ?? []), ...plan.members.flatMap((p) => (p.member.attribution === undefined ? [] : [p.member.attribution[language === "ja" ? "ja" : "en"]]))])];
   const credit = credits.length === 0 ? "" : `${gap}${credits.join(language === "ja" ? "。" : "; ")}${language === "ja" ? "。" : "."}`;
   return { title, description: `${text}${apart}${crowd}${gap}${words.districtCredit}${gap}${VENUE_ATTRIBUTION}${language === "ja" ? "。" : "."}${credit}` };
 }
@@ -517,7 +517,7 @@ export function drawMember(member: DistrictMember, options: DistrictOptions, ind
     ...own,
     // A room that is drawn without a crowd stays so.
     crowd: own.crowd === false ? false : { real: true, ...(stands ? {} : { stands: false }) },
-    language: options.language === "ja" ? "ja" : "en",
+    language: options.language === "ja" || options.language === "fr" ? options.language : "en",
     ...(options.theme === undefined ? {} : { theme: options.theme }),
     id: `${id}-m${index}${partIndex === 0 ? "" : `-p${partIndex}`}`,
   } as SurfaceOptions);
@@ -535,7 +535,7 @@ export function drawMember(member: DistrictMember, options: DistrictOptions, ind
  * ```
  */
 export function drawDistrict(options: DistrictOptions, plan: DistrictPlan = planDistrict(options), drawing?: (member: DistrictMember, index: number, part: number) => string): string {
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const id = districtId(options);
   const { view } = plan;
   const labels = options.labels ?? plan.mode === "city";
@@ -596,19 +596,19 @@ export function drawDistrict(options: DistrictOptions, plan: DistrictPlan = plan
     // The landmarks' names, smaller, under each.
     for (const l of plan.context?.landmarks ?? []) {
       const bottom = Math.max(...l.ring.map((p) => p[1]));
-      parts.push(`<text class="ky-dist-text" data-name="${esc(l.key)}" x="${num(l.label[0])}" y="${num(l.shape === "named" ? l.label[1] : bottom + size)}" text-anchor="middle" font-size="${num(size * 0.72)}" stroke-width="${num(size * 0.16)}">${esc(l.name[language])}</text>`);
+      parts.push(`<text class="ky-dist-text" data-name="${esc(l.key)}" x="${num(l.label[0])}" y="${num(l.shape === "named" ? l.label[1] : bottom + size)}" text-anchor="middle" font-size="${num(size * 0.72)}" stroke-width="${num(size * 0.16)}">${esc(l.name[language === "ja" ? "ja" : "en"])}</text>`);
     }
     if (plan.circuit !== undefined) {
       // The circuit's name under its ground, as a venue's is under its building.
       const bottom = Math.max(...plan.circuit.footprint.map((p) => p[1]));
       const x = plan.circuit.footprint.reduce((sum, p) => sum + p[0], 0) / plan.circuit.footprint.length;
       const y = Math.min(bottom + size * 1.3, plan.view.y + plan.view.h - size * 0.4);
-      parts.push(`<text class="ky-dist-text" data-name="circuit" x="${num(x)}" y="${num(y)}" text-anchor="middle" font-size="${num(size)}" stroke-width="${num(size * 0.22)}">${esc(plan.circuit.plan.circuit.names[language])}</text>`);
+      parts.push(`<text class="ky-dist-text" data-name="circuit" x="${num(x)}" y="${num(y)}" text-anchor="middle" font-size="${num(size)}" stroke-width="${num(size * 0.22)}">${esc(plan.circuit.plan.circuit.names[language === "ja" ? "ja" : "en"])}</text>`);
     }
     plan.members.forEach((placed) => {
       const bottom = Math.max(...placed.footprint.map((p) => p[1]));
       const x = placed.footprint.reduce((s, p) => s + p[0], 0) / placed.footprint.length;
-      parts.push(`<text class="ky-dist-text" x="${num(x)}" y="${num(bottom + size * 1.3)}" text-anchor="middle" font-size="${num(size)}" stroke-width="${num(size * 0.22)}">${esc(placed.member.name[language])}</text>`);
+      parts.push(`<text class="ky-dist-text" x="${num(x)}" y="${num(bottom + size * 1.3)}" text-anchor="middle" font-size="${num(size)}" stroke-width="${num(size * 0.22)}">${esc(placed.member.name[language === "ja" ? "ja" : "en"])}</text>`);
     });
   }
   // The north arrow, in the top right corner of the frame, and the scale bar at the bottom left.
@@ -637,7 +637,7 @@ export function drawDistrict(options: DistrictOptions, plan: DistrictPlan = plan
 export function circuitInDistrict(options: DistrictOptions, id: string, floor: boolean): CircuitOptions {
   return {
     circuit: options.circuit!,
-    language: options.language === "ja" ? "ja" : "en",
+    language: options.language === "ja" || options.language === "fr" ? options.language : "en",
     ...(options.theme === undefined ? {} : { theme: options.theme }),
     id: `${id}-ci`,
     label: false,

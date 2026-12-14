@@ -642,7 +642,7 @@ Any browser with ES modules, `:where()` and SVG 2's `href` on images: Chrome and
 
 ## Languages
 
-English and Japanese: the title, the description and the statuses of a drawing, the sentence of each change in `eraChanges`, and the demo. The words are listed beside their English in [the Japanese of Kyogijo](./docs/strings-ja.md). Team names, competitions and dates are written as you give them, in any language. Not yet: the Japanese read by a native reader (the demo says so when it is shown).
+English, Japanese and French (`language` is `en`, `ja` or `fr`): the title, the description and the statuses of a drawing, the sentence of each change in `eraChanges`, and the demo (in English and Japanese). The words are listed beside their English in [the Japanese of Kyogijo](./docs/strings-ja.md) and [the French of Kyogijo](./docs/strings-fr.md). Team names, competitions and dates are written as you give them, in any language; the names of places, and for now the sentences of `eraChanges` and the names of formations and positions, are in English in French. Not yet: the Japanese read by a native reader (the demo says so when it is shown).
 
 ## Roadmap
 

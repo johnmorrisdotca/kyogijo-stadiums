@@ -20,7 +20,7 @@ import { gameTimeline, gamesFor, loadGame, loadGames, periodAt, scoreAt } from "
  * @param {HTMLButtonElement} options.button the toggle: its words, `aria-pressed` and `hidden` are written here
  * @param {HTMLElement} [options.note] the line that says what the game is, shown while it plays
  * @param {GameHost} options.host
- * @param {() => "en" | "ja"} options.lang
+ * @param {() => "en" | "ja" | "fr"} options.lang
  * @param {(key: string) => string} options.say the page's words: `gamePlay`, `gamePlayTip` (with `{title}`), `gameGoal` (with `{team}` and `{name}`)
  * @param {boolean} [options.on] on when the page opens (the address said so): it plays once the index says the surface has a game
  * @param {(on: boolean) => void} [options.onChange] told when it is turned on or off, by a press or because the surface or the view can no longer play it

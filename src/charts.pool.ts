@@ -67,7 +67,7 @@ export interface SplitsOptions extends ChartOptions {
  * ```
  */
 export function splitsChart(race: PoolRace, options: SplitsOptions = {}): Chart<SplitsTotals> {
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const w = KYOGIJO_STRINGS[language].pool.chart;
   const pool: PoolStyle = { ...(options.pool ?? {}), race: { ...race, pace: { labels: options.labels !== false } } };
   const plan = swimPlan({ sport: "swimming", pool });

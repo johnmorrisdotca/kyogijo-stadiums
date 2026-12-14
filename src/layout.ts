@@ -272,7 +272,7 @@ export function drawGrid(cells: readonly (GridCell | GridDrawing)[], options: Gr
   if (!Array.isArray(cells) || cells.length === 0) throw new TypeError("drawGrid needs a list of at least one drawing");
   if (cells.length > GRID_MAX_CELLS) throw new RangeError(`A grid holds at most ${GRID_MAX_CELLS} drawings`);
   const o = options;
-  const language: Language = o.language === "ja" ? "ja" : "en";
+  const language: Language = o.language === "ja" || o.language === "fr" ? o.language : "en";
   const words = KYOGIJO_STRINGS[language];
   const preset = o.preset !== undefined && Object.hasOwn(GRID_PRESETS, o.preset) ? GRID_PRESETS[o.preset] : undefined;
   const theme = o.theme === "light" || o.theme === "dark" ? o.theme : undefined;

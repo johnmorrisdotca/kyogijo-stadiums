@@ -220,7 +220,7 @@ export interface MultiOptions {
   sample?: boolean | MultiSample;
   /** The names of the surfaces over them. On by default. */
   labels?: boolean;
-  language?: "en" | "ja";
+  language?: "en" | "ja" | "fr";
   theme?: "light" | "dark";
   /** A prefix for the ids. Made from the options when missing. */
   id?: string;

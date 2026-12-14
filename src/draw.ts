@@ -360,7 +360,7 @@ function buildWhole(o: SurfaceOptions, portrait: boolean, id: string, score: boo
     case "curling": {
       const plan = sheetFor(o);
       // A score always shows the whole sheet, for the board's sake.
-      const words = KYOGIJO_STRINGS[o.language === "ja" ? "ja" : "en"].ranges.folded;
+      const words = KYOGIJO_STRINGS[o.language === "ja" || o.language === "fr" ? o.language : "en"].ranges.folded;
       const labels: [string, string] = portrait ? [words.top, words.bottom] : [words.left, words.right];
       return curling(common, { pebble: plan.pebble, guardZone: plan.guardZone, show: scored ? "sheet" : plan.show, end: plan.end, figures: plan.spec, fold: { panels: plan.panels, fit: plan.fit, labels } });
     }
@@ -378,7 +378,7 @@ function buildWhole(o: SurfaceOptions, portrait: boolean, id: string, score: boo
     case "netball":
       return netCourt(common, courtFor({ ...o, sport }));
     case "swimming":
-      if (o.pool?.venue !== undefined) return natatorium(common, o.pool, commonOf(o.pool), o.language === "ja" ? "ja" : "en");
+      if (o.pool?.venue !== undefined) return natatorium(common, o.pool, commonOf(o.pool), o.language === "ja" || o.language === "fr" ? o.language : "en");
       return swimming(common, swimPlan({ ...o, sport }));
     case "waterpolo":
       return waterPolo(common, poloPlan(o));
@@ -782,7 +782,7 @@ function situationOf(o: SurfaceOptions | ScoreOptions): SituationRead | undefine
 export function describe(o: SurfaceOptions | ScoreOptions): { title: string; description: string } {
   // A special game is drawn whole: a `range` is for a surface of its own.
   if (o.host !== undefined && o.range !== undefined) return describe({ ...o, range: undefined });
-  const language: Language = o.language === "ja" ? "ja" : "en";
+  const language: Language = o.language === "ja" || o.language === "fr" ? o.language : "en";
   const words = KYOGIJO_STRINGS[language];
   const { sport, league } = chooseLeague(o);
   const park = sport === "mlb" ? heldPark(o.park) : undefined;
@@ -798,7 +798,7 @@ export function describe(o: SurfaceOptions | ScoreOptions): { title: string; des
   const arena = (sport === "nhl" || sport === "nba") && league === undefined ? heldArena(o.arena) : undefined;
   const arenaName = arena === undefined ? undefined : arenaNameIn(arena, o.year, language);
   const arenaSize = arena === undefined || arenaName === undefined ? undefined : sport === "nhl" ? arenaRinkIn(arena, o.year) : arenaCourtIn(arena, o.year);
-  const surfaceName = arenaName !== undefined ? fill(sport === "nhl" ? words.said.arenaRink : words.said.arenaCourt, { arena: arenaName }) : trackGroundName !== undefined ? fill(words.athletics.ground, { ground: trackGroundName }) : groundName !== undefined ? (language === "ja" ? `${groundName}のピッチ` : `${groundName}, soccer pitch`) : league !== undefined && parkName === undefined ? league.name[language] : parkName === undefined ? (pitch?.format === "futsal" ? words.soccer.futsal : words.surface[sport]) : language === "ja" ? `${parkName}のグラウンド` : `${parkName}, baseball field`;
+  const surfaceName = arenaName !== undefined ? fill(sport === "nhl" ? words.said.arenaRink : words.said.arenaCourt, { arena: arenaName }) : trackGroundName !== undefined ? fill(words.athletics.ground, { ground: trackGroundName }) : groundName !== undefined ? (language === "ja" ? `${groundName}のピッチ` : language === "fr" ? `${groundName}, terrain de soccer` : `${groundName}, soccer pitch`) : league !== undefined && parkName === undefined ? league.name[language === "ja" ? "ja" : "en"] : parkName === undefined ? (pitch?.format === "futsal" ? words.soccer.futsal : words.surface[sport]) : language === "ja" ? `${parkName}のグラウンド` : language === "fr" ? `${parkName}, terrain de baseball` : `${parkName}, baseball field`;
   const { stop, colon, gap } = words.said;
   const sentence = (text: string): string => (/[.。]$/.test(text) ? text : `${text}${stop}`);
   const metres = (value: number): string => String(Math.round(value * 10) / 10);
@@ -830,7 +830,7 @@ export function describe(o: SurfaceOptions | ScoreOptions): { title: string; des
   const real = realStadiumOf(o, sport, realCrowd?.real === true);
   const stadiumKey = (basis: string, kind: "stadium" | "park" | "hall", config?: string): "stadiumCourtBuilding" | "stadiumOpening" | "stadiumPitch" | "stadiumInfield" | "stadiumStreets" | "stadiumBuilding" | "stadiumNone" | "stadiumRingBuilding" | "stadiumPitchPark" | "stadiumNonePark" =>
     basis === "opening" ? "stadiumOpening" : basis === "pitch" ? (kind === "park" ? "stadiumPitchPark" : "stadiumPitch") : basis === "infield" ? "stadiumInfield" : basis === "streets" ? "stadiumStreets" : basis === "building" ? (kind === "hall" ? (config === "nba" ? "stadiumCourtBuilding" : "stadiumRingBuilding") : "stadiumBuilding") : kind === "park" ? "stadiumNonePark" : "stadiumNone";
-  const stadiumLine = real === undefined ? "" : `${gap}${fill(real.config === "mlb" ? words.said.stadiumPark : stadiumKind(real.stadium) === "hall" ? words.said.stadiumHall : words.said.stadium, { stadium: stadiumNames(real.stadium)[language], seats: String(stadiumSeats(real.stadium, real.config)), tiers: String(real.stadium.tiers.count) })}${gap}${words.said[stadiumKey(real.stadium.osm.axis.basis, stadiumKind(real.stadium), real.config)]}`;
+  const stadiumLine = real === undefined ? "" : `${gap}${fill(real.config === "mlb" ? words.said.stadiumPark : stadiumKind(real.stadium) === "hall" ? words.said.stadiumHall : words.said.stadium, { stadium: stadiumNames(real.stadium)[language === "ja" ? "ja" : "en"], seats: String(stadiumSeats(real.stadium, real.config)), tiers: String(real.stadium.tiers.count) })}${gap}${words.said[stadiumKey(real.stadium.osm.axis.basis, stadiumKind(real.stadium), real.config)]}`;
   const parkLine = (parkName === undefined ? `${groundLine}${halfLine}${arenaLine}${realLine}${stadiumLine}` : `${gap}${fill(words.said.park, { park: parkName })}${officially(parkOfficial)}${ballpark === undefined ? "" : ballparkSentences(ballpark).map((line) => `${gap}${line}`).join("")}${stadiumLine}`) + (special === undefined ? "" : `${gap}${special.text}`);
   // A drawing of a past season says which: the markings are those of that season.
   const dated = typeof o.year === "number" && Number.isFinite(o.year);
@@ -954,7 +954,7 @@ function drawnKyogijo(o: SurfaceOptions | ScoreOptions): string {
   if (o.host !== undefined && o.range !== undefined) return drawKyogijo({ ...o, range: undefined });
   // A special game is a surface set inside another, drawn to scale with no stands.
   if (o.host !== undefined && o.crowd !== undefined) return drawKyogijo({ ...o, crowd: undefined });
-  const language: Language = o.language === "ja" ? "ja" : "en";
+  const language: Language = o.language === "ja" || o.language === "fr" ? o.language : "en";
   // The sport as drawn: a league that is a sport of its own (`league: "cfl"` on an `nfl`) is that sport.
   const { sport } = chooseLeague(o);
   // A special game is drawn as its host lies, wide.

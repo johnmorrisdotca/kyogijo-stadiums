@@ -202,7 +202,7 @@ export function sceneBox(planes: readonly Plane[], area: { x0: number; y0: numbe
 /** Work out a 3D view from the options of a drawing. */
 export function buildTurn(options: SurfaceOptions | ScoreOptions, settings: TurnSettings = {}): TurnModel {
   const asked = floorOptions(options);
-  const language: Language = asked.language === "ja" ? "ja" : "en";
+  const language: Language = asked.language === "ja" || asked.language === "fr" ? asked.language : "en";
   const wanted = settings.uprights;
   const badge = (asked as Partial<ScoreOptions>).size === "badge";
   const upOptions: UprightOptions = wanted === false || wanted === true || wanted === undefined ? {} : wanted;

@@ -79,6 +79,30 @@ export const FLYTHROUGH_WORDS: Record<Language, FlythroughWords> = {
     illustrative: "プレーのイメージ",
     still: "この端末は動きを減らす設定のため、各場面を静止画で表示しています。",
   },
+  fr: {
+    title: "Survol\u00a0: {arena}",
+    region: "survol",
+    about: "Un survol qui va d'une carte jusqu'à {arena}, à {place}\u00a0: la carte, la ville, l'aréna en 3D, l'entrée par-dessus les gradins, la patinoire vue d'un siège et une courte séquence de jeu sur la glace. Lancez, mettez en pause, reculez ou avancez et choisissez une étape avec les boutons ou les touches.",
+    stage: {
+      map: { name: "Carte", text: "{arena} se trouve à {place}." },
+      city: { name: "Ville", text: "Le bâtiment de {arena} vu du dessus, tel qu'OpenStreetMap le cartographie." },
+      arena: { name: "Aréna", text: "{arena} en 3D, en rotation." },
+      bowl: { name: "Gradins", text: "On entre par-dessus les gradins, le toit enlevé\u00a0: une cuvette plausible de {seats} places sur {tiers} niveaux, et non un plan des sièges." },
+      rink: { name: "Patinoire", text: "Une vue de la glace depuis les gradins, en rotation; la place et la hauteur du siège sont les nôtres, pas celles d'un vrai siège." },
+      game: { name: "Match", text: "Une courte séquence inventée pour l'image, avec cinq patineurs et un gardien de chaque côté et une rondelle, qui se déplacent sur la glace. Elle est illustrative et ne vient pas des données d'un vrai match." },
+    },
+    announce: "Étape {n} sur {total}\u00a0: {name}. {text}",
+    play: "Lecture",
+    pause: "Pause",
+    back: "Précédent",
+    next: "Suivant",
+    stages: "Étapes",
+    keys: "La barre d'espace lance ou met en pause. Les flèches gauche et droite reculent ou avancent d'une étape; les touches numériques choisissent une étape; Début recommence.",
+    creditMap: "Carte\u00a0: Natural Earth (domaine public), dessinée avec chizu. Contour du bâtiment\u00a0: (c) contributeurs d'OpenStreetMap, ODbL 1.0, openstreetmap.org/copyright.",
+    creditPlain: "Contour du bâtiment\u00a0: (c) contributeurs d'OpenStreetMap, ODbL 1.0, openstreetmap.org/copyright.",
+    illustrative: "Séquence illustrative",
+    still: "Chaque étape est montrée sous forme d'image fixe, parce que cet appareil est réglé pour réduire les animations.",
+  },
 };
 
 /** A sentence with its `{name}` slots filled in. */

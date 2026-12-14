@@ -247,9 +247,10 @@ export function readSituation(situation: unknown, ctx: SituationContext): Situat
 
 const words = (language: Language): SituationWords => KYOGIJO_STRINGS[language].situation;
 
-/** The ordinal of an inning in English (1st, 2nd, 3rd, 11th); in Japanese the number. */
+/** The ordinal of an inning in English (1st, 2nd, 3rd, 11th) and in French (1re, 2e); in Japanese the number. */
 function nth(n: number, language: Language): string {
   if (language === "ja") return String(n);
+  if (language === "fr") return n === 1 ? "1re" : `${n}e`;
   const tens = n % 100;
   if (tens >= 11 && tens <= 13) return `${n}th`;
   return `${n}${["th", "st", "nd", "rd"][n % 10 < 4 ? n % 10 : 0]}`;
@@ -291,7 +292,7 @@ function baseballTag(read: BaseballRead, language: Language): string {
   const parts: string[] = [];
   if (read.inning !== undefined) parts.push(language === "ja" ? `${read.inning}回${read.half === undefined ? "" : w[read.half]}` : `${read.half === undefined ? "" : `${w[read.half]} `}${read.inning}`);
   else if (read.half !== undefined) parts.push(w[read.half]);
-  if (read.outs !== undefined) parts.push(language === "ja" ? (read.outs === 0 ? "ノーアウト" : `${read.outs}アウト`) : `${read.outs} out`);
+  if (read.outs !== undefined) parts.push(language === "ja" ? (read.outs === 0 ? "ノーアウト" : `${read.outs}アウト`) : language === "fr" ? `${read.outs} ret.` : `${read.outs} out`);
   if (read.balls !== undefined && read.strikes !== undefined) parts.push(`${read.balls}-${read.strikes}`);
   return parts.join(" · ");
 }
@@ -324,7 +325,7 @@ export function hockeyPill(read: HockeyRead, language: Language): string | undef
  * // 3rd & 7 · OPP 12
  * ```
  */
-export function situationText(options: { sport: Sport; league?: string; homeSide?: Side; direction?: DirectionOptions; language?: Language; situation?: Situation }, language: Language = options.language === "ja" ? "ja" : "en"): string | undefined {
+export function situationText(options: { sport: Sport; league?: string; homeSide?: Side; direction?: DirectionOptions; language?: Language; situation?: Situation }, language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en"): string | undefined {
   const read = readSituation(options.situation, contextOf(options));
   return read === undefined ? undefined : tagOf(read, language);
 }

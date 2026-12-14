@@ -20,7 +20,7 @@ const round = (v: number, places = 2): number => {
   return Math.round(v * k) / k;
 };
 /** A number as a language writes it: thousands separated, two decimals at most (`3,234.5`). */
-export const multiNumber = (value: number, language: Language = "en"): string => new Intl.NumberFormat(language === "ja" ? "ja-JP" : "en-US", { maximumFractionDigits: 2 }).format(value);
+export const multiNumber = (value: number, language: Language = "en"): string => new Intl.NumberFormat(language === "ja" ? "ja-JP" : language === "fr" ? "fr-CA" : "en-US", { maximumFractionDigits: 2 }).format(value);
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 /** A whole number of 1 to `max`, or an error that says which option it is. */
@@ -132,7 +132,7 @@ function slotsFor(spec: MultiSpec, cells: readonly MultiCell[], floor: { w: numb
  */
 export function multiLayout(options: Pick<MultiOptions, "preset" | "layout" | "rows" | "columns" | "stagger" | "language"> = {}): MultiLayout {
   const spec = specOf(options);
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const words = MULTI_WORDS[language];
   const name = (n: number): string => fill(words.names[spec.word], { n });
   const cells: MultiCell[] = [];
@@ -289,5 +289,5 @@ export function fitSentence(fit: MultiFit, language: Language = "en"): string {
 /** The size of a layout as words, in a language: `28 by 14 metres (392 square metres)`; along the layout first, then across it. */
 export const needsSentence = (needs: MultiNeeds, language: Language = "en"): string => {
   const n = (v: number): string => multiNumber(v, language);
-  return language === "ja" ? `横${n(needs.length)}m×縦${n(needs.width)}m（${n(needs.area)}平方メートル）` : `${n(needs.length)} by ${n(needs.width)} metres (${n(needs.area)} square metres)`;
+  return language === "ja" ? `横${n(needs.length)}m×縦${n(needs.width)}m（${n(needs.area)}平方メートル）` : language === "fr" ? `${n(needs.length)} sur ${n(needs.width)} mètres (${n(needs.area)} mètres carrés)` : `${n(needs.length)} by ${n(needs.width)} metres (${n(needs.area)} square metres)`;
 };

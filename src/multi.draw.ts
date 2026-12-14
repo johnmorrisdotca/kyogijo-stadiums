@@ -132,7 +132,7 @@ export interface MultiDrawing {
  */
 export function multiDrawing(options: MultiOptions, raise: boolean, uprights = true): MultiDrawing {
   const o = options;
-  const language: Language = o.language === "ja" ? "ja" : "en";
+  const language: Language = o.language === "ja" || o.language === "fr" ? o.language : "en";
   const words = MULTI_WORDS[language];
   const layout = multiLayout(o);
   const spec = layout.spec;
@@ -327,7 +327,7 @@ export function multiDrawing(options: MultiOptions, raise: boolean, uprights = t
   const vw = view.x1 - view.x;
   const vh = view.y1 - view.y;
   const sentences: string[] = [
-    fill(words.say.drawn, { name: spec.name[language], surfaces: layout.needs.surfaces, length: multiNumber(layout.needs.length, language), width: multiNumber(layout.needs.width, language), area: multiNumber(layout.needs.area, language) }),
+    fill(words.say.drawn, { name: spec.name[language === "ja" ? "ja" : "en"], surfaces: layout.needs.surfaces, length: multiNumber(layout.needs.length, language), width: multiNumber(layout.needs.width, language), area: multiNumber(layout.needs.area, language) }),
     fill(words.say.grid, { rows: spec.rows, columns: spec.columns }),
   ];
   if (spec.stagger !== undefined && spec.stagger > 0) sentences.push(fill(words.say.stagger, { share: `${Math.round(spec.stagger * 100)}%` }));
@@ -341,9 +341,9 @@ export function multiDrawing(options: MultiOptions, raise: boolean, uprights = t
     sentences.push(fill(words.say.event, { event: named?.name ?? spec.event.name, year: spec.event.year, venue: named?.venue ?? spec.event.venue, city: named?.city ?? spec.event.city }));
   }
   sentences.push(spec.basis === "event" ? words.say.basisEvent : words.say.basisRulebook);
-  if (venue !== undefined && fit !== undefined) sentences.push(fill(words.say.venue, { venue: venue.name[language], fit: fitSentence(fit, language) }));
+  if (venue !== undefined && fit !== undefined) sentences.push(fill(words.say.venue, { venue: venue.name[language === "ja" ? "ja" : "en"], fit: fitSentence(fit, language) }));
   if (stadium !== undefined) sentences.push(words.say.stadium);
-  const title = o.title ?? fill(words.say.title, { name: spec.name[language] });
+  const title = o.title ?? fill(words.say.title, { name: spec.name[language === "ja" ? "ja" : "en"] });
   const description = o.description ?? sentences.join(language === "ja" ? "" : " ");
   const titleId = `${gid}-t`;
   const descId = `${gid}-d`;
@@ -404,7 +404,7 @@ function slotWhere(slot: MultiSlot, layout: MultiLayout, words: (typeof MULTI_WO
  * ```
  */
 export function multiTable(options: MultiOptions = {}): string {
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const words = MULTI_WORDS[language];
   const layout = multiLayout(options);
   const t = words.table;
@@ -412,7 +412,7 @@ export function multiTable(options: MultiOptions = {}): string {
   const head = `<thead><tr><th scope="col">${esc(t.surface)}</th><th scope="col">${esc(t.row)}</th><th scope="col">${esc(t.column)}</th><th scope="col">${esc(t.x)}</th><th scope="col">${esc(t.y)}</th><th scope="col">${esc(t.size)}</th></tr></thead>`;
   const rows = layout.cells.map((c) => `<tr><th scope="row">${esc(c.label)}</th><td>${c.row + 1}</td><td>${c.column + 1}</td><td>${m(c.x)}</td><td>${m(c.y)}</td><td>${m(c.w)} × ${m(c.h)}</td></tr>`).join("");
   const slotRows = options.slots === false ? "" : layout.slots.map((s) => `<tr><th scope="row">${esc(t.slot)}: ${esc(slotText(s, words))}</th><td colspan="2">${esc(slotWhere(s, layout, words))}</td><td>${m(s.x)}</td><td>${m(s.y)}</td><td>${m(s.w)} × ${m(s.h)}</td></tr>`).join("");
-  const caption = language === "ja" ? `${fill(t.caption, { name: layout.spec.name[language] })}。必要な床：${needsSentence(layout.needs, language)}` : `${fill(t.caption, { name: layout.spec.name[language] })} ${needsSentence(layout.needs, language)}`;
+  const caption = language === "ja" ? `${fill(t.caption, { name: layout.spec.name.ja })}。必要な床：${needsSentence(layout.needs, language)}` : `${fill(t.caption, { name: layout.spec.name.en })} ${needsSentence(layout.needs, language)}`;
   return `<table class="ky-table" data-kind="multi"><caption>${esc(caption)}</caption>${head}<tbody>${rows}${slotRows}</tbody></table>`;
 }
 

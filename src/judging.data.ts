@@ -18,20 +18,20 @@ function kata(): readonly JudgingSeat[] {
   return Array.from({ length: count }, (_, i): JudgingSeat => {
     const n = i + 1;
     const central = n === middle;
-    return { id: `judge-${n}`, n, role: central ? "central" : "judge", where: "table", label: { en: central ? `Judge ${n}, central` : `Judge ${n}`, ja: central ? `審判員${n}（中央）` : `審判員${n}` } };
+    return { id: `judge-${n}`, n, role: central ? "central" : "judge", where: "table", label: { en: central ? `Judge ${n}, central` : `Judge ${n}`, ja: central ? `審判員${n}（中央）` : `審判員${n}`, fr: central ? `Juge ${n}, central` : `Juge ${n}` } };
   });
 }
 
 /** The seats of a contest: the referee, then the technical table's three, then the side judges (drawn only when asked for or named). */
 function shiai(): readonly JudgingSeat[] {
-  const seat = (n: number, id: string, role: JudgingSeat["role"], where: JudgingSeat["where"], en: string, ja: string, optional = false): JudgingSeat => ({ id, n, role, where, label: { en, ja }, ...(optional ? { optional: true as const } : {}) });
+  const seat = (n: number, id: string, role: JudgingSeat["role"], where: JudgingSeat["where"], en: string, ja: string, fr: string, optional = false): JudgingSeat => ({ id, n, role, where, label: { en, ja, fr }, ...(optional ? { optional: true as const } : {}) });
   return [
-    seat(1, "referee", "referee", "mat", "Referee", "主審"),
-    seat(2, "timekeeper", "timekeeper", "table", "Timekeeper", "計時係"),
-    seat(3, "scorekeeper", "scorekeeper", "table", "Scorekeeper", "記録係"),
-    seat(4, "supervisor", "supervisor", "table", "Referee supervisor", "審判委員"),
-    seat(5, "side-judge-1", "side-judge", "corner", "Side judge 1", "副審1", true),
-    seat(6, "side-judge-2", "side-judge", "corner", "Side judge 2", "副審2", true),
+    seat(1, "referee", "referee", "mat", "Referee", "主審", "Arbitre"),
+    seat(2, "timekeeper", "timekeeper", "table", "Timekeeper", "計時係", "Chronométreur"),
+    seat(3, "scorekeeper", "scorekeeper", "table", "Scorekeeper", "記録係", "Marqueur"),
+    seat(4, "supervisor", "supervisor", "table", "Referee supervisor", "審判委員", "Superviseur des arbitres"),
+    seat(5, "side-judge-1", "side-judge", "corner", "Side judge 1", "副審1", "Juge de côté 1", true),
+    seat(6, "side-judge-2", "side-judge", "corner", "Side judge 2", "副審2", "Juge de côté 2", true),
   ];
 }
 

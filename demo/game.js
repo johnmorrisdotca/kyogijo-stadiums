@@ -63,7 +63,7 @@ const labelled = new WeakMap();
 /**
  * The game's timeline in a language: each player's name and number as the label a reader hovers, and each goal's scorer. Made once a language, from the same frames.
  * @param {any} game
- * @param {"en" | "ja"} lang
+ * @param {"en" | "ja" | "fr"} lang
  * @param {(values: { team: string, name: string }) => string} goalWords
  */
 export function gameTimeline(game, lang, goalWords) {

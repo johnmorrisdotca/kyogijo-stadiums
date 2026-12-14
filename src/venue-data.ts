@@ -117,10 +117,10 @@ const nameIn = (index: Index, id: string | undefined, language: Language): strin
  */
 export function venueName(key: string, language: Language = "en"): string | undefined {
   const id = key.split(":")[0];
-  if (id === "kodokan") return KODOKAN_NAME[language];
+  if (id === "kodokan") return KODOKAN_NAME[language === "ja" ? "ja" : "en"];
   const stadium = Object.hasOwn(STADIUMS, id) ? STADIUMS[id] : undefined;
   if (stadium === undefined) return nameIn(ARENA_INDEX, id, language);
   const kind = stadiumKind(stadium);
-  if (kind === "hall") return stadium.names === undefined ? undefined : stadium.names[language];
+  if (kind === "hall") return stadium.names === undefined ? undefined : stadium.names[language === "ja" ? "ja" : "en"];
   return kind === "park" ? nameIn(PARK_INDEX, stadium.park, language) : nameIn(GROUND_INDEX, stadium.ground, language);
 }

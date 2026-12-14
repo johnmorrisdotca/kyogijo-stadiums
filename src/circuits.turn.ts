@@ -62,7 +62,7 @@ export function circuitUprights(drawn: CircuitDrawing, thin: number, turns = tru
  * A `TurnModel` like any other: `turnMarkupOf` and `mountCircuitTurn` make a view of it.
  */
 export function buildCircuitTurn(options: CircuitOptions, settings: TurnSettings = {}): TurnModel {
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   // An unknown circuit throws here, naming the keys, before anything is drawn.
   circuitOf(options.circuit);
   const id = settings.id ?? (typeof options.id === "string" && options.id !== "" ? `${options.id}-turn` : `ky-turn-${hash(JSON.stringify([options, settings.preset]))}`);

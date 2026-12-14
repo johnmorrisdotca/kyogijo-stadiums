@@ -104,7 +104,7 @@ function sign(id: string, text: string, at: Pt, bottom: number, size: number, gr
  * district), with a name over each where the district has labels. A `TurnModel` like any other: `turnMarkupOf` and `mountDistrictTurn` make a view of it.
  */
 export function buildDistrictTurn(options: DistrictOptions, settings: DistrictTurnSettings = {}): TurnModel {
-  const language: Language = options.language === "ja" ? "ja" : "en";
+  const language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   const plan = planDistrict(options);
   const base = districtId(options);
   const id = settings.id ?? `${base}-turn`;
@@ -198,7 +198,7 @@ export function buildDistrictTurn(options: DistrictOptions, settings: DistrictTu
     }
     if (member.plate !== undefined) {
       const { floor, level } = member.plate;
-      const label = KODOKAN_FLOORS.find((f) => f.floor === floor)?.label[language] ?? String(floor);
+      const label = KODOKAN_FLOORS.find((f) => f.floor === floor)?.label[language === "ja" ? "ja" : "en"] ?? String(floor);
       const size = Math.max(plan.view.w, plan.view.h) * 0.018;
       items.push({ id: `${prefix}plate-name`, kind: "scoreboard", at: placed.at, height: level + size * 1.7, planes: [sign(`${prefix}plate-name`, label, placed.at, level + size * 0.4, size, i)] });
     }
@@ -218,14 +218,14 @@ export function buildDistrictTurn(options: DistrictOptions, settings: DistrictTu
   for (const item of landmarkUprights(landmarks, profile.simple)) items.push({ ...item, planes: item.planes.map((p) => ({ ...p, group: APART })) });
   if (labels) {
     const size = Math.max(plan.view.w, plan.view.h) * (plan.mode === "city" ? 0.013 : 0.018);
-    for (const l of landmarks) items.push({ id: `lm-${l.key}-name`, kind: "scoreboard", at: l.label, height: l.height + size * 2.3, planes: [sign(`lm-${l.key}-name`, l.name[language], l.label, l.height + size * 0.5, size, APART)] });
+    for (const l of landmarks) items.push({ id: `lm-${l.key}-name`, kind: "scoreboard", at: l.label, height: l.height + size * 2.3, planes: [sign(`lm-${l.key}-name`, l.name[language === "ja" ? "ja" : "en"], l.label, l.height + size * 0.5, size, APART)] });
   }
   if (labels) {
     const size = Math.max(plan.view.w, plan.view.h) * (plan.mode === "city" ? 0.016 : 0.022);
     plan.members.forEach((placed, i) => {
       const top = Math.max(...items.filter((it) => it.id.startsWith(`m${i}-`)).map((it) => it.height), 60);
       const middle: Pt = [placed.footprint.reduce((s, p) => s + p[0], 0) / placed.footprint.length, placed.footprint.reduce((s, p) => s + p[1], 0) / placed.footprint.length];
-      items.push({ id: `m${i}-name`, kind: "scoreboard", at: middle, height: top + size * 1.7, planes: [sign(`m${i}-name`, placed.member.name[language], middle, top + size * 0.6, size, i)] });
+      items.push({ id: `m${i}-name`, kind: "scoreboard", at: middle, height: top + size * 1.7, planes: [sign(`m${i}-name`, placed.member.name[language === "ja" ? "ja" : "en"], middle, top + size * 0.6, size, i)] });
     });
   }
   if (labels && plan.circuit !== undefined) {
@@ -233,7 +233,7 @@ export function buildDistrictTurn(options: DistrictOptions, settings: DistrictTu
     // Over the start, where the pits are, so that it does not stand in front of what the lap goes round.
     const at = circuitPointIn(plan.circuit, plan.circuit.plan.start.at);
     const top = (plan.circuit.plan.building?.height ?? 0) + size * 0.6;
-    items.push({ id: "ci-name", kind: "scoreboard", at, height: top + size * 1.7, planes: [sign("ci-name", plan.circuit.plan.circuit.names[language], at, top, size, APART)] });
+    items.push({ id: "ci-name", kind: "scoreboard", at, height: top + size * 1.7, planes: [sign("ci-name", plan.circuit.plan.circuit.names[language === "ja" ? "ja" : "en"], at, top, size, APART)] });
   }
   const view = plan.view;
   const scale = WORLD_PX / Math.max(view.w, view.h);

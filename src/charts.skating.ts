@@ -81,7 +81,7 @@ export interface SkatingResultsTotals {
   winner: { name: string; time: number } | null;
 }
 
-const WORDS = (language: "en" | "ja") => wordsOf(language).skating;
+const WORDS = (language: "en" | "ja" | "fr") => wordsOf(language).skating;
 
 /** A time in seconds as it is written: `34.32`, `1:40.91`, `6:01.03`. */
 export function formatTime(seconds: number, places = 2): string {
@@ -211,7 +211,7 @@ export function skatingPairs(pairs: readonly SkatingPair[], options: SkatingRace
   return chart;
 }
 
-function pairsTable(pairs: readonly SkatingPair[], language: "en" | "ja"): string {
+function pairsTable(pairs: readonly SkatingPair[], language: "en" | "ja" | "fr"): string {
   const w = WORDS(language).data;
   const c = w.columns;
   const cell = (e: SkatingEntry | undefined): string => (e === undefined ? "" : `${esc(e.name)}${e.country === undefined ? "" : ` (${esc(e.country)})`}`);
@@ -334,7 +334,7 @@ export function skatingResults(results: readonly SkatingResult[], options: Skati
   return chart;
 }
 
-function resultsTable(results: readonly SkatingResult[], language: "en" | "ja"): string {
+function resultsTable(results: readonly SkatingResult[], language: "en" | "ja" | "fr"): string {
   const w = WORDS(language).data;
   const c = w.columns;
   const rows = results

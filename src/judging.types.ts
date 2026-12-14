@@ -75,7 +75,7 @@ export interface JudgingSeat {
   where: "table" | "mat" | "corner";
   /** True for a seat that is drawn only when asked for or named (the side judges). */
   optional?: true;
-  label: { en: string; ja: string };
+  label: { en: string; ja: string; fr: string };
 }
 
 /** One seat of one mat with who sits in it. */

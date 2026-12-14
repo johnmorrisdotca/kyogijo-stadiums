@@ -259,7 +259,7 @@ export function placeContext(areas: readonly ContextArea[], origin: LonLat, turn
   }
   // An empty credit (a layer whose credit another layer of the area has said) adds nothing.
   const layers = areas.flatMap((a) => Object.values(a.layers));
-  const credits = (language: "en" | "ja"): string[] => [...new Set(layers.map((l) => l.attribution[language]).filter((text) => text !== ""))];
+  const credits = (language: "en" | "ja" | "fr"): string[] => [...new Set(layers.map((l) => l.attribution[language === "ja" ? "ja" : "en"]).filter((text) => text !== ""))];
   const most = areas.reduce((least, a) => (a.blocks === undefined ? least : Math.min(least, a.blocks)), Infinity);
   return { blocks, streets, land, trees, owned, ...(landmarks.length === 0 ? {} : { landmarks }), ...(Number.isFinite(most) ? { most } : {}), attribution: { en: credits("en"), ja: credits("ja") } };
 }

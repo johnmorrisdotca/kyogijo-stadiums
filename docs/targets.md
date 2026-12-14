@@ -79,4 +79,4 @@ A delivery's `length` is how far from the batter's stumps it pitched: it names t
 
 ## Light, dark, Japanese and every renderer
 
-`theme`, `language` (`"ja"`), `id`, `title`, `className` and `style: "none"` are options as in a drawing. Light and dark are the colours of the drawing's custom properties, the words are in both languages, and the SVG is the same string for the same options. `sceneOf`, `sceneToSvg`, `sceneToGeoJSON`, `drawToCanvas`, `appendSurface`, `surfaceMark` and `toPNG` take it as they take any drawing.
+`theme`, `language` (`"ja"` or `"fr"`), `id`, `title`, `className` and `style: "none"` are options as in a drawing. Light and dark are the colours of the drawing's custom properties, the words are in English, Japanese and French, and the SVG is the same string for the same options. `sceneOf`, `sceneToSvg`, `sceneToGeoJSON`, `drawToCanvas`, `appendSurface`, `surfaceMark` and `toPNG` take it as they take any drawing.

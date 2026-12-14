@@ -179,7 +179,7 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
   const doc = host.ownerDocument;
   let options: O = { ...initial };
   let place = scene.point(options);
-  let language: Language = options.language === "ja" ? "ja" : "en";
+  let language: Language = options.language === "ja" || options.language === "fr" ? options.language : "en";
   let race = settings.race ?? simulateRace(options);
   let fromFeed = settings.race !== undefined;
   const media = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : undefined;
@@ -425,8 +425,8 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
       setText(r.cells.get("pos"), String(line.position));
       if (r.swatch !== null && r.swatch.style.background !== line.car.team.colour) r.swatch.style.background = line.car.team.colour;
       setText(r.code, line.car.driver.code);
-      setText(r.name, line.car.driver.name[language]);
-      setText(r.cells.get("team"), line.car.team.name[language]);
+      setText(r.name, line.car.driver.name[language === "ja" ? "ja" : "en"]);
+      setText(r.cells.get("team"), line.car.team.name[language === "ja" ? "ja" : "en"]);
       setText(r.cells.get("gap"), line.status === "pit" ? w.board.pit : standingGap(line, language, "gap"));
       setText(r.cells.get("interval"), standingGap(line, language, "interval"));
       setText(r.cells.get("last"), line.last === undefined ? "" : lapTime(line.last));
@@ -465,7 +465,7 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
         car.position = line.position;
         setText(car.text, String(line.position));
         setAttr(car.text, "font-size", num(car.r * (line.position >= 10 ? 1 : 1.15)));
-        if (inner === undefined) setAttr(car.el, "aria-label", fill(w.car, { position: line.position, name: line.car.driver.name[language], team: line.car.team.name[language] }));
+        if (inner === undefined) setAttr(car.el, "aria-label", fill(w.car, { position: line.position, name: line.car.driver.name[language === "ja" ? "ja" : "en"], team: line.car.team.name[language === "ja" ? "ja" : "en"] }));
       }
       if (car.status !== line.status) {
         car.status = line.status;
@@ -516,8 +516,8 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
     // What is said aloud: a new leader, and the flag, only as the race plays forward.
     if (crossed) {
       const first = moment.standings[0];
-      if (moment.flag && !flagSaid && first !== undefined) setText(live, fill(w.wins, { name: first.car.driver.name[language] }));
-      else if (first !== undefined && first.car.id !== leader && state.t > 0) setText(live, fill(w.leads, { name: first.car.driver.name[language], lap: moment.lap }));
+      if (moment.flag && !flagSaid && first !== undefined) setText(live, fill(w.wins, { name: first.car.driver.name[language === "ja" ? "ja" : "en"] }));
+      else if (first !== undefined && first.car.id !== leader && state.t > 0) setText(live, fill(w.leads, { name: first.car.driver.name[language === "ja" ? "ja" : "en"], lap: moment.lap }));
     }
     leader = moment.standings[0]?.car.id;
     flagSaid = moment.flag;
@@ -834,7 +834,7 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
     },
     update(next) {
       options = { ...next, circuit: options.circuit, seed: options.seed, laps: options.laps, cars: options.cars };
-      language = options.language === "ja" ? "ja" : "en";
+      language = options.language === "ja" || options.language === "fr" ? options.language : "en";
       place = scene.point(options);
       if (turn !== undefined) turn.update(scene.view(shown()));
       else drawFlat();
