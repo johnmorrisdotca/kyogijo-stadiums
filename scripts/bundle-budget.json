@@ -1,92 +1,92 @@
 {
   "home": {
-    "totalKB": 5560,
-    "totalGzipKB": 1715,
-    "dataKB": 1200
+    "totalKB": 5900,
+    "totalGzipKB": 1810,
+    "dataKB": 1205
   },
   "venues": {
-    "totalKB": 3375,
-    "totalGzipKB": 975,
-    "dataKB": 610
+    "totalKB": 3520,
+    "totalGzipKB": 1020,
+    "dataKB": 615
   },
   "district:pair": {
-    "totalKB": 2500,
-    "totalGzipKB": 785,
-    "dataKB": 260
+    "totalKB": 2625,
+    "totalGzipKB": 830,
+    "dataKB": 265
   },
   "district:alone": {
-    "totalKB": 2500,
-    "totalGzipKB": 785,
-    "dataKB": 260
+    "totalKB": 2625,
+    "totalGzipKB": 825,
+    "dataKB": 265
   },
   "district:soccer": {
-    "totalKB": 2500,
-    "totalGzipKB": 785,
-    "dataKB": 260
+    "totalKB": 2625,
+    "totalGzipKB": 830,
+    "dataKB": 265
   },
   "district:seattlecenter": {
-    "totalKB": 2450,
-    "totalGzipKB": 770,
+    "totalKB": 2575,
+    "totalGzipKB": 810,
     "dataKB": 210
   },
   "district:sodo": {
-    "totalKB": 2415,
-    "totalGzipKB": 760,
+    "totalKB": 2540,
+    "totalGzipKB": 800,
     "dataKB": 175
   },
   "district:seattle": {
-    "totalKB": 2535,
-    "totalGzipKB": 785,
+    "totalKB": 2665,
+    "totalGzipKB": 825,
     "dataKB": 300
   },
   "district:tokyo": {
-    "totalKB": 2375,
-    "totalGzipKB": 750,
-    "dataKB": 130
+    "totalKB": 2495,
+    "totalGzipKB": 790,
+    "dataKB": 135
   },
   "district:tokyokodokan": {
-    "totalKB": 2375,
-    "totalGzipKB": 750,
-    "dataKB": 130
+    "totalKB": 2495,
+    "totalGzipKB": 790,
+    "dataKB": 135
   },
   "district:kodokan": {
-    "totalKB": 2315,
-    "totalGzipKB": 735,
-    "dataKB": 70
+    "totalKB": 2435,
+    "totalGzipKB": 775,
+    "dataKB": 75
   },
   "district:lasvegas": {
-    "totalKB": 2610,
-    "totalGzipKB": 825,
-    "dataKB": 190
+    "totalKB": 2750,
+    "totalGzipKB": 870,
+    "dataKB": 185
   },
   "stadiums": {
-    "totalKB": 3230,
-    "totalGzipKB": 930,
-    "dataKB": 610
+    "totalKB": 3475,
+    "totalGzipKB": 1000,
+    "dataKB": 615
   },
   "halls": {
-    "totalKB": 3320,
-    "totalGzipKB": 960,
-    "dataKB": 645
+    "totalKB": 3575,
+    "totalGzipKB": 1030,
+    "dataKB": 650
   },
   "boards": {
-    "totalKB": 3330,
-    "totalGzipKB": 950,
-    "dataKB": 725
+    "totalKB": 3580,
+    "totalGzipKB": 1020,
+    "dataKB": 730
   },
   "flythrough": {
-    "totalKB": 3600,
-    "totalGzipKB": 1050,
-    "dataKB": 610
+    "totalKB": 3780,
+    "totalGzipKB": 1105,
+    "dataKB": 615
   },
   "judging": {
-    "totalKB": 3230,
-    "totalGzipKB": 935,
-    "dataKB": 610
+    "totalKB": 3475,
+    "totalGzipKB": 1005,
+    "dataKB": 615
   },
   "circuits": {
-    "totalKB": 2435,
-    "totalGzipKB": 770,
-    "dataKB": 70
+    "totalKB": 2645,
+    "totalGzipKB": 835,
+    "dataKB": 75
   }
 }
