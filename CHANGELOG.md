@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Every catalogue entry has `tags` for its kind of venue, in `/catalogue` and `catalogue.json`. `findCatalogue` searches by kind, name, place, team or sport in English, Japanese and French; `CATALOGUE_TAGS` and `catalogueTagCounts` give the kinds. The catalogue page's search uses it.
+
 ## [1.3.0] - 2026-12-15
 
 ### Added
