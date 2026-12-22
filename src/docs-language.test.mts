@@ -9,7 +9,7 @@ import { describe, it } from "vitest";
 /** @typedef {{ file: string, reason: string, both?: boolean, quoted?: string[], between?: [string, string] }} Allowed An exception to the rule. `both`: the page is about the translations themselves and may show both languages side by side. `quoted`: Japanese (or English, on a Japanese page) strings that are proper names or titles and stay as they are. `between`: a generated block, from one marker to the other, that is the family's own text. */
 
 /** @type {Allowed[]} */
-const ALLOWED = [
+const ALLOWED: { file: string; reason: string; both?: boolean; quoted?: string[]; between?: string[] }[] = [
   {
     file: "README.md",
     both: true,
