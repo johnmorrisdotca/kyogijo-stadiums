@@ -47,6 +47,23 @@ console.log(lambeau.status, lambeau.nameJa);
 
 各フィールドの意味は[英語版のページ](catalogue.md#using-it)の表にあります。`status` は `supported`（対応済み）、`working-on`（制作中）、`wanted`（追加したい）のどれかです。`drawn` は対応済みの会場の描き方で、`outline`（建物ごと）か `surface`（競技面のみ）です。`want` は追加したいもので、`outline`（建物の輪郭）か `venue`（会場そのもの）です。`missing` には、載せなかった事実とその理由が入っています。推測で埋めるより、空欄のほうがよいと考えています。
 
+## 種類から会場を探す
+
+どの会場にも、何の種類の会場かを表す `tags` があります。`findCatalogue` では、種類の名前（「屋内のアイスリンク」は `屋内 アイスリンク` のように空白で区切ります）や、会場名、都市、国、チーム、競技で探せます。日本語、英語、フランス語で使えます。
+
+```js
+import { findCatalogue } from "@johnmorrisdotca/kyogijo-stadiums/catalogue";
+
+console.log(findCatalogue("屋内 アイスリンク").every((entry) => entry.tags.includes("rink"))); // true
+console.log(findCatalogue("陸上競技場").every((entry) => entry.sports.includes("athletics"))); // true
+console.log(findCatalogue("", { tag: "ballpark", status: "wanted", limit: 2 }).length); // 2
+```
+
+- 種類の名前や別の言い方を入れると、対応状況に関係なく、その種類の会場がすべて見つかります。それ以外の言葉は、id、会場名、都市、国、チーム、競技から探します。
+- 対応状況の `status` と競技の `sport` は、別の指定です。`tag` では種類を一つ、または複数指定できます。
+- タグには、より広い種類も含まれます。野球場は「スタジアム」と「会場」にも入ります。
+- 「屋内」と「屋外」は、競技や、パッケージにある屋根の記録から分かる場合だけ付けます。開閉式の屋根がある会場や、屋根の記録がない会場には、どちらも付きません。
+
 ## リーグ
 
 北米の五つのリーグと日本のNPBについては、今シーズンの会場をすべて、描けるかどうかにかかわらず載せています。二つのクラブが使うスタジアムは、両方のクラブを付けて一度だけ載せています（メットライフ・スタジアム、SoFi スタジアム）。NBA、MLB、NPB、NHL の会場はパッケージ自身のデータ（`ARENAS`、`PARKS`、`VENUES` とそのクラブ）です。NFL と CFL の会場のうち描けないものは、英語版ウィキペディアのリーグのスタジアム一覧（版は `source.articles` に記載）と照らし合わせています。

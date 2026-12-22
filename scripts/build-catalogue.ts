@@ -14,6 +14,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 import { URL } from "node:url";
 import { catalogueTables, replaceBlocks } from "./catalogue-docs.ts";
+import { tagsOf } from "./catalogue-tags.ts";
 import { currentOf, hashOf, readLedger, updateLedger, writeLedger } from "./revisions.ts";
 
 import type { WikiArticle, WikiPage } from "./source-data.d.ts";
@@ -129,6 +130,7 @@ const { VENUES, VENUE_IDS } = await import(dist("venues-entry.js"));
 const { circuitById, drawCircuit } = await import(dist("circuits-entry.js"));
 const { drawKyogijo } = await import(dist("index.js"));
 const { RENAMED_IDS } = await import(dist("renamed.js"));
+const { CATALOGUE_TAGS } = await import(dist("catalogue.tags.js"));
 const SITE = "https://johnmorrisdotca.github.io/kyogijo-stadiums/";
 const TENANT = Object.fromEntries(data.leagues.map((league) => [league.tenant, league.id]));
 const LEAGUE_SPORT = Object.fromEntries(data.leagues.map((league) => [league.id, league.sport]));
@@ -341,6 +343,8 @@ for (const one of Object.values(places)) {
   countries[code] = { en: label(one, "en"), ja: label(one, "ja") };
 }
 const CATALOGUE = [...entries.values()];
+// The kinds of each venue, from its entry and, where the package draws its building, the roof its data records.
+for (const entry of CATALOGUE) entry.tags = tagsOf(entry, STADIUMS[entry.id]?.roof.kind);
 const STATUS = { supported: 0, "working-on": 1, wanted: 2 };
 CATALOGUE.sort((a, b) => STATUS[a.status] - STATUS[b.status]);
 const usedCountries = Object.fromEntries([...new Set(CATALOGUE.map((entry) => entry.country).filter(Boolean))].sort().map((code) => {
@@ -366,7 +370,7 @@ const source = {
 };
 const licence =
   "The facts are Wikidata's (CC0): items, names, coordinates, countries, capacities and places. Which venues a league plays in and which circuits a calendar races at were checked against the English Wikipedia articles and revisions in `source.articles` (CC BY-SA 4.0); no text of an article is copied. The supported venues' facts are the package's own (see its NOTICE.md). The catalogue itself is MIT, as the package is.";
-const json = { schemaVersion: 1, generatedAt: day, package: { name: pkg.name, version: pkg.version }, address: `${SITE}catalogue.json`, site: SITE, licence, source, counts, sports: words.sports, groups: groups.map((group) => ({ ...group, en: words.groups[group.id].en, ja: words.groups[group.id].ja })), countries: usedCountries, venues: CATALOGUE };
+const json = { schemaVersion: 1, generatedAt: day, package: { name: pkg.name, version: pkg.version }, address: `${SITE}catalogue.json`, site: SITE, licence, source, counts, sports: words.sports, groups: groups.map((group) => ({ ...group, en: words.groups[group.id].en, ja: words.groups[group.id].ja })), tags: CATALOGUE_TAGS, countries: usedCountries, venues: CATALOGUE };
 /** The JSON with one venue to a line: readable, diffable and not three times its size. */
 const lines = (value) => {
   const { venues, ...rest } = value;

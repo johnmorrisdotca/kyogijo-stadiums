@@ -5,6 +5,9 @@
 <p align="center"><strong>Sports surfaces as SVG, drawn to scale, with the score on them.</strong><br>
 The surfaces of forty-three sports, from football and curling to the budō and the combat sports, each drawn from its rulebook or its published distances, with each team's name and logo on its side and the score in the middle, a lineup, stands and a crowd, a pageant of flags and a 3D view. Wide or tall, light or dark, a badge for a list, a helper for React, a custom element and a frame for a page that runs no script. One function, no dependencies.</p>
 
+<p align="center" lang="ja"><strong>競技場を縮尺どおりの SVG で描き、得点を載せます。</strong><br>
+アメリカンフットボールやカーリングから武道や格闘技まで、43の競技の競技面を、それぞれのルールブックや公表された距離をもとに描きます。各チームの名前とロゴをそれぞれの側に、得点を中央に表示し、選手の並び、スタンドと観客、旗の演出、3D 表示もあります。横長と縦長、明るい表示と暗い表示、一覧向けのバッジ、React 用の補助関数、カスタム要素、スクリプトを使わないページ向けのフレームがあります。関数1つで使え、依存パッケージはありません。</p>
+
 <p align="center">
   <a href="https://github.com/johnmorrisdotca/kyogijo-stadiums/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/johnmorrisdotca/kyogijo-stadiums/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://www.npmjs.com/package/@johnmorrisdotca/kyogijo-stadiums"><img alt="npm" src="https://img.shields.io/npm/v/@johnmorrisdotca/kyogijo-stadiums?color=2f5d4a"></a>
@@ -15,6 +18,8 @@ The surfaces of forty-three sports, from football and curling to the budō and t
 
 <p align="center"><a href="https://johnmorrisdotca.github.io/kyogijo-stadiums/"><strong>Open the demo →</strong></a> · <a href="https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/">Documentation</a> · <a href="https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery.html">Gallery</a> · <a href="./docs/compare.md">How it compares</a> · <a href="https://johnmorrisdotca.github.io/kyogijo-stadiums/api.html">API reference</a></p>
 
+<p align="center" lang="ja"><a href="https://johnmorrisdotca.github.io/kyogijo-stadiums/"><strong>デモを開く →</strong></a> · <a href="https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/">ドキュメント</a> · <a href="https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery.html">ギャラリー</a> · <a href="./docs/compare.md">ほかとの比較</a> · <a href="https://johnmorrisdotca.github.io/kyogijo-stadiums/api.html">API リファレンス</a></p>
+
 <table align="center">
 <tr>
 <td align="center" valign="top">
@@ -22,25 +27,31 @@ The surfaces of forty-three sports, from football and curling to the budō and t
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/hero-desk-dark.webp">
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/hero-desk-light.webp" alt="The demo on a desk: an NHL rink drawn wide on an ice-blue background, the USA on the left, Canada on the right and the score 3 to 2, Final/OT, in the middle, with the controls beside it." width="640">
 </picture>
-<br><em>The demo on a desk: a rink, with the teams on their sides and the score in the middle.</em>
+<br><em>The demo on a desk: a rink, with the teams on their sides and the score in the middle.</em><br><em lang="ja">パソコンの画面のデモ。リンクの両側にチーム、中央に得点があります。</em>
 </td>
 <td align="center" valign="top">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/hero-phone-dark.webp">
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/hero-phone-light.webp" alt="The demo on a phone: a football field standing tall under floodlight beams, Mexico's green end zone at the top and the USA's navy one at the bottom, and a score panel at midfield reading 27 to 24, Final." width="240">
 </picture>
-<br><em>On a phone the same surface stands tall, the words still upright.</em>
+<br><em>On a phone the same surface stands tall, the words still upright.</em><br><em lang="ja">スマートフォンでは同じ競技面が縦長になり、文字は正しい向きのままです。</em>
 </td>
 </tr>
 </table>
 
 Kyogijo Stadiums draws the places a game is played on, with the score of the game on them: the teams at their ends, the score in the middle, a label for what it was. The surfaces are drawn to scale from the rulebooks: a football field has its hash marks where the rules put them, a ballpark its fence where its published distances put it.
 
-## The showcase
+Kyogijo Stadiums は、試合をする場所を、その試合の得点と一緒に描きます。両端にチーム、中央に得点、そして何の試合かを示すラベルが入ります。競技面はルールブックをもとに縮尺どおりに描きます。アメリカンフットボールのハッシュマークはルールが定める位置に、球場のフェンスは公表された距離の位置にあります。
+
+## The showcase / 見本
 
 Real buildings drawn in the outline OpenStreetMap maps for them, each with a plausible bowl of the seats, tiers and roof its sources give. In the rows of arenas, of halls and of districts the picture in the middle turns, slowly, and the others stand still; the other rows are still.
 
+実在の建物を、OpenStreetMap に描かれた輪郭どおりに描き、出典の情報をもとに、それらしいすり鉢形の座席、段、屋根を加えています。アリーナ、会場、地区の列では、中央の図がゆっくり回り、ほかの図は止まっています。その他の列は、どの図も止まっています。
+
 **Arenas and stadiums** ([real arenas](./docs/venues.md), [real stadiums](./docs/stadiums.md))
+
+**アリーナとスタジアム**（[実在のアリーナ](./docs/venues.md)、[実在のスタジアム](./docs/stadiums.md)）
 
 <table align="center">
 <tr>
@@ -49,142 +60,28 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/venues-saddledome-3d-desk-dark.webp">
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/venues-saddledome-3d-desk-light.webp" alt="The Scotiabank Saddledome in 3D: two tiers of seats under its saddle roof." width="250">
 </picture>
-<br><em>The Saddledome under its saddle roof</em>
+<br><em>The Saddledome under its saddle roof</em><br><em lang="ja">サドル形の屋根の下の Saddledome</em>
 </td>
 <td align="center" valign="top">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/turning-venue-desk-dark.webp">
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/turning-venue-desk-light.webp" alt="A real arena turning once round in 3D, slowly: Climate Pledge Arena in the outline of its building, two tiers of seats with a suite level of windows between them, and a darker concourse floor round the bowl." width="250">
 </picture>
-<br><em>Climate Pledge Arena, turning slowly</em>
+<br><em>Climate Pledge Arena, turning slowly</em><br><em lang="ja">ゆっくり回る Climate Pledge Arena</em>
 </td>
 <td align="center" valign="top">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/stadiums-bc-place-3d-desk-dark.webp">
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/stadiums-bc-place-3d-desk-light.webp" alt="BC Place's soccer pitch in 3D: two bowls of seats under a cable-supported roof with an opening." width="250">
 </picture>
-<br><em>BC Place under its cable-supported roof</em>
+<br><em>BC Place under its cable-supported roof</em><br><em lang="ja">ケーブル支持の屋根の下の BC Place</em>
 </td>
 </tr>
 </table>
-
-**Tournament halls and judging** ([tournament layouts](./docs/multi.md), [who judges where](./docs/judging.md))
-
-<table align="center">
-<tr>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/multi-tabletennis-3d-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/multi-tabletennis-3d-desk-light.webp" alt="Four table tennis areas on one floor in 3D, with a hung scoreboard." width="250">
-</picture>
-<br><em>Four table tennis areas under one scoreboard</em>
-</td>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/turning-hall-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/turning-hall-desk-light.webp" alt="A tournament layout turning once round in 3D, slowly: four table tennis areas on one floor, a surround round each and a scoreboard hung over them." width="250">
-</picture>
-<br><em>The same hall, turning slowly</em>
-</td>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/judging-broadcast-3d-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/judging-broadcast-3d-desk-light.webp" alt="A kata mat in 3D from the broadcast camera, with a board at its side listing each judge." width="250">
-</picture>
-<br><em>A kata mat and its judges, from the broadcast camera</em>
-</td>
-</tr>
-</table>
-
-**Circuits** ([circuits](./docs/circuits.md))
-
-<table align="center">
-<tr>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/circuits-las-vegas-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/circuits-las-vegas-desk-light.webp" alt="The Las Vegas Strip Circuit from above: the lap as a dark ribbon with white edges, the pit building in its ground and a numbered badge at each of the 17 turns." width="250">
-</picture>
-<br><em>The Las Vegas Strip Circuit, its 17 turns numbered</em>
-</td>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/circuits-las-vegas-3d-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/circuits-las-vegas-3d-desk-light.webp" alt="The same circuit in 3D from a low corner, with the pit building standing and each turn's number on a post." width="250">
-</picture>
-<br><em>The same lap in 3D</em>
-</td>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/circuits-race-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/circuits-race-desk-light.webp" alt="A simulated race on the same circuit half an hour in: twenty coloured dots with their positions, the race clock at Lap 18 of 50 and the timing board under it." width="250">
-</picture>
-<br><em>A simulated race, with its clock and timing board</em>
-</td>
-</tr>
-</table>
-
-**Districts and the fly-through** ([districts](./docs/district.md), [the fly-through](./docs/flythrough.md))
-
-<table align="center">
-<tr>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/district-bc-rogers-3d-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/district-bc-rogers-3d-desk-light.webp" alt="BC Place and Rogers Arena in 3D on one ground with a grid, a scale and a north arrow." width="250">
-</picture>
-<br><em>BC Place and Rogers Arena on one ground</em>
-</td>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/turning-flythrough-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/turning-flythrough-desk-light.webp" alt="The fly-through, slowly: a map of North America with a pin on Seattle, the building's outline in the city, Climate Pledge Arena rising into 3D and turning, the roof lifting away, a seat's view across the rink and a play on the ice." width="250">
-</picture>
-<br><em>From a map down into the arena, slowly</em>
-</td>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/district-seattle-3d-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/district-seattle-3d-desk-light.webp" alt="Lumen Field and T-Mobile Park in 3D on one ground: a football stadium under canopies and a ballpark under its roof." width="250">
-</picture>
-<br><em>Lumen Field and T-Mobile Park</em>
-</td>
-</tr>
-</table>
-
-**A game on the ice** ([the replay in 3D](./docs/replay.md#in-3d), [the example game](./docs/example-games.md))
-
-<table align="center">
-<tr>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/replay-game-3d-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/replay-game-3d-desk-light.webp" alt="A made-up game of Canada and Japan replayed on the rink in 3D from the main camera: the players standing up as discs with their numbers, red circles and blue squares, the score hung over centre ice, and a goal's arrow into the net." width="250">
-</picture>
-<br><em>A made-up game, replayed in 3D</em>
-</td>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/hero-game-3d-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/hero-game-3d-desk-light.webp" alt="The same game on the ice of a real arena, in front of its crowd: the players standing as discs on the rink inside two tiers of seats, and the scoreboard hung over centre ice showing the score, the period and the game clock." width="250">
-</picture>
-<br><em>The same game in an arena, in front of the crowd</em>
-</td>
-<td align="center" valign="top">
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/replay-game-flat-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/replay-game-flat-desk-light.webp" alt="The same moment of the game flat: each side's flag and name at the end it defends, the score panel at centre ice, the players as circles and squares with their numbers, a goal's star at the net." width="250">
-</picture>
-<br><em>The same moment, flat</em>
-</td>
-</tr>
-</table>
-
-A camera can follow the play, flat or in 3D: it closes in where the action is and pulls back as the players spread, or moves with the puck, while the view goes on turning ([following the play](./docs/replay.md#following-the-play)).
-
-The scoreboard hung over an arena's ice follows the replay: its score, period and game clock come from the same timeline and clock as the controls ([the scoreboard over the arena](./docs/replay.md#the-scoreboard-over-the-arena-follows-the-game)). In a stoppage its clock stands still while the players glide to the face-off's line-up and the dead puck is out of sight, and it runs again at the drop ([stoppages](./docs/replay.md#stoppages-the-clock-stops-the-players-line-up)). A penalized player sits in his box for his time while his side plays short, and the board shows the power play and each penalty's clock ([penalties](./docs/replay.md#penalties-and-the-power-play)).
 
 **Surfaces** ([the surfaces](./docs/surfaces.md), [score and layout](./docs/score.md))
+
+**競技面**（[競技面](./docs/surfaces.md)、[得点と配置](./docs/score.md)）
 
 <table align="center">
 <tr>
@@ -193,28 +90,34 @@ The scoreboard hung over an arena's ice follows the replay: its score, period an
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/football-desk-dark.webp">
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/football-desk-light.webp" alt="A football field drawn wide under floodlight beams: Mexico's green end zone on the left with its flag and name, the USA's navy one on the right, the yard lines and numbers between, and the score panel at midfield reading 27 to 24." width="250">
 </picture>
-<br><em>A football field with the score at midfield</em>
+<br><em>A football field with the score at midfield</em><br><em lang="ja">中央に得点があるアメリカンフットボールのフィールド</em>
 </td>
 <td align="center" valign="top">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/court-desk-dark.webp">
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/court-desk-light.webp" alt="A basketball court in the two-tone look, in a warm glow: a pale floor with a deep blue key, centre circle and border, AUSTRALIA and JAPAN along the baselines, each flag and name on its half, and the score panel at centre court reading 108 to 112." width="250">
 </picture>
-<br><em>A basketball court in the two-tone look</em>
+<br><em>A basketball court in the two-tone look</em><br><em lang="ja">2色の見た目のバスケットボールコート</em>
 </td>
 <td align="center" valign="top">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/ballpark-desk-dark.webp">
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/ballpark-desk-light.webp" alt="The baseball field of Hanshin Koshien Stadium on royal purple: the outfield fence at its published distances, 95 metres at the lines and 118 in the alleys, the infield dirt, and a red and a navy dugout panel with Japan's and the USA's flags." width="250">
 </picture>
-<br><em>Hanshin Koshien Stadium, with its fence as published</em>
+<br><em>Hanshin Koshien Stadium, with its fence as published</em><br><em lang="ja">公表されたフェンスの阪神甲子園球場</em>
 </td>
 </tr>
 </table>
 
+More pictures, of halls and judging, circuits, districts and a game on the ice, are in [the showcase](./docs/showcase.md).
+
+大会の会場と審判、サーキット、地区、氷の上の試合の画像は、[見本](./docs/showcase.ja.md)にあります。
+
 The documentation has [a gallery](https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery.html) of more than a thousand pictures, each drawn from the code beside it, with search, and the [demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/) shows every one live.
 
-## In 30 seconds
+ドキュメントには、1,000枚を超える図を検索できる[ギャラリー](https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery.html)があります。どの図も、横にあるコードから描いたものです。[デモ](https://johnmorrisdotca.github.io/kyogijo-stadiums/)では、すべての図を動く状態で見られます。
+
+## In 30 seconds / 30秒で使う
 
 ```sh
 npm install @johnmorrisdotca/kyogijo-stadiums
@@ -236,76 +139,63 @@ console.log(svg.startsWith("<svg"), svg.includes("USA 3, Canada 2"));
 
 `svg` is a string of SVG: put it in a page with `innerHTML`, write it to a file, or send it in an email. With no build step at all:
 
+`svg` は SVG の文字列です。`innerHTML` でページに入れることも、ファイルに書き出すことも、メールで送ることもできます。ビルドをまったくしない場合は、次のようにします。
+
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/dist/element-define.js"></script>
 <kyogijo-field sport="nhl" orientation="auto" away="USA" home="Canada" away-score="3" home-score="2" status="final-ot"></kyogijo-field>
 ```
 
-## Who it is for
+## Who it is for / こんな方に
 
 - **A results page or a stats site** that has a game's score and wants a picture of where it was played.
+  <br>**結果のページや成績のサイト**。試合の得点があり、試合をした場所の図を添えたいときに使います。
 - **A list of games** that needs a compact strip for each, small enough for a phone.
+  <br>**試合の一覧**。スマートフォンに収まる小さな帯が、試合ごとに必要なときに使います。
 - **Anyone drawing a rink, field, court or ballpark** for a poster or a lesson, with the dimensions right and the colours their own.
+  <br>**ポスターや授業で、リンク、フィールド、コート、球場を描く方**。寸法は正しく、色は自由に選べます。
 - **A site that uses a framework or none**: the drawing is a string, so it works from a server, a build step, a framework, a custom element or a frame.
+  <br>**フレームワークを使うサイトも、使わないサイトも**。図は文字列なので、サーバー、ビルド、フレームワーク、カスタム要素、フレームのどれでも使えます。
 
-## Features
+## Features / 特長
 
-- **Forty-three surfaces, to scale**, each from its rulebook or its published distances, and each league's variants (48 of them): football fields, the NHL rink, the NBA court, soccer, baseball, curling, twelve net and racket sports, pools, athletics, skating, field sports, the budō, the MMA cage, rings and mats. [The surfaces](./docs/surfaces.md), [sources](./docs/sources.md).
-- **The score on the surface**: each team's name and logo on its side, the score in the middle, wide or tall, a compact badge for a list, the situation of a game. [Score and layout](./docs/score.md), [the situation](./docs/situation.md).
 - **Every ballpark and ground**: The 30 current MLB parks and 44 that MLB clubs have left, and the 12 home parks of Nippon Professional Baseball with eight other NPB grounds, each with its fence drawn from the distances published for it; 64 soccer grounds at their published sizes; 167 arenas. [Ballparks](./docs/ballparks.md), [grounds](./docs/grounds.md), [arenas](./docs/arenas.md).
-- **A catalogue of venues**: every venue drawn today, the ones being built and the ones wanted (every NBA, MLB, NFL, CFL and NHL venue of the season, world soccer, cricket, rugby, the Olympics, Formula One and more), with ids, names in English and Japanese and Wikidata items, as a [JSON file](https://johnmorrisdotca.github.io/kyogijo-stadiums/catalogue.json) and a typed entry. [The catalogue](./docs/catalogue.md).
-- **Real venues**: arenas and stadiums in the outline of their buildings, districts of several venues on one plan, the crowd in the stands and outside. [Ballparks](./docs/ballparks.md), [venues](./docs/venues.md), [districts](./docs/district.md).
-- **A 3D view** of any surface or venue that turns by mouse, touch or keys, with the roof and the walls to switch and a quality level for every device. [The 3D view](./docs/turn.md), [quality](./docs/quality.md).
-- **Circuits**: a famous race track as OpenStreetMap maps it, the Las Vegas Strip Circuit first, with its turns numbered and its pit building standing in 3D, and a simulated race on it: twenty made-up cars over a full race distance, with a race clock, a timing board and 1×, 10× and 60×; on a district's ground beside T-Mobile Arena among the Strip, with the Sphere, the High Roller and the Fountains of Bellagio, where the race runs too. [Circuits](./docs/circuits.md#a-race), [Las Vegas](./docs/district.md#las-vegas-a-circuit-on-the-ground-and-the-strips-landmarks), [a race on the Strip](./docs/district.md#a-race-on-the-strip).
-- **Bring your own race feed**: a race plays from a feed you choose, read by your own browser from an address, pasted or from a file, and followed while it is live: kyogijo's open race timeline or OpenF1-style lap rows, with our made-up sample feed first. [The race feed](./docs/race-feed.md), [Where to find a feed](./docs/where-to-find-a-feed.md).
-- **Tournaments**: several surfaces on one floor, who judges where, boards laid over a surface. [Layouts](./docs/multi.md), [judging](./docs/judging.md), [boards](./docs/boards.md).
-- **Data on a surface**: points, heat maps, shot and pass charts, team shapes and a replay, flat or in 3D with the players standing on the ice, in 48 providers' coordinate frames. [Layers](./docs/layers.md), [frames](./docs/frames.md), [replay](./docs/replay.md), [an example game](./docs/example-games.md). Bring your own feed: a game from a file (drop several, kept in your browser), a paste or an address your browser fetches, live or after the game ([feeds](./docs/feeds.md), [where to find a feed](./docs/where-to-find-a-feed.md)).
-- **Sound**: the crowd of each kind of venue at a level from quiet to a roar, heard in the room its venue makes, and its game's sounds (the goal horn, the whistle, the buzzer, the bell) from a replay or live events; made in the browser, off until turned on. [Sound](./docs/sound.md).
-- **Looks and flags**: eight named looks, a flag or crest on each half, trophies and crests from Dougu Sports, flags from Hata, light and dark. [Theming](./docs/theming.md), [the pageant](./docs/pageant.md).
-- **Four ways in**: a function that returns SVG text, a helper that draws into a container, a custom element, a frame for pages with no script; renderers for a canvas, d3, Observable Plot, GeoJSON and PNG. [Entry points](./docs/entry-points.md), [renderers](./docs/renderers.md).
-- **Accessible and small**: each drawing is an `img` with a title and a description, in English or Japanese; no dependencies, no network requests, nothing stored.
-- **A docs site** with a gallery of every picture drawn from the code beside it, a search, and [how it compares](./docs/compare.md): [the documentation](./docs/README.md).
+  <br>**すべての球場とスタジアム**。今の MLB の球場30と、MLB の球団が使わなくなった44、日本プロ野球の本拠地12とそのほかの球場8を、公表された距離でフェンスを描きます。サッカースタジアム64か所は公表された大きさで、アリーナは167か所です。[球場](./docs/ballparks.ja.md)、[スタジアム](./docs/grounds.ja.md)、[アリーナ](./docs/arenas.md)。
 
-### What's in it
+The full list, from the surfaces and the venues to sound, feeds and the ways in, is in [features and parts](./docs/features.md).
 
-| Part | What it is |
-| --- | --- |
-| `drawKyogijo`, `drawSurface`, `drawScore`, `drawBadge` | The drawing, as a string of SVG. |
-| `SPORTS`, `PARKS`, `COURT_THEMES`, `SOCCER_PITCHES`, `GROUNDS`, `EVENTS` | The forty-three sports, the 94 ballparks, the court looks, the pitches, the 64 grounds, the 18 special games. |
-| `./venues`, `./stadiums`, `./district`, `./turn` | Real arenas and stadiums in their buildings' outlines; districts on one plan; a surface as a 3D view that turns. |
-| `./circuits` | Race tracks as OpenStreetMap maps them, in 2D and 3D, and a simulated race on them with its clock and timing board ([demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/circuits.html?race=1)). |
-| `./multi`, `./judging`, `./layouts` | Several surfaces for one event ([demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/halls.html)); who judges where; small multiples and backgrounds. |
-| `./layers`, `./charts`, `./frames`, `./zones`, `./pointer`, `./replay` | Data layers, charts, the providers' frames, zones by the rules, a click as a place, tracking data played on a surface. |
-| `./sound` | A surface's crowd and its game's sounds, made in the browser with Web Audio ([demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?sound=on)). |
-| `./feeds` | A game from a feed (kyogijo's open timeline, an NHL-style play-by-play) read into a replay; `replay.fromUrl` and `replay.follow`. |
-| `./athletics`, `./budo`, `./skating` | The athletics stadium, the budō (areas, dohyō, the dojo builder) and the skating rinks. |
-| `./scene`, `./canvas`, `./d3`, `./plot`, `./geojson`, `./png` | The drawing as data, on a canvas, in d3, as an Observable Plot mark, as GeoJSON, as a PNG. |
-| `./mount`, `./react`, `./element`, `./element/define` | Draw into a container; React props; the `<kyogijo-field>` element and its registration. |
+競技面や会場から、音、データの読み込み、使い方まで、すべての一覧は[特長と中身](./docs/features.ja.md)にあります。
 
-The full list of entry points is in [entry points](./docs/entry-points.md); every export is in the [API reference](https://johnmorrisdotca.github.io/kyogijo-stadiums/api.html).
+### What's in it / 中身
 
-## Guides
+Each entry point, and what it holds, is in the table in [features and parts](./docs/features.md#whats-in-it); the full list is in [entry points](./docs/entry-points.md).
+
+エントリーポイントとその中身は、[特長と中身](./docs/features.ja.md)の表にあります。すべての一覧は[エントリーポイント](./docs/entry-points.md)です。
+
+## Guides / ガイド
 
 Twelve guides, each with a Japanese twin in [`docs/guides/ja/`](./docs/guides/ja/), written for someone using the package: every example is run against the built package by `pnpm test:readme`, and the guides are held with the rest of the documentation by `pnpm docs:check`.
 
-| Guide | What it is for |
+パッケージを使う人向けのガイドが12本あり、どれも [`docs/guides/ja/`](./docs/guides/ja/) に日本語版があります。すべての例は `pnpm test:readme` でビルドしたパッケージに対して実行し、ガイドは `pnpm docs:check` でほかのドキュメントと一緒に確かめます。
+
+| Guide / ガイド | What it is for / 内容 |
 | --- | --- |
-| [Getting started: a results page](./docs/guides/getting-started.md) | A strip for every game in a list, one large drawing, and the same drawing tall for a phone. |
-| [A score on a surface](./docs/guides/score-and-layout.md) | The teams, the state of the game, which side the home team is on, the three sizes. |
-| [Looks, colours and dark mode](./docs/guides/looks-and-colours.md) | Eight named looks, colours from code, a court of your own, many drawings on one page. |
-| [Embedding](./docs/guides/embed-in-a-page.md) | A container that follows its box, the custom element, a frame for a page with no script. |
-| [React, Vue, Svelte and Angular](./docs/guides/frameworks.md) | The string or the element in each, and a server with no framework. |
-| [Ballparks, grounds, arenas and real venues](./docs/guides/real-venues.md) | From a park's fence to a district of buildings on one plan, and the catalogue of what exists. |
-| [Data on a surface](./docs/guides/data-on-a-surface.md) | Layers, coordinate frames, zones by the rules, a click as a place, charts. |
-| [The 3D view](./docs/guides/the-3d-view.md) | The floor that turns, what stands on it, stands and roof, quality on a phone. |
-| [Accessibility, English and Japanese](./docs/guides/accessibility-and-languages.md) | What a drawing says for itself, and what the page around it must say. |
-| [Architecture](./docs/guides/architecture.md) | The rules a drawing is made by, and the checks that keep them true. |
-| [Troubleshooting](./docs/guides/troubleshooting.md) | Nothing appears, a colour is wrong, a snapshot fails after an upgrade. |
-| [Upgrading](./docs/guides/upgrading.md) | What each breaking release asks of you, and how to make the next upgrade cheap. |
+| [Getting started: a results page](./docs/guides/getting-started.md)<br>[はじめに：結果ページを作る](./docs/guides/ja/getting-started.md) | A strip for every game in a list, one large drawing, and the same drawing tall for a phone.<br>一覧の試合ごとの帯、大きな図1枚、スマートフォン向けの縦長の図。 |
+| [A score on a surface](./docs/guides/score-and-layout.md)<br>[競技面にスコアを載せる](./docs/guides/ja/score-and-layout.md) | The teams, the state of the game, which side the home team is on, the three sizes.<br>チーム、試合の状態、ホームの側、3つの大きさ。 |
+| [Looks, colours and dark mode](./docs/guides/looks-and-colours.md)<br>[見た目・色・ダークモード](./docs/guides/ja/looks-and-colours.md) | Eight named looks, colours from code, a court of your own, many drawings on one page.<br>8つの見た目、コードで指定する色、自分のコート、1ページに複数の図。 |
+| [Embedding](./docs/guides/embed-in-a-page.md)<br>[埋め込み](./docs/guides/ja/embed-in-a-page.md) | A container that follows its box, the custom element, a frame for a page with no script.<br>大きさに合わせる入れ物、カスタム要素、スクリプトのないページ向けのフレーム。 |
+| [React, Vue, Svelte and Angular](./docs/guides/frameworks.md)<br>[React、Vue、Svelte、Angular での使い方](./docs/guides/ja/frameworks.md) | The string or the element in each, and a server with no framework.<br>それぞれでの文字列と要素の使い方と、フレームワークのないサーバー。 |
+| [Ballparks, grounds, arenas and real venues](./docs/guides/real-venues.md)<br>[球場、スタジアム、アリーナ、実在の会場](./docs/guides/ja/real-venues.md) | From a park's fence to a district of buildings on one plan, and the catalogue of what exists.<br>球場のフェンスから1枚の地区の建物まで、そして会場のカタログ。 |
+| [Data on a surface](./docs/guides/data-on-a-surface.md)<br>[競技面の上のデータ](./docs/guides/ja/data-on-a-surface.md) | Layers, coordinate frames, zones by the rules, a click as a place, charts.<br>レイヤー、座標系、ルールによるゾーン、クリックした位置、図表。 |
+| [The 3D view](./docs/guides/the-3d-view.md)<br>[3D 表示](./docs/guides/ja/the-3d-view.md) | The floor that turns, what stands on it, stands and roof, quality on a phone.<br>回る床、その上に立つもの、スタンドと屋根、スマートフォンの画質。 |
+| [Accessibility, English and Japanese](./docs/guides/accessibility-and-languages.md)<br>[アクセシビリティ、英語と日本語](./docs/guides/ja/accessibility-and-languages.md) | What a drawing says for itself, and what the page around it must say.<br>図が自分で伝えることと、ページ側で伝える必要があること。 |
+| [Architecture](./docs/guides/architecture.md)<br>[設計](./docs/guides/ja/architecture.md) | The rules a drawing is made by, and the checks that keep them true.<br>図を作る決まりと、それを保つための確認。 |
+| [Troubleshooting](./docs/guides/troubleshooting.md)<br>[困ったとき](./docs/guides/ja/troubleshooting.md) | Nothing appears, a colour is wrong, a snapshot fails after an upgrade.<br>何も出ない、色が違う、アップグレード後にスナップショットが失敗する。 |
+| [Upgrading](./docs/guides/upgrading.md)<br>[アップグレード](./docs/guides/ja/upgrading.md) | What each breaking release asks of you, and how to make the next upgrade cheap.<br>互換性のない版ごとに必要な対応と、次のアップグレードを楽にする方法。 |
 
-## Use it in your project
+## Use it in your project / プロジェクトで使う
 
-### Install
+### Install / インストール
 
 ```sh
 npm install @johnmorrisdotca/kyogijo-stadiums
@@ -315,20 +205,25 @@ npm install @johnmorrisdotca/kyogijo-stadiums
 
 It needs Node 22 or later on a server, and any current browser. It is plain ES modules, with types, and on the CDNs once on npm: `https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/+esm` is the package as one module for the browser.
 
-### Four ways in
+サーバーでは Node 22 以降、ブラウザーでは今のブラウザーが必要です。型つきのふつうの ES モジュールで、npm に公開されると CDN でも使えます。`https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/+esm` は、パッケージをブラウザー向けの1つのモジュールにしたものです。
 
-1. **A string of SVG.** `drawKyogijo(options)` returns SVG text; it needs no DOM and the same options always give the same text.
-2. **A container in the browser.** `mountKyogijo(element, options)` draws into an element and, with `orientation: "auto"`, draws again when its shape changes.
-3. **A custom element.** `<kyogijo-field>`: import `element/define` once and use the tag with attributes.
-4. **A frame.** For a page that cannot run scripts, the demo site serves `embed.html`, which draws what its address says.
+### Four ways in / 4つの使い方
+
+A string of SVG, a container in the browser, a custom element or a frame: [the four ways in](./docs/features.md#four-ways-in).
+
+SVG の文字列、ブラウザーの入れ物、カスタム要素、フレームの[4つの使い方](./docs/features.ja.md)があります。
 
 Each is shown with its code in [getting started](./docs/getting-started.md); React, Vue and Svelte are below.
 
-## Examples
+それぞれのコードは[はじめに](./docs/getting-started.md)にあります。React、Vue、Svelte は下にあります。
+
+## Examples / 使用例
 
 The most used few; [the recipes](./docs/examples.md) have the rest. Each example is run against the built package by `pnpm test:readme`.
 
-### A score on the rink
+よく使うものをいくつか紹介します。ほかは[コード例](./docs/examples.md)にあります。どの例も `pnpm test:readme` でビルドしたパッケージに対して実行します。
+
+### A score on the rink / リンクの上の得点
 
 ```ts
 import { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
@@ -345,7 +240,7 @@ console.log(svg.includes("Cup Final, Game 7"), svg.includes("Final/OT"));
 // true true
 ```
 
-### A bare surface, and tall for a phone
+### A bare surface, and tall for a phone / 競技面だけと、スマートフォン向けの縦長
 
 ```ts
 import { drawKyogijo, drawSurface } from "@johnmorrisdotca/kyogijo-stadiums";
@@ -363,7 +258,9 @@ console.log(box(wide), box(tall));
 
 [The surfaces](./docs/surfaces.md) lists the forty-three, with their sizes and what is drawn; [score and layout](./docs/score.md) has the options of a score, a strip and a compact card.
 
-### A ballpark, by name
+43の競技面と、その大きさ、描く内容は[競技面](./docs/surfaces.md)に、得点、帯、小さなカードのオプションは[得点と配置](./docs/score.md)にあります。
+
+### A ballpark, by name / 名前で球場を指定する
 
 ```ts
 import { PARKS, drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
@@ -376,7 +273,7 @@ console.log(svg.includes("甲子園球場のグラウンド"), svg.includes("阪
 // true false true
 ```
 
-### A court of your own look
+### A court of your own look / 自分の見た目のコート
 
 ```ts
 import { COURT_THEMES, drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
@@ -391,7 +288,9 @@ console.log(svg.includes("--ky-key:#1e4f8f"), svg.includes("METRO BOLTS"));
 
 The five court looks, the eight looks of every sport and every colour property are in [theming](./docs/theming.md).
 
-### Turn it, and see the net
+5つのコートの見た目、全競技の8つの見た目、すべての色の指定は[テーマと色](./docs/theming.md)にあります。
+
+### Turn it, and see the net / 回して、ネットを見る
 
 ```ts no-run
 import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";
@@ -410,9 +309,11 @@ console.log(items.map((item) => item.kind).join(), html.includes("preserve-3d"))
 // net,netposts,antennae false
 ```
 
-The flat drawing is the floor, turned by a drag, a swipe, the keys or four viewpoints, with what the rulebook stands on it at its height; each part is one `matrix3d`. The auto-turn waits for Play, and turns either way: `counterclockwise` (the near side swinging to the viewer's right) by default, `clockwise` on the Reverse button. In the element: `<kyogijo-field sport="nhl" turn turn-view="broadcast">`. [The 3D view](./docs/turn.md).
+A drag, a swipe, the keys or four viewpoints turn it: [the 3D view](./docs/turn.md).
 
-### The element in a page
+ドラッグ、スワイプ、キー、4つの視点で回せます。[3D 表示](./docs/turn.md)をご覧ください。
+
+### The element in a page / ページに要素を置く
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/dist/element-define.js"></script>
@@ -425,7 +326,9 @@ The flat drawing is the floor, turned by a drag, a swipe, the keys or four viewp
 
 The attributes are the options' names in kebab case, and the parts you can style are listed in [getting started](./docs/getting-started.md#3-a-custom-element).
 
-### In React
+属性はオプションの名前をハイフンでつないだ形です。見た目を変えられる部分は[はじめに](./docs/getting-started.md#3-a-custom-element)にあります。
+
+### In React / React で使う
 
 ```tsx no-run
 import React from "react";
@@ -441,7 +344,7 @@ export const Game = () => (
 export const Plain = () => <div {...kyogijoProps({ sport: "nba" })} />;
 ```
 
-### In Vue
+### In Vue / Vue で使う
 
 ```vue
 <script setup>
@@ -455,7 +358,9 @@ import "@johnmorrisdotca/kyogijo-stadiums/element/define";
 
 Tell Vue the tag is a custom element with `compilerOptions.isCustomElement: (tag) => tag === "kyogijo-field"`.
 
-### In Svelte
+このタグがカスタム要素であることは、`compilerOptions.isCustomElement: (tag) => tag === "kyogijo-field"` で Vue に伝えます。
+
+### In Svelte / Svelte で使う
 
 ```svelte
 <script>
@@ -473,7 +378,9 @@ Tell Vue the tag is a custom element with `compilerOptions.isCustomElement: (tag
 
 A page that moves (`mountKyogijo`), a file written on a server and a frame for a page with no script are in [getting started](./docs/getting-started.md), and every framework below has its own [guide](./docs/guides/frameworks.md).
 
-### In Angular
+動くページ（`mountKyogijo`）、サーバーで書き出すファイル、スクリプトのないページ向けのフレームは[はじめに](./docs/getting-started.md)にあります。下の各フレームワークには、それぞれの[ガイド](./docs/guides/ja/frameworks.md)もあります。
+
+### In Angular / Angular で使う
 
 ```ts no-check
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
@@ -491,7 +398,7 @@ export class GameComponent {
 }
 ```
 
-### From a CDN, as a module
+### From a CDN, as a module / CDN からモジュールとして使う
 
 ```html
 <div id="game"></div>
@@ -501,7 +408,7 @@ export class GameComponent {
 </script>
 ```
 
-### With a bundler and TypeScript
+### With a bundler and TypeScript / バンドラーと TypeScript で使う
 
 ```ts
 import { SPORTS, drawKyogijo, type ScoreOptions, type Sport } from "@johnmorrisdotca/kyogijo-stadiums";
@@ -515,6 +422,8 @@ console.log(SPORTS.includes(sport), drawKyogijo(game).includes("Canada 5, Japan 
 
 A bundler (Vite, webpack, esbuild or Rollup) needs nothing set: each entry is its own file, so `import ... from "@johnmorrisdotca/kyogijo-stadiums/parks"` brings in the parks and nothing else.
 
+バンドラー（Vite、webpack、esbuild、Rollup）には何も設定は要りません。エントリーごとに別のファイルなので、`import ... from "@johnmorrisdotca/kyogijo-stadiums/parks"` で入るのは球場だけです。
+
 ```ts no-check
 // vite.config.ts: nothing is needed for the package. Tell Vue the tag is a custom element, if you use it.
 import vue from "@vitejs/plugin-vue";
@@ -522,7 +431,7 @@ import vue from "@vitejs/plugin-vue";
 export default { plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag: string) => tag === "kyogijo-field" } } })] };
 ```
 
-### In a frame, with no script of your own
+### In a frame, with no script of your own / スクリプトを書かずにフレームで使う
 
 ```html
 <iframe
@@ -533,7 +442,7 @@ export default { plugins: [vue({ template: { compilerOptions: { isCustomElement:
 ></iframe>
 ```
 
-### On a server
+### On a server / サーバーで使う
 
 ```js no-run
 import { createServer } from "node:http";
@@ -547,7 +456,7 @@ createServer((request, response) => {
 }).listen(7125);
 ```
 
-### Shots on the rink, in the provider's numbers
+### Shots on the rink, in the provider's numbers / 提供元の数値でリンクのシュートを描く
 
 ```ts
 import { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
@@ -560,7 +469,7 @@ console.log(svg.includes("2 shots"), zoneAt("nhl", [69, 22], { frame: "nhl-api" 
 // true faceoff-circle
 ```
 
-### In Japanese
+### In Japanese / 日本語で使う
 
 ```ts
 import { describe, drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
@@ -570,7 +479,7 @@ console.log(describe({ ...game, language: "ja" }).title, drawKyogijo({ ...game, 
 // USA 3、Canada 2、試合終了 true
 ```
 
-### As data, for d3, a canvas, GeoJSON or a PNG
+### As data, for d3, a canvas, GeoJSON or a PNG / d3、canvas、GeoJSON、PNG 向けのデータ
 
 ```ts
 import { sceneToGeoJSON } from "@johnmorrisdotca/kyogijo-stadiums/geojson";
@@ -589,92 +498,93 @@ import { toPNG } from "@johnmorrisdotca/kyogijo-stadiums/png";
 writeFileSync("rink.png", await toPNG({ sport: "nhl", away: { name: "USA", score: 3 }, home: { name: "Canada", score: 2 }, status: "final" }, { width: 1200 }));
 ```
 
-
-## API
+## API / API リファレンス
 
 The [API reference](https://johnmorrisdotca.github.io/kyogijo-stadiums/api.html) lists every export of every entry point with its signature and doc comment, made from the source by `pnpm site`. [Entry points](./docs/entry-points.md) says what each holds: the main one draws, the data and geometry ones stand apart, and `/mount`, `/turn`, `/react`, `/element` and `/element/define` put a drawing in a page.
 
+[API リファレンス](https://johnmorrisdotca.github.io/kyogijo-stadiums/api.html)には、すべてのエントリーポイントの全エクスポートが、シグネチャとドキュメントコメントつきで並びます。`pnpm site` がソースから作ります。それぞれの中身は[エントリーポイント](./docs/entry-points.md)にあります。メインは図を描き、データと図形のエントリーは独立していて、`/mount`、`/turn`、`/react`、`/element`、`/element/define` は図をページに置きます。
+
 Every function is pure: it returns new values and never changes what it was given.
 
-## Theming
+どの関数も純粋で、新しい値を返し、受け取った値は変えません。
+
+## Theming / テーマ
 
 Nothing is branded. The drawing is coloured by custom properties on its `svg`, with a light set and a dark set that follow the device (or `data-theme`, or `theme` in the options); a page's own rule always wins. Each property is listed in [theming](./docs/theming.md).
 
-## Versions
+ブランドの色はついていません。図の色は `svg` のカスタムプロパティで決まり、端末の設定（または `data-theme` やオプションの `theme`）に合わせて明るい色と暗い色があります。ページ側の指定がいつも優先されます。すべてのプロパティは[テーマと色](./docs/theming.md)にあります。
 
-From 1.0.0 the package follows [semantic versioning](https://semver.org/):
+## Versions / バージョン
 
-| Version | What changes in it |
-| --- | --- |
-| Patch (1.0.**1**) | Fixes that do not change any drawing. |
-| Minor (1.**1**.0) | New venues, surfaces and options, and venues redrawn. A redrawn venue is always named in the [changelog](./CHANGELOG.md) and its `revision` goes up in `revisions.json`. |
-| Major (**2**.0.0) | Removing a venue id or an export, or a breaking change to the API. |
+From 1.0.0 the package follows [semantic versioning](https://semver.org/). Venue ids are never removed. What each release may change, the drawing revisions and how to pin a version are in [versions](./docs/versions.md).
 
-A venue id is a promise: it is never removed, and never renamed so that it stops working. If a venue is renamed, the old id finds the same venue in every lookup and in the `park`, `ground`, `arena` and `stadium` options, and `RENAMED_IDS` (in `/catalogue`) lists it.
+1.0.0 から、[セマンティックバージョニング](https://semver.org/)に従います。会場の id は削除しません。各リリースで変わること、図の改訂番号、バージョンの固定方法は[バージョン](./docs/versions.ja.md)にあります。
 
-A venue has no stored drawing: it is drawn from its data. So each supported venue has a reference drawing, and a `revision` (1, 2, 3 and on) that goes up when that drawing changes, with `revisedIn`, the version where the current one first shipped. Both are on the venue's entry in `/catalogue` and `catalogue.json`, and `@johnmorrisdotca/kyogijo-stadiums/revisions.json` holds the whole history:
-
-```ts
-import { catalogueById } from "@johnmorrisdotca/kyogijo-stadiums/catalogue";
-
-const fenway = catalogueById("fenway-park");
-console.log(fenway?.revision, typeof fenway?.revisedIn);
-// 1 string
-```
-
-A change to a surface's rules changes every venue drawn on it, so each of them takes a new revision. If your pages need a drawing to look exactly as it does today, pin an exact version (`"@johnmorrisdotca/kyogijo-stadiums": "1.0.0"`, or `kyogijo-stadiums@1.0.0` in a CDN address) rather than a range or `@1`. Old versions stay on npm and on the CDN. The package does not keep old drawings inside itself.
-
-## Limits
+## Limits / 制限
 
 Each is held by a test: forty-three sports, ten soccer pitches and ten providers, 94 ballparks, 64 grounds, six units, forty-eight frames, a drawing of under 22 kB. The table, made from the code, is [limits](./docs/limits.md).
 
-## Accessibility
+どれもテストで確かめています。43の競技、10種のサッカーピッチと10の提供元、94の球場、64のスタジアム、6つの単位、48の座標系、22 kB 未満の図です。コードから作る表は[制限](./docs/limits.md)にあります。
+
+## Accessibility / アクセシビリティ
 
 - Each drawing is an `img` with a `<title>` and a `<desc>` that say the teams, the score, the surface and the result, in English or Japanese.
+  <br>どの図も `img` で、`<title>` と `<desc>` がチーム、得点、競技面、結果を英語か日本語で伝えます。
 - A score is also text, words stay upright when the surface lies tall, colour is never the only sign, and each data layer has a table for a screen reader.
+  <br>得点は文字でも分かり、競技面が縦長のときも言葉は正しい向きです。色だけで伝えることはなく、データの各レイヤーには読み上げソフト向けの表があります。
 - Nothing moves by itself: a replay plays when asked, steps for a reader who prefers reduced motion, and pauses when the page is hidden.
+  <br>勝手には動きません。リプレイは操作したときだけ再生し、動きを減らす設定の人には1こまずつ進み、ページが隠れると止まります。
 
 The rest is in [accessibility](./docs/accessibility.md).
 
-## Browser and runtime support
+そのほかは[アクセシビリティ](./docs/accessibility.md)にあります。
 
-Any browser with ES modules, `:where()` and SVG 2's `href` on images: Chrome and Edge 88, Safari 14, Firefox 78, all from 2021 on. The custom element needs shadow DOM and `part`. The drawing function runs on Node 22 or later and in any runtime: it touches no DOM. The demo is played in Chromium and WebKit, at a phone's width and a desk's, before every release.
+## Browser and runtime support / 対応するブラウザーと実行環境
 
-## Languages
+Any browser with ES modules, from 2021 on, and Node 22 or later. The exact versions are in [versions](./docs/versions.md#browser-and-runtime-support).
 
-English, Japanese and French (`language` is `en`, `ja` or `fr`): the title, the description and the statuses of a drawing, the sentence of each change in `eraChanges`, and the demo (in English and Japanese). The words are listed beside their English in [the Japanese of Kyogijo](./docs/strings-ja.md) and [the French of Kyogijo](./docs/strings-fr.md). Team names, competitions and dates are written as you give them, in any language; the names of places, and for now the sentences of `eraChanges` and the names of formations and positions, are in English in French. Not yet: the Japanese read by a native reader (the demo says so when it is shown).
+ES モジュールに対応した2021年以降のブラウザーと、Node 22 以降で動きます。くわしいバージョンは[バージョン](./docs/versions.ja.md)にあります。
 
-## Roadmap
+## Languages / 言語
 
-Not here yet, each welcome as an [issue](https://github.com/johnmorrisdotca/kyogijo-stadiums/issues):
+English, Japanese and French (`language` is `en`, `ja` or `fr`). What is translated and what is not yet: [languages](./docs/features.md#languages).
 
-- **More surfaces**: the FIBA and college courts, the international rink, rugby pitches, soccer's beach and street formats.
-- **More real venues**: the NBA's, NFL's and MLB's, and more districts.
-- **More parks of the past**: the 19th-century grounds, and the parks whose articles give no distances yet.
-- **More charts on data layers**: a formation chart, a pass sonar chart and a Voronoi chart of their own (the layers exist; see [team shape](./docs/team-shape.md)).
-- **Football in a different standard**: the college and high-school hash marks.
+英語、日本語、フランス語があります（`language` は `en`、`ja`、`fr`）。翻訳済みのものとまだのものは[言語](./docs/features.ja.md)にあります。
 
-Left out on purpose: statistics, rosters and schedules.
+## Roadmap / 今後の予定
 
-## Architecture
+Not here yet: more surfaces, more real venues and more charts. The list is in [the roadmap](./docs/features.md#roadmap).
+
+まだないのは、さらに多くの競技面、実在の会場、図表です。一覧は[今後の予定](./docs/features.ja.md)にあります。
+
+## Architecture / 構成
 
 The drawing is plain functions over plain data with no DOM and no dependency. The dimensions are in one file, the ballparks are generated from a reviewed list, and each surface is a function that returns its markup and the places the teams and the score go. Every entry point stands apart. The files are in [architecture](./docs/architecture.md).
 
-## The name
+図は、DOM も依存パッケージもなく、ふつうのデータをふつうの関数で描きます。寸法は1つのファイルにあり、球場は確認済みの一覧から生成します。各競技面は、マークアップと、チームと得点を置く場所を返す関数です。どのエントリーポイントも独立しています。ファイルの一覧は[構成](./docs/architecture.md)にあります。
+
+## The name / 名前の由来
 
 *Kyogijo* (競技場, kyōgijō, きょうぎじょう) is Japanese for a sports ground, the place a contest is held, written with 競技, "contest", and 場, "place". "Stadiums" is added in English so that the name says what it draws. The long vowels are written without a macron, as in the other packages of the family.
 
-## Where it comes from, and where it is used
+競技場（きょうぎじょう）は、試合をする場所を表す日本語で、「競技」と「場」からできています。何を描くかが名前で分かるように、英語の "Stadiums" を加えています。ローマ字の長音は、仲間のほかのパッケージと同じように、記号をつけずに書きます。
+
+## Where it comes from, and where it is used / 出どころと使われている場所
 
 Kyogijo Stadiums was made for [SPX Stats](https://spxn.com), the historical record of the NHL, NBA, MLB, NFL and CFL, to show the score of a game or a championship on the surface it was played on, with each team's name and logo at its side. Its Japanese names and parks are there because the same author makes a Japanese study app and a site for Japanese board games.
 
-### Used by
+Kyogijo Stadiums は、NHL、NBA、MLB、NFL、CFL の歴史記録サイト [SPX Stats](https://spxn.com) のために作りました。試合や優勝決定戦の得点を、試合をした競技面の上に、各チームの名前とロゴと一緒に表示します。日本語の名前と日本の球場があるのは、同じ作者が日本語の学習アプリと日本のボードゲームのサイトを作っているためです。
+
+### Used by / 使っているもの
 
 - [SPX Stats](https://spxn.com), planned, for the score of a game or a championship.
+  <br>[SPX Stats](https://spxn.com)：試合や優勝決定戦の得点に使う予定です。
 
 Using Kyogijo Stadiums in something? Open an *Add my project* issue and we will add you.
 
-### The family
+Kyogijo Stadiums を使っているものがあれば、*Add my project* の issue を開いてください。一覧に加えます。
+
+### The family / ファミリー
 
 <!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->
 Kyogijo Stadiums is one of forty-four packages, each made for the same site, each at
@@ -758,9 +668,11 @@ Kyogijo Stadiums is one of forty-four packages, each made for the same site, eac
 **This package is Kyogijo Stadiums.** The demos of all forty-four share one header and footer, so each links the rest.
 <!-- family:end -->
 
-## Development
+## Development / 開発
 
 Use the pnpm version pinned in `package.json`. Biome lints the source without reformatting it. Vitest enforces minimum V8 coverage for lines, branches, functions and statements. Playwright compares screenshots in Linux Chromium and checks the main pages with axe.
+
+`package.json` で指定した版の pnpm を使ってください。Biome はソースの整形をせずに確認します。Vitest は、行、分岐、関数、文の V8 カバレッジの下限を守らせます。Playwright は Linux の Chromium でスクリーンショットを比べ、主なページを axe で確認します。
 
 ```sh
 pnpm install
@@ -778,28 +690,30 @@ pnpm docs:make      # rewrite what the docs make from the source: the Japanese w
 
 Check `lsof -iTCP:7126 -sTCP:LISTEN` before a local browser run. To run the screenshot and axe checks alone, pass `e2e/quality-checks.demo.ts --project=chromium-desk` to `pnpm test:demo`. In the Linux Playwright image named in CI, add `--update-snapshots` when the drawing intentionally changes.
 
-## Contributing
+手元でブラウザーの実行を始める前に、`lsof -iTCP:7126 -sTCP:LISTEN` で確かめてください。スクリーンショットと axe の確認だけを実行するには、`pnpm test:demo` に `e2e/quality-checks.demo.ts --project=chromium-desk` を渡します。図を意図して変えたときは、CI で指定した Linux の Playwright イメージで `--update-snapshots` を付けます。
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). The commands are under [Development](#development).
+## Contributing / 開発に参加する
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md). The commands are under [Development](#development--開発).
+
+[CONTRIBUTING.md](./CONTRIBUTING.md) をご覧ください。コマンドは[開発](#development--開発)にあります。
 
 Please follow the [code of conduct](./CODE_OF_CONDUCT.md). Text, a colour or a logo address that gets out of the drawing, or a name that makes it run for a very long time, is for the [security policy](./SECURITY.md), not a public issue.
 
-## Changes
+[行動規範](./CODE_OF_CONDUCT.md)を守ってください。文字、色、ロゴのアドレスが図の外に抜け出す問題や、名前のせいで処理がとても長く続く問題は、公開の issue ではなく、[セキュリティ方針](./SECURITY.md)に従って知らせてください。
+
+## Changes / 変更履歴
 
 See [CHANGELOG.md](./CHANGELOG.md). The first release, 0.1.0, draws the twenty surfaces and the 94 ballparks, with scores, badges, wide and tall layouts, a custom element and a frame.
 
-## Licence
+[CHANGELOG.md](./CHANGELOG.md) をご覧ください。最初のリリース 0.1.0 は、20の競技面と94の球場を、得点、バッジ、横長と縦長の配置、カスタム要素、フレームつきで描きます。
+
+## Licence / ライセンス
 
 The code is [MIT](./LICENSE) © John Morris. The ballparks' fence distances are facts published in Wikipedia's articles, re-expressed as numbers, with each article and revision cited in [NOTICE.md](./NOTICE.md) (shipped in the package) and [docs/references.md](./docs/references.md). The surfaces' dimensions are facts from the rulebooks and diagrams, cited in [docs/sources.md](./docs/sources.md).
 
-| Data | Made from | Terms |
-| --- | --- | --- |
-| The dimensions of the football fields, the rink and the court | The NFL, CFL, IFAF, NHL and NBA rules and diagrams | Facts; no text or drawing copied |
-| The soccer pitch's dimensions and the providers' coordinates | The IFAB and FIFA Futsal Laws of the Game, UEFA, MLS, NCAA and FA documents, and each provider's own pages (docs/sources.md) | Facts; no text or drawing copied |
-| The fence distances of 94 ballparks | The English and Japanese Wikipedia articles of each, at the revision cited | Facts; the articles are CC BY-SA 4.0 and none of their text is used |
-| The Wikidata item of each ballpark | Wikidata, as linked from the cited article | CC0 |
-| The outlines of the real venues and stadiums | OpenStreetMap, read 2026-10-20, kept as returned | ODbL 1.0, (c) OpenStreetMap contributors, in files of their own; a drawing carries the credit |
-| 64 soccer grounds | English Wikipedia articles at the revision cited; Wikidata | Facts; CC BY-SA 4.0 articles, no text used; CC0 |
-| The demo's countries and their logos | The names and codes of real countries; the maple leaf, the sun disc and the roundels are drawn for this package | MIT |
-| The demo's country flags | [Hata](https://github.com/johnmorrisdotca/hata), a development dependency whose flags are loaded into the demo site with its licence and notice; the package itself draws none | MIT, and its flags' own licences in its NOTICE.md |
-| The demo's trophies, medals, balls and crests | [Dougu Sports](https://github.com/johnmorrisdotca/dougu-sports), a development dependency copied into the demo site with its licences; the package itself draws none | MIT, and its sources' licences in its NOTICE.md |
+コードは [MIT](./LICENSE) © John Morris です。球場のフェンスの距離は、Wikipedia の記事に公表されている事実を数値にしたもので、各記事と版は [NOTICE.md](./NOTICE.ja.md)（パッケージに含まれます）と [docs/references.md](./docs/references.md) に記しています。競技面の寸法は、ルールブックと図にある事実で、[docs/sources.md](./docs/sources.md) に記しています。
+
+What each kind of data was made from, and its terms, is in [data and terms](./docs/data-and-terms.md).
+
+データの種類ごとの、もとにしたものと条件は[データの出どころと条件](./docs/data-and-terms.ja.md)にあります。

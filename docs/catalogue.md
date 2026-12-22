@@ -74,6 +74,25 @@ A venue (`CatalogueEntry`) has:
 | `draw`, `demo` | For a supported venue: the options that draw it with `drawKyogijo`, and its page of the demo, relative to `CATALOGUE_SITE`. |
 | `missing` | The facts left out, each with why. A blank is better than a guess. |
 
+## Find venues by kind
+
+Every entry has `tags` that say what kind of venue it is, and `findCatalogue` searches by kind ("indoor ice rink", "outdoor motorsport circuit") or by name, city, country, team or sport, in English, Japanese or French.
+
+```js
+import { findCatalogue, catalogueTagCounts, CATALOGUE_TAGS } from "@johnmorrisdotca/kyogijo-stadiums/catalogue";
+
+console.log(findCatalogue("indoor ice rink").every((entry) => entry.tags.includes("rink"))); // true
+console.log(findCatalogue("tokyo", { sport: "baseball" }).some((entry) => entry.id === "tokyo-dome")); // true
+console.log(findCatalogue("", { tag: "ballpark", status: "wanted", limit: 2 }).length); // 2
+console.log(catalogueTagCounts().venue === findCatalogue("").length); // true
+console.log(CATALOGUE_TAGS.length > 0); // true
+```
+
+- The name of a kind, or another word for it, finds every venue of that kind, whatever its status. Other words are looked for in the venue's id, names, city, country, teams and sports, and every part of the query must fit. A Latin word of three letters or fewer has to be a whole word.
+- `status` and `sport` stay separate choices; `tag` keeps one kind, or any of several.
+- A venue has its broader kinds too: a ballpark is also a stadium and a venue.
+- `indoor` and `outdoor` are given only where the sport or the package's record of the roof says so. A stadium with a roof that opens, or with no record of its roof, has neither.
+
 ## The leagues
 
 Every venue of the season of five leagues of North America, and of Japan's NPB, is listed, whether it is drawn or not. A stadium two clubs share is listed once, with both (MetLife Stadium, SoFi Stadium). NBA, MLB, NPB and NHL venues are the package's own (`ARENAS`, `PARKS` and `VENUES`, with their clubs); the NFL's and the CFL's that it does not draw are checked against the English Wikipedia's list of the league's stadiums, at the revision in `source.articles`.

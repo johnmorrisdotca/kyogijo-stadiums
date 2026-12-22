@@ -78,7 +78,7 @@ card.update({ sport: "nhl", orientation: "auto", away: { name: "USA", score: 2 }
 </style>
 ```
 
-The attributes are the options' names in kebab case (`sport`, `year`, `exact-lines`, `home-score`, `stripe-pattern`, `home-logo` and the rest, all in `KYOGIJO_ATTRIBUTES`), and `options` takes any other option as JSON. The parts are `figure`, `svg`, `surface`, `plate`, `team`, `home`, `away`, `score`, `home-score`, `away-score` and `badge`. React, Vue and Svelte examples are in the [README](https://github.com/johnmorrisdotca/kyogijo-stadiums#in-react).
+The attributes are the options' names in kebab case (`sport`, `year`, `exact-lines`, `home-score`, `stripe-pattern`, `home-logo` and the rest, all in `KYOGIJO_ATTRIBUTES`), and `options` takes any other option as JSON. The parts are `figure`, `svg`, `surface`, `plate`, `team`, `home`, `away`, `score`, `home-score`, `away-score` and `badge`. React, Vue and Svelte examples are in the [README](https://github.com/johnmorrisdotca/kyogijo-stadiums#in-react--react-で使う).
 
 ## 4. A frame
 
