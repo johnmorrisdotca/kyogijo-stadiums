@@ -1,6 +1,6 @@
-// Folds that stood one under another (facts, the choices, print, the table) become tabs: one pane on the screen at a time, chosen by a row of
-// buttons, so what is chosen and its options are on one screen and nothing has to be scrolled past (the owner, 2026-11-02, KYOGIJO-STADIUMS-18:
-// "I hate having to scroll all the way down to see stuff"). The markup stays a run of <details data-pane> with a <summary> each, so a page
+// Tabs keep facts, choices, print and tables in one place. A row of buttons shows one pane at a time, so the current pane and the controls
+// for switching panes are on the same screen (KYOGIJO-STADIUMS-18, decided 2026-11-02).
+// The markup stays a run of <details data-pane> with a <summary> each, so a page
 // without script still has its folds; the script opens them all, hides their summaries and draws a row of tabs from the summaries' words (kept
 // in step as the language changes) and from each pane's `hidden`. `data-pane-default` names the pane shown first.
 // Arrow keys, Home and End move between tabs. Call `panesToTabs()` once, after the page has made its words.

@@ -515,7 +515,7 @@ describe("Lumen Field's tower", () => {
 });
 
 describe("T-Mobile Park's rails and facade", () => {
-  it("runs its roof on a girder along each of the north and the south side, on columns from the ground, and draws its walls in a brick tone, from the brief", () => {
+  it("runs its roof on a girder along each of the north and the south side, on columns from the ground, and draws its walls in a brick tone", () => {
     const model = buildTurn({ sport: "mlb", park: "t-mobile-park", crowd: { real: true } } as never, { venue: { roof: true, walls: true } });
     const rails = model.planes.filter((p) => p.id.startsWith("rail-"));
     expect(rails.some((p) => p.id === "rail-0-top")).toBe(true);

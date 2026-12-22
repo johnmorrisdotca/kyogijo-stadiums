@@ -51,7 +51,7 @@
     "podium": 40,
     "unit": "ft",
     "basis": "plausible",
-    "read": "the brief: a lower podium ring under the concourse levels, in the building's own outline; its height is ours (the sources do not say)"
+    "read": "a lower podium ring follows the building outline beneath the concourse levels. Its height is an estimate because the sources give none"
    }
   },
   {
@@ -132,7 +132,7 @@
     "revision": 1379419810
    },
    "looks": {
-    "brickWalls": "the brief (the owner's, 2026-10-22): the ballpark's facade is brick; the English article does not say so, so it is drawn as a wall in a brick tone, nothing more (no courses, no arches)"
+    "brickWalls": "the drawing uses a plain brick tone. The English article does not identify the facade as brick, so the drawing leaves out courses and arches"
    },
    "configs": {
     "mlb": {

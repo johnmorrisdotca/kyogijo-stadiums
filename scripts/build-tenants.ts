@@ -1,5 +1,5 @@
 // Writes src/tenants.data.ts from scripts/tenants.wikidata.json (the evidence `pnpm tenants:fetch` read) and scripts/tenants.curated.json (the leagues, and the
-// few decisions a person made). `--report` lists what was left out and why, `--list` every tenant.
+// tenant exceptions with reasons). `--report` lists what was left out and why, `--list` every tenant.
 //
 // A tenant is a club that plays, or played, its home matches in a place, in a league of the table in scripts/tenants.curated.json. The club comes from Wikidata (CC0: the place's
 // occupants, P466, and the clubs' home venues, P115) and from the `tenants` line of the infobox of the place's English Wikipedia article (CC BY-SA 4.0) at the revision named. The

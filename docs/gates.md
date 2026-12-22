@@ -32,8 +32,8 @@ The facts (`GATE_FACTS`) are a bearing, a basis and a reading for each gate; the
 ## What is known and what is ours
 
 - **BC Place: Gate G** is on the south side: the English Wikipedia article (revision 1372065649) says a tear in the old roof was "close to Gate G on the south side where the roof meets the top of the concrete bowl". Where on the south side is ours. That is the one `documented` gate.
-- **BC Place's other seven** are ours: one to each side of the building (north, north-east, east, south-east, south-west, west, north-west), on the street sides the brief names (Pacific Boulevard to the south, Robson and Beatty Streets). The sources say a stadium has gates round the bowl, not where each is, and the package does not read a club's or a venue's own map.
-- **Rogers Arena's four** are ours, from the brief: the south front and the two south corners on the Pat Quinn Way side, and one at the north-west on the side of the Georgia Viaduct.
+- **BC Place's other seven** are ours: one to each side of the building (north, north-east, east, south-east, south-west, west, north-west), along Pacific Boulevard to the south and along Robson and Beatty Streets. The sources say a stadium has gates round the bowl, not where each is, and the package does not read a club's or a venue's own map.
+- **Rogers Arena's four** are our placements. Three are on the Pat Quinn Way side, one at the south front and one at each south corner. The fourth is at the north-west corner on the Georgia Viaduct side.
 
 No gate is given a letter or a number the sources do not give it.
 

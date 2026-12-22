@@ -262,14 +262,14 @@
    "roof": {
     "kind": "fixed",
     "basis": "plausible",
-    "read": "an indoor arena: a fixed roof, as nothing says otherwise; the long skylight over the middle of the roof, and the cap that closes the roof round it, are ours (the brief's)",
+    "read": "the drawing gives this indoor arena a fixed roof because the sources indicate no opening mechanism. The cap and the long skylight down its middle are ours",
     "skylight": true
    },
    "facade": {
     "podium": 38,
     "unit": "ft",
     "basis": "plausible",
-    "read": "the brief: the stepped facade over the Pat Quinn Way front, a lower podium under the upper levels; its height is ours (the sources do not say)"
+    "read": "a lower podium makes a step beneath the upper levels on the Pat Quinn Way front. Its height is an estimate because the sources give none"
    }
   },
   {

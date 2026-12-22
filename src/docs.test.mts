@@ -291,7 +291,7 @@ describe("the package's own numbers", () => {
     expect(Object.keys(WORDS.en).filter((key) => key.startsWith("sport_"))).toHaveLength(43);
   });
 
-  it("have a sentence in docs/references.md for each reference the owner sent", () => {
+  it("list the drawing references in docs/references.md", () => {
     const refs = readFileSync("docs/references.md", "utf8");
     for (const link of ["athlyticz.substack.com", "athlyticz.com/demo/nfl-d3", "FieldDiagrams.pdf", "mlb_field_equations.py", "theringer.com", "nba.com/news/nba-debuts-in-season-tournament", "grantland.com"]) expect(refs, link).toContain(link);
   });
