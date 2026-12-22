@@ -1,8 +1,8 @@
 {
   "home": {
-    "totalKB": 5900,
-    "totalGzipKB": 1810,
-    "dataKB": 1205
+    "totalKB": 6390,
+    "totalGzipKB": 1965,
+    "dataKB": 1410
   },
   "venues": {
     "totalKB": 3520,
@@ -77,7 +77,7 @@
   "flythrough": {
     "totalKB": 3780,
     "totalGzipKB": 1105,
-    "dataKB": 615
+    "dataKB": 820
   },
   "judging": {
     "totalKB": 3475,
