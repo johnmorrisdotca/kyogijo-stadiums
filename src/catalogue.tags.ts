@@ -19,7 +19,7 @@ export const CATALOGUE_TAGS = [
   { id: "court", en: "Court", ja: "コート", reading: "こーと", fr: "Terrain de court", parent: "venue", search: { en: ["courts"], ja: ["球技コート"], fr: ["court", "courts"] } },
   { id: "pitch", en: "Pitch", ja: "ピッチ", reading: "ぴっち", fr: "Terrain en herbe", parent: "venue", search: { en: ["pitches"], ja: ["球技場", "きゅうぎじょう"], fr: ["pelouse"] } },
   { id: "oval", en: "Oval", ja: "楕円形の競技場", reading: "だえんけいのきょうぎじょう", fr: "Ovale", parent: "venue", search: { en: ["ovals"], ja: ["オーバル"], fr: ["ovales"] } },
-  { id: "swimming-pool", en: "Swimming pool", ja: "プール", reading: "ぷーる", fr: "Piscine", parent: "venue", search: { en: ["swimming pools", "pool", "pools", "aquatics centre"], ja: ["水泳場", "すいえいじょう"], fr: ["piscines"] } },
+  { id: "swimming-pool", en: "Swimming pool", ja: "プール", reading: "ぷーる", fr: "Piscine", parent: "venue", search: { en: ["swimming pools", "pool", "pools", "aquatics centre", "aquatics center"], ja: ["水泳場", "すいえいじょう"], fr: ["piscines"] } },
   { id: "race-circuit", en: "Race circuit", ja: "サーキット", reading: "さーきっと", fr: "Circuit automobile", parent: "venue", search: { en: ["race circuits", "circuit", "circuits", "race track", "racetrack", "motorsport circuit", "motorsport circuits", "motor racing circuit"], ja: ["レース場", "れーすじょう"], fr: ["circuits"] } },
   { id: "indoor", en: "Indoor", ja: "屋内", reading: "おくない", fr: "Intérieur", search: { en: ["indoors"], ja: ["室内", "しつない"], fr: ["couvert"] } },
   { id: "outdoor", en: "Outdoor", ja: "屋外", reading: "おくがい", fr: "Extérieur", search: { en: ["outdoors", "open-air"], ja: ["野外", "やがい"], fr: ["en plein air"] } },

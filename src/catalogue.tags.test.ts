@@ -35,6 +35,7 @@ describe("the kinds of venue", () => {
     expect(catalogueById("barclays-center")?.tags).not.toContain("stadium");
     expect(catalogueById("korakuen-hall")?.tags).toEqual(["hall", "indoor", "venue"]);
     expect(catalogueById("tokyo-dome")?.tags).toContain("indoor");
+    expect(catalogueById("mgm-grand-garden-arena")?.tags).toContain("indoor");
   });
 
   it("are found by every name, reading and search word", () => {

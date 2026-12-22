@@ -25,7 +25,7 @@ export function tagsOf(entry: CatalogueEntry, roof: string | undefined): Catalog
   if (has("cricket", "australian-football", "skating")) found.add("oval");
   if ((!arena && !hall && has(...OUTDOOR_SPORTS)) || /\bStadium\b/.test(entry.name)) found.add("stadium");
   if (entry.sports.length > 1) found.add("multipurpose");
-  if (roof === "dome" || roof === "fixed" || inside || hall || has("swimming", "skating")) found.add("indoor");
+  if (roof === "dome" || roof === "fixed" || inside || hall || (arena && has("boxing")) || has("swimming", "skating")) found.add("indoor");
   if (roof === "open" || roof === "canopy" || has("motor-racing")) found.add("outdoor");
   return [...found].sort();
 }
