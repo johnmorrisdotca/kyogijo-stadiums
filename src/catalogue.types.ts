@@ -1,4 +1,5 @@
 // The catalogue's types: what `catalogue.json` holds and what `@johnmorrisdotca/kyogijo-stadiums/catalogue` exports. The data is made by `pnpm catalogue` (scripts/build-catalogue.mjs).
+import type { CATALOGUE_TAGS, CatalogueTag } from "./catalogue.tags.ts";
 import type { PlaceSurface } from "./atlas.ts";
 
 /** Where a venue stands with the package: drawn today, being built (an open ticket), or wanted. */
@@ -83,6 +84,8 @@ export interface CatalogueEntry {
   lat?: number;
   lon?: number;
   sports: CatalogueSport[];
+  /** What kind of venue it is (`CATALOGUE_TAGS` names them), broader kinds included, in alphabetical order. */
+  tags: CatalogueTag[];
   /** The Wikidata item. */
   wikidata: string;
   /** The seats, where Wikidata gives one figure (P1083), for a venue that is not drawn yet. */
@@ -175,6 +178,8 @@ export interface CatalogueData {
   counts: { supported: number; outline: number; surface: number; circuit: number; workingOn: number; wanted: number; outlineWanted: number };
   sports: Record<CatalogueSport, { en: string; ja: string; surface: string | null }>;
   groups: CatalogueGroup[];
+  /** The kinds of venue, with their names and search words. */
+  tags: typeof CATALOGUE_TAGS;
   countries: Record<string, { en: string; ja?: string }>;
   venues: CatalogueEntry[];
 }
