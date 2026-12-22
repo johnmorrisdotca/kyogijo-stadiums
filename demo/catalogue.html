@@ -134,7 +134,7 @@
       // The catalogue: every venue the package draws today, the ones being built and the ones wanted, as tabs, sport and group chips, a search, a map of pins and a grid of cards a page at a time.
       // The page reads the package's own `catalogue` entry (the same data as catalogue.json) and the flags of its countries (Hata's, loaded when the demo was built). What is chosen lives in the
       // address; nothing is sent anywhere and nothing is stored.
-      import { CATALOGUE, CATALOGUE_COUNTRIES, CATALOGUE_GROUPS, CATALOGUE_SPORTS, catalogueByStatus, catalogueCoverage, catalogueWanted } from "./dist/catalogue-entry.js";
+      import { CATALOGUE, CATALOGUE_COUNTRIES, CATALOGUE_GROUPS, CATALOGUE_SPORTS, catalogueByStatus, catalogueCoverage, catalogueWanted, findCatalogue } from "./dist/catalogue-entry.js";
       import { replaceAddress } from "./address.js";
 
       const WORDS = {
@@ -215,7 +215,9 @@
       function shown() {
         const words = plain(state.q).split(/\s+/).filter(Boolean);
         const groupIds = state.group === "all" ? null : new Set(CATALOGUE_GROUPS.find((group) => group.id === state.group)?.ids ?? []);
-        return LISTS[state.tab].filter((entry) => (state.sport === "all" || entry.sports.includes(state.sport)) && (groupIds === null || groupIds.has(entry.id)) && words.every((word) => haystack.get(entry.id).includes(word)));
+        // Beside the words on the cards: the kinds of venue ("indoor ice rink", 陸上競技場).
+        const found = new Set(words.length === 0 ? [] : findCatalogue(state.q).map((entry) => entry.id));
+        return LISTS[state.tab].filter((entry) => (state.sport === "all" || entry.sports.includes(state.sport)) && (groupIds === null || groupIds.has(entry.id)) && (found.has(entry.id) || words.every((word) => haystack.get(entry.id).includes(word))));
       }
       const statusOf = (entry) => (entry.status === "supported" ? (entry.drawn === "surface" ? "surface" : "outline") : entry.status);
 
