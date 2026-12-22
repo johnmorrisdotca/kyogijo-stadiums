@@ -137,7 +137,7 @@ test("puts LED boards on every venue of the district in 3D on request, kept in t
 });
 
 test("lights the district with a preset in 3D on request, with a colour of light on each surface, kept in the address, without mounting the view again", async ({ page }) => {
-  const { errors } = await open(page, "?view=3d");
+  const { errors } = await open(page, "?view=3d&quality=high");
   await expect(page.locator("#lighting-row")).toBeVisible();
   await page.locator(`${STAGE} .ky-turn`).evaluate((root) => { root.dataset.same = "yes"; });
   await page.locator("#lighting").selectOption("night");
