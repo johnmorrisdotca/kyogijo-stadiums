@@ -6,7 +6,7 @@
 The surfaces of forty-three sports, from football and curling to the budō and the combat sports, each drawn from its rulebook or its published distances, with each team's name and logo on its side and the score in the middle, a lineup, stands and a crowd, a pageant of flags and a 3D view. Wide or tall, light or dark, a badge for a list, a helper for React, a custom element and a frame for a page that runs no script. One function, no dependencies.</p>
 
 <p align="center" lang="ja"><strong>競技場を縮尺どおりの SVG で描き、得点を載せます。</strong><br>
-43の競技の競技面（アメリカンフットボールのフィールドからリンク、球場、相撲の土俵まで）、実在の球場、スタジアム、アリーナ、平面と3D の図があります。両チーム、得点、試合の状況を上に表示できます。MIT ライセンスで、依存パッケージはありません。</p>
+アメリカンフットボールやカーリングから武道や格闘技まで、43の競技の競技面を、それぞれのルールブックや公表された距離をもとに描きます。各チームの名前とロゴをそれぞれの側に、得点を中央に表示し、選手の並び、スタンドと観客、旗の演出、3D 表示もあります。横長と縦長、明るい表示と暗い表示、一覧向けのバッジ、React 用の補助関数、カスタム要素、スクリプトを使わないページ向けのフレームがあります。関数1つで使え、依存パッケージはありません。</p>
 
 <p align="center">
   <a href="https://github.com/johnmorrisdotca/kyogijo-stadiums/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/johnmorrisdotca/kyogijo-stadiums/actions/workflows/ci.yml/badge.svg"></a>
@@ -27,7 +27,7 @@ The surfaces of forty-three sports, from football and curling to the budō and t
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/hero-desk-dark.webp">
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/hero-desk-light.webp" alt="The demo on a desk: an NHL rink drawn wide on an ice-blue background, the USA on the left, Canada on the right and the score 3 to 2, Final/OT, in the middle, with the controls beside it." width="640">
 </picture>
-<br><em>The demo on a desk: a rink, with the teams on their sides and the score in the middle.</em><br><em lang="ja">机の画面のデモ。リンクの両側にチーム、中央に得点があります。</em>
+<br><em>The demo on a desk: a rink, with the teams on their sides and the score in the middle.</em><br><em lang="ja">パソコンの画面のデモ。リンクの両側にチーム、中央に得点があります。</em>
 </td>
 <td align="center" valign="top">
 <picture>
@@ -41,13 +41,13 @@ The surfaces of forty-three sports, from football and curling to the budō and t
 
 Kyogijo Stadiums draws the places a game is played on, with the score of the game on them: the teams at their ends, the score in the middle, a label for what it was. The surfaces are drawn to scale from the rulebooks: a football field has its hash marks where the rules put them, a ballpark its fence where its published distances put it.
 
-Kyogijo Stadiums は、試合をする場所を、その試合の得点と一緒に描きます。両端にチーム、中央に得点が入り、横長にも縦長にもでき、実在の球場の形も使えます。文字列の SVG か、ページに置く要素が得られます。何かを読み込むことも保存することもなく、使うのはプラットフォームだけです。
+Kyogijo Stadiums は、試合をする場所を、その試合の得点と一緒に描きます。両端にチーム、中央に得点、そして何の試合かを示すラベルが入ります。競技面はルールブックをもとに縮尺どおりに描きます。アメリカンフットボールのハッシュマークはルールが定める位置に、球場のフェンスは公表された距離の位置にあります。
 
 ## The showcase / 見本
 
 Real buildings drawn in the outline OpenStreetMap maps for them, each with a plausible bowl of the seats, tiers and roof its sources give. In the rows of arenas, of halls and of districts the picture in the middle turns, slowly, and the others stand still; the other rows are still.
 
-実在の建物を、OpenStreetMap に描かれた輪郭で描き、出典の情報に合う座席、段、屋根を持つすり鉢形を加えます。中の座席は実在のものではなく、図や文書にもそう記します。
+実在の建物を、OpenStreetMap に描かれた輪郭どおりに描き、出典の情報をもとに、それらしいすり鉢形の座席、段、屋根を加えています。アリーナ、会場、地区の列では、中央の図がゆっくり回り、ほかの図は止まっています。その他の列は、どの図も止まっています。
 
 **Arenas and stadiums** ([real arenas](./docs/venues.md), [real stadiums](./docs/stadiums.md))
 
@@ -115,7 +115,7 @@ More pictures, of halls and judging, circuits, districts and a game on the ice, 
 
 The documentation has [a gallery](https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery.html) of more than a thousand pictures, each drawn from the code beside it, with search, and the [demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/) shows every one live.
 
-ドキュメントには、1,000枚を超える図を集めた[ギャラリー](https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery.html)があります。それぞれに図を描くコードがついています。[最初のページ](https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/)は、作業と競技の両方から目次をたどれます。
+ドキュメントには、1,000枚を超える図を検索できる[ギャラリー](https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery.html)があります。どの図も、横にあるコードから描いたものです。[デモ](https://johnmorrisdotca.github.io/kyogijo-stadiums/)では、すべての図を動く状態で見られます。
 
 ## In 30 seconds / 30秒で使う
 
@@ -219,9 +219,9 @@ Each is shown with its code in [getting started](./docs/getting-started.md); Rea
 
 ## Examples / 使用例
 
-The most used few; [the recipes](./docs/examples.md) have the rest. Each example is run against the built package by `pnpm test:readme`.
+The most used few; [the recipes](./docs/examples.md) have the rest. Data on a surface, such as shots on a rink, is in [layers](./docs/layers.md); a canvas, d3, GeoJSON and PNG are in [renderers](./docs/renderers.md). Each example is run against the built package by `pnpm test:readme`.
 
-よく使うものをいくつか紹介します。ほかは[コード例](./docs/examples.md)にあります。どの例も `pnpm test:readme` でビルドしたパッケージに対して実行します。
+よく使うものをいくつか紹介します。ほかは[コード例](./docs/examples.md)にあります。リンクのシュートのような競技面の上のデータは[レイヤー](./docs/layers.md)に、canvas、d3、GeoJSON、PNG は[描画の方法](./docs/renderers.md)にあります。どの例も `pnpm test:readme` でビルドしたパッケージに対して実行します。
 
 ### A score on the rink / リンクの上の得点
 
@@ -376,27 +376,9 @@ Tell Vue the tag is a custom element with `compilerOptions.isCustomElement: (tag
 <kyogijo-field sport="nhl" away="USA" home="Canada" away-score={away} home-score={home} />
 ```
 
-A page that moves (`mountKyogijo`), a file written on a server and a frame for a page with no script are in [getting started](./docs/getting-started.md), and every framework below has its own [guide](./docs/guides/frameworks.md).
+A page that moves (`mountKyogijo`), a file written on a server and a frame for a page with no script are in [getting started](./docs/getting-started.md). Angular and a server with no framework are in [the frameworks guide](./docs/guides/frameworks.md), which covers React, Vue and Svelte too.
 
-動くページ（`mountKyogijo`）、サーバーで書き出すファイル、スクリプトのないページ向けのフレームは[はじめに](./docs/getting-started.md)にあります。下の各フレームワークには、それぞれの[ガイド](./docs/guides/ja/frameworks.md)もあります。
-
-### In Angular / Angular で使う
-
-```ts no-check
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
-import "@johnmorrisdotca/kyogijo-stadiums/element/define";
-
-@Component({
-  selector: "app-game",
-  standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `<kyogijo-field sport="nhl" orientation="auto" away="USA" home="Canada" [attr.away-score]="away" [attr.home-score]="home"></kyogijo-field>`,
-})
-export class GameComponent {
-  away = 3;
-  home = 2;
-}
-```
+動くページ（`mountKyogijo`）、サーバーで書き出すファイル、スクリプトのないページ向けのフレームは[はじめに](./docs/getting-started.md)にあります。Angular と、フレームワークを使わないサーバーは、[フレームワークのガイド](./docs/guides/ja/frameworks.md)にあります。このガイドには React、Vue、Svelte もあります。
 
 ### From a CDN, as a module / CDN からモジュールとして使う
 
@@ -442,33 +424,6 @@ export default { plugins: [vue({ template: { compilerOptions: { isCustomElement:
 ></iframe>
 ```
 
-### On a server / サーバーで使う
-
-```js no-run
-import { createServer } from "node:http";
-import { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
-
-// An image address: the same options give the same bytes, so a CDN can keep it.
-createServer((request, response) => {
-  const sport = new URL(request.url ?? "/", "http://localhost").searchParams.get("sport") === "nba" ? "nba" : "nhl";
-  response.writeHead(200, { "content-type": "image/svg+xml", "cache-control": "public, max-age=3600" });
-  response.end(drawKyogijo({ sport, away: { name: "USA", score: 3 }, home: { name: "Canada", score: 2 }, status: "final" }));
-}).listen(7125);
-```
-
-### Shots on the rink, in the provider's numbers / 提供元の数値でリンクのシュートを描く
-
-```ts
-import { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
-import { zoneAt } from "@johnmorrisdotca/kyogijo-stadiums/zones";
-
-// The NHL API's numbers are feet from centre ice: `from` puts them on the rink, and `zoneAt` says where one is by the rules.
-const shots = [{ x: 69, y: 22, team: "home", outcome: "goal" }, { x: -61, y: 12, team: "away", outcome: "blocked" }];
-const svg = drawKyogijo({ sport: "nhl", layers: [{ kind: "points", name: "shots", from: "nhl-api", data: shots }] });
-console.log(svg.includes("2 shots"), zoneAt("nhl", [69, 22], { frame: "nhl-api" }).subzone);
-// true faceoff-circle
-```
-
 ### In Japanese / 日本語で使う
 
 ```ts
@@ -479,30 +434,11 @@ console.log(describe({ ...game, language: "ja" }).title, drawKyogijo({ ...game, 
 // USA 3、Canada 2、試合終了 true
 ```
 
-### As data, for d3, a canvas, GeoJSON or a PNG / d3、canvas、GeoJSON、PNG 向けのデータ
-
-```ts
-import { sceneToGeoJSON } from "@johnmorrisdotca/kyogijo-stadiums/geojson";
-
-// The same drawing as features, in feet from the left end of the rink.
-const features = sceneToGeoJSON({ sport: "nhl", id: "rink" });
-console.log(features.type, features.features.length > 10);
-// FeatureCollection true
-```
-
-```js no-run
-import { writeFileSync } from "node:fs";
-import { toPNG } from "@johnmorrisdotca/kyogijo-stadiums/png";
-
-// Needs the optional package @resvg/resvg-js; without it the call says so (PNG_PEER_MISSING).
-writeFileSync("rink.png", await toPNG({ sport: "nhl", away: { name: "USA", score: 3 }, home: { name: "Canada", score: 2 }, status: "final" }, { width: 1200 }));
-```
-
-## API / API
+## API / API リファレンス
 
 The [API reference](https://johnmorrisdotca.github.io/kyogijo-stadiums/api.html) lists every export of every entry point with its signature and doc comment, made from the source by `pnpm site`. [Entry points](./docs/entry-points.md) says what each holds: the main one draws, the data and geometry ones stand apart, and `/mount`, `/turn`, `/react`, `/element` and `/element/define` put a drawing in a page.
 
-[API リファレンス](https://johnmorrisdotca.github.io/kyogijo-stadiums/api.html)には、すべてのエントリーポイントの全エクスポートが、型の形とコメントつきで並びます。`pnpm site` がソースから作ります。それぞれの中身は[エントリーポイント](./docs/entry-points.md)にあります。メインは図を描き、データと図形のエントリーは独立していて、`/mount`、`/turn`、`/react`、`/element`、`/element/define` は図をページに置きます。
+[API リファレンス](https://johnmorrisdotca.github.io/kyogijo-stadiums/api.html)には、すべてのエントリーポイントの全エクスポートが、シグネチャとドキュメントコメントつきで並びます。`pnpm site` がソースから作ります。それぞれの中身は[エントリーポイント](./docs/entry-points.md)にあります。メインは図を描き、データと図形のエントリーは独立していて、`/mount`、`/turn`、`/react`、`/element`、`/element/define` は図をページに置きます。
 
 Every function is pure: it returns new values and never changes what it was given.
 
@@ -533,7 +469,7 @@ Each is held by a test: forty-three sports, ten soccer pitches and ten providers
 - A score is also text, words stay upright when the surface lies tall, colour is never the only sign, and each data layer has a table for a screen reader.
   <br>得点は文字でも分かり、競技面が縦長のときも言葉は正しい向きです。色だけで伝えることはなく、データの各レイヤーには読み上げソフト向けの表があります。
 - Nothing moves by itself: a replay plays when asked, steps for a reader who prefers reduced motion, and pauses when the page is hidden.
-  <br>勝手には動きません。リプレイは指示で再生し、動きを減らす設定の人には1こまずつ進み、ページが隠れると止まります。
+  <br>勝手には動きません。リプレイは操作したときだけ再生し、動きを減らす設定の人には1こまずつ進み、ページが隠れると止まります。
 
 The rest is in [accessibility](./docs/accessibility.md).
 
@@ -555,7 +491,7 @@ English, Japanese and French (`language` is `en`, `ja` or `fr`). What is transla
 
 Not here yet: more surfaces, more real venues and more charts. The list is in [the roadmap](./docs/features.md#roadmap).
 
-競技面、実在の会場、図表を増やす予定です。一覧は[今後の予定](./docs/features.ja.md)にあります。
+まだないのは、さらに多くの競技面、実在の会場、図表です。一覧は[今後の予定](./docs/features.ja.md)にあります。
 
 ## Architecture / 構成
 

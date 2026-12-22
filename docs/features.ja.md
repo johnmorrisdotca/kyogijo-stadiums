@@ -5,14 +5,14 @@
 - **43の競技面を縮尺どおりに**。それぞれルールブックや公表された距離をもとに描き、リーグごとの違い（48種）もあります。アメリカンフットボールのフィールド、NHL のリンク、NBA のコート、サッカー、野球、カーリング、ネット型とラケット型の12競技、プール、陸上競技、スケート、フィールド競技、武道、MMA のケージ、リングとマットです。[競技面](surfaces.md)、[出典](sources.md)。
 - **競技面の上の得点**。各チームの名前とロゴをそれぞれの側に、得点を中央に置きます。横長と縦長、一覧向けの小さなバッジ、試合の状況も表示できます。[得点と配置](score.md)、[試合の状況](situation.md)。
 - **すべての球場とスタジアム**。今の MLB の球場30と、MLB の球団が使わなくなった44、日本プロ野球の本拠地12とそのほかの球場8を、公表された距離でフェンスを描きます。サッカースタジアム64か所は公表された大きさで、アリーナは167か所です。[球場](ballparks.ja.md)、[スタジアム](grounds.ja.md)、[アリーナ](arenas.md)。
-- **会場のカタログ**。今描ける会場、作っている会場、追加したい会場のすべて（今季の NBA、MLB、NFL、CFL、NHL の全会場、世界のサッカー、クリケット、ラグビー、オリンピック、F1 など）を収録しています。id、英語と日本語の名前、Wikidata の項目があり、[JSON ファイル](https://johnmorrisdotca.github.io/kyogijo-stadiums/catalogue.json)と型つきのエントリーで使えます。`findCatalogue` で、名前や会場の種類から探せます（`CATALOGUE_TAGS`、`catalogueTagCounts`）。[会場カタログ](catalogue.ja.md)。
+- **会場のカタログ**。今描ける会場、作成中の会場、追加したい会場のすべて（今季の NBA、MLB、NFL、CFL、NHL の全会場、世界のサッカー、クリケット、ラグビー、オリンピック、F1 など）を収録しています。id、英語と日本語の名前、Wikidata の項目があり、[JSON ファイル](https://johnmorrisdotca.github.io/kyogijo-stadiums/catalogue.json)と型つきのエントリーで使えます。`findCatalogue` で、名前や会場の種類から探せます（`CATALOGUE_TAGS`、`catalogueTagCounts`）。[会場カタログ](catalogue.ja.md)。
 - **実在の会場**。建物の輪郭どおりのアリーナとスタジアム、複数の会場を1枚にまとめた地区、観客席と外の人出です。[球場](ballparks.ja.md)、[会場](venues.md)、[地区](district.md)。
 - **3D 表示**。どの競技面や会場も、マウス、タッチ、キーで回せます。屋根と壁を切り替えられ、端末に合わせた画質があります。[3D 表示](turn.md)、[画質](quality.md)。
 - **サーキット**。有名なレースコースを OpenStreetMap の形で描きます。最初はラスベガス・ストリップ・サーキットで、コーナーに番号があり、ピットの建物は立体です。架空の車20台がレースの全距離を走る模擬レースもあり、レース時計、順位表、1倍、10倍、60倍の速さを使えます。T-Mobile Arena の隣の地区の地面では、ストリップの中で、Sphere、High Roller、Fountains of Bellagio と一緒にレースが走ります。[サーキット](circuits.ja.md)、[ラスベガス](district.md#las-vegas-a-circuit-on-the-ground-and-the-strips-landmarks)、[ストリップのレース](district.md#a-race-on-the-strip)。
 - **自分のレースのデータを使う**。レースは、選んだデータから再生します。ブラウザーがアドレスから読むか、貼り付けるか、ファイルから読み、進行中のデータは追いかけます。kyogijo の公開しているレースの時系列形式か、OpenF1 風の周回の行が使え、架空の見本データが初めに出ます。[レースデータの形式](race-feed.ja.md)、[データの探し方](where-to-find-a-feed.ja.md)。
 - **大会**。1つのフロアに複数の競技面を置き、審判の位置を示し、競技面にボードを重ねます。[配置](multi.md)、[審判](judging.md)、[ボード](boards.md)。
 - **競技面の上のデータ**。点、ヒートマップ、シュートやパスの図、チームの形、リプレイを、平面か、選手が氷の上に立つ3D で表示します。48の提供元の座標系が使えます。[レイヤー](layers.md)、[座標系](frames.md)、[リプレイ](replay.ja.md)、[サンプルの試合](example-games.md)。自分のデータも使えます。試合のファイル（複数をまとめて入れられ、ブラウザーに残ります）、貼り付け、ブラウザーが取りに行くアドレスから、試合中にも試合後にも読めます（[データ](feeds.ja.md)、[データの探し方](where-to-find-a-feed.ja.md)）。
-- **音**。会場の種類ごとの観客の声（静かな声から大歓声まで）が、会場の形に合った響きで聞こえます。リプレイや実況のできごとに合わせて、競技の音（ゴールの合図、笛、ブザー、ベル）も鳴ります。ブラウザーで音を作り、オンにするまで鳴りません。[サウンド](sound.ja.md)。
+- **音**。会場の種類ごとの観客の声（静かな声から大歓声まで）が、会場の形に合った響きで聞こえます。リプレイやライブのできごとに合わせて、競技の音（ゴールの合図、笛、ブザー、ベル）も鳴ります。ブラウザーで音を作り、オンにするまで鳴りません。[サウンド](sound.ja.md)。
 - **見た目と旗**。名前のついた8つの見た目、半分ごとの旗や紋章、Dougu Sports のトロフィーと紋章、Hata の国旗が使え、明るい表示と暗い表示があります。[テーマ](theming.md)、[旗とエンブレム](pageant.md)。
 - **4つの使い方**。SVG の文字列を返す関数、入れ物に描く補助関数、カスタム要素、スクリプトを使えないページ向けのフレームがあります。canvas、d3、Observable Plot、GeoJSON、PNG への描画もできます。[エントリーポイント](entry-points.md)、[描画の方法](renderers.md)。
 - **読み上げに対応し、小さい**。どの図もタイトルと説明のある `img` で、英語か日本語です。依存パッケージはなく、通信も保存もしません。
@@ -29,7 +29,7 @@
 | `./multi`, `./judging`, `./layouts` | 1つの大会の複数の競技面（[デモ](https://johnmorrisdotca.github.io/kyogijo-stadiums/halls.html)）、審判の位置、小さな図の並びと背景。 |
 | `./layers`, `./charts`, `./frames`, `./zones`, `./pointer`, `./replay` | データのレイヤー、図表、提供元の座標系、ルールによるゾーン、クリックした位置、競技面で再生する追跡データ。 |
 | `./sound` | 競技面の観客の声と競技の音を、ブラウザーの Web Audio で作ります（[デモ](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?sound=on)）。 |
-| `./feeds` | データ（kyogijo の公開形式、NHL 風の実況データ）をリプレイに読み込みます。`replay.fromUrl` と `replay.follow`。 |
+| `./feeds` | データ（kyogijo の公開形式、NHL 風のプレーごとのデータ）をリプレイに読み込みます。`replay.fromUrl` と `replay.follow`。 |
 | `./athletics`, `./budo`, `./skating` | 陸上競技場、武道（試合場、土俵、道場の組み立て）、スケートリンク。 |
 | `./scene`, `./canvas`, `./d3`, `./plot`, `./geojson`, `./png` | 図をデータとして、canvas、d3、Observable Plot のマーク、GeoJSON、PNG で使います。 |
 | `./mount`, `./react`, `./element`, `./element/define` | 入れ物への描画、React の props、`<kyogijo-field>` 要素とその登録。 |
@@ -49,7 +49,7 @@
 
 ## 言語
 
-英語、日本語、フランス語があります（`language` は `en`、`ja`、`fr`）。図のタイトル、説明、状態、`eraChanges` の各変更の文、デモ（英語と日本語）が対象です。言葉の一覧は、英語と並べて [Kyogijo の日本語](strings-ja.md)と [Kyogijo のフランス語](strings-fr.md)にあります。チーム名、大会名、日付は、どの言語でも書いたとおりに表示します。場所の名前と、今のところ `eraChanges` の文、フォーメーションとポジションの名前は、フランス語でも英語です。日本語を母語話者が読む確認はまだです（デモで日本語を表示すると、その旨が出ます）。
+英語、日本語、フランス語があります（`language` は `en`、`ja`、`fr`）。図のタイトル、説明、状態、`eraChanges` の各変更の文、デモ（英語と日本語）が対象です。言葉の一覧は、英語と並べて [Kyogijo の日本語](strings-ja.md)と [Kyogijo のフランス語](strings-fr.md)にあります。チーム名、大会名、日付は、どの言語でも書いたとおりに表示します。場所の名前と、今のところ `eraChanges` の文、フォーメーションとポジションの名前は、フランス語でも英語です。母語話者による日本語の確認はまだです（デモで日本語を表示すると、その旨が出ます）。
 
 ## 今後の予定
 
