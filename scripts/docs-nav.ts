@@ -51,6 +51,10 @@ export const NAV: { id: string; en: string; ja: string; pages: { slug: string; e
       { slug: "emblems", ja: "トロフィー・メダル・ボール・エンブレム" },
       { slug: "flags", ja: "国旗（国コードからHataで描く）" },
       { slug: "accessibility", ja: "アクセシビリティ" },
+      { slug: "showcase", ja: "見本" },
+      { slug: "features", ja: "特長と中身" },
+      { slug: "versions", ja: "バージョン" },
+      { slug: "data-and-terms", ja: "データの出どころと条件" },
     ],
   },
   {

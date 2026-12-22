@@ -1,4 +1,4 @@
-// The docs are single-language (CONTRIBUTING.md, "Docs pages are single-language"): an English page has no Japanese outside code, a Japanese page
+// The docs other than the README are single-language (CONTRIBUTING.md, "Docs pages are single-language"): an English page has no Japanese outside code, a Japanese page
 // (`<name>.ja.md`) has no English prose outside code, and the two of a pair link to each other at the top. What is allowed to be otherwise is
 // listed in ALLOWED, each with its reason; an entry that no longer applies fails, so the list cannot go stale.
 import assert from "node:assert/strict";
@@ -12,18 +12,8 @@ import { describe, it } from "vitest";
 const ALLOWED = [
   {
     file: "README.md",
-    between: ["<!-- family:start", "<!-- family:end -->"],
-    reason: "The list of the family is made by scripts/family-readme.mjs from the family's own template, the same in every package; each sibling is listed with its own Japanese name, a proper noun.",
-  },
-  {
-    file: "README.md",
-    quoted: ["<sub>競技場</sub>", "(競技場)"],
-    reason: "The package's own name in Japanese, in the title and in the note on the rename.",
-  },
-  {
-    file: "README.md",
-    between: ["## The name\n", "## Where it comes from"],
-    reason: "The section that says what the package's name means: the Japanese words of the name are its subject.",
+    both: true,
+    reason: "The README is the front page in both languages: every heading carries both, and every paragraph is in English and then in Japanese.",
   },
   {
     file: "docs/strings-ja.md",

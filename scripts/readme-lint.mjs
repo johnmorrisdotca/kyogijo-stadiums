@@ -71,7 +71,9 @@ export function readInputs(root) {
   // The plain English words for what the package does ("SVG maps for JavaScript"), from docs/site.json, the documentation
   // site's file. A package without it is not yet held to the job rule.
   const job = config.job ?? null;
-  return { readme: readFileSync(join(repositoryRoot, "README.md"), "utf8").replace(/\r\n/g, "\n"), pkg, pictures, job };
+  const shown = join(repositoryRoot, "docs", "showcase.md");
+  const showcase = existsSync(shown) ? readFileSync(shown, "utf8") : "";
+  return { readme: readFileSync(join(repositoryRoot, "README.md"), "utf8").replace(/\r\n/g, "\n"), pkg, pictures, job, showcase };
 }
 
 /** The README split into its fenced blocks and the prose between them: [{ type: "code", info, body, line } | { type: "prose", text, line }]. */
@@ -141,14 +143,15 @@ const imageUrls = (readme) => {
 const isBadge = (src) => /^https:\/\/(img\.shields\.io|github\.com\/[^/]+\/[^/]+\/actions\/workflows\/[^/]+\/badge\.svg)/.test(src ?? "");
 
 /** Every fault in the README, as sentences that say where and what. */
-export function lintReadme({ readme, pkg, pictures, minSubjects = MIN_SUBJECTS, apiUrl, job = null }) {
+export function lintReadme({ readme, pkg, pictures, minSubjects = MIN_SUBJECTS, apiUrl, job = null, showcase = "" }) {
   const faults = [];
   const fault = (message) => faults.push(message);
   const repo = pkg.name.split("/")[1];
   const repositoryUrl = typeof pkg.repository === "string" ? pkg.repository : pkg.repository?.url;
   const repositoryPath = /github\.com[/:]([^/]+\/[^/#]+?)(?:\.git)?$/.exec(String(repositoryUrl ?? ""))?.[1] ?? `johnmorrisdotca/${repo}`;
   const prefix = `https://raw.githubusercontent.com/${repositoryPath}/main/docs/images/`;
-  const all = headings(readme);
+  // Headings carry both languages ("English / 日本語"); the rules name the English.
+  const all = headings(readme).map((heading) => ({ ...heading, englishTitle: heading.title.split(" / ", 1)[0] }));
 
   if (readme.length > BUDGET_README) fault(`The README is ${readme.length.toLocaleString("en-US")} characters; npm shows only the first 65,536 and cuts the rest off, so the budget is ${BUDGET_README.toLocaleString("en-US")}. Move reference material to a file under docs/ and link it.`);
 
@@ -169,9 +172,9 @@ export function lintReadme({ readme, pkg, pictures, minSubjects = MIN_SUBJECTS, 
   const twos = all.filter((heading) => heading.level === 2);
   let from = 0;
   for (const [name, pattern] of REQUIRED_SECTIONS) {
-    const at = twos.findIndex((heading, index) => index >= from && pattern.test(heading.title));
+    const at = twos.findIndex((heading, index) => index >= from && pattern.test(heading.englishTitle));
     if (at < 0) {
-      fault(twos.some((heading) => pattern.test(heading.title)) ? `"## ${name}" is out of order: it comes after a section it must come before.` : `There is no "## ${name}" section.`);
+      fault(twos.some((heading) => pattern.test(heading.englishTitle)) ? `"## ${name}" is out of order: it comes after a section it must come before.` : `There is no "## ${name}" section.`);
       continue;
     }
     from = at + 1;
@@ -179,11 +182,11 @@ export function lintReadme({ readme, pkg, pictures, minSubjects = MIN_SUBJECTS, 
     if (body.length < 40) fault(`"## ${twos[at].title}" is empty or nearly: say something, even "nothing here uses a network".`);
   }
   for (const [parent, pattern] of REQUIRED_SUBSECTIONS) {
-    const at = all.findIndex((heading) => heading.level === 2 && REQUIRED_SECTIONS.find(([name]) => name === parent)?.[1].test(heading.title));
+    const at = all.findIndex((heading) => heading.level === 2 && REQUIRED_SECTIONS.find(([name]) => name === parent)?.[1].test(heading.englishTitle));
     if (at < 0) continue;
     const end = all.slice(at + 1).findIndex((heading) => heading.level <= 2);
     const inside = all.slice(at + 1, end < 0 ? undefined : at + 1 + end).filter((heading) => heading.level === 3);
-    if (!inside.some((heading) => pattern.test(heading.title))) fault(`"## ${all[at].title}" has no "### ${pattern.source.replace(/^\^|\$$/g, "").replace(/\\/g, "")}" under it.`);
+    if (!inside.some((heading) => pattern.test(heading.englishTitle))) fault(`"## ${all[at].title}" has no "### ${pattern.source.replace(/^\^|\$$/g, "").replace(/\\/g, "")}" under it.`);
   }
   // Headings: unique, sentence-like, no skipped levels.
   const seen = new Map();
@@ -208,7 +211,7 @@ export function lintReadme({ readme, pkg, pictures, minSubjects = MIN_SUBJECTS, 
     else if (!LANGUAGES.has(language)) fault(`Line ${block.line}: "${language}" is not a language the standard lists (${[...LANGUAGES].join(", ")}).`);
     for (const flag of flags) if (!FENCE_FLAGS.has(flag)) fault(`Line ${block.line}: "${flag}" is not a fence flag (no-run, no-check).`);
   }
-  const examplesAt = all.findIndex((heading) => heading.level === 2 && heading.title === "Examples");
+  const examplesAt = all.findIndex((heading) => heading.level === 2 && heading.englishTitle === "Examples");
   if (examplesAt >= 0) {
     const text = sectionText(readme, all, examplesAt);
     const count = parts(text).filter((part) => part.type === "code").length;
@@ -255,7 +258,9 @@ export function lintReadme({ readme, pkg, pictures, minSubjects = MIN_SUBJECTS, 
 
   // Pictures.
   const byFile = new Map(pictures.map((picture) => [picture.file, picture]));
-  const referenced = new Set();
+  // The front page is short: the rest of the pictures are shown by docs/showcase.md, which it links.
+  // A -light picture brings its -dark twin, as the docs pages show both.
+  const referenced = new Set([...showcase.matchAll(/\]\(images\/([\w.-]+)\)/g)].flatMap((match) => [match[1], match[1].replace("-light.", "-dark.")]));
   const alts = new Map();
   // The family's thumbnail, its dark twin and its icon are held to their own rules (family-thumbnail.mjs), not these.
   const isThumbnail = (src) => THUMBNAIL_FILES.some((file) => src?.endsWith(`/docs/images/${file}`));
@@ -282,7 +287,7 @@ export function lintReadme({ readme, pkg, pictures, minSubjects = MIN_SUBJECTS, 
     const match = NAME.exec(picture.file);
     if (!match) { fault(`docs/images/${picture.file} is not named <subject>-<desk|phone>-<light|dark>.<webp|png>.`); continue; }
     named.push({ subject: match[1], view: match[2], scheme: match[3], ...picture });
-    if (!referenced.has(picture.file)) fault(`docs/images/${picture.file} is not used in the README.`);
+    if (!referenced.has(picture.file)) fault(`docs/images/${picture.file} is not used in the README or docs/showcase.md.`);
     const twin = picture.file.replace(/-(light|dark)\./, (_, scheme) => `-${scheme === "light" ? "dark" : "light"}.`);
     if (!byFile.has(twin)) fault(`docs/images/${picture.file} has no ${match[3] === "light" ? "dark" : "light"} twin (${twin}).`);
     const budget = MOVING.test(match[1]) ? BUDGET_MOVING : match[2] === "desk" ? BUDGET_DESK : BUDGET_OTHER;
@@ -318,7 +323,7 @@ export function lintReadme({ readme, pkg, pictures, minSubjects = MIN_SUBJECTS, 
 
   // The API section and the full reference.
   const api = apiUrl ?? `${(pkg.homepage ?? `https://johnmorrisdotca.github.io/${repo}/`).replace(/\/?$/, "/")}api.html`;
-  const apiAt = all.findIndex((heading) => heading.level === 2 && heading.title === "API");
+  const apiAt = all.findIndex((heading) => heading.level === 2 && heading.englishTitle === "API");
   if (apiAt >= 0 && !sectionText(readme, all, apiAt).includes(api)) fault(`"## API" does not link the full reference (${api}).`);
 
   // Version pins in CDN addresses are the package's major.

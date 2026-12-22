@@ -2209,6 +2209,10 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | page `emblems` | Emblems: trophies, medals, balls and crests | トロフィー・メダル・ボール・エンブレム |
 | page `flags` | Flags: a country's code, drawn by Hata | 国旗（国コードからHataで描く） |
 | page `accessibility` | Accessibility | アクセシビリティ |
+| page `showcase` | The showcase | 見本 |
+| page `features` | Features and parts | 特長と中身 |
+| page `versions` | Versions | バージョン |
+| page `data-and-terms` | Data and terms | データの出どころと条件 |
 | group `sports` | Sports | 競技 |
 | page `soccer` | Soccer | サッカー |
 | page `curling` | Curling | カーリング |
