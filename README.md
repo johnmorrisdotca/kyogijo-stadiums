@@ -219,9 +219,9 @@ Each is shown with its code in [getting started](./docs/getting-started.md); Rea
 
 ## Examples / 使用例
 
-The most used few; [the recipes](./docs/examples.md) have the rest. Data on a surface, such as shots on a rink, is in [layers](./docs/layers.md); a canvas, d3, GeoJSON and PNG are in [renderers](./docs/renderers.md). Each example is run against the built package by `pnpm test:readme`.
+The most used few; [the recipes](./docs/examples.md) have the rest. Each example is run against the built package by `pnpm test:readme`.
 
-よく使うものをいくつか紹介します。ほかは[コード例](./docs/examples.md)にあります。リンクのシュートのような競技面の上のデータは[レイヤー](./docs/layers.md)に、canvas、d3、GeoJSON、PNG は[描画の方法](./docs/renderers.md)にあります。どの例も `pnpm test:readme` でビルドしたパッケージに対して実行します。
+よく使うものをいくつか紹介します。ほかは[コード例](./docs/examples.md)にあります。どの例も `pnpm test:readme` でビルドしたパッケージに対して実行します。
 
 ### A score on the rink / リンクの上の得点
 
@@ -376,9 +376,27 @@ Tell Vue the tag is a custom element with `compilerOptions.isCustomElement: (tag
 <kyogijo-field sport="nhl" away="USA" home="Canada" away-score={away} home-score={home} />
 ```
 
-A page that moves (`mountKyogijo`), a file written on a server and a frame for a page with no script are in [getting started](./docs/getting-started.md). Angular and a server with no framework are in [the frameworks guide](./docs/guides/frameworks.md), which covers React, Vue and Svelte too.
+A page that moves (`mountKyogijo`), a file written on a server and a frame for a page with no script are in [getting started](./docs/getting-started.md), and every framework below has its own [guide](./docs/guides/frameworks.md).
 
-動くページ（`mountKyogijo`）、サーバーで書き出すファイル、スクリプトのないページ向けのフレームは[はじめに](./docs/getting-started.md)にあります。Angular と、フレームワークを使わないサーバーは、[フレームワークのガイド](./docs/guides/ja/frameworks.md)にあります。このガイドには React、Vue、Svelte もあります。
+動くページ（`mountKyogijo`）、サーバーで書き出すファイル、スクリプトのないページ向けのフレームは[はじめに](./docs/getting-started.md)にあります。下の各フレームワークには、それぞれの[ガイド](./docs/guides/ja/frameworks.md)もあります。
+
+### In Angular / Angular で使う
+
+```ts no-check
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+import "@johnmorrisdotca/kyogijo-stadiums/element/define";
+
+@Component({
+  selector: "app-game",
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `<kyogijo-field sport="nhl" orientation="auto" away="USA" home="Canada" [attr.away-score]="away" [attr.home-score]="home"></kyogijo-field>`,
+})
+export class GameComponent {
+  away = 3;
+  home = 2;
+}
+```
 
 ### From a CDN, as a module / CDN からモジュールとして使う
 
@@ -424,6 +442,33 @@ export default { plugins: [vue({ template: { compilerOptions: { isCustomElement:
 ></iframe>
 ```
 
+### On a server / サーバーで使う
+
+```js no-run
+import { createServer } from "node:http";
+import { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
+
+// An image address: the same options give the same bytes, so a CDN can keep it.
+createServer((request, response) => {
+  const sport = new URL(request.url ?? "/", "http://localhost").searchParams.get("sport") === "nba" ? "nba" : "nhl";
+  response.writeHead(200, { "content-type": "image/svg+xml", "cache-control": "public, max-age=3600" });
+  response.end(drawKyogijo({ sport, away: { name: "USA", score: 3 }, home: { name: "Canada", score: 2 }, status: "final" }));
+}).listen(7125);
+```
+
+### Shots on the rink, in the provider's numbers / 提供元の数値でリンクのシュートを描く
+
+```ts
+import { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
+import { zoneAt } from "@johnmorrisdotca/kyogijo-stadiums/zones";
+
+// The NHL API's numbers are feet from centre ice: `from` puts them on the rink, and `zoneAt` says where one is by the rules.
+const shots = [{ x: 69, y: 22, team: "home", outcome: "goal" }, { x: -61, y: 12, team: "away", outcome: "blocked" }];
+const svg = drawKyogijo({ sport: "nhl", layers: [{ kind: "points", name: "shots", from: "nhl-api", data: shots }] });
+console.log(svg.includes("2 shots"), zoneAt("nhl", [69, 22], { frame: "nhl-api" }).subzone);
+// true faceoff-circle
+```
+
 ### In Japanese / 日本語で使う
 
 ```ts
@@ -432,6 +477,25 @@ import { describe, drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
 const game = { sport: "nhl", away: { name: "USA", score: 3 }, home: { name: "Canada", score: 2 }, status: "final" } as const;
 console.log(describe({ ...game, language: "ja" }).title, drawKyogijo({ ...game, language: "ja" }).includes("試合終了"));
 // USA 3、Canada 2、試合終了 true
+```
+
+### As data, for d3, a canvas, GeoJSON or a PNG / d3、canvas、GeoJSON、PNG 向けのデータ
+
+```ts
+import { sceneToGeoJSON } from "@johnmorrisdotca/kyogijo-stadiums/geojson";
+
+// The same drawing as features, in feet from the left end of the rink.
+const features = sceneToGeoJSON({ sport: "nhl", id: "rink" });
+console.log(features.type, features.features.length > 10);
+// FeatureCollection true
+```
+
+```js no-run
+import { writeFileSync } from "node:fs";
+import { toPNG } from "@johnmorrisdotca/kyogijo-stadiums/png";
+
+// Needs the optional package @resvg/resvg-js; without it the call says so (PNG_PEER_MISSING).
+writeFileSync("rink.png", await toPNG({ sport: "nhl", away: { name: "USA", score: 3 }, home: { name: "Canada", score: 2 }, status: "final" }, { width: 1200 }));
 ```
 
 ## API / API リファレンス
