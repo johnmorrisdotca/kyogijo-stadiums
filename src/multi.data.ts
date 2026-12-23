@@ -62,7 +62,7 @@ export const MULTI_SOURCES: Readonly<Record<string, Readonly<LeagueSource>>> = O
       edition: "the pages as read",
       url: "https://www.ittf.com/tournament/3216/WTTTC_Finals_2026",
       read: READ,
-      note: "the dates, the two halls and which stage was held in which; also https://wembleypark.com/whats-on/ovo-arena-wembley-ittf-table-tennis-championships-final-2-may-26. The number of playing areas on the floor, the one scoreboard over their middle and the umpires' chairs are read from photographs the owner supplied (not shipped: their licences are not known); no plan of the floor was seen.",
+      note: "the dates, the two halls and which stage was held in which; also https://wembleypark.com/whats-on/ovo-arena-wembley-ittf-table-tennis-championships-final-2-may-26. The number of playing areas on the floor, the one scoreboard over their middle and the umpires' chairs are read from reference photographs (not shipped: their licences are not known); no plan of the floor was seen.",
     }),
     source({
       id: "ijf-baku-2018",
@@ -71,7 +71,7 @@ export const MULTI_SOURCES: Readonly<Record<string, Readonly<LeagueSource>>> = O
       edition: "the pages as read",
       url: "https://en.wikipedia.org/wiki/2018_World_Judo_Championships",
       read: READ,
-      note: "the venue and the dates (also the IJF's own news item, https://www.ijf.org/news/show/baku-bustling-beehive, which names the Milli Gymnastika Arenasi, MGA). Neither gives the number of contest areas; three in a row, in one coloured floor with the event's name and year printed on it, is read from a photograph the owner supplied (not shipped).",
+      note: "the venue and the dates (also the IJF's own news item, https://www.ijf.org/news/show/baku-bustling-beehive, which names the Milli Gymnastika Arenasi, MGA). Neither gives the number of contest areas; three in a row, in one coloured floor with the event's name and year printed on it, is read from a reference photograph (not shipped).",
     }),
     source({
       id: "wikipedia-tokyo-gs-2024",
@@ -80,7 +80,7 @@ export const MULTI_SOURCES: Readonly<Record<string, Readonly<LeagueSource>>> = O
       edition: "the page as read",
       url: "https://en.wikipedia.org/wiki/2024_Judo_Grand_Slam_Tokyo",
       read: READ,
-      note: "the venue and the dates only. Three contest areas in a row on one red floor, with 'TOKYO 2024' printed on it, are read from a photograph the owner supplied (not shipped).",
+      note: "the venue and the dates only. Three contest areas in a row on one red floor, with 'TOKYO 2024' printed on it, are read from a reference photograph (not shipped).",
     }),
     source({
       id: "wkf-karate1-branding",
@@ -224,8 +224,8 @@ export const MULTI_PRESETS: readonly MultiSpec[] = Object.freeze([
       ja: { name: "世界卓球選手権団体戦ファイナルズ", venue: "OVOアリーナ・ウェンブリー", city: "ロンドン" },
       floor: "ovo-arena-wembley",
       note: {
-        en: "Four playing areas on one blue floor with seats round the perimeter, one scoreboard for all four hung over their middle, barriers and an umpire's chair at each (read from the owner's photographs; no plan was seen). Each area is drawn at the Statutes' least, 14 m by 7 m.",
-        ja: "青い床1枚の上に競技エリアが4面あり、周囲に客席があります。4面の中央の真上に共用のスコアボードが1台吊るされ、各エリアにフェンスと審判席があります（提供された写真から読み取りました。図面は見ていません）。各エリアは規則の最小値14m×7mで描いています。",
+        en: "Four playing areas on one blue floor with seats round the perimeter, one scoreboard for all four hung over their middle, barriers and an umpire's chair at each (read from reference photographs; no plan was seen). Each area is drawn at the Statutes' least, 14 m by 7 m.",
+        ja: "青い床1枚の上に競技エリアが4面あり、周囲に客席があります。4面の中央の真上に共用のスコアボードが1台吊るされ、各エリアにフェンスと審判席があります（参考写真から読み取りました。図面は見ていません）。各エリアは規則の最小値14m×7mで描いています。",
       },
       sources: ["ittf-london-2026", "ittf-statutes-2026", "ovo-arena"],
     },
@@ -365,8 +365,8 @@ export const MULTI_PRESETS: readonly MultiSpec[] = Object.freeze([
       country: "AZ",
       ja: { name: "世界柔道選手権", venue: "ナショナル・ジムナスティクス・アリーナ", city: "バクー" },
       note: {
-        en: "Three contest areas in a row inside one coloured floor of mats, with the event's name and year printed on the mats and boards along the edges (read from the owner's photograph; the number of areas is not in the sources). The Tokyo Grand Slam of 2024, at the Tokyo Metropolitan Gymnasium, is photographed the same way, with TOKYO 2024 printed on the floor. The areas are the IJF's 10 m, with 4 m of safety area and 4 m common.",
-        ja: "試合場3面が、マットを敷いた色付きの床1枚の上に1列で並び、マットと周囲のボードに大会名と年が印刷されています（提供された写真から読み取りました。面数は文献にありません）。2024年の東京グランドスラム（東京体育館）も同じ並びで、床に「TOKYO 2024」と印刷されています。試合場はIJF規定の10m四方、安全地帯4m、共通安全地帯4mです。",
+        en: "Three contest areas in a row inside one coloured floor of mats, with the event's name and year printed on the mats and boards along the edges (from a reference photograph; published accounts give no count). The Tokyo Grand Slam of 2024, at the Tokyo Metropolitan Gymnasium, is photographed the same way, with TOKYO 2024 printed on the floor. The areas are the IJF's 10 m, with 4 m of safety area and 4 m common.",
+        ja: "試合場3面が、マットを敷いた色付きの床1枚の上に1列で並び、マットと周囲のボードに大会名と年が印刷されています（参考写真から読み取りました。面数は文献にありません）。2024年の東京グランドスラム（東京体育館）も同じ並びで、床に「TOKYO 2024」と印刷されています。試合場はIJF規定の10m四方、安全地帯4m、共通安全地帯4mです。",
       },
       sources: ["ijf-baku-2018", "wikipedia-tokyo-gs-2024", "ijf-sor"],
     },

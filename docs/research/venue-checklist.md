@@ -4,7 +4,7 @@ A ranked list of the stadium groupings worth drawing with the district scenes ([
 
 - **233 rows over 514 venues**: 95 neighbours groupings, 75 city groupings and 63 single venues, in seven regions. Priority 1 is 43 rows, priority 2 is 105, priority 3 is 85.
 - **Status marks.** ☑ done, ◐ in progress, ▶ next, ☐ open. **P1** is worth doing soon (famous, cheap, or both), **P2** is good, **P3** is for completeness.
-- **Where to start reading.** The status board, then the [recommendations](#recommendations) and the three [decisions asked for](#the-three-decisions), then the region tables.
+- **Where to start reading.** The status board, then the [recommendations](#recommendations) and the three [regional decisions](#the-three-decisions), then the region tables.
 
 ## Status board
 

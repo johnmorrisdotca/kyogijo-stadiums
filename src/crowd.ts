@@ -118,7 +118,7 @@ export interface RealShell {
   panels?: { cover: Pt[]; bottom: number; top: number; parked: Pt[] };
   /** A `dome` roof: the outline of its rim in the drawing's frame, and the heights of the rim (`low`) and of the crown above the surface, in feet. It is held up by the air inside, so it is a smooth lens, with no struts. With `ribs` (the Olympic Stadium's) the shell is `count` concrete consoles with glazed panels between them and a roof of panels rising to a ring, and `low` is the ring's height. */
   dome?: { rim: Pt[]; low: number; crown: number; ribs?: { count: number } };
-  /** Draw the walls as brick (a ballpark's facade, T-Mobile Park's: from the brief; a plain drawing choice, a wall in a brick tone, no courses). */
+  /** Draw the walls in a plain brick tone, as at T-Mobile Park, with no brick courses. */
   brick?: boolean;
   /** Draw the walls as ivy-covered (a plain drawing choice: the wall in green). */
   ivy?: boolean;
@@ -126,7 +126,7 @@ export interface RealShell {
   crown?: { rise: number; opening: Pt[] };
   /** The height of the building's podium, a lower band of its walls under the concourse levels, in feet; the walls are drawn in two bands where a venue has one (ours where the sources do not say). */
   podium?: number;
-  /** A `fixed` roof closed in the middle by a cap with a long skylight along the surface's long side (Rogers Arena's): ours, from the brief. */
+  /** A `fixed` roof with a cap and a long skylight running along the surface's long side, as drawn at Rogers Arena. */
   skylight?: boolean;
   /** A `cable` roof's masts round its rim: how many, and how high they rise over the rim, in feet. */
   masts?: { count: number; height: number };

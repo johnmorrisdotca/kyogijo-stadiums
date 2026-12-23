@@ -175,7 +175,7 @@ describe("a dojo's gallery", () => {
   });
 });
 
-describe("the Kodokan's gallery, per the owner", () => {
+describe("the Kodokan's gallery seating layout", () => {
   const main = hallSurfaces(placeById("kodokan")!).find((surface) => surface.id === "main-dojo")!;
   const o = { sport: "dojo" as const, ...main.options, crowd: true as const };
 

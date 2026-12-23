@@ -1,5 +1,5 @@
 {
- "about": "The leagues a tenant can play in, and the few decisions a person made. A league has the sport it is played in (the surface a place offers for it follows from the sport, see docs/atlas.md), the titles of its English Wikipedia articles, its short forms (read only where the infobox gives no link), and its Wikidata items or labels. A league with `drop` is read and left out: college and youth sport, a lower division, a cup. `surface: false` is a league whose field is not the one the package draws for its sport (arena football).",
+ "about": "The leagues a tenant can play in and the exceptions to the tenant rules. A league has the sport it is played in (the surface a place offers for it follows from the sport, see docs/atlas.md), the titles of its English Wikipedia articles, its short forms (read only where the infobox gives no link), and its Wikidata items or labels. A league with `drop` is read and left out: college and youth sport, a lower division, a cup. `surface: false` is a league whose field is not the one the package draws for its sport (arena football).",
  "leagues": {
   "MLB": {
    "sport": "baseball",

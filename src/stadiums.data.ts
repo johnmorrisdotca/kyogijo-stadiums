@@ -13,7 +13,7 @@ export const STADIUM_DATA: RealStadiumData[] = [
     "wikidataSeats": [54500],
     "tiers": {"count": 2, "basis": "documented", "lowerSeats": 27695, "read": "the infobox's lower bowl of 27,695 seats, and the article's lower and upper bowls (the club that plays soccer there sold only the lower bowl)"},
     "roof": {"kind": "cable", "basis": "documented", "read": "the article: a retractable roof supported by cables, the largest of its kind, its opening 100 by 85 metres (the size of the field), the fabric retracting into a pod in the middle of the opening above the suspended video board", "opening": {"length": 100, "width": 85, "unit": "m"}, "masts": {"count": 36, "height": 47.5, "unit": "m", "source": "https://www.structuremag.org/article/bc-place-revitalization/ (STRUCTURE magazine, 'BC Place Revitalization': thirty-six steel perimeter masts rise 47.5 metres above the original roof's concrete ring beam, carrying a radial cable truss post-tensioned in a new steel compression ring; the roof is about 40,000 square metres, clear spans of 227 by 186 metres, its centre 7,500 square metres retractable into the centre gondola above the video scoreboard); read on 2026-10-22, facts only"}},
-    "facade": {"podium": 40, "unit": "ft", "basis": "plausible", "read": "the brief: a lower podium ring under the concourse levels, in the building's own outline; its height is ours (the sources do not say)"},
+    "facade": {"podium": 40, "unit": "ft", "basis": "plausible", "read": "a lower podium ring follows the building outline beneath the concourse levels. Its height is an estimate because the sources give none"},
   },
   {
     "id": "lumen-field",
@@ -35,7 +35,7 @@ export const STADIUM_DATA: RealStadiumData[] = [
     "wikidata": "Q1193117",
     "park": "t-mobile-park",
     "en": {"title": "T-Mobile Park", "revision": 1379419810},
-    "looks": {"brickWalls": "the brief (the owner's, 2026-10-22): the ballpark's facade is brick; the English article does not say so, so it is drawn as a wall in a brick tone, nothing more (no courses, no arches)"},
+    "looks": {"brickWalls": "the drawing uses a plain brick tone. The English article does not identify the facade as brick, so the drawing leaves out courses and arches"},
     "configs": {"mlb": {"sport": "mlb", "seats": 47368, "source": "wikipedia", "read": "the infobox's capacity for baseball, 47,368"}},
     "wikidataSeats": [47476],
     "tiers": {"count": 4, "basis": "documented", "tierSeats": {"lower": 20521, "upper": 22075, "bleachers": 3666}, "read": "the article's levels: the Main Level of 20,521 seats (most of the lower bowl), the Club Level of 4,123, the Suite Level of 2,050 and the View Level of 15,902, and two bleacher sections of 3,666"},

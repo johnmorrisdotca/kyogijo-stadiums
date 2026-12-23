@@ -761,7 +761,7 @@ const DATA = [
   ["positional", () => ({ sport: "soccer", layers: touchZones() })],
   ["density", () => ({ sport: "mlb", layers: sprayDensity() })],
 ];
-/** One switch for a whole set of cards: their drawings, or the tables that stand for them (the owner, 2026-11-02: no fold in every card). */
+/** One switch shows either the drawings or the tables for the whole set of cards, so there is no separate toggle on each card. */
 function tableSwitch(button, host) {
   button.addEventListener("click", () => {
     const on = button.getAttribute("aria-pressed") !== "true";

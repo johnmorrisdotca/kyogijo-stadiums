@@ -154,7 +154,7 @@ describe("the presets", () => {
     }
   });
 
-  it("are the real configurations asked for: table tennis 4 and 8, pickleball 2 x 2, 2 x 4 and larger, curling 1 x 4, judo 1 x 3 and 1 x 4, badminton, karate, tennis", () => {
+  it("include event and rulebook layouts for table tennis with 4 and 8 areas, pickleball 2 x 2, 2 x 4 and larger, curling 1 x 4, judo 1 x 3 and 1 x 4, badminton, karate, tennis", () => {
     const ids = new Set(MULTI_PRESETS.map((p) => p.id));
     for (const id of ["tabletennis-4", "tabletennis-8", "pickleball-2x2", "pickleball-2x4", "pickleball-4x4", "curling-1x4", "judo-1x3", "judo-1x4", "badminton-1x4", "karate-2x3", "karate-2x4", "tennis-1x3"]) expect(ids.has(id), id).toBe(true);
     // Table tennis in London: one floor, one scoreboard for all four, barriers and an umpire's chair at each.

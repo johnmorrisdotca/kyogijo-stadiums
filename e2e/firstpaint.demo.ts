@@ -16,8 +16,8 @@ interface LayoutShift extends PerformanceEntry {
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
-// The URL the owner saw jump (Chrome, dark mode), and the page as it opens with nothing asked.
-const JOHN = "?sport=nba&league=gleague&place=mazda-stadium-hiroshima";
+// The default page and the address that previously shifted in Chrome in dark mode.
+const NONDEFAULT_ADDRESS = "?sport=nba&league=gleague&place=mazda-stadium-hiroshima";
 
 /**
  * Serve `site/` slowly, as a network does: the page and its stylesheets at once, every script after a pause, so that the
@@ -54,7 +54,7 @@ async function watchShifts(page) {
   });
 }
 
-for (const [name, query] of [["by default", ""], ["at the address the owner used", JOHN]]) {
+for (const [name, query] of [["by default", ""], ["at a nondefault address", NONDEFAULT_ADDRESS]]) {
   test(`does not jump when the script takes over, ${name}`, async ({ page, browserName }, testInfo) => {
     test.skip(browserName !== "chromium", "only Chromium reports layout shifts");
     await page.emulateMedia({ colorScheme: "dark" });
@@ -217,7 +217,7 @@ test.describe("with JavaScript off", () => {
 
 // ----- When the script runs it takes the page over, and moves nothing.
 
-for (const [name, query] of [["by default", ""], ["at the address the owner used", JOHN]]) {
+for (const [name, query] of [["by default", ""], ["at a nondefault address", NONDEFAULT_ADDRESS]]) {
   test(`keeps the stage's box and the drawing in it, ${name}`, async ({ page }) => {
     await serveSlowly(page, 700);
     await page.goto(`${demoOrigin}/${query}`, { waitUntil: "commit" });

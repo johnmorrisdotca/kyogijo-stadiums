@@ -58,7 +58,7 @@ const MATS = {
   "green-red": pair({ ...COMMON, surface: "#8bb561", alt: "#5a8a46", red: "#c0392b" }),
   "black-red": pair({ ...COMMON, surface: "#2d2f33", alt: "#b8323a", red: "#b8323a" }),
 };
-/** The dojo's own two: pale yellow contest areas on green mats (the Kodokan's main dojo as it is now), and green mats of one tone with red-orange border mats (as it was). Ours, from the owner's photographs. */
+/** The dojo's own two: pale yellow contest areas on green mats (the Kodokan's main dojo as it is now), and green mats of one tone with red-orange border mats (as it was). The colours are based on reference photographs. */
 const DOJO_ONLY = {
   "yellow-green": pair({ ...COMMON, surface: "#e8d98e", alt: "#5f9a52", red: "#c8462a" }),
   "green-orange": pair({ ...COMMON, surface: "#6fa352", alt: "#69a04f", red: "#d4572a" }),

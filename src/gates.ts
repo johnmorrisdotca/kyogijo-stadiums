@@ -53,16 +53,16 @@ const SIDES = (venue: string): GateFact[] => WIND.map((_, i) => ({ id: WIND[i].e
 
 /**
  * The facts of each venue's gates. BC Place: the English Wikipedia article (revision 1372065649) says a tear in the old roof was "close to Gate G on the south side where the roof meets the top of the concrete bowl", so there is a
- * Gate G on the south side (documented); the other seven are ours, one to each side of the building, on the street sides the brief names (Pacific Boulevard to the south, Robson and Beatty Streets). Rogers Arena: the brief's corner
+ * Gate G on the south side (documented); the other seven are ours, one to each side of the building, along Pacific Boulevard to the south and along Robson and Beatty Streets. Rogers Arena: corner
  * entrance plazas on the Pat Quinn Way side, the south front and the two south corners, and one at the north-west, all ours.
  */
 export const GATE_FACTS: Readonly<Record<string, readonly GateFact[]>> = Object.freeze({
   "bc-place": SIDES("BC Place").map((g): GateFact => (g.id === "south" ? { ...g, name: { en: "Gate G", ja: "ゲートG" }, basis: "documented", read: "the English Wikipedia article on BC Place, revision 1372065649: a tear in the old roof 'close to Gate G on the south side'; where on the south side is ours" } : g)),
   "rogers-arena": [
-    { id: "south", bearing: 180, basis: "plausible", read: ours("the main front of the building faces Pat Quinn Way to the south, as the brief says") },
-    { id: "south-west", bearing: 225, basis: "plausible", read: ours("a corner entrance plaza on the Pat Quinn Way side, as the brief says") },
-    { id: "south-east", bearing: 135, basis: "plausible", read: ours("a corner entrance plaza on the Pat Quinn Way side, as the brief says") },
-    { id: "north-west", bearing: 315, basis: "plausible", read: ours("a gate on the side of the Georgia Viaduct and the towers, one of those the brief asks for at the corners") },
+    { id: "south", bearing: 180, basis: "plausible", read: ours("the main front of the building faces Pat Quinn Way to the south") },
+    { id: "south-west", bearing: 225, basis: "plausible", read: ours("a corner entrance plaza on the Pat Quinn Way side") },
+    { id: "south-east", bearing: 135, basis: "plausible", read: ours("a corner entrance plaza on the Pat Quinn Way side") },
+    { id: "north-west", bearing: 315, basis: "plausible", read: ours("a corner gate on the side of the Georgia Viaduct and the towers") },
   ],
 });
 
