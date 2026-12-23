@@ -113,7 +113,7 @@ test("the soccer pitches section draws and does not scroll sideways, in Japanese
   // Ten pitches and the seven ways of mowing and goals, in one short section with chips (see compact.demo.ts).
   await expect(page.locator(`${at("pitch-cards")} svg.kyogijo`)).toHaveCount(17);
   await noSidewaysScroll(page);
-  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await page.keyboard.press("Escape");
   await expect(page.locator("#pitches-title")).toContainText("サッカー");

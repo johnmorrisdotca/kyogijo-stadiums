@@ -243,7 +243,7 @@ test("in Japanese the sections say everything in Japanese, and a change of langu
   expect(await page.locator(`${at("pitch-cards")} svg.kyogijo`).first().locator("title").textContent()).toMatch(/[぀-ヿ一-鿿]/);
   await press(page, "gallery", "net", testInfo);
   await expect(page.locator(at("gallery-count"))).toHaveText("43競技中12競技");
-  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="en"]').click();
   await page.keyboard.press("Escape");
   await expect(page.locator(at("gallery-count"))).toHaveText("12 of 43 sports");

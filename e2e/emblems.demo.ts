@@ -49,7 +49,7 @@ test("every tile has a name for a screen reader, in the page's language", async 
   expect(names.every((name) => name.length > 2)).toBe(true);
   // Dougu Sports names a few emblems alike (two kinds of ball in the same picture): the names are not unique, but none is empty.
   expect(new Set(names).size).toBeGreaterThan(130);
-  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await page.keyboard.press("Escape");
   const ja = await page.locator(`${at("home-mark")} button`).evaluateAll((all) => all.map((b) => b.getAttribute("aria-label")));
