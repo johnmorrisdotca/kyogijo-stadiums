@@ -20,6 +20,7 @@ export const BAR_STYLE = `
 .ky-controls .ky-readout output{min-width:6.5ch;text-align:end;font-weight:700}
 .ky-controls .ky-clock-line{font-size:.85rem;text-align:end}
 .ky-controls .ky-clock-line:empty{display:none}
+:where(.ky-controls) :where(button,select,summary,label,input[type=range],input[type=checkbox],input[type=radio],[role=button],[role=tab]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 `.trim();
 
 const ICONS = {

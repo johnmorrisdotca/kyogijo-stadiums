@@ -5,3 +5,4 @@ label.check input[type="checkbox"] { position: absolute; inset: 0; width: 100%; 
 label.check:hover:not(:has(input:checked)) { border-color: var(--tab, #10151b); }
 label.check:has(input:checked) { border-color: var(--tab, #10151b); background: var(--tab, #10151b); color: var(--tab-ink, #fff); }
 label.check:has(input:focus-visible) { outline: 3px solid var(--accent, #1f5fa8); outline-offset: 2px; }
+button, select, summary, label, input[type="range"], input[type="checkbox"], input[type="radio"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

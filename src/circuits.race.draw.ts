@@ -195,4 +195,5 @@ ${BAR_STYLE}
 .ky-race .ky-race-code{font-weight:800}
 @media (max-width:560px){.ky-race .ky-race-podium{position:static;transform:none;width:auto;margin-top:.5rem}}
 @media (max-width:560px){.ky-race .ky-race-board [data-col=team],.ky-race .ky-race-board [data-col=best],.ky-race .ky-race-board [data-col=last],.ky-race .ky-race-board .ky-race-name{display:none}}
+:where(.ky-race) :where(button,select,summary,label,input[type=range],input[type=checkbox],input[type=radio],[role=button],[role=tab]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 `.trim();
