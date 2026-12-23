@@ -22,6 +22,7 @@ export const REPLAY_STYLE = `
 .ky-replay .ky-stage:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .ky-replay .ky-live,.ky-replay .ky-hint{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 ${BAR_STYLE}
+:where(.ky-replay) :where(button,select,summary,label,input[type=range],input[type=checkbox],input[type=radio],[role=button],[role=tab]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 `.trim();
 
 /** A replay attached to a container: the controller, the stage the drawing goes in, and how to draw it again. */

@@ -234,4 +234,5 @@ export const KYOGIJO_TURN_STYLE = `
 .ky-turn-help,.ky-turn-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .ky-turn-flat{margin:8px 0 0;font-size:.85rem}
 ${KYOGIJO_TURN_BOARD_STYLE}
+:where(.ky-turn) :where(button,select,summary,label,input[type=range],input[type=checkbox],input[type=radio],[role=button],[role=tab]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 `.trim();
