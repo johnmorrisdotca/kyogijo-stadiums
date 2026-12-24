@@ -7,6 +7,25 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- In a bundled build (Vite, webpack and others that read `sideEffects`), a drawing from the main entry, `/mount`, `/react`, `/turn` or `/element` failed with "the English words are not read yet". The entries are now listed as files with side effects, so their words and venues stay in the build.
+  <br>Vite や webpack などでまとめたビルドでは、メイン、`/mount`、`/react`、`/turn`、`/element` のエントリーで図を描くと「the English words are not read yet」というエラーになりました。言葉と会場のデータがビルドに残るように直しました。
+- `/element/define` (and `element-define.js` from a CDN) registered `<kyogijo-field>` without the words and venues it draws with, so the element drew nothing.
+  <br>`/element/define`（CDN の `element-define.js`）は、描くための言葉と会場のデータなしで `<kyogijo-field>` を登録していたため、何も描けませんでした。
+
+### Added
+
+- Guides for plain HTML and CDNs, an iframe, Vite and webpack, and TypeScript and Node, in English and Japanese. Every example is run against the package as npm packs it (`pnpm test:usage`).
+  <br>素の HTML と CDN、iframe、Vite と webpack、TypeScript と Node のガイドを、英語と日本語で追加しました。すべての例は、npm がまとめたパッケージで実行して確かめます（`pnpm test:usage`）。
+- The demo's "Put it in your page" also writes React, Vue, Angular and Svelte code, and every demo page has a header line and a credit line.
+  <br>デモの「ページに組み込む」で、React、Vue、Angular、Svelte のコードも作れるようになりました。デモのすべてのページに、見出しの行とクレジットの行を付けました。
+
+### Changed
+
+- The demo and the documentation use the current family style (kazoku-ui): controls are smaller with a mouse.
+  <br>デモとドキュメントを、ファミリー共通の新しい見た目（kazoku-ui）にしました。マウスで使うときは、ボタンなどが少し小さくなります。
+
 ## [1.4.1] - 2026-12-23
 
 ### Fixed
