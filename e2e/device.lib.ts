@@ -48,11 +48,12 @@ export async function openView(page: Page, address: string) {
 }
 
 /**
- * What the 3D view holds, which does not depend on how fast the machine is: the layers (the floor and every plane), those drawn at the opening view, every element of the page, the memory the layers take (every layer's box times the
+ * What the 3D view holds, which does not depend on how fast the machine is: the layers (the floor and every plane), those drawn at the opening view, every element of the page but the family's header and footer (the same on every page), the memory the layers take (every layer's box times the
  * device's pixel ratio squared, four bytes a pixel, in megabytes, and the biggest one), the share of its size the layers are made at and the tier drawn.
  */
 export function holdings(page: Page) {
   return page.evaluate((stage) => {
+    const furniture = ["main > header", "main > footer", "kazoku-page-header", "kazoku-page-credits"];
     const dpr = window.devicePixelRatio;
     const layers = [...document.querySelectorAll(`${stage} .ky-turn-floor, ${stage} .ky-up`)];
     let pixels = 0;
@@ -66,7 +67,7 @@ export function holdings(page: Page) {
     return {
       planes: layers.length,
       drawn: layers.filter((el) => (el as HTMLElement).style.display !== "none").length,
-      nodes: document.querySelectorAll("*").length,
+      nodes: document.querySelectorAll("*").length - document.querySelectorAll(furniture.flatMap((part) => [part, `${part} *`]).join(", ")).length,
       mb: (pixels * 4) / 1048576,
       biggestMb: (biggest * 4) / 1048576,
       share: Number((root as HTMLElement).dataset.share ?? 1),
