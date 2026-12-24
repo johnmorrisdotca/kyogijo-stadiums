@@ -32,7 +32,8 @@ test("a tap on a width redraws the cage, the address follows, and the buttons ar
   expect(page.url()).toContain("cagesize=25");
   expect(await svg(page).getAttribute("viewBox")).not.toBeNull();
   const box = await page.locator(`${at("cage-size")} button[data-value="25"]`).boundingBox();
-  expect(box.height).toBeGreaterThanOrEqual(36);
+  // The family draws a segment 44 px high under a finger and 30 px with a mouse.
+  expect(box.height).toBeGreaterThanOrEqual(testInfo.project.use.hasTouch === true ? 43.5 : 29.5);
   await tap(page, `${at("budo-look")} button[data-value="black"]`, testInfo);
   expect(await svg(page).getAttribute("data-look")).toBe("black");
   await noSidewaysScroll(page);

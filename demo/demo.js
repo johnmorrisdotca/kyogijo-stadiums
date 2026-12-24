@@ -77,6 +77,8 @@ if (!BACKGROUNDS.includes(state.background)) state.background = "";
 const loadGame = (sport) => loadGameInto(state, sport, language.lang);
 loadGame(state.sport);
 applyParams(state, params);
+// A league of another sport in the address is left out before anything is drawn (the embed panel draws as soon as it is given its picture).
+if (!(LEAGUES[state.sport] ?? []).some((l) => l.id === state.league)) state.league = null;
 
 /** What the state asks the package to draw. */
 const optionsFor = (s, forCode = false) => optionsOf(s, language.lang, forCode);

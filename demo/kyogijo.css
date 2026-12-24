@@ -330,5 +330,7 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 header .intro { flex: 1 1 0; }
 header .name a { white-space: nowrap; }
 @media (max-width: 999px) { header .intro { flex-basis: 100%; } }
+/* Before the language picker and the Menu start, their markup is wider than what they become: the row is kept to one line, so nothing below moves. */
+@media (max-width: 480px) { header nav:has(> :not(:defined)) { flex-wrap: nowrap; } header nav > :not(:defined) { min-width: 0; overflow: hidden; } }
 @media (max-width: 480px) { header nav { gap: 2px; } header nav a { padding: 0 2px; } header kazoku-menu.fam-menu::part(opener) { padding: 0 8px; } }
 @media (max-width: 379px) { header nav a { font-size: 0.8rem; } header kazoku-menu.fam-menu::part(opener) { padding: 0 6px; } }
