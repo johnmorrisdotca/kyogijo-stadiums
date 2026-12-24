@@ -37,6 +37,7 @@ test("the snippet follows the controls, and copying says so", async ({ page, con
   await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
   await open(page, "?sport=nba&lang=en&help=off");
   await page.locator('kazoku-embed-panel button[data-kind="element"]').click();
+  await expect.poll(async () => (await page.locator('kazoku-embed-panel [part="preview"] svg.kyogijo').boundingBox())?.width).toBeGreaterThan(200);
   await page.locator(at("home-name")).fill("Hoop Dreams");
   expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('home="Hoop Dreams"');
   await page.locator('kazoku-embed-panel [part="copy"]').click();

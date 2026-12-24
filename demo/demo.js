@@ -686,6 +686,8 @@ panel.preview = ({ kind, size }) => {
   const holder = document.createElement("div");
   holder.style.width = `${size}px`;
   holder.innerHTML = drawKyogijo({ ...optionsFor(state), style: undefined, orientation: state.orientation === "auto" ? "landscape" : state.orientation });
+  // The panel's own style sizes every svg in it as an icon.
+  Object.assign(holder.querySelector("svg").style, { width: "100%", height: "auto" });
   return holder;
 };
 panel.note = ({ kind }) => say(`embed${kind[0].toUpperCase()}${kind.slice(1)}Note`);
@@ -708,7 +710,11 @@ function updateEmbed() {
   panel.labels = { element: say("embed_element"), module: say("embed_module"), svg: "SVG" };
   if (panel.kind !== state.embed) panel.kind = state.embed;
   const box = stage.querySelector("svg")?.viewBox.baseVal;
-  if (box !== undefined) panel.setAttribute("aspect", String(Math.round((box.height / box.width) * 1000) / 1000));
+  // With the orientation left to the page, the panel's picture is drawn wide, whichever way the stage is.
+  if (box !== undefined) {
+    const tall = state.orientation === "auto" ? Math.min(box.height, box.width) / Math.max(box.height, box.width) : box.height / box.width;
+    panel.setAttribute("aspect", String(Math.round(tall * 1000) / 1000));
+  }
   panel.openHref = `embed.html?${toParams({ ...optionsFor(state, true), orientation: state.orientation })}`;
   panel.update();
   $("embed-download").hidden = state.embed !== "svg";
