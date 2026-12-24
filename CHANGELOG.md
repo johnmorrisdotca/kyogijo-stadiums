@@ -7,6 +7,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-24
+
 ### Fixed
 
 - In a bundled build (Vite, webpack and others that read `sideEffects`), a drawing from the main entry, `/mount`, `/react`, `/turn` or `/element` failed with "the English words are not read yet". The entries are now listed as files with side effects, so their words and venues stay in the build.
