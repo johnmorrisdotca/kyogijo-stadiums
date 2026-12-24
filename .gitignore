@@ -10,3 +10,4 @@ coverage/
 .cache/
 .readme-examples/
 .DS_Store
+.usage/

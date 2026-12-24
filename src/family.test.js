@@ -17,11 +17,12 @@ const FILES = {
   "scripts/release-notes.mjs": "efab0fb78ad05973a8885624c0d2ce3b458b55799c11eabaa5176603ce8cd1e9",
   "scripts/community/SECURITY.md": "ff6f650be7789396233671d2558439736efe7f96a1d1d39115dd5cf94d29275c",
   "scripts/community/CODE_OF_CONDUCT.md": "34da1f56f004ce8f7f95d4449b64d2ecb5827dd9f0d4eea1da351a20713ebe70",
-  "scripts/community/CONTRIBUTING.md": "3225201be4f66531c27e849f0bb219f8c7274e5815b726a93565bccadbc6a43c",
+  "scripts/community/CONTRIBUTING.md": "b769ec08ce68e86958238a901c8d737e99dcb518b30e5a65d428803ddc28c893",
+  "CODE-STYLE.md": "6dfffac1f02c0c358d58cb6fc6c63c538f6958940792daa2b083258a48706656",
 };
 // The Pages workflow is one text in every package. A package that also builds a documentation site adds the one step that
-// builds it, and that line is left out before the text is compared.
-const PAGES_SHA256 = "f45c33dd0403551588b8b00882cfd0c1d953d2095e558ffab0f7451b8cdb6ef6";
+// builds it, and that line is read as `pnpm site` before the text is compared.
+const PAGES_SHA256 = "38c68ef24f88e4d4bf49873bbf75ffaf4c7bd4e1615c4f964f49661417ab32d0";
 
 describe("the family template", () => {
 
@@ -44,7 +45,7 @@ describe("the family template", () => {
 });
 
 describe("the files every package shares", () => {
-  it("are copied unchanged: the README writer, the release notes, and the family's SECURITY.md, CODE_OF_CONDUCT.md and CONTRIBUTING.md", () => {
+  it("are copied unchanged: the release notes, CODE-STYLE.md, and the family's SECURITY.md, CODE_OF_CONDUCT.md and CONTRIBUTING.md", () => {
     for (const [path, hash] of Object.entries(FILES)) expect(sha(path), path).toBe(hash);
   });
 
@@ -74,8 +75,8 @@ describe("the workflows", () => {
     expect(ci).toContain("run: pnpm test:package");
   });
 
-  it("pages.yml is the same text in every package, named Pages, apart from one step that builds a documentation site", () => {
-    const pages = read(".github/workflows/pages.yml").replace("\n      - run: pnpm docs:site\n", "\n");
+  it("pages.yml is the same text in every package, named Pages, apart from the step that builds the site", () => {
+    const pages = read(".github/workflows/pages.yml").replace("\n      - run: pnpm docs:site\n", "\n      - run: pnpm site\n");
     expect(pages).toMatch(/^name: Pages$/m);
     expect(createHash("sha256").update(pages).digest("hex")).toBe(PAGES_SHA256);
   });
