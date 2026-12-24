@@ -74,7 +74,9 @@ export function fitView(stage, { keepShape = false } = {}) {
   /** The height of what is under the view (its buttons), as last measured: a first guess before the view is there, so that it is made in nearly the shape it keeps. */
   let under = window.innerWidth <= 600 ? 230 : 110;
   const work = () => {
-    const top = stage.getBoundingClientRect().top + window.scrollY;
+    // On a phone the site's header and the page's own name fill much of the first screen: the view is sized for the screen once they are scrolled past.
+    const passed = window.innerWidth <= 600 && document.querySelector('link[href="side-page.css"]') !== null ? (document.querySelector("kazoku-page-header")?.getBoundingClientRect().bottom ?? 0) + window.scrollY : 0;
+    const top = stage.getBoundingClientRect().top + window.scrollY - passed;
     if (!stage.classList.contains("rv-fit")) {
       stage.style.removeProperty("--rv-ratio");
       return;

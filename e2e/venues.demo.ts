@@ -2,7 +2,7 @@
 // listed under the picture, the roof and walls on request in 3D, English and Japanese, nothing sent anywhere and nothing wider than the screen.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve, pickTheme } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 /** The divisions drawn, with their arenas: a division's tabs are its arenas, in the order of the data. */
@@ -179,6 +179,8 @@ test("has the controls on the view, in sight without scrolling, and a button pre
   const first = await sceneTurn();
   await expect.poll(sceneTurn).not.toBe(first);
   // The bar, the view and the view's own buttons (viewpoints, turn, tilt, zoom, Play) are all inside the screen at once, at the size of a laptop.
+  // On a phone, once the header above the page's own title is scrolled past.
+  if (page.viewportSize().width <= 600) await page.locator("#title").evaluate((title) => title.scrollIntoView());
   for (const target of [page.locator("#bar"), stage, play, page.locator('.ky-turn-controls button[data-preset="overhead"]')]) {
     const box = await target.boundingBox();
     const screen = page.viewportSize();
@@ -193,7 +195,7 @@ test("has the controls on the view, in sight without scrolling, and a button pre
   }
   await page.locator('#tabs button[data-venue="rogers-arena"]').click();
   await page.locator('#divisions button[data-division="central"]').click();
-  await page.locator("#theme").selectOption("dark");
+  await pickTheme(page, "dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-same", "yes");
   await expect(play).toHaveAttribute("aria-pressed", "true");
@@ -303,7 +305,7 @@ test("changes the lighting while the view turns, the same scene afterwards and s
   await page.locator(`${STAGE} .ky-turn`).evaluate((root) => { root.dataset.same = "yes"; });
   const sceneTurn = () => page.locator(`${STAGE} .ky-turn-floor`).evaluate((floor) => getComputedStyle(floor).transform);
   for (const theme of ["light", "dark"] as const) {
-    await page.locator("#theme").selectOption(theme);
+    await pickTheme(page, theme);
     for (const preset of ["night", "game", "lightsDown", "intro", "concert"]) {
       await lighting(page).selectOption(preset);
       await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-lighting", preset);

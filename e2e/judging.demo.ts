@@ -2,7 +2,7 @@
 // address and nothing sent anywhere.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, serve, pickLanguage, pickTheme } from "./demo.ts";
 
 const STAGE = at("stage");
 
@@ -156,7 +156,7 @@ test("the same assignment in 3D: the judges' table, a name card on it, the chart
 
 test("it follows light and dark and speaks Japanese, the names as typed", async ({ page }) => {
   await open(page, `?lang=ja&mat=1&theme=dark&chart=always&${data([{ l: "", o: [["山田 花子", "J-9"], ["", ""], ["", ""], ["", ""], ["", ""]] }])}`);
-  await expect(page.locator("h1")).toHaveText("審判員の配置");
+  await expect(page.locator("#title")).toHaveText("審判員の配置");
   await expect(page).toHaveTitle("競技場 Kyogijo Stadiums：審判員の配置");
   await expect(page.locator(`${STAGE} .ky-ju-mat`)).toHaveText("第1試合場");
   await expect(page.locator(`${STAGE} .ky-ju-name`).first()).toHaveText("山田 花子");
@@ -164,11 +164,11 @@ test("it follows light and dark and speaks Japanese, the names as typed", async 
   await expect(page.locator(`${STAGE} .ky-ju-vacant`).first()).toHaveText("未定");
   await expect(page.locator(`${STAGE} svg.kyogijo`)).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.locator("#language").selectOption("en");
-  await expect(page.locator("h1")).toHaveText("Judging assignments");
+  await pickLanguage(page, "en");
+  await expect(page.locator("#title")).toHaveText("Judging assignments");
   await expect(page.locator(`${STAGE} .ky-ju-mat`)).toHaveText("Mat 1");
   await expect(page.locator(`${STAGE} .ky-ju-vacant`).first()).toHaveText("Not assigned");
-  await page.locator("#theme").selectOption("auto");
+  await pickTheme(page, "auto");
   await expect(page.locator(`${STAGE} svg.kyogijo`)).not.toHaveAttribute("data-theme", /.+/);
 });
 
@@ -346,7 +346,7 @@ test("the broadcast view in dark and in Japanese, and the 2D picture is in the a
   expect(plate).toMatch(/^rgba?\(0, 0, 0/);
   const search = new URL(page.url()).searchParams;
   expect([search.get("view"), search.get("dim"), search.get("lang"), search.get("theme")]).toEqual(["broadcast", "2d", "ja", "dark"]);
-  await page.locator("#theme").selectOption("light");
+  await pickTheme(page, "light");
   const light = await page.locator(`${STAGE} .ky-ju-board .ky-plate-bg`).evaluate((el) => getComputedStyle(el).fill);
   expect(light).toMatch(/^rgba?\(18, 24, 21/);
 });

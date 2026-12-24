@@ -5,24 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Kyogijo Stadiums: tournament layouts</title>
     <meta name="description" content="Several surfaces laid out together for one large event, to scale, in a hall, with a real stadium round them that can be switched on." />
+    <!--page:head-->
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="text-contrast.css" />
     <style>
-      :root { color-scheme: light dark; --bg: #f6f4ee; --ink: #1d2320; --muted: #5b625e; --card: #fff; --line: #cfcabb; --accent: #1f5fa8; --tab: #1d2320; --tab-ink: #fff; --hit: 48px; }
-      @media (prefers-color-scheme: dark) { :root { --bg: #141816; --ink: #ecebe5; --muted: #a2a8a3; --card: #1d2220; --line: #39403c; --accent: #7fb2ee; --tab: #ecebe5; --tab-ink: #141816; } }
-      :root[data-theme="light"] { color-scheme: light; --bg: #f6f4ee; --ink: #1d2320; --muted: #5b625e; --card: #fff; --line: #cfcabb; --accent: #1f5fa8; --tab: #1d2320; --tab-ink: #fff; }
-      :root[data-theme="dark"] { color-scheme: dark; --bg: #141816; --ink: #ecebe5; --muted: #a2a8a3; --card: #1d2220; --line: #39403c; --accent: #7fb2ee; --tab: #ecebe5; --tab-ink: #141816; }
       * { box-sizing: border-box; }
-      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
-      main { max-width: 1280px; margin: 0 auto; padding: 16px; }
-      h1 { font-size: 1.5rem; margin: 0 0 4px; }
       p.lede { margin: 0 0 16px; color: var(--muted); }
       .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
       label { display: grid; gap: 4px; min-width: 0; font-size: .9rem; color: var(--muted); }
       select, input[type="number"] { width: 100%; min-width: 0; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; min-height: 44px; }
       [hidden] { display: none !important; }
-      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       #fit { margin: 12px 0; padding: 10px 12px; border-left: 4px solid var(--accent); background: var(--card); border-radius: 6px; }
       #fit[data-fit="false"] { border-left-color: #c0392b; }
-      #stage { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
       #stage > svg { display: block; width: 100%; height: auto; max-height: 80vh; }
       /* The layout, the hall and the grid are a panel at the side of the view on a desk, and under it on a phone; the view and the bar over it have the width. */
       .vb-layout { display: grid; grid-template-columns: minmax(220px, 270px) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -36,16 +30,17 @@
       th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
       caption { text-align: left; padding: 4px 0; color: var(--muted); }
       .table-wrap { overflow-x: auto; }
-      a { color: var(--accent); }
       .back { margin: 0 0 8px; }
     </style>
     <link rel="stylesheet" href="./check-pill.css" />
+      <link rel="stylesheet" href="side-page.css" />
   </head>
   <body>
     <main>
+      <!-- family:header -->
       <!--frame:header-->
       <p class="back" data-first><a href="./" id="back" data-testid="back"></a></p>
-      <h1 id="title" data-first></h1>
+      <h2 id="title" data-first></h2>
       <p class="lede" id="lede"></p>
       <div class="vb-layout" data-first>
       <div class="vb-side">
@@ -70,7 +65,7 @@
       </div>
       <div class="vb-view">
       <div id="bar" data-testid="bar" role="group"></div>
-      <div id="stage" data-testid="stage"></div>
+      <div id="stage" class="fam-felt" data-testid="stage"></div>
       </div>
       </div>
       <p class="rule" id="rule"></p>
@@ -81,6 +76,7 @@
       </details>
       <p class="note"><a href="./docs/multi.html" id="docs"></a></p>
       <!--frame:credits-->
+      <!-- family:footer -->
     </main>
     <script type="module" src="page-frame.js"></script>
     <script type="module">
@@ -256,5 +252,7 @@
       const fitStage = fitView($("stage"));
       draw();
     </script>
+    <!-- family:script -->
+    <script type="module" src="side-page.js"></script>
   </body>
 </html>

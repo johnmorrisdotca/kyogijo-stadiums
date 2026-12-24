@@ -5,21 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Kyogijo Stadiums: the catalogue of venues</title>
     <meta name="description" content="Every venue Kyogijo Stadiums draws today, the ones being built and the ones wanted: every NBA, MLB, NFL, CFL and NHL venue of the season, world soccer, cricket, rugby, the Olympics, Formula One and more, on a map and as cards." />
+    <!--page:head-->
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="text-contrast.css" />
     <style>
-      :root { color-scheme: light dark; --bg: #f6f4ee; --ink: #10151b; --muted: #434b54; --card: #fff; --line: #b9b3a3; --accent: #1f5fa8; --tab: #10151b; --tab-ink: #fff; --ok: #1d6b3a; --part: #8a5a00; --todo: #8f2437; --work: #1f5fa8; --track: #e3ded2; }
-      @media (prefers-color-scheme: dark) { :root { --bg: #0d1218; --ink: #f6f3ea; --muted: #bcc3cb; --card: #18212a; --line: #475463; --accent: #7fb2ee; --tab: #f6f3ea; --tab-ink: #0d1218; --ok: #6fd393; --part: #f2bd55; --todo: #ff8a9c; --work: #7fb2ee; --track: #2a3540; } }
-      :root[data-theme="light"] { color-scheme: light; --bg: #f6f4ee; --ink: #10151b; --muted: #434b54; --card: #fff; --line: #b9b3a3; --accent: #1f5fa8; --tab: #10151b; --tab-ink: #fff; --ok: #1d6b3a; --part: #8a5a00; --todo: #8f2437; --work: #1f5fa8; --track: #e3ded2; }
-      :root[data-theme="dark"] { color-scheme: dark; --bg: #0d1218; --ink: #f6f3ea; --muted: #bcc3cb; --card: #18212a; --line: #475463; --accent: #7fb2ee; --tab: #f6f3ea; --tab-ink: #0d1218; --ok: #6fd393; --part: #f2bd55; --todo: #ff8a9c; --work: #7fb2ee; --track: #2a3540; }
+      :root { --ok: #1d6b3a; --part: #8a5a00; --todo: #8f2437; --work: #1f5fa8; --track: #e3ded2; }
+      @media (prefers-color-scheme: dark) { :root { --ok: #6fd393; --part: #f2bd55; --todo: #ff8a9c; --work: #7fb2ee; --track: #2a3540; } }
+      :root[data-theme="light"] { --ok: #1d6b3a; --part: #8a5a00; --todo: #8f2437; --work: #1f5fa8; --track: #e3ded2; }
+      :root[data-theme="dark"] { --ok: #6fd393; --part: #f2bd55; --todo: #ff8a9c; --work: #7fb2ee; --track: #2a3540; }
       * { box-sizing: border-box; }
-      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
-      main { max-width: 1280px; margin: 0 auto; padding: 12px 16px 24px; }
-      h1 { font-size: 1.6rem; margin: 0 0 2px; }
       p.lede { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
       .back { margin: 0 0 6px; }
-      a { color: var(--accent); }
       [hidden] { display: none !important; }
-      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-      :root { --hit: 48px; }
       .top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; justify-content: space-between; }
       .settings { display: flex; gap: 8px; flex-wrap: wrap; }
       label.pick { display: grid; gap: 2px; font-size: .85rem; color: var(--muted); }
@@ -84,7 +81,6 @@
       [data-sport="rugby"] { --sport: #3d6b1f; } [data-sport="australian-football"] { --sport: #b07d12; } [data-sport="gaelic-games"] { --sport: #1d7f5f; } [data-sport="tennis"] { --sport: #6a9b1a; }
       [data-sport="athletics"] { --sport: #c0392b; } [data-sport="swimming"] { --sport: #1f78b4; } [data-sport="skating"] { --sport: #5d8aa8; } [data-sport="volleyball"] { --sport: #d18b00; }
       [data-sport="badminton"] { --sport: #7a5195; } [data-sport="handball"] { --sport: #9c4f2e; } [data-sport="boxing"] { --sport: #a31621; } [data-sport="curling"] { --sport: #4f6d7a; } [data-sport="motor-racing"] { --sport: #555c66; }
-      @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-sport] { --sport-dark: 1; } }
       @media (max-width: 600px) {
         .coverage { display: flex; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
         .cov { flex: 0 0 172px; padding: 8px 10px; }
@@ -96,14 +92,16 @@
       }
       button, select, summary, label, input[type="range"], input[type="checkbox"], input[type="radio"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     </style>
+      <link rel="stylesheet" href="side-page.css" />
   </head>
   <body>
     <main>
+      <!-- family:header -->
       <!--frame:header-->
       <p class="back"><a href="./" id="back" data-testid="back"></a></p>
       <div class="top">
         <div>
-          <h1 id="title"></h1>
+          <h2 id="title"></h2>
           <p class="lede" id="lede"></p>
         </div>
         <div class="settings">
@@ -132,6 +130,7 @@
       <p class="note" id="credit"></p>
       <p class="note"><a href="./catalogue.json" id="json" data-testid="json"></a> · <a href="./docs/catalogue.html" id="docs"></a> · <a href="./stadiums.html" id="stadiums"></a></p>
       <!--frame:credits-->
+      <!-- family:footer -->
     </main>
     <script type="module" src="page-frame.js"></script>
     <script type="module">
@@ -457,5 +456,7 @@
       }
       mountMap().then((api) => { mapApi = api; mapApi.show(shown()); }, () => { $("map").hidden = true; });
     </script>
+    <!-- family:script -->
+    <script type="module" src="side-page.js"></script>
   </body>
 </html>

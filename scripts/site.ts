@@ -718,10 +718,19 @@ const page = readFileSync("demo/index.html", "utf8")
   .replace("<!--frame:credits-->", () => creditsOf())
   .replace(/<!-- family:([a-z]+) -->/g, (_match, key) => parts[key]);
 // The other pages of the demo take the same header line and credit line.
+const said = new Set<string>();
 for (const name of Object.keys(PAGE_HEADS).filter((one) => one !== "index")) {
   const file = `site/${name}.html`;
-  writeFileSync(file, readFileSync(file, "utf8").replace("<!--frame:header-->", () => headerOf(name)).replace("<!--frame:credits-->", () => creditsOf()));
+  const html = readFileSync(file, "utf8")
+    .replace("<!--page:head-->", () => PAGE_HEAD)
+    .replace("<!--frame:header-->", () => headerOf(name))
+    .replace("<!--frame:credits-->", () => creditsOf())
+    .replace(/<!-- family:([a-z]+) -->/g, (_match, key) => parts[key]);
+  writeFileSync(file, sayEnglish(html, WORDS.en));
+  for (const [, key] of html.matchAll(/data-say[\w-]*="([^"]+)"/g)) said.add(key);
 }
+const only = (words: Record<string, unknown>) => Object.fromEntries(Object.entries(words).filter(([key]) => said.has(key)));
+writeFileSync("site/side-words.js", `export const WORDS = ${JSON.stringify({ en: only(WORDS.en), ja: only(WORDS.ja) })};\n`);
 writeFileSync("site/embed.html", readFileSync("site/embed.html", "utf8").replace("<!--frame:credits-->", () => creditsOf(true)));
 // kazoku-ui's two elements the pages use, each with its own registration.
 for (const [name, part] of [["page-frame", "page-frame"], ["embed-panel", "embed-panel"]]) {

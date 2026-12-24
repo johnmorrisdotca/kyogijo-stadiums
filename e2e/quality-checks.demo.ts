@@ -46,7 +46,7 @@ test.describe("demo accessibility", () => {
     ["judging", "/judging.html", `${ready} #stage svg.kyogijo`],
     ["fly-through", "/flythrough.html", `${ready} ${at("trip")} .kf`],
     ["catalogue", "/catalogue.html", `${ready} ${at("card")}`],
-    ["builder", "/builder.html", `${ready} ${at("sample")}`],
+    ["builder", "/builder.html", '[data-testid="embed-panel"] [part="code"]'],
     ["embed", "/embed.html?sport=nhl", '#frame[data-ready="true"] svg.kyogijo'],
     ["documentation", "/docs/", at("docs-article")],
     ["API", "/api.html", "main h1"],

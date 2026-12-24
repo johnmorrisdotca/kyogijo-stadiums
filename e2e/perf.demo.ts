@@ -9,11 +9,12 @@ import { demoOrigin, serve } from "./demo.ts";
 const STAGE = '[data-testid="stage"]';
 
 // planes: the `.ky-up` elements; drawn: those not left out because they face away from the eye; nodes: every element of the page.
-// Rogers Arena's nodes went from 2800 to 2810 for the page's row of tabs (2026-11-02: a row and its buttons, no more planes), and to 2820 for the presets and the circuits to choose (2026-11-03: a tab and a checkbox each, no more planes).// And to 2828 for the family's page header and credit line on every page (8 elements, no more planes).
+// Rogers Arena's nodes went from 2800 to 2810 for the page's row of tabs (2026-11-02: a row and its buttons, no more planes), and to 2820 for the presets and the circuits to choose (2026-11-03: a tab and a checkbox each, no more planes).
+// Then to 2828 for the family's page header and credit line on every page (8 elements), and the family's header, footer and family list on the district page added 128 more to each count: no planes in either.
 const BUDGETS = [
-  { name: "Rogers Arena alone", query: "venues=rogers-arena", planes: 600, drawn: 500, nodes: 2828 },
-  { name: "Seattle, three venues", query: "venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city", planes: 2300, drawn: 1900, nodes: 8400 },
-  { name: "Tokyo Dome City with the Kodokan", query: "venues=tokyo-dome:mlb,korakuen-hall:boxing,kodokan", planes: 2400, drawn: 1950, nodes: 8400 },
+  { name: "Rogers Arena alone", query: "venues=rogers-arena", planes: 600, drawn: 500, nodes: 2956 },
+  { name: "Seattle, three venues", query: "venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city", planes: 2300, drawn: 1900, nodes: 8495 },
+  { name: "Tokyo Dome City with the Kodokan", query: "venues=tokyo-dome:mlb,korakuen-hall:boxing,kodokan", planes: 2400, drawn: 1950, nodes: 8495 },
   // The Strip Circuit, T-Mobile Arena and the Strip between them, with its four landmarks named (2026-11-03: 1,965 planes, 1,330 drawn, 6,977 elements).
   { name: "Las Vegas: the Strip Circuit and T-Mobile Arena", query: "venues=t-mobile-arena&circuit=las-vegas&labels=1", planes: 2100, drawn: 1450, nodes: 7300 },
 ];

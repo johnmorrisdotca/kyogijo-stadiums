@@ -49,7 +49,7 @@
       }
     },
     {
-      "includes": ["demo/demo.js"],
+      "includes": ["demo/demo.js", "demo/side-page.js"],
       "javascript": { "globals": ["familyLanguage"] }
     },
     {

@@ -2,7 +2,7 @@
 // drawn while it is idle (no animation frame asked for, no element changed), the auto-turn stops while the page is hidden and while the view is out of sight and does not start again by itself, and turning it adds no element.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve, pickLanguage } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 
@@ -31,7 +31,7 @@ test("draws the circuit flat with all 17 turns, the facts and the code, in Engli
   await expect(svg.locator("g.ky-ci-turn")).toHaveCount(17);
   await expect(page.locator('[data-testid="code"]')).toContainText('drawCircuit({ circuit: "las-vegas" })');
   await noSidewaysScroll(page);
-  await page.selectOption("#language", "ja");
+  await pickLanguage(page, "ja");
   await expect(page.locator("#title")).toHaveText("サーキット");
   await expect(svg.locator("text.ky-ci-facts")).toHaveText("全長6.201 km・17コーナー");
   await expect(page.locator('[data-testid="code"]')).toContainText('language: "ja"');
