@@ -1,5 +1,6 @@
 // Importing this file registers <kyogijo-field>.
-import { defineKyogijoField } from "./element.ts";
+// Through the /element entry, which holds the venues and the words a drawing needs.
+import { defineKyogijoField } from "./element-entry.ts";
 
 defineKyogijoField();
 export { defineKyogijoField };

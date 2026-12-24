@@ -78,6 +78,7 @@
   </head>
   <body>
     <main>
+      <!--frame:header-->
       <p class="back"><a href="./" id="back" data-testid="back"></a></p>
       <h1 id="title"></h1>
       <p class="lede" id="lede"></p>
@@ -139,7 +140,9 @@
       </details>
       <p class="note" id="credit" data-testid="credit"></p>
       <p class="note"><a href="./stadiums.html" id="stadiums"></a> · <a href="./docs/district.html" id="docs"></a></p>
+      <!--frame:credits-->
     </main>
+    <script type="module" src="page-frame.js"></script>
     <script type="module">
       // Start reading the area and the venues' records the address asks for now, while the page's other modules come, so that their files are there when they have run. Only those of the first view: another choice reads its own when it is made.
       import { loadAreasFor } from "./dist/areas-entry.js";

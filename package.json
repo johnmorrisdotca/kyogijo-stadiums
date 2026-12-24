@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/kyogijo-stadiums",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Kyogijo Stadiums 競技場, 43 sports' surfaces as SVG, drawn to scale from the rulebooks: NFL, CFL and IFAF football fields, an NHL rink, an NBA court, MLB ballparks, soccer pitches, curling sheets, athletics stadiums, speed skating, short track and figure skating rinks, swimming pools, water polo fields, diving wells, artistic swimming areas, and the courts and fields of tennis, volleyball (indoor, beach and sitting), badminton, pickleball, table tennis, padel, squash, racquetball, sepak takraw, teqball, roundnet, netball, lacrosse, rugby, Australian football, Gaelic games, cricket, field hockey and handball, and the budo of judo, karate, kendo, sumo and kyudo with a dojo of tatami laid as real units, the MMA cage, with each team's name and logo on its side and the score in the middle, stands and a crowd, a pageant of flags, and a 3D view. Light and dark, accessible, a compact badge for lists, a helper for React and a custom element. Zero dependencies.",
   "keywords": [
     "sports",
@@ -56,6 +56,8 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": [
+    "./dist/index.js",
+    "./dist/*-entry.js",
     "./dist/element-define.js",
     "./dist/turn.replay.dom.js",
     "./dist/feeds.dom.js",
@@ -69,7 +71,8 @@
     "./dist/circuits.held.js",
     "./dist/strings.js",
     "./dist/strings.en.js",
-    "./dist/strings.ja.js"
+    "./dist/strings.ja.js",
+    "./dist/strings.fr.js"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -388,26 +391,49 @@
     "tenants:fetch": "node scripts/fetch-tenants.ts",
     "parks:check": "node scripts/check-parks.ts",
     "bundles": "node scripts/bundle-report.ts --markdown",
-    "bundles:budget": "node scripts/bundle-report.ts --no-paint --budget --write scripts/bundle-budget.json"
+    "bundles:budget": "node scripts/bundle-report.ts --no-paint --budget --write scripts/bundle-budget.json",
+    "test:usage": "pnpm site && node scripts/check-usage.mjs",
+    "check:standard": "node scripts/check-standard.mjs"
   },
   "devDependencies": {
+    "@angular/common": "^22.2.4",
+    "@angular/compiler": "^22.2.4",
+    "@angular/core": "^22.2.4",
+    "@angular/platform-browser": "^22.2.4",
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.10",
     "@johnmorrisdotca/chizu": "2.4.0",
     "@johnmorrisdotca/dougu-sports": "1.3.0",
     "@johnmorrisdotca/hata": "1.37.0",
-    "@johnmorrisdotca/kazoku-ui": "1.10.2",
+    "@johnmorrisdotca/kazoku-ui": "^1.17.1",
     "@johnmorrisdotca/taisen-brackets": "1.4.0",
     "@playwright/test": "^1.63.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-vue": "^6.0.10",
     "@vitest/coverage-v8": "5.0.4",
     "esbuild": "^0.28.0",
     "marked": "^18.1.1",
     "pagefind": "^1.5.2",
+    "react": "^19",
+    "react-dom": "^19",
+    "rxjs": "^7.8.2",
+    "svelte": "^5.57.3",
     "typescript": "^5.9.0",
-    "vitest": "^5.0.0"
+    "vite": "^8.4.4",
+    "vitest": "^5.0.0",
+    "vue": "^3.5.44",
+    "webpack": "^5.112.2",
+    "webpack-cli": "^7.3.1"
   },
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "pnpm@10.34.10"
+  "packageManager": "pnpm@10.34.10",
+  "family": {
+    "notApplicable": {
+      "docs-site": "This package draws its documentation site with its own generator (scripts/docs-pages.ts): a gallery drawn from the code, contents by sport and by task, and a Japanese page for every guide. kazoku-docs-site has none of the gallery or the by-sport contents."
+    }
+  }
 }

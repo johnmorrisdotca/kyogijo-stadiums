@@ -52,9 +52,9 @@ test("the ground picker has the grounds in three groups, and a ground sets the p
   expect(await width()).toBeLessThan(before);
   expect(new URL(page.url()).searchParams.get("ground")).toBe("anfield");
   await expect(svg(page).locator("title")).toHaveText("Anfield, soccer pitch");
-  expect(await page.locator(at("embed-code")).textContent()).toContain('"ground": "anfield"');
-  await page.locator(`${at("embed-tabs")} button[data-tab="element"]`).click();
-  expect(await page.locator(at("embed-code")).textContent()).toContain('ground="anfield"');
+  expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('"ground": "anfield"');
+  await page.locator('kazoku-embed-panel button[data-kind="element"]').click();
+  expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('ground="anfield"');
   // A ground with no published size is drawn at the international pitch.
   await page.locator(at("ground")).selectOption("lusail");
   expect(await width()).toBe(before);
@@ -77,9 +77,9 @@ test("a game on penalties shows the shoot-out, and the code the demo writes carr
   await openGroups(page);
   await page.locator(at("home-pens")).fill("5");
   expect(await page.locator(`${at("stage")} svg text`).allTextContents()).toContain("Final · 5-4 pens · May 24");
-  expect(await page.locator(at("embed-code")).textContent()).toContain('"penalties": 5');
-  await page.locator(`${at("embed-tabs")} button[data-tab="element"]`).click();
-  expect(await page.locator(at("embed-code")).textContent()).toContain('home-penalties="5"');
+  expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('"penalties": 5');
+  await page.locator('kazoku-embed-panel button[data-kind="element"]').click();
+  expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('home-penalties="5"');
 });
 
 test("a pitch in a provider's frame has its empty data group", async ({ page }) => {

@@ -7,6 +7,8 @@ import { dirname, join } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 
+import { build } from "esbuild";
+
 import { API_CSS, apiPage } from "./api.ts";
 import { backgroundOptions, backgroundsModule } from "./backgrounds.ts";
 import { atlasMapSvg } from "./atlas-map.ts";
@@ -20,6 +22,7 @@ import { iconLinks } from "./icon-links.ts";
 import { firstPaintHead, sayEnglish } from "./first-paint.ts";
 import { addModulePreloads } from "./module-preload.ts";
 import { WORDS } from "../demo/words.js";
+import { creditsOf, headerOf, PAGE_HEADS } from "./page-frame.ts";
 
 const id = "kyogijo-stadiums";
 
@@ -47,7 +50,7 @@ rmSync("site", { recursive: true, force: true });
 mkdirSync("site", { recursive: true });
 cpSync("demo", "site", { recursive: true });
 // The examples' files (a made-up game to replay), at the same path as in the repository: the demo loads it when asked, and a reader can fetch it.
-cpSync("examples", "site/examples", { recursive: true });
+for (const name of ["feeds", "games", "races"]) cpSync(join("examples", name), join("site/examples", name), { recursive: true });
 // The declarations are for editors, not for a browser.
 cpSync("dist", "site/dist", { recursive: true, filter: (from) => !/\.d\.ts$/.test(from) });
 // The map of the Atlas is chizu's: the few files of its build that the page loads (the world and the mounted map, not the
@@ -251,29 +254,19 @@ const THUMBNAIL_HEAD = thumbnailHead(JSON.parse(readFileSync("package.json", "ut
   .filter((line) => !line.includes('rel="apple-touch-icon"'))
   .join("\n");
 
-const page = `<!doctype html>
-<html lang="en">
-  <head>
-    ${familyHead({
+const HEAD = familyHead({
       id,
       title: "Kyogijo Stadiums · sports fields, rinks, courts and ballparks drawn to scale, with the score on them",
       description: "NFL, CFL and IFAF fields, an NHL rink, an NBA court, the soccer pitch and futsal court, a curling sheet, the courts of tennis, volleyball, badminton, pickleball, table tennis, padel, squash, racquetball, sepak takraw, teqball, roundnet and netball, and every MLB and NPB ballpark as SVG, drawn to scale from the rulebooks, with each team's name and logo and the score on them. Light and dark, tall or wide, with a compact badge for lists.",
       ogTitle: "Kyogijo Stadiums sports surfaces",
       ogDescription: "Fields, rinks, courts and ballparks drawn to scale as SVG, with the score on them: wide or tall, light or dark.",
-    })}
-    ${iconLinks("")}
+    });
+const PAGE_HEAD = `${iconLinks("")}
     ${THUMBNAIL_HEAD}
-    ${firstPaintHead(id, { theme: true })}
-    <link rel="stylesheet" href="family.css" />
-    <link rel="stylesheet" href="text-contrast.css" />
-    <link rel="stylesheet" href="kyogijo.css" />
-    <style id="kyogijo-style">${style}</style>
-  </head>
-  <body>
-    <main>
-      ${familyHeader({ id, links: [{ href: "docs/", say: "pageDocs" }, { href: "api.html", say: "pageApi" }, { href: "halls.html", say: "pageHalls" }] })}
+    ${firstPaintHead(id, { theme: true })}`;
 
-      <section class="feature" id="feature" aria-labelledby="feature-title">
+/** The page's first part: the venue at the top, the playground and the atlas. */
+const TRY = `      <section class="feature" id="feature" aria-labelledby="feature-title">
         <div class="try-head">
           <h2 id="feature-title" data-say="featureTitle"></h2>
           <p data-say="featureText"></p>
@@ -510,26 +503,10 @@ const page = `<!doctype html>
           <div><dt data-say="atlasCreditSurfaces"></dt><dd><a href="https://en.wikipedia.org/">Wikipedia</a> <span class="fam-muted" data-say="atlasCreditSurfacesNote"></span></dd></div>
         </dl>
       </section>
+`;
 
-      <section class="more embed" id="embed" aria-labelledby="embed-title">
-        <h2 id="embed-title" data-say="embedTitle"></h2>
-        <p data-say="embedText"></p>
-        <div class="fam-panels">
-          <div class="fam-tabs" role="tablist" id="embed-tabs" data-testid="embed-tabs"></div>
-          <div class="fam-panel" id="embed-panel" role="tabpanel" aria-live="polite">
-            <p class="fam-muted" id="embed-note"></p>
-            <pre tabindex="0"><code id="embed-code" data-testid="embed-code"></code></pre>
-            <div class="fam-actions">
-              <button type="button" class="fam-button" data-primary="true" id="embed-copy" data-testid="embed-copy" data-say="copy"></button>
-              <button type="button" class="fam-button" id="embed-link" data-testid="embed-link" data-say="copyLink"></button>
-              <button type="button" class="fam-button" id="embed-download" data-testid="embed-download" data-say="download"></button>
-              <span class="fam-muted" id="embed-status" role="status"></span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="more" id="gallery" aria-labelledby="gallery-title">
+/** The page's second part, under "Put it in your page". */
+const MORE = `      <section class="more" id="gallery" aria-labelledby="gallery-title">
         <h2 id="gallery-title" data-say="galleryTitle"></h2>
         <p data-say="galleryText"></p>
         <p><a href="halls.html" data-say="hallsLink"></a></p>
@@ -724,14 +701,32 @@ const page = `<!doctype html>
           <li><code>&lt;kyogijo-field sport="nfl" away="Mexico" home="USA" score="24-27"&gt;</code></li>
         </ul>
       </section>
-      ${siteFooter}
-    </main>
-    <script>${FAMILY_SCRIPT}</script>
-<script type="module" src="kazoku-parts.js"></script>
-    <script type="module" src="demo.js"></script>
-  </body>
-</html>
 `;
+
+const parts: Record<string, string> = {
+  header: familyHeader({ id, links: [{ href: "docs/", say: "pageDocs" }, { href: "api.html", say: "pageApi" }, { href: "halls.html", say: "pageHalls" }] }),
+  footer: siteFooter,
+  script: `<script>${FAMILY_SCRIPT}</script>\n    <script type="module" src="kazoku-parts.js"></script>`,
+};
+const page = readFileSync("demo/index.html", "utf8")
+  .replace("<!--family:head-->", () => HEAD)
+  .replace("<!--page:head-->", () => PAGE_HEAD)
+  .replace("<!--page:style-->", () => `<style id="kyogijo-style">${style}</style>`)
+  .replace("<!--frame:header-->", () => headerOf("index"))
+  .replace("<!--page:try-->", () => TRY.trim())
+  .replace("<!--page:more-->", () => MORE.trim())
+  .replace("<!--frame:credits-->", () => creditsOf())
+  .replace(/<!-- family:([a-z]+) -->/g, (_match, key) => parts[key]);
+// The other pages of the demo take the same header line and credit line.
+for (const name of Object.keys(PAGE_HEADS).filter((one) => one !== "index")) {
+  const file = `site/${name}.html`;
+  writeFileSync(file, readFileSync(file, "utf8").replace("<!--frame:header-->", () => headerOf(name)).replace("<!--frame:credits-->", () => creditsOf()));
+}
+writeFileSync("site/embed.html", readFileSync("site/embed.html", "utf8").replace("<!--frame:credits-->", () => creditsOf(true)));
+// kazoku-ui's two elements the pages use, each with its own registration.
+for (const [name, part] of [["page-frame", "page-frame"], ["embed-panel", "embed-panel"]]) {
+  await build({ stdin: { contents: `import "@johnmorrisdotca/kazoku-ui/${part}/define";`, resolveDir: process.cwd() }, bundle: true, format: "esm", minify: true, legalComments: "none", outfile: `site/${name}.js` });
+}
 
 const load = (path) => import(pathToFileURL(join(chizu, "dist", path)).href);
 const { PLACES } = await import(pathToFileURL(join(process.cwd(), "dist", "atlas-entry.js")).href);

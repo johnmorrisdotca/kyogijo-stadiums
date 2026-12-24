@@ -1,5 +1,5 @@
 /* Kyogijo's own look, after family.css: the stage, the controls, and the page of examples. Mobile first. */
-:root { --intro-room: 12rem; --intro-room-wide: 6.5rem; }
+:root { --intro-room: 8rem; --intro-room-wide: 6.5rem; }
 .setup { margin-top: 10px; }
 .fam-field { max-width: 100%; }
 select.fam-field { min-width: min(100%, 20rem); }
@@ -325,3 +325,12 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 #stage .ky-replay .ky-controls svg { width: 22px; height: 22px; max-width: none; }
 /* In 3D the replay's controls are on the felt, under the view's: the felt's ink, as the flat replay's are. */
 #felt .ky-turn-replay .ky-controls { color: var(--felt-ink); }
+
+/* The header is as tall in Japanese as in English. */
+header .intro { flex: 1 1 0; }
+header .name a { white-space: nowrap; }
+@media (max-width: 999px) { header .intro { flex-basis: 100%; } }
+/* Before the language picker and the Menu start, their markup is wider than what they become: the row is kept to one line, so nothing below moves. */
+@media (max-width: 480px) { header nav:has(> :not(:defined)) { flex-wrap: nowrap; } header nav > :not(:defined) { min-width: 0; overflow: hidden; } }
+@media (max-width: 480px) { header nav { gap: 2px; } header nav a { padding: 0 2px; } header kazoku-menu.fam-menu::part(opener) { padding: 0 8px; } }
+@media (max-width: 379px) { header nav a { font-size: 0.8rem; } header kazoku-menu.fam-menu::part(opener) { padding: 0 6px; } }

@@ -102,7 +102,8 @@ export function mountSoundBar({ bar, host, lang, context, prefix = "", id = "sou
   /** Turn the sound on: loaded first, then on (from the press that asked, as a browser wants). */
   function turnOn() {
     if (sound !== undefined) return sound.enable().then(render);
-    return load().then((made) => (choice.on ? made.enable() : undefined)).then(render);
+    // The controls show as soon as the sound is loaded: where there is no audio device, `enable` can stay unanswered.
+    return load().then((made) => { render(); return choice.on ? made.enable() : undefined; }).then(render);
   }
 
   const toggle = document.createElement("button");

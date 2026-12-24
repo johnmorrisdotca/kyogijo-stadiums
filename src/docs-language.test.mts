@@ -16,6 +16,11 @@ const ALLOWED: { file: string; reason: string; both?: boolean; quoted?: string[]
     reason: "The README is the front page in both languages: every heading carries both, and every paragraph is in English and then in Japanese.",
   },
   {
+    file: "CHANGELOG.md",
+    both: true,
+    reason: "The family writes a release's entry in English and then in Japanese.",
+  },
+  {
     file: "docs/strings-ja.md",
     both: true,
     reason: "The page is about the translations themselves: every word of the package and the demo, English beside Japanese, made from the source by pnpm docs:make.",

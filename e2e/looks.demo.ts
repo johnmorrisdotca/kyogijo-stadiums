@@ -1,7 +1,7 @@
 // How the demo looks and holds still: no sideways scroll, finger-sized buttons, light and dark, tall and wide.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openGroups, svg, pickSurface } from "./demo.ts";
+import { at, noSidewaysScroll, open, openGroups, svg, pickSurface, least } from "./demo.ts";
 
 const SPORTS = ["nfl", "cfl", "ifaf", "nhl", "nba", "mlb", "soccer", "curling", "tennis", "volleyball", "badminton", "pickleball", "tabletennis", "padel", "squash", "racquetball", "sepaktakraw", "teqball", "roundnet", "netball", "athletics", "skating", "lacrosse", "rugby", "afl", "gaelic", "cricket", "fieldhockey", "handball", "swimming", "waterpolo", "diving", "artisticswimming"];
 
@@ -82,11 +82,12 @@ test("every sport's surface differs from every other's", async ({ page }) => {
 
 test("nothing on the drawing can be selected by accident, every control is a finger wide", async ({ page }) => {
   await open(page, "?sport=nhl&lang=en&help=off");
-  const small = await page.evaluate(() =>
+  const small = await page.evaluate((min) =>
     [...document.querySelectorAll(".fam-seg button, .fam-chip, .fam-button, .fam-tabs button, .lang button")]
       .filter((one) => (one as HTMLElement).offsetParent !== null)
       .map((one) => ({ name: one.textContent.trim() || one.id, ...one.getBoundingClientRect().toJSON() }))
-      .filter((one) => one.width < 43.5 || one.height < 43.5),
+      .filter((one) => one.width < min || one.height < min),
+    await least(page),
   );
   expect(small).toEqual([]);
 });
@@ -102,11 +103,12 @@ test("a curling sheet has its own choice of the top house, the bottom house or f
   expect(errors).toEqual([]);
   await openGroups(page);
   await expect(page.locator("#curling-group")).toBeVisible();
-  const small = await page.evaluate(() =>
+  const small = await page.evaluate((min) =>
     [...document.querySelectorAll("#curling-group .fam-seg button")]
       .filter((one) => (one as HTMLElement).offsetParent !== null)
       .map((one) => ({ name: one.textContent.trim(), ...one.getBoundingClientRect().toJSON() }))
-      .filter((one) => one.width < 43.5 || one.height < 43.5),
+      .filter((one) => one.width < min || one.height < min),
+    await least(page),
   );
   expect(small).toEqual([]);
   await expect(page.locator(`${at("sheet")} button`)).toHaveText(["Whole sheet", "Top house", "Bottom house", "Folded"]);
@@ -155,11 +157,12 @@ test("the pageant: carpets and stages go on the halves, its rows open with it, a
   await expect(svg(page).locator(".ky-pageant")).toHaveAttribute("opacity", ".9");
   await page.locator(at("pageant-entrance")).click();
   await expect(svg(page).locator(".ky-pg-unfurl").first()).toBeVisible();
-  const small = await page.evaluate(() =>
+  const small = await page.evaluate((min) =>
     [...document.querySelectorAll("#pageant button, #pageant-lines button, #pageant-emblem, #pageant-entrance")]
       .filter((one) => (one as HTMLElement).offsetParent !== null)
       .map((one) => ({ name: one.textContent.trim() || one.id, ...one.getBoundingClientRect().toJSON() }))
-      .filter((one) => one.width < 43.5 || one.height < 43.5),
+      .filter((one) => one.width < min || one.height < min),
+    await least(page),
   );
   expect(small).toEqual([]);
   await noSidewaysScroll(page);

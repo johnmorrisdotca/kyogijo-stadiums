@@ -108,11 +108,11 @@ export function apiBody(api = apiOf()) {
 /** The reference page's own words, in both languages, under the names the family's header and footer ask for. */
 export const API_WORDS = {
   en: { pitch: "Every export of every entry point, with its signature and its doc comment. Made from the source when the site is built, so it cannot fall behind the code.", name: "", nameLink: "About the name", foot: "Made from the package's own source.", pageBack: "Demo", pageDocs: "Docs" },
-  ja: { pitch: "すべてのエントリーポイントのすべてのエクスポートを、シグネチャとドキュメントコメント付きで一覧にしています。サイトをビルドするときにソースから作るので、コードとずれることはありません。", name: "", nameLink: "なまえについて（英語）", foot: "パッケージ自身のソースから作っています。", pageBack: "デモ", pageDocs: "ドキュメント" },
+  ja: { pitch: "すべてのエントリーポイントのすべてのエクスポートを、シグネチャとドキュメントコメント付きで一覧にしています。サイトをビルドするときにソースから作るので、コードとずれることはありません。", name: "", nameLink: "名前について", foot: "パッケージ自身のソースから作っています。", pageBack: "デモ", pageDocs: "ドキュメント" },
 };
 
 /** The words the demo's own header link to this page needs, for the page that links to it: `pageApi`. */
-export const API_LINK_WORDS = { en: { pageApi: "API reference" }, ja: { pageApi: "APIリファレンス（英語）" } };
+export const API_LINK_WORDS = { en: { pageApi: "API" }, ja: { pageApi: "API" } };
 
 /** The stylesheet of the reference, written beside the family's own as api.css. It uses the family's variables. */
 export const API_CSS = `/* The API reference page: made by scripts/api.mjs. */

@@ -114,3 +114,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: The scripts and data of each page of the built demo, against the budget
         run: pnpm site && pnpm exec playwright test e2e/bundles.demo.ts --project=chromium-desk
+
+  usage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:usage

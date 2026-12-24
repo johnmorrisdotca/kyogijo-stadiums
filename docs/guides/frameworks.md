@@ -24,23 +24,28 @@ The string contains no script and every value that came from the options has bee
 
 ## React
 
-`createKyogijo(React)` makes a component from your own React, which measures its box for `orientation="auto"`. `kyogijoProps` gives props to spread on any element, and nothing in that path imports React.
+`createKyogijo(React)` makes a component from your own React, which measures its box for `orientation="auto"`.
 
 ```tsx
 import React from "react";
-import { createKyogijo, kyogijoProps } from "@johnmorrisdotca/kyogijo-stadiums/react";
+import { createKyogijo, type KyogijoProps } from "@johnmorrisdotca/kyogijo-stadiums/react";
 
-const Kyogijo = createKyogijo(React);
+// Make the component once, outside your components. The cast gives TypeScript the type of a React component.
+const Kyogijo = createKyogijo(React) as React.FC<KyogijoProps>;
 
-export const Game = () => (
-  <Kyogijo sport="nhl" orientation="auto" away={{ name: "USA", score: 3 }} home={{ name: "Canada", score: 2 }} status="final" />
-);
-
-// Or props for your own element: it works in a server component too, because nothing here touches the DOM.
-export const Plain = () => <div {...kyogijoProps({ sport: "nba" })} />;
+export function Board() {
+  return <Kyogijo sport="nhl" orientation="auto" away={{ name: "USA", score: 3 }} home={{ name: "Canada", score: 2 }} status="final" />;
+}
 ```
 
-Make the component once, outside your components, so React does not see a new type on every render.
+```tsx
+import { createRoot } from "react-dom/client";
+import { Board } from "./board";
+
+createRoot(document.getElementById("app")!).render(<Board />);
+```
+
+Make the component once, outside your components, so React does not see a new type on every render. `kyogijoProps` gives props to spread on your own element instead, and nothing in that path imports React, so it works in a server component too.
 
 ```ts
 import { kyogijoProps } from "@johnmorrisdotca/kyogijo-stadiums/react";
@@ -55,7 +60,7 @@ console.log(props["data-kyogijo"], props["data-orientation"], typeof props.dange
 Import the registration and tell Vue the tag is a custom element so that it does not look for a component.
 
 ```vue
-<script setup>
+<script setup lang="ts">
 import "@johnmorrisdotca/kyogijo-stadiums/element/define";
 </script>
 
@@ -65,46 +70,65 @@ import "@johnmorrisdotca/kyogijo-stadiums/element/define";
 ```
 
 ```ts no-check
-// vite.config.ts
+import { createApp } from "vue";
+import Board from "./Board.vue";
+
+createApp(Board).mount("#app");
+```
+
+```js no-check
 import vue from "@vitejs/plugin-vue";
 
-export default { plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag: string) => tag === "kyogijo-field" } } })] };
+export default { plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === "kyogijo-field" } } })] };
 ```
 
 ## Svelte
 
-Svelte can use either way. The string is the simplest: `$:` recomputes it when the score changes.
+Svelte can use either way: the element, or the string with `{@html drawKyogijo(options)}`.
 
 ```svelte
-<script>
+<script lang="ts">
   import "@johnmorrisdotca/kyogijo-stadiums/element/define";
-  import { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
-  export let home = 0;
-  export let away = 0;
-  $: svg = drawKyogijo({ sport: "nhl", away: { name: "USA", score: away }, home: { name: "Canada", score: home } });
+
+  let { home = 2, away = 3 } = $props();
 </script>
 
-{@html svg}
+<kyogijo-field sport="nhl" orientation="auto" away="USA" home="Canada" away-score={away} home-score={home}></kyogijo-field>
+```
+
+```ts no-check
+import { mount } from "svelte";
+import Board from "./Board.svelte";
+
+mount(Board, { target: document.getElementById("app")! });
 ```
 
 ## Angular
 
-Register the element in a module or a standalone component's `schemas`, and import the definition once.
+Add `CUSTOM_ELEMENTS_SCHEMA` to the component and import the definition once.
 
 ```ts no-check
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import "@johnmorrisdotca/kyogijo-stadiums/element/define";
 
 @Component({
-  selector: "app-game",
-  standalone: true,
+  selector: "app-board",
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `<kyogijo-field sport="nhl" orientation="auto" [attr.away-score]="away" [attr.home-score]="home" away="USA" home="Canada"></kyogijo-field>`,
+  template: `<kyogijo-field sport="nhl" orientation="auto" away="USA" home="Canada" [attr.away-score]="away" [attr.home-score]="home"></kyogijo-field>`,
 })
-export class GameComponent {
+export class BoardComponent {
   away = 3;
   home = 2;
 }
+```
+
+```ts no-check
+import "@angular/compiler";
+import { provideZonelessChangeDetection } from "@angular/core";
+import { bootstrapApplication } from "@angular/platform-browser";
+import { BoardComponent } from "./board.component";
+
+void bootstrapApplication(BoardComponent, { providers: [provideZonelessChangeDetection()] });
 ```
 
 Bind with `[attr.name]` rather than `[name]`, because the element reads attributes. For server-side rendering in Angular Universal, use the string and `[innerHTML]` instead, with a `DomSanitizer.bypassSecurityTrustHtml` only for the string this package returned.

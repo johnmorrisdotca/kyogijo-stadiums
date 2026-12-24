@@ -14,14 +14,17 @@
       "!src/walk.index.ts",
       "!demo/boards-data.js",
       "!examples/games/canada-japan.json",
-      "!scripts/tenants.wikidata.json"
+      "!scripts/tenants.wikidata.json",
+      "!scripts/check-standard.mjs",
+      "!**/*.vue",
+      "!**/*.svelte"
     ]
   },
   "html": {
     "experimentalFullSupportEnabled": true
   },
   "linter": {
-    "domains": { "playwright": "none", "test": "none" },
+    "domains": { "playwright": "none", "react": "none", "test": "none" },
     "rules": {
       "complexity": { "noImportantStyles": "off" },
       "style": { "noDescendingSpecificity": "off", "noNonNullAssertion": "off" },

@@ -35,6 +35,7 @@
   </head>
   <body>
     <main>
+      <!--frame:header-->
       <p><a href="./" id="back"></a></p>
       <div class="top">
         <div>
@@ -51,7 +52,9 @@
       <pre><code id="sample" data-testid="sample"></code></pre>
       <p class="note" id="note"></p>
       <p class="note"><a href="./docs/guides-embed-in-a-page.html" id="guide"></a> · <a href="./docs/guides-getting-started.html" id="start-guide"></a> · <a href="./api.html" id="api"></a></p>
+      <!--frame:credits-->
     </main>
+    <script type="module" src="page-frame.js"></script>
     <script type="module">
       // The builder: the demo's home page already has one, the "Embed" section under the stage, which writes the code for the sport, the teams, the score and the look on the stage as a module,
       // a custom element, a frame or a file of SVG, with a copy button. This page is the way in to it: a start for each popular sport, and a sample of what each way writes. It reads the
@@ -85,7 +88,7 @@
           note: "「埋め込み」の項目は、今のステージに合わせてこれらを英語か日本語で書き出し、ボタン一つでコピーします。",
           guide: "埋め込みのガイド（日本語）",
           startGuide: "はじめにのガイド（日本語）",
-          api: "APIリファレンス（英語）",
+          api: "APIリファレンス",
           tabs: { module: "モジュール", element: "要素", frame: "フレーム", svg: "SVGファイル" },
           sports: { nhl: "アイスホッケーのリンク", nba: "バスケットボールコート", nfl: "フットボール場", mlb: "野球場", soccer: "サッカーのピッチ", curling: "カーリングのシート", tennis: "テニスコート", volleyball: "バレーボールコート" },
         },

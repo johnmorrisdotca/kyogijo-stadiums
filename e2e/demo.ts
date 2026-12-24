@@ -34,6 +34,8 @@ function listen(page: Page) {
 }
 
 export const at = (id: string) => `[data-testid="${id}"]`;
+/** The least a control measures: a finger (44) on a touch screen, and with a mouse the family's 30 of a button in a row of choices. */
+export const least = (page: Page) => page.evaluate(() => (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5));
 export const svg = (page: Page) => page.locator(`${at("stage")} svg.kyogijo`);
 
 /** Open the demo with a query and wait until its surface is drawn; returns what the page complains of. */
