@@ -2,7 +2,7 @@
 // surface and brings its kind and sport back; arrow keys move along each row; a surface with an example game is marked.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, chosenSurface, noSidewaysScroll, open, serve, svg } from "./demo.ts";
+import { demoOrigin, at, chosenSurface, noSidewaysScroll, open, serve, svg, least } from "./demo.ts";
 
 const kinds = (page) => page.locator(at("surface-kinds"));
 const sports = (page) => page.locator(at("surface-sports"));
@@ -141,9 +141,9 @@ test("the rows fit a phone: they wrap inside the panel and the page does not scr
       const box = await button.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
-      // A finger's size.
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.width).toBeGreaterThanOrEqual(44);
+      // A finger's size on a touch screen, the family's smaller control with a mouse.
+      expect(box.height).toBeGreaterThanOrEqual(await least(page));
+      expect(box.width).toBeGreaterThanOrEqual(await least(page));
     }
   }
 });

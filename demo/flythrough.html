@@ -39,6 +39,7 @@
   </head>
   <body>
     <main>
+      <!--frame:header-->
       <p class="back" data-first><a href="./" id="back" data-testid="back"></a></p>
       <h1 id="title" data-first></h1>
       <p class="lede" id="lede"></p>
@@ -56,7 +57,9 @@
         </div>
       </details>
       <p class="note"><a href="./docs/flythrough.html" id="docs"></a> · <a href="./venues.html" id="venues"></a></p>
+      <!--frame:credits-->
     </main>
+    <script type="module" src="page-frame.js"></script>
     <script type="module">
       // The fly-through of a real arena: the page hands the package chizu's world map, its drawing and its projection (the package has no dependency of its own) and asks for `mountFlythrough`.
       // What is chosen lives in the address (`?arena=`, `?lang=`, `?theme=`, `?map=plain`, `?speed=`, `?stages=`); nothing is sent anywhere and nothing is stored.

@@ -63,7 +63,7 @@ test("the notes are in Japanese in Japanese, and the code to copy carries the ye
   await expect(page.locator(at("era-notes"))).toContainText("ハッシュマーク");
   await expect(page.locator(at("era-season"))).toHaveText("1960");
   expect(await svg(page).locator("desc").textContent()).toContain("1960シーズン");
-  expect(await page.locator(at("embed-code")).textContent()).toContain('"year": 1960');
+  expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('"year": 1960');
   await noSidewaysScroll(page);
 });
 

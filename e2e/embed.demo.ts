@@ -1,27 +1,34 @@
-// The four ways in: the snippets the page writes, the custom element it shows, and the frame.
+// The ways in: the snippets the page writes, the custom element it shows, and the frame.
 import { expect, test } from "@playwright/test";
 
 import { demoOrigin, at, open, serve, svg } from "./demo.ts";
 
 test("the snippet for each way in says what is on the stage", async ({ page }) => {
   await open(page, "?sport=nhl&lang=en&help=off");
-  const code = () => page.locator(at("embed-code")).textContent();
-  await page.locator('#embed-tabs button[data-tab="module"]').click();
+  const code = () => page.locator('kazoku-embed-panel [part="code"]').textContent();
+  await page.locator('kazoku-embed-panel button[data-kind="module"]').click();
   expect(await code()).toContain('import { drawKyogijo, useFlags } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/+esm"');
   // The teams are countries drawn by their flag codes, which a page needs Hata for: the snippet loads the flags first and plugs a lookup in.
   expect(await code()).toContain('"flag": "US"');
   expect(await code()).toContain('import { flag } from "@johnmorrisdotca/hata/load";');
   expect(await code()).toContain("useFlags((code, { shape }) => loaded[shape]?.[code.toUpperCase()]);");
   expect(await code()).toContain('"sport": "nhl"');
-  await page.locator('#embed-tabs button[data-tab="element"]').click();
+  await page.locator('kazoku-embed-panel button[data-kind="element"]').click();
   expect(await code()).toContain("<kyogijo-field");
   expect(await code()).toContain('home="Canada"');
   expect(await code()).toContain('home-flag="CA"');
   expect(await code()).toContain("element-define.js");
-  await page.locator('#embed-tabs button[data-tab="iframe"]').click();
+  await page.locator('kazoku-embed-panel button[data-kind="react"]').click();
+  expect(await code()).toContain('import { createKyogijo } from "@johnmorrisdotca/kyogijo-stadiums/react";');
+  for (const kind of ["vue", "angular", "svelte"]) {
+    await page.locator(`kazoku-embed-panel button[data-kind="${kind}"]`).click();
+    expect(await code()).toContain('import "@johnmorrisdotca/kyogijo-stadiums/element/define";');
+    expect(await code()).toContain("<kyogijo-field");
+  }
+  await page.locator('kazoku-embed-panel button[data-kind="iframe"]').click();
   expect(await code()).toMatch(/src="https:\/\/johnmorrisdotca\.github\.io\/kyogijo-stadiums\/embed\.html\?sport=nhl/);
   expect(await code()).toContain("aspect-ratio");
-  await page.locator('#embed-tabs button[data-tab="svg"]').click();
+  await page.locator('kazoku-embed-panel button[data-kind="svg"]').click();
   expect((await code()).startsWith("<svg")).toBe(true);
   await expect(page.locator(at("embed-download"))).toBeVisible();
 });
@@ -29,11 +36,11 @@ test("the snippet for each way in says what is on the stage", async ({ page }) =
 test("the snippet follows the controls, and copying says so", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
   await open(page, "?sport=nba&lang=en&help=off");
-  await page.locator('#embed-tabs button[data-tab="element"]').click();
+  await page.locator('kazoku-embed-panel button[data-kind="element"]').click();
   await page.locator(at("home-name")).fill("Hoop Dreams");
-  expect(await page.locator(at("embed-code")).textContent()).toContain('home="Hoop Dreams"');
-  await page.locator(at("embed-copy")).click();
-  await expect(page.locator("#embed-status")).not.toHaveText("");
+  expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('home="Hoop Dreams"');
+  await page.locator('kazoku-embed-panel [part="copy"]').click();
+  await expect(page.locator("kazoku-embed-panel .status")).not.toHaveText("");
 });
 
 test("the element in the page draws in a shadow root, with named parts, and follows its attributes", async ({ page }) => {

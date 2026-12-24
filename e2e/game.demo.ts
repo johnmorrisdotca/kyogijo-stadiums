@@ -207,7 +207,7 @@ test.describe("Play a game on the Try it surface", () => {
     await expect(button).toBeVisible();
     await expect(button).toHaveText("Play a game");
     const own = await page.locator(`${box} svg.kyogijo`).first().evaluate((svg) => svg.outerHTML);
-    const ownCode = await page.locator(at("embed-code")).textContent();
+    const ownCode = await page.locator('kazoku-embed-panel [part="code"]').textContent();
     expect(count()).toBe(0);
     await button.click();
     await expect(page.locator(`${box} .ky-replay .ky-controls`)).toBeVisible();
@@ -215,8 +215,8 @@ test.describe("Play a game on the Try it surface", () => {
     await expect(page).toHaveURL(/[?&]game=1(&|$)/);
     await expect(page.locator(at("try-game-note"))).toBeVisible();
     await expect.poll(() => names(page)).toContain("Canada 0, Japan 0");
-    await expect(page.locator(at("embed-code"))).toContainText("mount.replay(game.timeline)");
-    await expect(page.locator(at("embed-code"))).toContainText(`examples/games/${GAME}`);
+    await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText("mount.replay(game.timeline)");
+    await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText(`examples/games/${GAME}`);
     // A goal later, the board says it.
     await pause(page, box);
     await seek(page, box, 400);
@@ -227,7 +227,7 @@ test.describe("Play a game on the Try it surface", () => {
     await expect(page.locator(`${box} .ky-turn-replay`)).toBeVisible();
     expect(await timeIn(page, box)).toBe(moment);
     expect(await page.locator(`${box} .ky-up-player`).count()).toBeGreaterThan(20);
-    await expect(page.locator(at("embed-code"))).toContainText("view.replay(game.timeline)");
+    await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText("view.replay(game.timeline)");
     // The crowd and the dark theme: the same moment, the same replay.
     await page.locator(at("bar-crowd")).click();
     await page.locator(at("bar-dark")).click();
@@ -244,7 +244,7 @@ test.describe("Play a game on the Try it surface", () => {
     await expect(page.locator(at("try-game-note"))).toBeHidden();
     await expect(page).not.toHaveURL(/game=1/);
     expect(await page.locator(`${box} svg.kyogijo`).first().evaluate((svg) => svg.outerHTML)).toBe(own);
-    expect(await page.locator(at("embed-code")).textContent()).toBe(ownCode);
+    expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toBe(ownCode);
     expect(count()).toBe(1);
     expect(errors).toEqual([]);
   });
@@ -333,7 +333,7 @@ test.describe("Play a game follows the index of the games", () => {
     await button.click();
     await expect(page.locator("#stage .ky-replay .ky-controls")).toBeVisible();
     await expect(page.locator(at("try-game-note"))).toHaveText("A made-up rally.");
-    await expect(page.locator(at("embed-code"))).toContainText("examples/games/a-rally.json");
+    await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText("examples/games/a-rally.json");
     // The rink still has its own game.
     await pickSurface(page, "nhl");
     await expect(button).toBeVisible();

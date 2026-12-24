@@ -12,6 +12,7 @@ import { initAtlas } from "./atlas.js";
 import { mountRealView } from "./real-view.js";
 import { hoverOf, turnOnHover, wayOf, writeWay } from "./turn-way.js";
 import { mountPlaceGrid } from "./place-grid.js";
+import "./embed-panel.js";
 import { toParams } from "./embed-params.js";
 import { quiet, quietTitles } from "./quiet.js";
 import { FAMILIES, TEAMS, TEAMS_JA } from "./examples.js";
@@ -589,11 +590,32 @@ function change() {
 }
 
 // ----- The code.
-const TABS = ["module", "element", "iframe", "svg"];
 const escapeAttr = (text) => String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const tidy = (value) => JSON.stringify(value, null, 2);
 
-function code(kind) {
+// A framework's component: the plugs a drawing needs are a file of their own, imported once, since a component cannot wait at its top.
+function framework(kind, o, attrs) {
+  const emblems = usesEmblems(state);
+  const flagged = usesFlags(state);
+  const named = [emblems ? "useEmblems" : "", flagged ? "useFlags" : ""].filter(Boolean).join(", ");
+  const plugs = named === "" ? "" : `// plugs.js, a file of its own\nimport { ${named} } from "@johnmorrisdotca/kyogijo-stadiums";\n${emblems ? 'import { renderEmblem } from "@johnmorrisdotca/dougu-sports/emblems";\n\nuseEmblems(renderEmblem);\n' : ""}${flagged ? flagPlug(flagCodes(state), "useFlags") : ""}\n// the component\n`;
+  const plug = named === "" ? "" : 'import "./plugs.js";\n';
+  const element = 'import "@johnmorrisdotca/kyogijo-stadiums/element/define";\n';
+  const tag = (list) => `<kyogijo-field\n  ${list.join("\n  ")}\n></kyogijo-field>`;
+  if (kind === "react") {
+    if (state.view === "3d") return `${plugs}${plug}${element}\nexport function Board() {\n  return (\n${tag(attrs.map((one) => (one.startsWith("options=") ? `options={${JSON.stringify(JSON.stringify(rest(o)))}}` : one))).replace(/^/gm, "    ")}\n  );\n}`;
+    return `${plugs}import React from "react";\nimport { createKyogijo } from "@johnmorrisdotca/kyogijo-stadiums/react";\n${plug}\nconst Kyogijo = createKyogijo(React);\nconst options = ${tidy(o)};\n\nexport function Board() {\n  return <Kyogijo {...options} />;\n}`;
+  }
+  if (kind === "vue") return `${plugs}<!-- In vite.config: vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith("kyogijo-") } } }) -->\n<script setup>\n${plug}${element}</script>\n\n<template>\n${tag(attrs).replace(/^/gm, "  ")}\n</template>`;
+  if (kind === "svelte") return `${plugs}<script>\n  ${plug === "" ? "" : `${plug}  `}${element}</script>\n\n${tag(attrs.map((one) => (one.startsWith("options=") ? `options={${JSON.stringify(JSON.stringify(rest(o)))}}` : one.replace(/\{/g, "&#123;"))))}`;
+  const template = tag(attrs).replace(/`/g, "&#96;").replace(/\$/g, "&#36;");
+  return `${plugs}import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";\n${plug}${element}\n@Component({\n  selector: "app-board",\n  schemas: [CUSTOM_ELEMENTS_SCHEMA],\n  template: \`\n${template.replace(/^/gm, "    ")}\n  \`,\n})\nexport class BoardComponent {}`;
+}
+
+/** What an element has no attribute for, to go in its `options` JSON. */
+const rest = (o) => Object.fromEntries(["court", "sheet", "crowd", "pageant", "pool", "athletics", "situation", "budo", "dojo"].filter((key) => o[key]).map((key) => [key, o[key]]));
+
+function code(kind, preview = false) {
   const o = optionsFor(state, true);
   // While a game plays, the module's code is the game's: the file fetched, its sides (at 0 and 0, as it begins) in the options, and the replay on the mount or the 3D view. The other tabs stay the drawing's.
   const playing = kind === "module" && gameSides !== undefined ? tryGame.entry() : undefined;
@@ -616,7 +638,7 @@ function code(kind) {
     const flags = usesFlags(state) ? `\n${flagPlug(flagCodes(state), "useFlags")}` : "";
     return `import { ${named} } from "${CDN}/+esm";\n// or, from npm: import { ${named} } from "@johnmorrisdotca/kyogijo-stadiums";\n${plug}${use}${flags}\ndocument.querySelector("#game").innerHTML = drawKyogijo(${tidy(o)});`;
   }
-  if (kind === "element") {
+  if (kind !== "module" && kind !== "iframe" && kind !== "svg") {
     const attrs = [`sport="${o.sport}"`];
     if (o.league) attrs.push(`league="${o.league}"`);
     if (o.park) attrs.push(`park="${o.park}"`);
@@ -638,15 +660,16 @@ function code(kind) {
       for (const [key, attr] of [["status", "status"], ["competition", "competition"], ["date", "date"], ["label", "label"], ["winner", "winner"]]) if (o[key]) attrs.push(`${attr}="${escapeAttr(o[key])}"`);
     }
     // What has no attribute of its own goes in the `options` JSON.
-    const more = { ...(o.court ? { court: o.court } : {}), ...(o.sheet ? { sheet: o.sheet } : {}), ...(o.crowd ? { crowd: o.crowd } : {}), ...(o.pageant ? { pageant: o.pageant } : {}), ...(o.pool ? { pool: o.pool } : {}), ...(o.athletics ? { athletics: o.athletics } : {}), ...(o.situation ? { situation: o.situation } : {}), ...(o.budo ? { budo: o.budo } : {}), ...(o.dojo ? { dojo: o.dojo } : {}) };
+    const more = rest(o);
     if (Object.keys(more).length > 0) attrs.push(`options='${JSON.stringify(more).replace(/'/g, "&#39;")}'`);
+    if (kind !== "element") return framework(kind, o, attrs);
     const plug = usesEmblems(state) ? `<script type="module">\n  import { useEmblems } from "${CDN}/dist/element-entry.js";\n  import { renderEmblem } from "${DOUGU}/dist/emblems-entry.js";\n  useEmblems(renderEmblem);\n</script>\n` : "";
     const flagScript = usesFlags(state) ? `<script type="module">\n  import { useFlags } from "${CDN}/dist/element-entry.js";\n${flagPlug(flagCodes(state), "useFlags").replace(/^/gm, "  ").trimEnd()}\n</script>\n` : "";
     return `<script type="module" src="${CDN}/dist/element-define.js"></script>\n${plug}${flagScript}\n<kyogijo-field\n  ${attrs.join("\n  ")}\n></kyogijo-field>`;
   }
   if (kind === "iframe") {
     const box = stage.querySelector("svg").viewBox.baseVal;
-    const src = `${CANON}embed.html?${toParams({ ...o, orientation: state.orientation === "auto" ? "auto" : state.orientation }).toString()}`;
+    const src = `${preview ? "" : CANON}embed.html?${toParams({ ...o, orientation: state.orientation === "auto" ? "auto" : state.orientation }).toString()}`;
     const ratio = `${Math.round(box.width)} / ${Math.round(box.height)}`;
     return `<iframe\n  src="${escapeAttr(src)}"\n  title="${escapeAttr(stage.querySelector("title").textContent)}"\n  loading="lazy"\n  style="width:100%;aspect-ratio:${ratio};border:0"\n></iframe>`;
   }
@@ -654,27 +677,40 @@ function code(kind) {
   return drawKyogijo(withStyle);
 }
 
+// kazoku-ui's embed panel: the tabs, the picture, the code and its Copy button. The page gives it the code and the words.
+const panel = $("code-panel");
+const creditLine = () => [say("embedCredit"), ...(usesFlags(state) ? [say("embedCreditFlags"), { text: "Hata", href: "https://github.com/johnmorrisdotca/hata" }] : []), ...(usesEmblems(state) ? [say("embedCreditEmblems"), { text: "Dougu Sports", href: "https://github.com/johnmorrisdotca/dougu-sports" }] : [])];
+panel.generate = ({ kind, preview }) => code(kind, preview);
+panel.preview = ({ kind, size }) => {
+  if (kind === "iframe") return undefined;
+  const holder = document.createElement("div");
+  holder.style.width = `${size}px`;
+  holder.innerHTML = drawKyogijo({ ...optionsFor(state), style: undefined, orientation: state.orientation === "auto" ? "landscape" : state.orientation });
+  return holder;
+};
+panel.note = ({ kind }) => say(`embed${kind[0].toUpperCase()}${kind.slice(1)}Note`);
+panel.credits = creditLine;
+panel.addEventListener("kazoku-embedchange", ({ detail }) => {
+  if (detail.reason !== "kind") return;
+  state.embed = detail.kind;
+  $("embed-download").hidden = state.embed !== "svg";
+  syncUrl();
+});
+
 function updateEmbed() {
-  const tabs = $("embed-tabs");
-  if (tabs.children.length === 0) {
-    for (const tab of TABS) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.setAttribute("role", "tab");
-      button.dataset.tab = tab;
-      button.addEventListener("click", () => { state.embed = tab; updateEmbed(); syncUrl(); });
-      tabs.append(button);
-    }
-  }
-  for (const button of tabs.children) {
-    button.textContent = say(`embed_${button.dataset.tab}`);
-    button.setAttribute("aria-selected", String(button.dataset.tab === state.embed));
-  }
-  $("embed-note").textContent = say(`embed${state.embed[0].toUpperCase()}${state.embed.slice(1)}Note`);
-  const text = code(state.embed);
-  const element = $("embed-code");
-  element.textContent = text;
-  element.parentElement.dataset.kind = state.embed;
+  panel.setAttribute("lang", language.lang);
+  // The documentation has a Japanese front page of its own.
+  const docs = language.lang === "ja" ? "docs/ja/" : "docs/";
+  panel.setAttribute("docs-href", docs);
+  document.querySelector('header nav a[data-say="pageDocs"]')?.setAttribute("href", docs);
+  if (state.theme === "light" || state.theme === "dark") panel.setAttribute("theme", state.theme);
+  else panel.removeAttribute("theme");
+  panel.labels = { element: say("embed_element"), module: say("embed_module"), svg: "SVG" };
+  if (panel.kind !== state.embed) panel.kind = state.embed;
+  const box = stage.querySelector("svg")?.viewBox.baseVal;
+  if (box !== undefined) panel.setAttribute("aspect", String(Math.round((box.height / box.width) * 1000) / 1000));
+  panel.openHref = `embed.html?${toParams({ ...optionsFor(state, true), orientation: state.orientation })}`;
+  panel.update();
   $("embed-download").hidden = state.embed !== "svg";
 }
 
@@ -693,11 +729,6 @@ async function copyText(text) {
     area.remove();
   }
 }
-$("embed-copy").addEventListener("click", async () => {
-  await copyText($("embed-code").textContent);
-  $("embed-status").textContent = say("copiedLine");
-  setTimeout(() => { $("embed-status").textContent = ""; }, 2400);
-});
 // The address of this exact view: every control is in it (syncUrl keeps it current), so a reader who opens it sees what this one sees.
 $("embed-link").addEventListener("click", async () => {
   syncUrl();

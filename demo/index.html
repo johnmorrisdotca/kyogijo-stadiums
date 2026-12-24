@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--family:head-->
+    <!--page:head-->
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="text-contrast.css" />
+    <link rel="stylesheet" href="kyogijo.css" />
+    <!--page:style-->
+  </head>
+  <body>
+    <main>
+      <!-- family:header -->
+      <!--frame:header-->
+      <!--page:try-->
+
+      <section class="more embed" id="embed" aria-labelledby="embed-title">
+        <h2 id="embed-title" data-say="embedTitle">Put it in your page</h2>
+        <p data-say="embedText"></p>
+        <kazoku-embed-panel id="code-panel" data-testid="embed-panel" kinds="module element react vue angular svelte iframe svg" no-size docs-href="docs/" open-href="embed.html">
+          <button type="button" class="fam-button" slot="actions" id="embed-link" data-testid="embed-link" data-say="copyLink"></button>
+          <button type="button" class="fam-button" slot="actions" id="embed-download" data-testid="embed-download" data-say="download" hidden></button>
+          <span class="fam-muted" slot="actions" id="embed-status" role="status"></span>
+        </kazoku-embed-panel>
+      </section>
+
+      <!--page:more-->
+      <!--frame:credits-->
+      <!-- family:footer -->
+    </main>
+    <!-- family:script -->
+    <script type="module" src="page-frame.js"></script>
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>

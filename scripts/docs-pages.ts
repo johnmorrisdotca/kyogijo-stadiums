@@ -233,10 +233,10 @@ export const DOCS_WORDS = {
   ja: {
     pitch: "使い方のガイド、リファレンス、描けるすべての図のギャラリー、他のパッケージとの比較。これらのページは、パッケージ内のファイルから「pnpm site」で作っています。",
     name: "",
-    nameLink: "名前の由来（英語）",
+    nameLink: "名前の由来",
     foot: "パッケージのdocsフォルダーから作っています。",
     pageBack: "デモ",
-    pageApi: "APIリファレンス（英語）",
+    pageApi: "APIリファレンス",
     pageDocs: "ドキュメント",
     docsSearchLabel: "ドキュメントを検索",
     docsSearchPlaceholder: "ドキュメントを検索（「/」キー）",
@@ -443,6 +443,10 @@ export function buildDocs({ root = process.cwd(), outDir = "site/docs", id = "ky
   writeFileSync(join(outDir, "search-index.js"), `/* The titles and headings of every page of the docs: made by scripts/docs-pages.mjs. */\nwindow.KYOGIJO_DOCS_INDEX = ${JSON.stringify(rows)};\nwindow.KYOGIJO_DOCS_WORDS = ${JSON.stringify(words)};\nwindow.KYOGIJO_DOCS_BASE = ${JSON.stringify(drawingsBase)};\n`);
   writeFileSync(join(outDir, "docs.css"), DOCS_CSS);
   writeFileSync(join(outDir, "docs.js"), DOCS_JS);
+  // docs/ja/, the address the demo's Japanese page links: it goes on to the first Japanese guide.
+  const firstJapanese = `../${pageUrl(GUIDE_TWINS[0].slug)}?lang=ja`;
+  mkdirSync(join(outDir, "ja"), { recursive: true });
+  writeFileSync(join(outDir, "ja", "index.html"), `<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="refresh" content="0; url=${firstJapanese}">\n<title>ドキュメント</title>\n</head>\n<body>\n<p><a href="${firstJapanese}">ドキュメント</a></p>\n</body>\n</html>\n`);
   if (drawingsCss !== "") writeFileSync(join(outDir, "drawings.css"), drawingsCss);
   // The files of the pages made from code: each gallery item's drawing as an SVG and as a page that draws it from the published package.
   for (const page of [...extraPages, { files }]) {

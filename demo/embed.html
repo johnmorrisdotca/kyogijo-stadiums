@@ -7,13 +7,14 @@
     <meta name="robots" content="noindex" />
     <style>
       html, body { margin: 0; height: 100%; background: transparent; }
-      body { display: flex; align-items: center; justify-content: center; }
-      #frame { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+      body { display: flex; flex-direction: column; }
+      #frame { width: 100%; flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
       #frame svg { max-width: 100%; max-height: 100%; width: auto; height: auto; }
     </style>
   </head>
   <body>
     <div id="frame"></div>
+    <!--frame:credits-->
     <script type="module">
       // A frame that draws what its address says: ?sport=nhl&away=USA&home=Canada&ascore=3&hscore=2&status=final.
       // The address is read as text and the drawing sanitises every value; the frame fetches nothing but a logo the address names.
@@ -44,5 +45,6 @@
         if (now !== last) { last = now; draw(); }
       });
     </script>
+    <script type="module" src="page-frame.js"></script>
   </body>
 </html>

@@ -20,9 +20,9 @@ test("the teams are countries drawn with their flags, and a logo of your own is 
   await page.locator(`${at("home-logo")} button[data-value="emblem"]`).click();
   await expect.poll(async () => (await images(page)).some((doc) => doc.includes("<polygon") && doc.includes(">CANADA<"))).toBe(true);
   // The code says what a page needs: the flag code, Hata loaded first, a lookup plugged in.
-  await page.locator(`${at("embed-tabs")} button`).first().click();
-  await expect(page.locator(at("embed-code"))).toContainText('"flag": "US"');
-  await expect(page.locator(at("embed-code"))).toContainText("useFlags((code, { shape }) => loaded[shape]?.[code.toUpperCase()]);");
+  await page.locator('kazoku-embed-panel button[data-kind="module"]').click();
+  await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText('"flag": "US"');
+  await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText("useFlags((code, { shape }) => loaded[shape]?.[code.toUpperCase()]);");
   await noSidewaysScroll(page);
 });
 

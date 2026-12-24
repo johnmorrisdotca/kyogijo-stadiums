@@ -52,6 +52,7 @@
   </head>
   <body>
     <main>
+      <!--frame:header-->
       <p class="back"><a href="./" id="back" data-testid="back"></a></p>
       <h1 id="title"></h1>
       <p class="lede" id="lede"></p>
@@ -73,7 +74,9 @@
       </details>
       <p class="note" id="credit" data-testid="credit"></p>
       <p class="note"><a href="./docs/venues.html" id="docs"></a> · <a href="./stadiums.html" id="stadiums-link"></a> · <a href="./district.html?venues=bc-place,rogers-arena" id="district-link"></a></p>
+      <!--frame:credits-->
     </main>
+    <script type="module" src="page-frame.js"></script>
     <script type="module">
       // The real arenas of the NHL, by conference and division: each drawn inside the outline of its building (OpenStreetMap, ODbL 1.0) with a plausible bowl of the seats, tiers and roof the sources give, in 2D and in 3D.
       // The page only asks the package to draw: `crowd: { real: true }` in the options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.

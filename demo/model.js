@@ -36,7 +36,7 @@ export const RACE_MARKS = ["none", "all"];
 /** A made-up lineup on the surface: none, discs or jerseys. */
 export const LINEUPS = ["off", "disc", "jersey"];
 /** The tabs of the code box. */
-export const EMBEDS = ["module", "element", "iframe", "svg"];
+export const EMBEDS = ["module", "element", "react", "vue", "angular", "svelte", "iframe", "svg"];
 /** The most points a reader can drop on the drawing. */
 export const MAX_SHOTS = 60;
 

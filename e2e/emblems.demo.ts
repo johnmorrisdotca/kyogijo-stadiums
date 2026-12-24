@@ -2,7 +2,7 @@
 import { EMBLEM_GROUPS } from "@johnmorrisdotca/dougu-sports/emblems";
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openGroups, svg } from "./demo.ts";
+import { at, noSidewaysScroll, open, openGroups, svg, least } from "./demo.ts";
 
 // The demo offers these groups as marks (demo/model.js MARK_IDS) and these as the middle of a pageant (CENTRE_IDS): the counts follow the Dougu Sports build the demo is made with.
 const MARKS = ["crest", "sport", "trophy", "medal", "award", "ball", "gear"].reduce((n, group) => n + EMBLEM_GROUPS[group].length, 0);
@@ -28,13 +28,14 @@ test("a team's mark can be a ready-made emblem: its tiles are a finger wide, a t
   await page.locator(`${at("away-mark")} button[data-value="sport:curling"]`).click();
   await expect.poll(async () => (await images(page)).some((doc) => doc.includes("<title>Curling stone</title>"))).toBe(true);
   // The code the page shows is the id.
-  await page.locator(`${at("embed-tabs")} button`).first().click();
-  await expect(page.locator(at("embed-code"))).toContainText('"logo": "sport:curling"');
+  await page.locator('kazoku-embed-panel button[data-kind="module"]').click();
+  await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText('"logo": "sport:curling"');
   // And the code plugs Dougu Sports in, which a page needs to do once.
-  await expect(page.locator(at("embed-code"))).toContainText("useEmblems(renderEmblem);");
-  await expect(page.locator(at("embed-code"))).toContainText("@johnmorrisdotca/dougu-sports/emblems");
-  const small = await page.evaluate(() =>
-    [...document.querySelectorAll("#away-mark button, #away-logo button")].filter((one) => (one as HTMLElement).offsetParent !== null).map((one) => ({ name: one.getAttribute("aria-label") || one.textContent.trim(), ...one.getBoundingClientRect().toJSON() })).filter((one) => one.width < 43.5 || one.height < 43.5),
+  await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText("useEmblems(renderEmblem);");
+  await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText("@johnmorrisdotca/dougu-sports/emblems");
+  const small = await page.evaluate((min) =>
+    [...document.querySelectorAll("#away-mark button, #away-logo button")].filter((one) => (one as HTMLElement).offsetParent !== null).map((one) => ({ name: one.getAttribute("aria-label") || one.textContent.trim(), ...one.getBoundingClientRect().toJSON() })).filter((one) => one.width < min || one.height < min),
+    await least(page),
   );
   expect(small).toEqual([]);
   await noSidewaysScroll(page);
@@ -74,9 +75,9 @@ test("the middle of a pageant is a ready-made trophy, in the metal or the line s
   await page.locator(at("emblem-line")).click();
   await expect.poll(async () => (await images(page)).some((doc) => doc.includes("<title>Banded silver cup</title>") && !doc.includes("linearGradient"))).toBe(true);
   expect(page.url()).toContain("emblemline=1");
-  await page.locator(at("embed-tabs")).locator("button").first().click();
-  await expect(page.locator(at("embed-code"))).toContainText('"emblem": "trophy:hockey-cup/line"');
-  const small = await page.evaluate(() => [...document.querySelectorAll("#pageant-emblem-id button, #emblem-line")].filter((one) => (one as HTMLElement).offsetParent !== null).map((one) => one.getBoundingClientRect().toJSON()).filter((one) => one.width < 43.5 || one.height < 43.5));
+  await page.locator('kazoku-embed-panel button[data-kind="module"]').click();
+  await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText('"emblem": "trophy:hockey-cup/line"');
+  const small = await page.evaluate((min) => [...document.querySelectorAll("#pageant-emblem-id button, #emblem-line")].filter((one) => (one as HTMLElement).offsetParent !== null).map((one) => one.getBoundingClientRect().toJSON()).filter((one) => one.width < min || one.height < min), await least(page));
   expect(small).toEqual([]);
   await noSidewaysScroll(page);
 });

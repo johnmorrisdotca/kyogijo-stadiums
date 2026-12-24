@@ -53,6 +53,7 @@
   </head>
   <body>
     <main>
+      <!--frame:header-->
       <p data-first class="back"><a href="./" id="back" data-testid="back"></a></p>
       <h1 data-first id="title"></h1>
       <p class="lede" id="lede"></p>
@@ -82,7 +83,9 @@
       </details>
       <p class="note" id="credit" data-testid="credit"></p>
       <p class="note"><a href="./district.html" id="district" data-testid="district"></a> · <a href="./docs/stadiums.html" id="docs"></a></p>
+      <!--frame:credits-->
     </main>
+    <script type="module" src="page-frame.js"></script>
     <script type="module">
       // The real stadiums: BC Place, Lumen Field, T-Mobile Park, Tokyo Dome, Koshien Stadium and Korakuen Hall, each drawn inside the outline of its building (OpenStreetMap, ODbL 1.0), the field lying as the sources say, with its roof and a plausible bowl of the seats of
       // each configuration. The page only asks the package to draw: `crowd: { real: true }` and a `stadium` (or a `park`) in the options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.
