@@ -430,5 +430,10 @@
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "pnpm@10.34.10"
+  "packageManager": "pnpm@10.34.10",
+  "family": {
+    "notApplicable": {
+      "docs-site": "This package draws its documentation site with its own generator (scripts/docs-pages.ts): a gallery drawn from the code, contents by sport and by task, and a Japanese page for every guide. kazoku-docs-site has none of the gallery or the by-sport contents."
+    }
+  }
 }

@@ -62,3 +62,26 @@ Not here yet, each welcome as an [issue](https://github.com/johnmorrisdotca/kyog
 - **Football in a different standard**: the college and high-school hash marks.
 
 Left out on purpose: statistics, rosters and schedules.
+
+## The guides
+
+Sixteen guides, each written for someone using the package.
+
+| Guide | What it is for |
+| --- | --- |
+| [Getting started: a results page](guides/getting-started.md) | A strip for every game in a list, one large drawing, and the same drawing tall for a phone. |
+| [A score on a surface](guides/score-and-layout.md) | The teams, the state of the game, which side the home team is on, the three sizes. |
+| [Looks, colours and dark mode](guides/looks-and-colours.md) | Eight named looks, colours from code, a court of your own, many drawings on one page. |
+| [Embedding](guides/embed-in-a-page.md) | A container that follows its box, the custom element, a frame for a page with no script. |
+| [Plain HTML and CDNs](guides/html-and-cdn.md) | The element from jsDelivr or unpkg in a page with no build step. |
+| [An iframe](guides/embed-in-an-iframe.md) | The hosted frame page, its address parameters and its size. |
+| [Vite and webpack](guides/bundlers.md) | The package built into your own files. |
+| [TypeScript and Node](guides/typescript-and-node.md) | The types, and a drawing made on a server. |
+| [React, Vue, Svelte and Angular](guides/frameworks.md) | The string or the element in each, and a server with no framework. |
+| [Ballparks, grounds, arenas and real venues](guides/real-venues.md) | From a park's fence to a district of buildings on one plan, and the catalogue of what exists. |
+| [Data on a surface](guides/data-on-a-surface.md) | Layers, coordinate frames, zones by the rules, a click as a place, charts. |
+| [The 3D view](guides/the-3d-view.md) | The floor that turns, what stands on it, stands and roof, quality on a phone. |
+| [Accessibility, English and Japanese](guides/accessibility-and-languages.md) | What a drawing says for itself, and what the page around it must say. |
+| [Architecture](guides/architecture.md) | The rules a drawing is made by, and the checks that keep them true. |
+| [Troubleshooting](guides/troubleshooting.md) | Nothing appears, a colour is wrong, a snapshot fails after an upgrade. |
+| [Upgrading](guides/upgrading.md) | What each breaking release asks of you, and how to make the next upgrade cheap. |

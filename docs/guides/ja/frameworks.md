@@ -24,23 +24,28 @@ console.log(svg.startsWith("<svg"), svg.includes("Mexico 27, USA 24"));
 
 ## React
 
-`createKyogijo(React)` は、利用側の React を使って、`orientation="auto"` のためにボックスを測るコンポーネントを作ります。`kyogijoProps` は、どの要素にも展開できる props を返し、この経路では React をインポートしません。
+`createKyogijo(React)` は、利用側の React を使って、`orientation="auto"` のためにボックスを測るコンポーネントを作ります。
 
 ```tsx
 import React from "react";
-import { createKyogijo, kyogijoProps } from "@johnmorrisdotca/kyogijo-stadiums/react";
+import { createKyogijo, type KyogijoProps } from "@johnmorrisdotca/kyogijo-stadiums/react";
 
-const Kyogijo = createKyogijo(React);
+// Make the component once, outside your components. The cast gives TypeScript the type of a React component.
+const Kyogijo = createKyogijo(React) as React.FC<KyogijoProps>;
 
-export const Game = () => (
-  <Kyogijo sport="nhl" orientation="auto" away={{ name: "USA", score: 3 }} home={{ name: "Canada", score: 2 }} status="final" />
-);
-
-// または自分の要素に展開する props：DOM に触れないので、サーバーコンポーネントでも動きます。
-export const Plain = () => <div {...kyogijoProps({ sport: "nba" })} />;
+export function Board() {
+  return <Kyogijo sport="nhl" orientation="auto" away={{ name: "USA", score: 3 }} home={{ name: "Canada", score: 2 }} status="final" />;
+}
 ```
 
-React がレンダーのたびに新しい型と見なさないよう、このコンポーネントはほかのコンポーネントの外で一度だけ作ってください。
+```tsx
+import { createRoot } from "react-dom/client";
+import { Board } from "./board";
+
+createRoot(document.getElementById("app")!).render(<Board />);
+```
+
+React がレンダーのたびに新しい型と見なさないよう、このコンポーネントはほかのコンポーネントの外で一度だけ作ってください。代わりに `kyogijoProps` を使うと、自分の要素に展開できる props が得られます。この方法では React をインポートしないので、サーバーコンポーネントでも動きます。
 
 ```ts
 import { kyogijoProps } from "@johnmorrisdotca/kyogijo-stadiums/react";
@@ -55,7 +60,7 @@ console.log(props["data-kyogijo"], props["data-orientation"], typeof props.dange
 登録をインポートし、タグがコンポーネントではなくカスタム要素であることを Vue に伝えます。
 
 ```vue
-<script setup>
+<script setup lang="ts">
 import "@johnmorrisdotca/kyogijo-stadiums/element/define";
 </script>
 
@@ -65,46 +70,65 @@ import "@johnmorrisdotca/kyogijo-stadiums/element/define";
 ```
 
 ```ts no-check
-// vite.config.ts
+import { createApp } from "vue";
+import Board from "./Board.vue";
+
+createApp(Board).mount("#app");
+```
+
+```js no-check
 import vue from "@vitejs/plugin-vue";
 
-export default { plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag: string) => tag === "kyogijo-field" } } })] };
+export default { plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === "kyogijo-field" } } })] };
 ```
 
 ## Svelte
 
-Svelte ではどちらの方法も使えます。いちばん簡単なのは文字列で、スコアが変わると `$:` が再計算します。
+Svelte ではどちらの方法も使えます。要素を書くか、文字列を `{@html drawKyogijo(options)}` で挿入します。
 
 ```svelte
-<script>
+<script lang="ts">
   import "@johnmorrisdotca/kyogijo-stadiums/element/define";
-  import { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
-  export let home = 0;
-  export let away = 0;
-  $: svg = drawKyogijo({ sport: "nhl", away: { name: "USA", score: away }, home: { name: "Canada", score: home } });
+
+  let { home = 2, away = 3 } = $props();
 </script>
 
-{@html svg}
+<kyogijo-field sport="nhl" orientation="auto" away="USA" home="Canada" away-score={away} home-score={home}></kyogijo-field>
+```
+
+```ts no-check
+import { mount } from "svelte";
+import Board from "./Board.svelte";
+
+mount(Board, { target: document.getElementById("app")! });
 ```
 
 ## Angular
 
-モジュール、またはスタンドアロンコンポーネントの `schemas` に要素を登録し、定義を一度インポートします。
+コンポーネントに `CUSTOM_ELEMENTS_SCHEMA` を指定し、定義を一度インポートします。
 
 ```ts no-check
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import "@johnmorrisdotca/kyogijo-stadiums/element/define";
 
 @Component({
-  selector: "app-game",
-  standalone: true,
+  selector: "app-board",
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `<kyogijo-field sport="nhl" orientation="auto" [attr.away-score]="away" [attr.home-score]="home" away="USA" home="Canada"></kyogijo-field>`,
+  template: `<kyogijo-field sport="nhl" orientation="auto" away="USA" home="Canada" [attr.away-score]="away" [attr.home-score]="home"></kyogijo-field>`,
 })
-export class GameComponent {
+export class BoardComponent {
   away = 3;
   home = 2;
 }
+```
+
+```ts no-check
+import "@angular/compiler";
+import { provideZonelessChangeDetection } from "@angular/core";
+import { bootstrapApplication } from "@angular/platform-browser";
+import { BoardComponent } from "./board.component";
+
+void bootstrapApplication(BoardComponent, { providers: [provideZonelessChangeDetection()] });
 ```
 
 要素は属性を読むので、`[name]` ではなく `[attr.name]` でバインドします。Angular Universal でのサーバーサイドレンダリングでは、代わりに文字列を `[innerHTML]` で使い、このパッケージが返した文字列に限って `DomSanitizer.bypassSecurityTrustHtml` を使ってください。

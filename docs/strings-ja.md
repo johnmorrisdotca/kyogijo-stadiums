@@ -1513,11 +1513,11 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 
 | Key | English | 日本語 |
 | --- | --- | --- |
-| `pitch` | Sports fields, rinks, courts and ballparks drawn to scale as SVG, with each team's name and logo on its side and the score in the middle. Light and dark, tall or wide, and one line to put it in your page. | フィールド・リンク・コート・球場を縮尺どおりにSVGで描きます。両チームの名前とロゴを両脇に、得点を中央に表示できます。ライト・ダーク、縦・横に対応し、1行でページに組み込めます。 |
+| `pitch` | Sports surfaces drawn to scale, with the score on them. | 競技場を縮尺どおりに描き、得点を載せます。 |
 | `name` | Kyogijo Stadiums: 競技場 (kyōgijō) is Japanese for a sports ground; "Stadiums" is added in English. | 競技場（きょうぎじょう）は、スポーツの試合や競技を行う場所のことです。 |
-| `nameLink` | About the name | 名前の由来（英語） |
+| `nameLink` | About the name | 名前の由来 |
 | `foot` | Every dimension is from a rulebook or a published figure; the sources are in the repository. | 寸法はすべて、ルールブックまたは公表されている数値に基づいています。出典はリポジトリに載っています。 |
-| `pageApi` | API reference | APIリファレンス（英語） |
+| `pageApi` | API reference | APIリファレンス |
 | `pageHalls` | Tournament layouts | 大会向けレイアウト |
 | `atlasCatalogue` | The catalogue: every venue drawn, being built or wanted, with every NBA, MLB, NFL, CFL and NHL venue of the season | 会場カタログ：対応済み・制作中・追加したい会場の一覧（今シーズンの NBA・MLB・NFL・CFL・NHL の全会場つき） |
 | `hallLink` | See it as a tournament floor | 大会のフロアとして見る |
@@ -1806,15 +1806,20 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `crowdDensity` | Seats taken | 観客の入り |
 | `usesTitle` | Everything is one call | どれも1回の呼び出し |
 | `embedTitle` | Put it in your page | ページに組み込む |
-| `embedText` | Four ways, from one line of HTML to a string of SVG. Each shows the call for what you have set above. | 1行のHTMLからSVG文字列まで、4つの方法があります。上の設定に合わせた呼び出しコードを、それぞれ表示します。 |
+| `embedText` | Choose how you want to use it. The code follows what you have set above. | 使い方を選ぶと、上の設定に合ったコードが表示されます。 |
 | `embed_module` | Module | モジュール |
 | `embed_element` | Element | 要素 |
-| `embed_iframe` | Iframe | iframe |
-| `embed_svg` | SVG | SVG |
 | `embedModuleNote` | Import the package from npm or a CDN and call it. It returns a string of SVG. | npmまたはCDNからパッケージを読み込んで呼び出します。SVGの文字列が返ります。 |
 | `embedElementNote` | A standard custom element: no build step and no framework. Its parts can be styled from the page. | 標準のカスタム要素です。ビルドもフレームワークも要りません。各部分はページ側のCSSでスタイルを指定できます。 |
 | `embedIframeNote` | For a page that cannot run scripts of its own: a frame that draws itself from the address. | スクリプトを実行できないページ向けです。URLを指定するだけで描画されるフレームです。 |
 | `embedSvgNote` | The finished drawing as one file, with its stylesheet inside. Save it, or paste it into a page. | 完成した図を1つのファイルにしたものです。スタイルシートも含まれています。保存するか、ページに貼り付けます。 |
+| `embedReactNote` | A React component. It takes the same options as the drawing. | React のコンポーネントです。図と同じ指定を渡せます。 |
+| `embedVueNote` | The custom element in a Vue component. | Vue のコンポーネントの中でカスタム要素を使います。 |
+| `embedAngularNote` | The custom element in a standalone Angular component. | Angular のスタンドアロンコンポーネントの中でカスタム要素を使います。 |
+| `embedSvelteNote` | The custom element in a Svelte component. | Svelte のコンポーネントの中でカスタム要素を使います。 |
+| `embedCredit` | Kyogijo Stadiums is open source under the MIT licence. | Kyogijo Stadiums は MIT ライセンスのオープンソースです。 |
+| `embedCreditFlags` |  Flags:  |  旗： |
+| `embedCreditEmblems` |  Emblems:  |  エンブレム： |
 | `copy` | Copy | コピー |
 | `copied` | Copied | コピーしました |
 | `download` | Download SVG | SVGを保存 |
@@ -2143,10 +2148,10 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | Key | English | 日本語 |
 | --- | --- | --- |
 | `pitch` | Guides, the reference, a gallery of every picture it can draw, and how it compares: the pages are made from the package's own files when the site is built. | 使い方のガイド、リファレンス、描けるすべての図のギャラリー、他のパッケージとの比較。これらのページは、パッケージ内のファイルから「pnpm site」で作っています。 |
-| `nameLink` | About the name | 名前の由来（英語） |
+| `nameLink` | About the name | 名前の由来 |
 | `foot` | Made from the package's own docs folder. | パッケージのdocsフォルダーから作っています。 |
 | `pageBack` | Demo | デモ |
-| `pageApi` | API reference | APIリファレンス（英語） |
+| `pageApi` | API reference | APIリファレンス |
 | `pageDocs` | Docs | ドキュメント |
 | `docsSearchLabel` | Search the docs | ドキュメントを検索 |
 | `docsSearchPlaceholder` | Search the docs (press /) | ドキュメントを検索（「/」キー） |
@@ -2186,6 +2191,10 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | page `guides/score-and-layout` | A score on a surface | 競技面にスコアを載せる |
 | page `guides/looks-and-colours` | Looks, colours and dark mode | 見た目・色・ダークモード |
 | page `guides/embed-in-a-page` | Embedding: a container, an element, a frame | 埋め込み：コンテナ、要素、フレーム |
+| page `guides/html-and-cdn` | Plain HTML and CDNs | 素の HTML と CDN |
+| page `guides/embed-in-an-iframe` | In an iframe | iframe で埋め込む |
+| page `guides/bundlers` | Vite and webpack | Vite と webpack |
+| page `guides/typescript-and-node` | TypeScript and Node | TypeScript と Node |
 | page `guides/frameworks` | React, Vue, Svelte and Angular | React、Vue、Svelte、Angular での使い方 |
 | page `guides/real-venues` | Ballparks, grounds, arenas and real venues | 球場、スタジアム、アリーナ、実在の会場 |
 | page `guides/data-on-a-surface` | Data on a surface: layers, frames and zones | 競技面の上のデータ：レイヤー、座標系、ゾーン |

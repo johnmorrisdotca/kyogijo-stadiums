@@ -62,3 +62,26 @@
 - **ほかの規格のアメリカンフットボール**。大学と高校のハッシュマーク。
 
 意図して入れないもの：成績、選手名簿、日程。
+
+## ガイド
+
+パッケージを使う人向けのガイドが16本あります。
+
+| ガイド | 内容 |
+| --- | --- |
+| [はじめに：結果ページを作る](guides/ja/getting-started.md) | 一覧の試合ごとの帯、大きな図1枚、スマートフォン向けの縦長の図。 |
+| [競技面にスコアを載せる](guides/ja/score-and-layout.md) | チーム、試合の状態、ホームの側、3つの大きさ。 |
+| [見た目・色・ダークモード](guides/ja/looks-and-colours.md) | 8つの見た目、コードで指定する色、自分のコート、1ページに複数の図。 |
+| [埋め込み](guides/ja/embed-in-a-page.md) | 大きさに合わせる入れ物、カスタム要素、スクリプトのないページ向けのフレーム。 |
+| [素の HTML と CDN](guides/ja/html-and-cdn.md) | ビルドなしのページで、jsDelivr か unpkg から要素を読み込む方法。 |
+| [iframe で埋め込む](guides/ja/embed-in-an-iframe.md) | 公開しているフレーム用ページと、アドレスの指定、大きさ。 |
+| [Vite と webpack](guides/ja/bundlers.md) | パッケージを自分のファイルにまとめてビルドする方法。 |
+| [TypeScript と Node](guides/ja/typescript-and-node.md) | 型と、サーバーで図を作る方法。 |
+| [React、Vue、Svelte、Angular での使い方](guides/ja/frameworks.md) | それぞれでの文字列と要素の使い方と、フレームワークのないサーバー。 |
+| [球場、スタジアム、アリーナ、実在の会場](guides/ja/real-venues.md) | 球場のフェンスから1枚の地区の建物まで、そして会場のカタログ。 |
+| [競技面の上のデータ](guides/ja/data-on-a-surface.md) | レイヤー、座標系、ルールによるゾーン、クリックした位置、図表。 |
+| [3D 表示](guides/ja/the-3d-view.md) | 回る床、その上に立つもの、スタンドと屋根、スマートフォンの画質。 |
+| [アクセシビリティ、英語と日本語](guides/ja/accessibility-and-languages.md) | 図が自分で伝えることと、ページ側で伝える必要があること。 |
+| [設計](guides/ja/architecture.md) | 図を作る決まりと、それを保つための確認。 |
+| [困ったとき](guides/ja/troubleshooting.md) | 何も出ない、色が違う、アップグレード後にスナップショットが失敗する。 |
+| [アップグレード](guides/ja/upgrading.md) | 互換性のない版ごとに必要な対応と、次のアップグレードを楽にする方法。 |
