@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, serve } from "./demo.ts";
+import { demoOrigin, serve, pickLanguage } from "./demo.ts";
 import { DISTRICT_PRESETS, PAGES, isData } from "../scripts/bundle-lib.ts";
 
 const BUDGET = JSON.parse(readFileSync(new URL("../scripts/bundle-budget.json", import.meta.url), "utf8"));
@@ -152,7 +152,7 @@ test("the words of a Japanese page are the Japanese file alone, and choosing the
   const japanese = await stage.innerHTML();
   expect(japanese).toContain("ロジャーズ");
   const choose = async (language) => {
-    await page.locator("#language").selectOption(language);
+    await pickLanguage(page, language);
     await page.waitForSelector('body[data-ready="true"]');
     await page.waitForFunction((value) => document.documentElement.lang === value, language);
   };

@@ -2,7 +2,7 @@
 // turn kept in the address, English and Japanese, nothing sent anywhere and nothing wider than the screen.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve, pickLanguage, pickTheme } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 
@@ -246,7 +246,7 @@ test("opens on a level from the address, in 2D and in 3D, and says it in Japanes
   await expect(page.locator(`${STAGE} .ky-turn-floor canvas.ky-turn-outside`)).toHaveAttribute("data-outside", "50");
   expect(await inked(page, `${STAGE} canvas.ky-turn-outside`)).toBeGreaterThan(1000);
   expect(new URL(page.url()).searchParams.get("outside")).toBe("50");
-  await page.locator("#language").selectOption("ja");
+  await pickLanguage(page, "ja");
   await expect(page.locator("#l-outside")).toHaveText("会場の外の人出");
   await expect(page.locator('[data-testid="outside-count"]')).toContainText("会場の外に36,686人（73,371席の50％）");
   await expect(page.locator(`${STAGE} .ky-turn-outside`)).toHaveAttribute("data-outside", "50");
@@ -308,7 +308,7 @@ test("paints the crowd in the colour of the theme: light on the dark ground and 
     return [];
   });
   const light = await colour();
-  await page.locator("#theme").selectOption("dark");
+  await pickTheme(page, "dark");
   await expect.poll(colour).not.toEqual(light);
   expect(Math.max(...(await colour()))).toBeGreaterThan(200);
   expect(Math.max(...light)).toBeLessThan(220);
@@ -524,7 +524,7 @@ test("puts Seattle's three venues in the city between them, and Seattle Center a
   await page.locator('#tabs button[data-preset="sodo"]').click();
   await expect(page.locator(`${STAGE} [data-venue]`)).toHaveCount(2);
   await expect(page.locator(`${STAGE} .ky-dist-street`).first()).toBeAttached();
-  await page.locator("#language").selectOption("ja");
+  await pickLanguage(page, "ja");
   await expect(credit).toContainText("シアトル市");
   await expect(credit).toContainText("© OpenStreetMap contributors");
   await expect(credit).toContainText("加工して作成");

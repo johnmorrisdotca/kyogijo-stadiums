@@ -1,7 +1,7 @@
 // The tournament layouts page: a preset, a hall, the stadium switched on and off, the fit said in words, light and dark, Japanese, and nothing wider than the screen.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, noSidewaysScroll, serve, tap } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, serve, tap, pickLanguage, pickTheme } from "./demo.ts";
 
 async function open(page, query = "") {
   const errors = [];
@@ -54,15 +54,15 @@ test("the choices change the grid, the places and the names, and the table says 
 
 test("it follows light and dark and speaks Japanese", async ({ page }) => {
   await open(page, "?preset=judo-1x3&lang=ja");
-  await expect(page.locator("h1")).toHaveText("大会向けレイアウト");
+  await expect(page.locator("#title")).toHaveText("大会向けレイアウト");
   await expect(page).toHaveTitle("競技場 Kyogijo Stadiums：大会向けレイアウト");
   await expect(page.locator("#controls")).toHaveAttribute("aria-label", "レイアウトの選択");
   await expect(page.locator("#event")).toContainText("バクー");
   await expect(page.locator(`${at("stage")} svg`)).toContainText("第1試合場");
-  await page.locator("#theme").selectOption("dark");
+  await pickTheme(page, "dark");
   await expect(page.locator(`${at("stage")} svg.kyogijo`)).toHaveAttribute("data-theme", "dark");
-  await page.locator("#language").selectOption("en");
-  await expect(page.locator("h1")).toHaveText("Tournament layouts");
+  await pickLanguage(page, "en");
+  await expect(page.locator("#title")).toHaveText("Tournament layouts");
   await expect(page).toHaveTitle("Kyogijo Stadiums: tournament layouts");
   await expect(page.locator("#controls")).toHaveAttribute("aria-label", "Layout choices");
 });
@@ -88,10 +88,10 @@ test("the main demo leads to the layouts: a link in its header, and under a spor
   await page.waitForSelector('body[data-ready="true"] svg.kyogijo');
   await expect(page.locator("svg.kyogijo")).toHaveAttribute("data-layout", "tabletennis-4");
   await expect(page.locator(at("back"))).toHaveAttribute("href", "./?sport=tabletennis&lang=ja");
-  await page.locator("#language").selectOption("en");
+  await pickLanguage(page, "en");
   await expect(page.locator(at("back"))).toHaveText("Back to the Kyogijo Stadiums demo");
   await expect(page.locator(at("back"))).toHaveAttribute("href", "./?sport=tabletennis");
-  await page.locator(at("back")).click();
+  await page.locator('kazoku-page-header a[href^="./?sport="]').click();
   await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
   expect(new URL(page.url()).searchParams.get("sport")).toBe("tabletennis");
   await noSidewaysScroll(page);
@@ -301,7 +301,7 @@ test("the 3D view of a layout speaks Japanese, and says what stands on it", asyn
   await expect(page.locator(`${STAGE} .ky-turn-controls`).getByRole("button", { name: "真上" })).toBeVisible();
   await expect(page.locator(`${STAGE} .ky-turn-help`)).toContainText("競技エリアのフェンス");
   await expect(page.locator("#l-view")).toHaveText("表示");
-  await page.locator("#language").selectOption("en");
+  await pickLanguage(page, "en");
   await expect(page.locator(`${STAGE} .ky-turn-controls`).getByRole("button", { name: "Overhead" })).toBeVisible();
 });
 

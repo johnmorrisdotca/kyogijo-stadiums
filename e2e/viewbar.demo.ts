@@ -1,4 +1,4 @@
-// The controls of every 3D demo are on the view: the bar over it, the view and the view's own buttons (viewpoints, turn, tilt, zoom, Play) are in the first screen on a desk and on a phone, each 44 pixels or more,
+// The controls of every 3D demo are on the view: the bar over it, the view and the view's own buttons (viewpoints, turn, tilt, zoom, Play) are in the first screen on a desk, and on a phone in one screen under the header, each 44 pixels or more,
 // and a toggle pressed while the view turns neither stops it nor sends it back. The venues page has its own tests of the same (venues.demo.ts); the home page's featured arena is here for its bar.
 import { expect, test } from "@playwright/test";
 
@@ -42,6 +42,8 @@ for (const one of FIRST_SCREEN) {
     const errors = await open(page, one.path);
     // The flight and the page's own fitting are worked out at the first paint; give them the moment they take.
     await page.waitForTimeout(500);
+    // On a phone, once the header above the page's own title is scrolled past.
+    if (page.viewportSize().width <= 600) await page.locator("#title").evaluate((title) => title.scrollIntoView());
     const screen = page.viewportSize();
     const bar = page.locator(one.bar);
     const box = await bar.boundingBox();

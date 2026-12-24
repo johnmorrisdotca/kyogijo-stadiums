@@ -1,0 +1,179 @@
+/* The demo's other pages in the family's look: family.css gives the background, the text and the header; this gives each
+   page's own names for colours the family's values, and draws its rows, buttons and lists as the family draws them. */
+:root {
+  --bg: var(--page);
+  --card: var(--surface);
+  --line: var(--rule);
+  --tab: var(--ink);
+  --tab-ink: var(--page);
+  --code: var(--surface);
+  --hit: var(--control-height);
+}
+:root {
+  --intro-room: 8rem;
+  --intro-room-wide: 6.5rem;
+}
+/* On a phone some pages put their controls and view first (view-bar.js); the header stays above them. */
+main > :is(header, style, kazoku-page-header) {
+  order: 0 !important;
+}
+h2#title {
+  font-size: 1.3rem;
+  margin: 0 0 4px;
+}
+p.lede {
+  color: var(--muted);
+}
+/* The header's language picker, theme switch and Home link do what these did. */
+p.back,
+p:has(> #back),
+label:has(> #language),
+label:has(> #theme),
+select#language,
+select#theme {
+  display: none !important;
+}
+
+/* The header is as tall in Japanese as in English. */
+header .intro {
+  flex: 1 1 0;
+}
+header .name a {
+  white-space: nowrap;
+}
+@media (max-width: 999px) {
+  header .intro {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 480px) {
+  header nav {
+    gap: 2px;
+  }
+  header nav a {
+    padding: 0 2px;
+  }
+  header kazoku-menu.fam-menu::part(opener) {
+    padding: 0 8px;
+  }
+}
+@media (max-width: 379px) {
+  header nav a {
+    font-size: 0.8rem;
+  }
+  header kazoku-menu.fam-menu::part(opener) {
+    padding: 0 6px;
+  }
+}
+
+/* A row of which one is chosen. */
+main :is(#tabs, #stadium-tabs, .tabs, .pane-tabs, #outside-levels, #quality-levels, #divisions .conf):not(:empty) {
+  gap: 2px;
+}
+main :is(#tabs, #stadium-tabs, .tabs, .pane-tabs, #outside-levels, #quality-levels):not(:empty) {
+  background: var(--tray);
+  border: 0;
+  border-radius: calc(var(--control-radius) + 1px);
+  padding: 3px;
+  width: fit-content;
+  max-width: 100%;
+}
+main :is(#tabs, #stadium-tabs, .tabs, .pane-tabs, #outside-levels, #quality-levels, #divisions) button {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-height: var(--control-height);
+  min-width: var(--control-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(var(--control-radius) - 2px);
+  background: transparent;
+  color: var(--ink);
+}
+main :is(#divisions) button {
+  border: 1px solid var(--control-line);
+  background: var(--control);
+  border-radius: var(--control-radius);
+}
+main :is(#tabs, #stadium-tabs, .tabs, .pane-tabs, #outside-levels, #quality-levels, #divisions) button:is([aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--raise);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 22%);
+}
+
+/* A button, a choice that is on or off, and a list. */
+main :is(.chips a, .chips button, .pager button, .actions button, .feed-pick button, .feed-btn, a.go),
+main .rv-bar > label.check,
+main label.check {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background: var(--control);
+  color: var(--ink);
+}
+main :is(.chips button, .feed-pick button)[aria-pressed="true"],
+main label.check:has(input:checked) {
+  background: color-mix(in srgb, var(--control), var(--on) 16%);
+  border-color: var(--on);
+  color: var(--ink);
+}
+main a.go {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+main :is(select, input[type="text"], input[type="number"], input[type="search"], .search input),
+main .rv-bar > label:not(.check) > select {
+  font: inherit;
+  font-size: 0.9rem;
+  height: auto;
+  min-height: var(--control-height);
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background: var(--control);
+  color: var(--ink);
+}
+
+/* A view's bar is pressed with a finger or a mouse: its controls stay 44 pixels. */
+main .rv-bar {
+  --control-height: 44px;
+}
+
+/* The quality and crowd rows of the district view keep their finger-wide size. */
+main :is(#quality-levels, #outside-levels) button {
+  min-height: 48px;
+  min-width: 48px;
+  font-weight: 800;
+}
+
+/* The bars of the views, which the package and the demo's scripts draw, wear the same buttons. */
+main :is(.rv-bar, .kf) button {
+  min-height: 44px;
+  font-weight: 600;
+  border: 1px solid var(--control-line);
+  border-radius: var(--control-radius);
+  background: var(--control);
+  color: var(--ink);
+}
+main :is(.rv-bar, .kf) button:is([aria-pressed="true"], [aria-current="true"], [aria-current="step"]) {
+  background: color-mix(in srgb, var(--control), var(--on) 16%);
+  border-color: var(--on);
+  color: var(--ink);
+}
+
+/* A drawing stands on the felt, as on the front page. */
+#stage.fam-felt {
+  padding: 12px 10px;
+  border: 0;
+}
+#stage[data-broadcast].fam-felt {
+  background: transparent;
+  padding: 0;
+}
+kazoku-embed-panel::part(items) {
+  max-height: none;
+}

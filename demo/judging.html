@@ -5,20 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Kyogijo Stadiums: judging assignments</title>
     <meta name="description" content="Who judges where: the officials of each judo mat area by seat, with their names and IDs, as numbers on the seats and in a chart with every name and ID, in 2D and 3D, for a tablet." />
+    <!--page:head-->
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="text-contrast.css" />
     <style>
-      :root { color-scheme: light dark; --bg: #f6f4ee; --ink: #10151b; --muted: #434b54; --card: #fff; --line: #b9b3a3; --accent: #1f5fa8; --tab: #10151b; --tab-ink: #fff; }
-      @media (prefers-color-scheme: dark) { :root { --bg: #0d1218; --ink: #f6f3ea; --muted: #bcc3cb; --card: #18212a; --line: #475463; --accent: #7fb2ee; --tab: #f6f3ea; --tab-ink: #0d1218; } }
-      :root[data-theme="light"] { color-scheme: light; --bg: #f6f4ee; --ink: #10151b; --muted: #434b54; --card: #fff; --line: #b9b3a3; --accent: #1f5fa8; --tab: #10151b; --tab-ink: #fff; }
-      :root[data-theme="dark"] { color-scheme: dark; --bg: #0d1218; --ink: #f6f3ea; --muted: #bcc3cb; --card: #18212a; --line: #475463; --accent: #7fb2ee; --tab: #f6f3ea; --tab-ink: #0d1218; }
       * { box-sizing: border-box; }
-      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
-      main { max-width: 1280px; margin: 0 auto; padding: 12px 16px 24px; }
-      h1 { font-size: 1.4rem; margin: 0 0 2px; }
       p.lede { margin: 0 0 12px; color: var(--muted); }
       .back { margin: 0 0 6px; }
-      a { color: var(--accent); }
       [hidden] { display: none !important; }
-      :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
       #tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
       #tabs button { font: inherit; font-size: 1.15rem; font-weight: 800; min-height: 52px; min-width: 96px; padding: 0 18px; border-radius: 12px; border: 2px solid var(--tab); background: var(--card); color: var(--ink); cursor: pointer; }
       #tabs button[aria-selected="true"] { background: var(--tab); color: var(--tab-ink); }
@@ -48,19 +42,21 @@
       #error { color: #c0392b; font-weight: 700; }
       #stage[data-broadcast] { background: transparent; border: 0; padding: 0; }
       #stage[data-broadcast] > svg.kyogijo { max-width: calc((100vh - 230px) * 16 / 9); min-width: min(100%, 520px); margin: 0 auto; }
-      #stage[data-broadcast] #three { max-width: calc((100vh - 430px) * 16 / 9); min-width: min(100%, 520px); margin: 0 auto; }
+      #stage[data-broadcast] #three { max-width: calc((100vh - 480px) * 16 / 9); min-width: min(100%, 520px); margin: 0 auto; }
       body[data-view="broadcast"] main { max-width: 1680px; }
       #print { display: none; }
       @media print { body { margin: 0; background: #fff; } body > main { display: none !important; } #print { display: block; } }
       @media (max-width: 640px) { .seat { grid-template-columns: minmax(0, 1fr); } #stage .pair { grid-template-columns: minmax(0, 1fr); } }
     </style>
     <link rel="stylesheet" href="./check-pill.css" />
+      <link rel="stylesheet" href="side-page.css" />
   </head>
   <body>
     <main>
+      <!-- family:header -->
       <!--frame:header-->
       <p class="back" data-first><a href="./" id="back" data-testid="back"></a></p>
-      <h1 id="title" data-first></h1>
+      <h2 id="title" data-first></h2>
       <p class="lede" id="lede"></p>
       <div id="tabs" role="tablist" data-testid="tabs" data-first></div>
       <p id="error" role="alert" hidden data-first></p>
@@ -99,6 +95,7 @@
       <p class="note" id="privacy"></p>
       <p class="note"><a href="./docs/judging.html" id="docs"></a></p>
       <!--frame:credits-->
+      <!-- family:footer -->
     </main>
     <script type="module" src="page-frame.js"></script>
     <style id="print-css"></style>
@@ -422,5 +419,7 @@
       const fitStage = fitView($("stage"));
       draw();
     </script>
+    <!-- family:script -->
+    <script type="module" src="side-page.js"></script>
   </body>
 </html>

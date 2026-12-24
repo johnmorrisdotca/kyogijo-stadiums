@@ -17,15 +17,15 @@ async function open(page, path) {
 const roofParam = (page) => new URL(page.url()).searchParams.get("roof");
 const roofs = (page) => page.locator(".ky-turn .ky-up-roof").count();
 
-/** A pill, not a browser checkbox: the control is a label with a border, a rounded shape and a ground of its own, at least 48 px high. */
+/** The family's button, not a browser checkbox: the control is a label with a border, rounded corners and a ground of its own, as high as the view bar's buttons. */
 async function isPill(label) {
   const look = await label.evaluate((el) => {
     const s = getComputedStyle(el);
     return { radius: parseFloat(s.borderTopLeftRadius), border: parseFloat(s.borderTopWidth), height: el.getBoundingClientRect().height };
   });
-  expect(look.radius).toBeGreaterThan(20);
-  expect(look.border).toBeGreaterThanOrEqual(2);
-  expect(look.height).toBeGreaterThanOrEqual(47);
+  expect(look.radius).toBeGreaterThanOrEqual(6);
+  expect(look.border).toBeGreaterThanOrEqual(1);
+  expect(look.height).toBeGreaterThanOrEqual(43.5);
 }
 
 test("the stadiums page: Roof is a pill, off by default, in the address, and raises the walls it stands on", async ({ page }) => {

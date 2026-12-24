@@ -65,12 +65,12 @@ test("the tabs, the chips and the search narrow the cards and the pins together"
 test("is in Japanese and dark on request, names and all", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   const errors = await open(page, "?lang=ja&q=lambeau&tab=wanted");
-  await expect(page.locator("h1")).toHaveText("会場カタログ");
+  await expect(page.locator("#title")).toHaveText("会場カタログ");
   await expect(page.locator(at("card"))).toHaveCount(1);
   await expect(page.locator(at("card")).first()).toContainText("ランボー・フィールド");
   await expect(page.locator(at("card")).first()).toContainText("グリーンベイ");
   const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(background).toBe("rgb(13, 18, 24)");
+  expect(background).toBe("rgb(20, 22, 20)");
   expect(errors).toEqual([]);
   await noSidewaysScroll(page);
 });

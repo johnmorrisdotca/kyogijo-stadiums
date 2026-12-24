@@ -33,6 +33,18 @@ function listen(page: Page) {
   return errors;
 }
 
+/** The header's language picker and the Menu's theme switch, on every page. */
+export async function pickLanguage(page: Page, lang: string) {
+  await page.locator("header kazoku-language-picker button.opener").click();
+  await page.locator(`header kazoku-language-picker button[data-v="${lang}"]`).click();
+}
+
+export async function pickTheme(page: Page, theme: string) {
+  await page.locator("header kazoku-menu.fam-menu button.opener").click();
+  await page.locator(`header kazoku-theme-switch button[data-v="${theme}"]`).click();
+  await page.keyboard.press("Escape");
+}
+
 export const at = (id: string) => `[data-testid="${id}"]`;
 /** The least a control measures: a finger (44) on a touch screen, and with a mouse the family's 30 of a button in a row of choices. */
 export const least = (page: Page) => page.evaluate(() => (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5));
