@@ -56,6 +56,8 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": [
+    "./dist/index.js",
+    "./dist/*-entry.js",
     "./dist/element-define.js",
     "./dist/turn.replay.dom.js",
     "./dist/feeds.dom.js",
@@ -69,7 +71,8 @@
     "./dist/circuits.held.js",
     "./dist/strings.js",
     "./dist/strings.en.js",
-    "./dist/strings.ja.js"
+    "./dist/strings.ja.js",
+    "./dist/strings.fr.js"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
