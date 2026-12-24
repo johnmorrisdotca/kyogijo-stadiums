@@ -1515,10 +1515,10 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | --- | --- | --- |
 | `pitch` | Sports surfaces drawn to scale, with the score on them. | 競技場を縮尺どおりに描き、得点を載せます。 |
 | `name` | Kyogijo Stadiums: 競技場 (kyōgijō) is Japanese for a sports ground; "Stadiums" is added in English. | 競技場（きょうぎじょう）は、スポーツの試合や競技を行う場所のことです。 |
-| `nameLink` | About the name | 名前の由来 |
+| `nameLink` | About the name | 名前について |
 | `foot` | Every dimension is from a rulebook or a published figure; the sources are in the repository. | 寸法はすべて、ルールブックまたは公表されている数値に基づいています。出典はリポジトリに載っています。 |
-| `pageApi` | API reference | APIリファレンス |
-| `pageHalls` | Tournament layouts | 大会向けレイアウト |
+| `pageApi` | API | API |
+| `pageHalls` | Tournaments | 大会 |
 | `atlasCatalogue` | The catalogue: every venue drawn, being built or wanted, with every NBA, MLB, NFL, CFL and NHL venue of the season | 会場カタログ：対応済み・制作中・追加したい会場の一覧（今シーズンの NBA・MLB・NFL・CFL・NHL の全会場つき） |
 | `hallLink` | See it as a tournament floor | 大会のフロアとして見る |
 | `pageDocs` | Docs | ドキュメント |
@@ -2148,10 +2148,10 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | Key | English | 日本語 |
 | --- | --- | --- |
 | `pitch` | Guides, the reference, a gallery of every picture it can draw, and how it compares: the pages are made from the package's own files when the site is built. | 使い方のガイド、リファレンス、描けるすべての図のギャラリー、他のパッケージとの比較。これらのページは、パッケージ内のファイルから「pnpm site」で作っています。 |
-| `nameLink` | About the name | 名前の由来 |
+| `nameLink` | About the name | 名前について |
 | `foot` | Made from the package's own docs folder. | パッケージのdocsフォルダーから作っています。 |
 | `pageBack` | Demo | デモ |
-| `pageApi` | API reference | APIリファレンス |
+| `pageApi` | API | API |
 | `pageDocs` | Docs | ドキュメント |
 | `docsSearchLabel` | Search the docs | ドキュメントを検索 |
 | `docsSearchPlaceholder` | Search the docs (press /) | ドキュメントを検索（「/」キー） |

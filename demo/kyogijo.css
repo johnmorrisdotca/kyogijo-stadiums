@@ -327,6 +327,7 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 #felt .ky-turn-replay .ky-controls { color: var(--felt-ink); }
 
 /* The header is as tall in Japanese as in English. */
+header .intro { flex: 1 1 0; }
 header .name a { white-space: nowrap; }
 @media (max-width: 999px) { header .intro { flex-basis: 100%; } }
 @media (max-width: 480px) { header nav { gap: 2px; } header nav a { padding: 0 2px; } header kazoku-menu.fam-menu::part(opener) { padding: 0 8px; } }

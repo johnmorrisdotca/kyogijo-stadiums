@@ -71,7 +71,7 @@ test("the main demo leads to the layouts: a link in its header, and under a spor
   await serve(page);
   await page.goto(`${demoOrigin}/?sport=judo&lang=en&help=off`);
   await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
-  await expect(page.locator('header nav a[href="halls.html"]')).toHaveText("Tournament layouts");
+  await expect(page.locator('header nav a[href="halls.html"]')).toHaveText("Tournaments");
   const link = page.locator(at("hall-link"));
   await expect(link).toBeVisible();
   await expect(link).toHaveText("See it as a tournament floor");
