@@ -1,5 +1,5 @@
 /* Kyogijo's own look, after family.css: the stage, the controls, and the page of examples. Mobile first. */
-:root { --intro-room: 12rem; --intro-room-wide: 6.5rem; }
+:root { --intro-room: 8rem; --intro-room-wide: 6.5rem; }
 .setup { margin-top: 10px; }
 .fam-field { max-width: 100%; }
 select.fam-field { min-width: min(100%, 20rem); }
