@@ -1,7 +1,7 @@
 // The Ballparks and Soccer grounds sections: a short default view, filters, a search that reads every name, "show all", and the state in the address.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, svg, tap } from "./demo.ts";
+import { at, noSidewaysScroll, open, openTab, svg, tap } from "./demo.ts";
 
 const cards = (page, grid) => page.locator(`${at(grid)} .park`);
 /** The cards that take room: those the stylesheet has not shut away (a phone's row that scrolls sideways counts every card in it). */
@@ -12,7 +12,7 @@ const param = (page, name) => new URL(page.url()).searchParams.get(name);
 const height = (page, id) => page.locator(`#${id}`).evaluate((el) => Math.round(el.getBoundingClientRect().height));
 
 test("the parks open short: the MLB parks in use today, a screen or less, with the rest one press away", async ({ page }, testInfo) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#parks");
   const phone = page.viewportSize().width < 560;
   await expect(page.locator(at("parks-count"))).toHaveText("30 of 94 parks");
   await expect(pressed(page, "parks-league")).toHaveText("MLB");
@@ -53,7 +53,7 @@ test("the parks open short: the MLB parks in use today, a screen or less, with t
 
 test("the show-all button works from the keyboard", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "Safari does not tab to buttons by default");
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#parks");
   const more = page.locator(at("parks-more"));
   await more.focus();
   await page.keyboard.press("Enter");
@@ -64,7 +64,7 @@ test("the show-all button works from the keyboard", async ({ page, browserName }
 });
 
 test("league, use and era narrow the parks, and every count is in a polite live region", async ({ page }, testInfo) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#parks");
   const count = page.locator(at("parks-count"));
   await expect(count).toHaveAttribute("aria-live", "polite");
   await press(page, "parks-league", "npb", testInfo);
@@ -94,7 +94,7 @@ test("league, use and era narrow the parks, and every count is in a polite live 
 });
 
 test("a search finds a park by any name it has, over every park, in English and in Japanese", async ({ page }, testInfo) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#parks");
   const count = page.locator(at("parks-count"));
   const search = page.locator(at("parks-search"));
   await search.fill("Camden Yards");
@@ -130,7 +130,7 @@ test("a search finds a park by any name it has, over every park, in English and 
 });
 
 test("the filters are in the address, under their own names, and an address restores them", async ({ page }, testInfo) => {
-  await open(page, "?lang=en&help=off&sport=nhl&place=wembley");
+  await open(page, "?lang=en&help=off&sport=nhl&place=wembley#parks");
   await press(page, "parks-league", "npb", testInfo);
   await press(page, "parks-status", "past", testInfo);
   const url = new URL(page.url());
@@ -159,10 +159,11 @@ test("the filters are in the address, under their own names, and an address rest
 });
 
 test("a card opens its park in the playground, and its ground too", async ({ page }, testInfo) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#parks");
   await tap(page, `${at("park-grid")} .park[data-park="fenway-park"]`, testInfo);
   await expect(svg(page)).toHaveAttribute("data-sport", "mlb");
   expect(await page.locator(at("park")).inputValue()).toBe("fenway-park");
+  await openTab(page, "venues");
   await page.locator(at("ground-grid")).scrollIntoViewIfNeeded();
   await tap(page, `${at("ground-grid")} .park[data-ground="maracana"]`, testInfo);
   await expect(svg(page)).toHaveAttribute("data-sport", "soccer");
@@ -170,7 +171,7 @@ test("a card opens its park in the playground, and its ground too", async ({ pag
 });
 
 test("the soccer grounds open short too: the grounds of the World Cup finals, with group, country and search", async ({ page }, testInfo) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#grounds");
   const phone = page.viewportSize().width < 560;
   const count = page.locator(at("grounds-count"));
   await expect(count).toHaveText("28 of 64 grounds");
@@ -205,7 +206,7 @@ test("the soccer grounds open short too: the grounds of the World Cup finals, wi
 });
 
 test("the controls are labelled for a screen reader", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#parks");
   await expect(page.getByRole("search", { name: "Filter the ballparks" })).toBeVisible();
   const parks = page.getByRole("search", { name: "Filter the ballparks" });
   await expect(parks.getByRole("group", { name: "League" })).toBeVisible();
@@ -223,7 +224,7 @@ test("the controls are labelled for a screen reader", async ({ page }) => {
 });
 
 test("in Japanese the sections say everything in Japanese, and the search reads the Japanese names", async ({ page }, testInfo) => {
-  await open(page, "?lang=ja&help=off");
+  await open(page, "?lang=ja&help=off#parks");
   await expect(page.locator("#parks-title")).toHaveText("球場");
   await expect(page.locator(at("parks-count"))).toHaveText("94球場中30球場");
   await expect(page.locator(at("parks-more"))).toHaveText("全30球場を表示");

@@ -21,11 +21,10 @@ const BOARDS = { score: [3, 2] };
 /** The viewpoints the 3D view has. */
 const VIEWPOINTS = ["overhead", "broadcast", "end", "corner"];
 
-/** The page's styles for the bar and for the parts that are hidden; it asks the page for `--rv-line`, `--rv-card`, `--rv-ink`, `--rv-on`, `--rv-on-ink` and `--rv-accent` (with plain fallbacks). */
+/** The page's styles for the bar and for the parts that are hidden; it asks the page for `--rv-line` and `--rv-accent` (with plain fallbacks). */
 export const REAL_VIEW_CSS = `
-.rv-bar button, .rv-bar select { font: inherit; font-size: .9rem; font-weight: 700; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 2px solid var(--rv-line, #b9b3a3); background: var(--rv-card, #fff); color: var(--rv-ink, #10151b); cursor: pointer; }
+.rv-bar button, .rv-bar select { font: inherit; font-size: .9rem; min-height: 44px; min-width: 44px; }
 .rv-bar select { font-weight: 600; padding: 0 8px; box-sizing: border-box; height: 44px; display: inline-block; max-width: 12rem; }
-.rv-bar button[aria-pressed="true"] { background: var(--rv-on, #10151b); color: var(--rv-on-ink, #fff); border-color: var(--rv-on, #10151b); }
 .rv-bar button:focus-visible, .rv-bar select:focus-visible { outline: 3px solid var(--rv-accent, #1f5fa8); outline-offset: 2px; }
 .rv-bar .rv-sep { width: 1px; align-self: stretch; background: var(--rv-line, #b9b3a3); margin: 4px 2px; }
 .rv-stage { --rv-least: 300px; --rv-most: 760px; }
@@ -44,14 +43,14 @@ export const REAL_VIEW_CSS = `
  * @param {() => { lang: string, words: Record<string, string>, theme: "light" | "dark" | undefined }} options.page the page's language, the words of the buttons (`p_stands`, `p_walls`, `p_roof`, `p_boards`, `p_lighting`, `lighting_off`, `lighting_night`, `lighting_game`, `lighting_lightsDown`, `lighting_intro`, `lighting_concert`, `p_wash`, `wash_none`, `wash_purple`, `wash_magenta`, `wash_blue`, `wash_white`, `p_building`, `p_markings`, `p_labels`, `view2d`, `view3d`, `group`) and the theme it forces
  * @param {string} [options.prefix] the prefix of this view's parameters in the address
  * @param {boolean} [options.flat] whether the view can be flat (a `view` button); a view that cannot is always 3D
- * @param {string} [options.chipClass] a class for the buttons, for a page that has a style of its own for them
+ * @param {string} [options.chipClass] the class of the buttons
  * @param {boolean} [options.spin] whether the 3D view can be asked to turn by itself when it opens (`spin=on` in the address, which Auto-turn writes; a reader who prefers reduced motion gets it still): it waits still otherwise and turns while the pointer is over it
  * @param {boolean} [options.fit] whether the view is given the shape that leaves room for the bar and its buttons in the screen (`false` for a page whose stage is a box of its own height, as the home page's)
  * @param {(state: object) => void} [options.onChange] called after anything changed, with the state
  * @param {false | { button?: HTMLButtonElement, note?: HTMLElement, say: (key: string) => string, onReplay?: (replay: object | undefined, game: object | undefined) => void }} [options.game] Play a game (`play-game.js`): its button (one of the bar's own after Labels when
  *   none is given), the note under the view, and the page's words; on in the address as `game=1` under the prefix. It plays in 3D only: the flat drawing hides it.
  */
-export function mountRealView({ stage, bar, venue, page, prefix = "", flat = true, spin = true, chipClass = "", fit = true, game: gameSettings = false, onChange = () => undefined }) {
+export function mountRealView({ stage, bar, venue, page, prefix = "", flat = true, spin = true, chipClass = "fam-chip", fit = true, game: gameSettings = false, onChange = () => undefined }) {
   const key = (name) => `${prefix}${name}`;
   const params = new URLSearchParams(location.search);
   const flag = (name, normal) => (params.has(key(name)) ? params.get(key(name)) === "1" : normal);
@@ -110,7 +109,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     if (gameSettings !== false) set("game", state.game ? "1" : null);
     writeWay(next);
     camera.write(next);
-    replaceAddress(next.size === 0 ? location.pathname : `${location.pathname}?${next}${location.hash}`);
+    replaceAddress(`${location.pathname}${next.size === 0 ? "" : `?${next}`}${location.hash}`);
   }
 
   function renderBar() {
@@ -134,7 +133,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     lighting.setAttribute("aria-label", words.p_lighting);
     lighting.dataset.testid = "lighting";
     lighting.dataset.lighting = "";
-    lighting.className = `${chipClass} rv-pick`.trim();
+    lighting.className = "fam-field rv-pick";
     for (const name of LIGHTINGS) lighting.append(new Option(words[`lighting_${name}`], name));
     lighting.value = state.lighting;
     buttons.push(lighting);
@@ -142,7 +141,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     wash.setAttribute("aria-label", words.p_wash);
     wash.dataset.testid = "wash";
     wash.dataset.wash = "";
-    wash.className = `${chipClass} rv-pick`.trim();
+    wash.className = "fam-field rv-pick";
     for (const name of WASHES) wash.append(new Option(words[`wash_${name}`], name));
     wash.value = state.wash;
     buttons.push(wash);
@@ -154,7 +153,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   function chip(id, label, pressed, data) {
     const button = document.createElement("button");
     button.type = "button";
-    if (chipClass !== "") button.className = chipClass;
+    button.className = chipClass;
     button.textContent = label;
     button.setAttribute("aria-pressed", String(pressed));
     for (const [name, value] of Object.entries(data)) button.setAttribute(name, value);

@@ -35,7 +35,7 @@ test("shows the supported venues a page at a time, the ones drawn in their build
 
 test("is linked from the home page's atlas", async ({ page }) => {
   await serve(page);
-  await page.goto(`${demoOrigin}/?lang=en&help=off`);
+  await page.goto(`${demoOrigin}/?lang=en&help=off#atlas`);
   await expect(page.locator(at("catalogue-link"))).toHaveAttribute("href", "catalogue.html");
 });
 

@@ -20,7 +20,6 @@
       summary { cursor: pointer; min-height: 36px; font-weight: 700; display: flex; align-items: center; }
       pre { margin: 8px 0 0; padding: 12px; background: var(--code); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
       .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
-      .actions button { font: inherit; font-weight: 700; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 2px solid var(--tab); background: var(--tab); color: var(--tab-ink); cursor: pointer; }
       table { border-collapse: collapse; font-size: .9rem; width: 100%; }
       th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
       caption { text-align: left; padding: 4px 0; color: var(--muted); }
@@ -30,8 +29,6 @@
       #feed-box { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
       #feed-box h2 { font-size: 1.05rem; margin: 4px 0 8px; }
       .feed-pick, .feed-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
-      .feed-pick button, .feed-btn { font: inherit; font-weight: 700; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-      .feed-pick button[aria-pressed="true"] { border-color: var(--tab); background: var(--tab); color: var(--tab-ink); }
       .feed-url { flex: 1 1 260px; }
       .feed-url input, #feed-text { font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 44px; width: 100%; box-sizing: border-box; }
       #feed-more { margin-top: 8px; }
@@ -57,13 +54,13 @@
         <p class="note" id="feed-gives" data-testid="feed-gives"></p>
         <div class="feed-row">
           <label class="feed-url"><span id="l-feed-url"></span><input id="feed-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" data-testid="feed-url" /></label>
-          <button type="button" class="feed-btn" id="feed-load" data-testid="feed-load"></button>
+          <button type="button" class="fam-button" id="feed-load" data-testid="feed-load"></button>
           <label class="check"><input id="feed-follow" type="checkbox" data-testid="feed-follow" /><span id="l-feed-follow"></span></label>
         </div>
         <details id="feed-more">
           <summary id="l-feed-more"></summary>
           <textarea id="feed-text" rows="4" spellcheck="false" data-testid="feed-text"></textarea>
-          <div class="feed-row"><button type="button" class="feed-btn" id="feed-paste" data-testid="feed-paste"></button><label class="feed-file"><span id="l-feed-file"></span><input id="feed-file" type="file" accept=".json,application/json" data-testid="feed-file" /></label></div>
+          <div class="feed-row"><button type="button" class="fam-button" id="feed-paste" data-testid="feed-paste"></button><label class="feed-file"><span id="l-feed-file"></span><input id="feed-file" type="file" accept=".json,application/json" data-testid="feed-file" /></label></div>
         </details>
         <p id="feed-status" role="status" data-testid="feed-status"></p>
         <p class="note"><span id="feed-terms"></span> <a href="./docs/race-feed.html" id="feed-docs"></a> · <a href="./docs/where-to-find-a-feed.html" id="feed-where"></a></p>
@@ -81,7 +78,7 @@
       <details id="code-box" open data-pane data-pane-default>
         <summary id="l-code"></summary>
         <pre><code id="code" data-testid="code"></code></pre>
-        <div class="actions"><button type="button" id="copy" data-testid="copy"></button><span id="copied" role="status" class="note"></span></div>
+        <div class="actions"><button type="button" class="fam-button" id="copy" data-testid="copy"></button><span id="copied" role="status" class="note"></span></div>
       </details>
       <details id="table-box" data-pane>
         <summary id="l-table"></summary>
@@ -282,6 +279,7 @@
         const buttons = [{ id: "simulation", name: { en: w.simulation, ja: w.simulation } }, ...(suggestions ?? [])].map((s) => {
           const b = document.createElement("button");
           b.type = "button";
+          b.className = "fam-chip";
           b.dataset.source = s.id;
           b.textContent = s.name[lang];
           b.setAttribute("aria-pressed", String(pickedSource === s.id));

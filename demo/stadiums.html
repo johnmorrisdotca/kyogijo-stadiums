@@ -13,15 +13,8 @@
       p.lede { margin: 0 0 12px; color: var(--muted); }
       .back { margin: 0 0 6px; }
       [hidden] { display: none !important; }
-      /* The venues are chips and the field of a stadium a segmented choice, as on the venues page and the home page: the same font, height, pressed state and wrap, in light and dark. */
-      #stadium-tabs, #tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
-      #stadium-tabs button { font: inherit; font-size: .95rem; font-weight: 700; min-height: var(--hit); padding: 0 16px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-      #stadium-tabs button:hover:not([aria-selected="true"]) { border-color: var(--tab); }
-      #stadium-tabs button[aria-selected="true"] { border-color: var(--tab); background: var(--tab); color: var(--tab-ink); }
-      #tabs { display: inline-flex; gap: 4px; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
-      #tabs button { font: inherit; font-size: .95rem; font-weight: 700; min-height: var(--hit); padding: 0 18px; border-radius: 999px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
-      #tabs button:hover:not([aria-selected="true"]) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-      #tabs button[aria-selected="true"] { background: var(--tab); color: var(--tab-ink); }
+      /* On a phone the venues are one row that scrolls along. */
+      #stadium-tabs, #tabs { margin: 0 0 10px; }
       #tabs:empty { display: none; }
       @media (max-width: 600px) {
         #stadium-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
@@ -51,8 +44,8 @@
       <p data-first class="back"><a href="./" id="back" data-testid="back"></a></p>
       <h2 data-first id="title"></h2>
       <p class="lede" id="lede"></p>
-      <div data-first id="stadium-tabs" role="tablist" data-testid="stadium-tabs"></div>
-      <div data-first id="tabs" role="tablist" data-testid="tabs"></div>
+      <div data-first id="stadium-tabs" class="fam-seg" role="tablist" data-testid="stadium-tabs"></div>
+      <div data-first id="tabs" class="fam-seg" role="tablist" data-testid="tabs"></div>
       <p data-first id="error" role="alert" hidden></p>
       <div data-first id="bar" data-testid="bar" role="group"></div>
       <div data-first id="stage" class="fam-felt" data-testid="stage"></div>

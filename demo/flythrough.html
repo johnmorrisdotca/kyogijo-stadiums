@@ -13,9 +13,7 @@
       p.lede { margin: 0 0 12px; color: var(--muted); }
       .back { margin: 0 0 6px; }
       [hidden] { display: none !important; }
-      #tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
-      #tabs button { font: inherit; font-size: 1rem; font-weight: 800; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--tab); background: var(--card); color: var(--ink); cursor: pointer; }
-      #tabs button[aria-pressed="true"] { background: var(--tab); color: var(--tab-ink); }
+      #tabs { margin: 0 0 10px; }
       /* Sixteen arenas are one row that scrolls on a phone, so that the view stays in sight (the fly-through waits while it is off screen). */
       @media (max-width: 600px) { #tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; } #tabs button { flex: none; white-space: nowrap; } }
       /* Thirty-two arenas are two rows on a desk that scroll down, so that the view stays in sight with its buttons. */
@@ -39,7 +37,7 @@
       <p class="back" data-first><a href="./" id="back" data-testid="back"></a></p>
       <h2 id="title" data-first></h2>
       <p class="lede" id="lede"></p>
-      <div id="tabs" role="group" data-testid="tabs" data-first></div>
+      <div id="tabs" class="fam-seg" role="group" data-testid="tabs" data-first></div>
       <p id="error" role="alert" hidden data-first></p>
       <div id="bar" data-testid="bar" role="group" data-first></div>
       <div id="trip" data-testid="trip" data-first></div>

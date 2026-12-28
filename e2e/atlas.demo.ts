@@ -1,10 +1,10 @@
 // The Atlas of the demo: the map with a marker on every place, the filters, the list, and the surface drawn for the chosen place.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, noSidewaysScroll, serve, tap, chosenSurface } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, serve, tap, chosenSurface, openTab } from "./demo.ts";
 
 /** Open the demo and wait until the atlas has drawn its markers; returns what the page complains of. */
-async function openAtlas(page, query = "?lang=en&help=off") {
+async function openAtlas(page, query = "?lang=en&help=off#atlas") {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
@@ -146,11 +146,13 @@ test("an arena is drawn as a rink and a court, at its own size where an article 
   await tap(page, at("atlas-try-nba"), testInfo);
   await expect(chosenSurface(page)).toHaveAttribute("data-value", "nba");
   expect(new URL(page.url()).searchParams.get("arena")).toBe("boston-garden");
+  await openTab(page, "venues");
   await tap(page, `${at("atlas-list")} .atlas-item[data-id="td-garden"]`, testInfo);
   await expect(page.locator(at("atlas-detail"))).toContainText("the NHL's, 200 × 85 ft");
   await expect(page.locator(at("atlas-detail"))).toContainText("hockey");
   await tap(page, at("atlas-try"), testInfo);
   await expect(chosenSurface(page)).toHaveAttribute("data-value", "nhl");
+  await openTab(page, "venues");
   // The year picks the Boston Arena's ice and its name of the time.
   await page.locator(at("atlas-year-on")).click();
   await page.locator(at("atlas-year")).fill("1926");
@@ -225,6 +227,7 @@ test("the chosen place can be tried in the playground above", async ({ page }, t
   await tap(page, at("atlas-try"), testInfo);
   await expect(page.locator(at("ground"))).toHaveValue("maracana");
   await expect(chosenSurface(page)).toHaveAttribute("data-value", "soccer");
+  await openTab(page, "venues");
   await tap(page, `${at("atlas-list")} .atlas-item[data-id="polo-grounds"]`, testInfo);
   await tap(page, at("atlas-try"), testInfo);
   await expect(page.locator(at("park"))).toHaveValue("polo-grounds");
@@ -245,10 +248,12 @@ test("the atlas opens on the place the address names, and speaks Japanese", asyn
 
 test("the markers take the page's light and dark", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await openAtlas(page, "?lang=en&help=off&theme=light");
+  await openAtlas(page, "?lang=en&help=off&theme=light#atlas");
   const fill = () => marks(page, ".am-baseball.am-current .am-body").first().evaluate((n) => getComputedStyle(n).fill);
   const light = await fill();
+  await openTab(page, "browse");
   await page.locator('[data-testid="theme"] button[data-value="dark"]').click();
+  await openTab(page, "venues");
   await expect.poll(fill).not.toBe(light);
 });
 
@@ -283,10 +288,12 @@ test("a place lists the clubs that played in it, with their league and years, an
   await expect(page.locator(at("atlas-also"))).toContainText("CFL field");
   await tap(page, at("atlas-try-cfl"), testInfo);
   await expect(chosenSurface(page)).toHaveAttribute("data-value", "cfl");
+  await openTab(page, "venues");
   await tap(page, at("atlas-try"), testInfo);
   await expect(chosenSurface(page)).toHaveAttribute("data-value", "soccer");
   await expect(page.locator(at("ground"))).toHaveValue("bc-place");
   // A park of one club has no other surface to offer.
+  await openTab(page, "venues");
   await tap(page, `${at("atlas-list")} .atlas-item[data-id="oriole-park-at-camden-yards"]`, testInfo);
   await expect(page.locator(at("atlas-also"))).toHaveCount(0);
   await expect(page.locator(`${at("atlas-tenants")} li`)).toHaveCount(1);

@@ -1,7 +1,7 @@
 // The soccer part of the demo: the pitch's controls, the pitches and the providers' pitches, and the converter between them.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openGroups, svg, pickSurface } from "./demo.ts";
+import { at, noSidewaysScroll, open, openTab, openGroups, svg, pickSurface } from "./demo.ts";
 
 test("soccer shows its own controls, and the other sports hide them", async ({ page }) => {
   const errors = await open(page, "?sport=soccer&lang=en&help=off&orientation=landscape");
@@ -53,8 +53,10 @@ test("the ground picker has the grounds in three groups, and a ground sets the p
   expect(new URL(page.url()).searchParams.get("ground")).toBe("anfield");
   await expect(svg(page).locator("title")).toHaveText("Anfield, soccer pitch");
   expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('"ground": "anfield"');
+  await openTab(page, "use");
   await page.locator('kazoku-embed-panel button[data-kind="element"]').click();
   expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('ground="anfield"');
+  await openTab(page, "browse");
   // A ground with no published size is drawn at the international pitch.
   await page.locator(at("ground")).selectOption("lusail");
   expect(await width()).toBe(before);
@@ -78,6 +80,7 @@ test("a game on penalties shows the shoot-out, and the code the demo writes carr
   await page.locator(at("home-pens")).fill("5");
   expect(await page.locator(`${at("stage")} svg text`).allTextContents()).toContain("Final · 5-4 pens · May 24");
   expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('"penalties": 5');
+  await openTab(page, "use");
   await page.locator('kazoku-embed-panel button[data-kind="element"]').click();
   expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('home-penalties="5"');
 });
@@ -90,7 +93,7 @@ test("a pitch in a provider's frame has its empty data group", async ({ page }) 
 });
 
 test("each provider's pitch is drawn, and the converter keeps a point on its line", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#providers");
   await page.locator(at("provider-grid")).scrollIntoViewIfNeeded();
   await expect(page.locator(`${at("provider-grid")} .provider`)).toHaveCount(10);
   const frames = await page.locator(`${at("provider-grid")} .ky-data`).evaluateAll((all) => all.map((n) => n.getAttribute("data-frame")));
@@ -108,7 +111,7 @@ test("each provider's pitch is drawn, and the converter keeps a point on its lin
 });
 
 test("the soccer pitches section draws and does not scroll sideways, in Japanese too", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#pitches");
   await page.locator(at("pitch-cards")).scrollIntoViewIfNeeded();
   // Ten pitches and the seven ways of mowing and goals, in one short section with chips (see compact.demo.ts).
   await expect(page.locator(`${at("pitch-cards")} svg.kyogijo`)).toHaveCount(17);

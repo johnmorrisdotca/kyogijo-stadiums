@@ -1,4 +1,4 @@
-// The featured real arena at the head of the home page: it waits still and turns while the pointer is over it, its buttons are on it and work while it turns without stopping it or sending it back, what is chosen is in the address, and the
+// The featured real arena at the head of the home page's Venues tab: it waits still and turns while the pointer is over it, its buttons are on it and work while it turns without stopping it or sending it back, what is chosen is in the address, and the
 // links lead on to the venues, the tournament layouts in 3D and the judging page.
 import { expect, test } from "@playwright/test";
 
@@ -13,7 +13,7 @@ async function open(page, query = "", motion = "no-preference") {
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
   await serve(page);
-  await page.goto(`${demoOrigin}/${query}`);
+  await page.goto(`${demoOrigin}/${query}#feature`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
   return errors;
 }
@@ -31,7 +31,7 @@ async function swing(page) {
   return Math.abs(d) < 1e-4 ? 0 : Math.sign(d);
 }
 
-test("leads the page with a real arena that waits still, turns while the pointer is over it, and a reader who prefers reduced motion gets it still", async ({ page }) => {
+test("leads the Venues tab with a real arena that waits still, turns while the pointer is over it, and a reader who prefers reduced motion gets it still", async ({ page }) => {
   const errors = await open(page);
   const play = page.locator(`${STAGE} .ky-turn-controls button[data-act="play"]`);
   const turn = () => page.locator(`${STAGE} .ky-turn-floor`).evaluate((floor) => getComputedStyle(floor).transform);
@@ -57,9 +57,9 @@ test("leads the page with a real arena that waits still, turns while the pointer
   await play.click();
   await expect(play).toHaveAttribute("aria-pressed", "false");
   expect(page.url()).not.toContain("fspin");
-  // The arena comes before the try-it section, with its arena chosen in a list of all the real ones.
-  const [feature, tryIt] = await Promise.all([page.locator("#feature").boundingBox(), page.locator("#try").boundingBox()]);
-  expect(feature.y).toBeLessThan(tryIt.y);
+  // The arena leads its tab, above the map of every venue, with its arena chosen in a list of all the real ones.
+  const [feature, atlas] = await Promise.all([page.locator("#feature").boundingBox(), page.locator("#atlas").boundingBox()]);
+  expect(feature.y).toBeLessThan(atlas.y);
   await expect(page.locator(at("feature-venue"))).toHaveValue("climate-pledge-arena");
   expect(await page.locator(`${at("feature-venue")} option`).count()).toBe(32);
   expect(errors).toEqual([]);

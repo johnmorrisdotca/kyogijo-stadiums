@@ -13,9 +13,7 @@
       p.lede { margin: 0 0 12px; color: var(--muted); }
       .back { margin: 0 0 6px; }
       [hidden] { display: none !important; }
-      #tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
-      #tabs button { font: inherit; font-size: 1.05rem; font-weight: 800; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 2px solid var(--tab); background: var(--card); color: var(--ink); cursor: pointer; }
-      #tabs button[aria-selected="true"] { background: var(--tab); color: var(--tab-ink); }
+      #tabs { margin: 0 0 10px; }
       #stage > svg.kyogijo { display: block; width: 100%; height: auto; max-height: calc(100vh - 190px); }
       .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 12px; margin: 10px 0 0; }
       label { display: grid; gap: 4px; min-width: 0; font-size: .9rem; color: var(--muted); }
@@ -37,7 +35,7 @@
       <p class="back" data-first><a href="./" id="back" data-testid="back"></a></p>
       <h2 id="title" data-first></h2>
       <p class="lede" id="lede"></p>
-      <div id="tabs" role="tablist" data-testid="tabs" data-first></div>
+      <div id="tabs" class="fam-seg" role="tablist" data-testid="tabs" data-first></div>
       <p id="error" role="alert" hidden data-first></p>
       <div id="bar" data-testid="bar" role="group" data-first></div>
       <div id="stage" class="fam-felt" data-testid="stage" data-first></div>

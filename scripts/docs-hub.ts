@@ -90,7 +90,7 @@ export function homeBlock({ gallery, root }) {
   ]
     .map((task) => `<li class="hub-task"><h3>${escapeHtml(task.en)}</h3><p>${escapeHtml(task.blurb)}</p><ul>${task.links.map(([slug, label]) => `<li><a href="${slug}.html">${escapeHtml(label)}</a></li>`).join("")}</ul></li>`)
     .join("\n");
-  return `<div class="hub-actions"><a href="${DEMO}" data-primary rel="noopener">Open the demo</a><a href="getting-started.html">Getting started</a><a href="gallery.html">The gallery</a><a href="${DEMO}api.html" rel="noopener">API reference</a></div>
+  return `<div class="hub-actions"><a class="fam-button" href="${DEMO}" data-primary="true" rel="noopener">Open the demo</a><a class="fam-button" href="getting-started.html">Getting started</a><a class="fam-button" href="gallery.html">The gallery</a><a class="fam-button" href="${DEMO}api.html" rel="noopener">API reference</a></div>
 <section class="hub-section" aria-labelledby="by-sport"><h2 id="by-sport">Browse by sport</h2>
 <p>Each sport with a picture drawn from its code, its guide and its pictures.</p>
 <ul class="hub-tiles" data-testid="sport-tiles">
@@ -153,7 +153,7 @@ ${tiles.map((tile) => liveTile(tile)).join("\n")}
 </section>`;
   }).join("\n");
   const places = PLACES.map((place) => placeTile(place, root)).join("\n");
-  const chips = GALLERY_GROUPS.map((group) => `<button type="button" aria-pressed="false" data-group-filter="${group.id}" ${dataJa(group.en, group.ja)}>${escapeHtml(group.en)}</button>`).join("");
+  const chips = GALLERY_GROUPS.map((group) => `<button type="button" class="fam-chip" aria-pressed="false" data-group-filter="${group.id}" ${dataJa(group.en, group.ja)}>${escapeHtml(group.en)}</button>`).join("");
   return `<div class="g-filter"><input class="fam-field" id="g-filter" type="search" autocomplete="off" data-say-label="galleryFilter" data-say-placeholder="galleryFilterPlaceholder" data-testid="gallery-filter" maxlength="60"><span class="g-filter-count" id="g-filter-count" role="status" aria-live="polite"></span></div>
 <div class="g-chips" role="group" aria-label="Show one group">${chips}</div>
 <p class="g-none" id="g-none" data-say="galleryNone" hidden></p>

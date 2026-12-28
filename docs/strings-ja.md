@@ -1555,7 +1555,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `p_markings` | Markings | ライン |
 | `p_labels` | Labels | ラベル |
 | `tryTitle` | Try it | 試してみる |
-| `tryText` | Pick a surface, give it two teams and a score, and copy the line that draws it. Everything here runs in your browser. | 競技場を選び、2チームと得点を入力すると、その図を描く1行のコードをコピーできます。すべてブラウザー上で動作します。 |
+| `tryText` | Pick a surface and give it two teams and a score. The code for it is in the Use it tab. Everything here runs in your browser. | 競技場を選び、2チームと得点を入力します。その図のコードは「導入方法」のタブにあります。すべてブラウザー上で動作します。 |
 | `sport` | Sport | 競技 |
 | `sport_nfl` | NFL | NFL |
 | `sport_cfl` | CFL | CFL |
@@ -1806,7 +1806,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `crowdDensity` | Seats taken | 観客の入り |
 | `usesTitle` | Everything is one call | どれも1回の呼び出し |
 | `embedTitle` | Put it in your page | ページに組み込む |
-| `embedText` | Choose how you want to use it. The code follows what you have set above. | 使い方を選ぶと、上の設定に合ったコードが表示されます。 |
+| `embedText` | Choose how you want to use it. The code follows what you have set in the Browse tab. | 使い方を選ぶと、「一覧」のタブで選んだ設定に合ったコードが表示されます。 |
 | `embed_module` | Module | モジュール |
 | `embed_element` | Element | 要素 |
 | `embedModuleNote` | Import the package from npm or a CDN and call it. It returns a string of SVG. | npmまたはCDNからパッケージを読み込んで呼び出します。SVGの文字列が返ります。 |
@@ -1991,7 +1991,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `atlasCourtStandard` | the NBA's, 94 × 50 ft | NBAの規格（94×50フィート） |
 | `atlasSizePublished` | published | 公表値 |
 | `atlasCoordinates` | Coordinates | 座標 |
-| `atlasTry` | Try this place above | この場所を上で試す |
+| `atlasTry` | Try this place | この場所を試す |
 | `atlasYears` | {from}–{to} | {from}年〜{to}年 |
 | `atlasSince` | since {from} | {from}年〜 |
 | `atlasUntil` | until {to} | 〜{to}年 |

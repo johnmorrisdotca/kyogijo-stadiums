@@ -1,11 +1,11 @@
-// The header line and the credit line of every page of the demo (kazoku-ui's page-frame part).
+// The header line of the demo's pages and the embeddable frame's credit line (kazoku-ui's page-frame part).
 import { pageCreditsHtml, pageHeaderHtml } from "@johnmorrisdotca/kazoku-ui/page-frame";
+import { CREDITS, NOTICE_URL } from "./site.mjs";
 
 const names = { en: "Kyogijo Stadiums 競技場", ja: "競技場 Kyogijo Stadiums" };
 
 /** What each page shows and one sentence about it: English, then Japanese. */
 export const PAGE_HEADS: Record<string, readonly [string, string, string, string]> = {
-  index: ["Sports surfaces", "競技場の図", "Fields, rinks, courts and ballparks to scale.", "フィールドや球場を縮尺どおりに描きます。"],
   boards: ["Boards over a surface", "競技面に重ねるボード", "Result boards laid over a pool, mat or track.", "プール、畳、トラックに成績ボードを重ねます。"],
   builder: ["Build a drawing", "図を作る", "Choose a surface and copy the code.", "競技場を選んで、コードをコピーします。"],
   catalogue: ["Catalogue of venues", "会場カタログ", "Every venue drawn, being built or wanted.", "描ける会場と、これから描く会場の一覧です。"],
@@ -27,11 +27,5 @@ export const headerOf = (page: string): string => {
   return `${EVEN}${pageHeaderHtml({ en: { name: names.en, what: en, description }, ja: { name: names.ja, what: ja, description: descriptionJa } })}`;
 };
 
-export const creditsOf = (embed = false): string =>
-  pageCreditsHtml(
-    {
-      en: ["Drawings by Kyogijo Stadiums (MIT). Flags by Hata, emblems by Dougu Sports, map by Natural Earth, places from Wikidata. Venue outlines and streets © OpenStreetMap contributors (ODbL)."],
-      ja: ["図は Kyogijo Stadiums（MIT）で描いています。旗は Hata、エンブレムは Dougu Sports、地図は Natural Earth、場所の情報は Wikidata です。会場の輪郭と道路は © OpenStreetMap contributors（ODbL）です。"],
-    },
-    { href: "https://github.com/johnmorrisdotca/kyogijo-stadiums/blob/main/NOTICE.md", embed },
-  );
+/** The embeddable frame's credit line. The other pages have theirs in the footer. */
+export const embedCredits = (): string => pageCreditsHtml(CREDITS, { href: NOTICE_URL, embed: true });

@@ -7,7 +7,7 @@ import { at, noSidewaysScroll, open } from "./demo.ts";
 const MARKS = ["mark_wide", "mark_tall", "mark_badge"];
 
 test("the section draws the round marks on a wide pitch, a tall one and a badge, each with a title and a description", async ({ page }) => {
-  const errors = await open(page, "?lang=en&help=off");
+  const errors = await open(page, "?lang=en&help=off#marks");
   expect(errors).toEqual([]);
   const cards = page.locator(`${at("mark-cards")} figure.card`);
   await expect(cards).toHaveCount(MARKS.length);
@@ -27,7 +27,7 @@ test("the section draws the round marks on a wide pitch, a tall one and a badge,
 });
 
 test("the round mark on a pitch clips each flag and turns it with the names where they are turned", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#marks");
   const wide = page.locator(`${at("mark-cards")} figure[data-mark="mark_wide"] svg.kyogijo`);
   await wide.scrollIntoViewIfNeeded();
   expect(await wide.locator("g.ky-mark").count()).toBe(2);
@@ -38,7 +38,7 @@ test("the round mark on a pitch clips each flag and turns it with the names wher
 });
 
 test("the section is in Japanese too", async ({ page }) => {
-  await open(page, "?lang=ja&help=off");
+  await open(page, "?lang=ja&help=off#marks");
   expect(await page.locator("#marks-title").textContent()).toBe("丸いマーク");
   const card = page.locator(`${at("mark-cards")} figure[data-mark="mark_wide"] svg.kyogijo`);
   await card.scrollIntoViewIfNeeded();

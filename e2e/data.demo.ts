@@ -7,7 +7,7 @@ import { at, noSidewaysScroll, open } from "./demo.ts";
 const CARDS = [["shots", "nhl", 44], ["passes", "nfl", 20], ["spray", "mlb", 64], ["heat", "nhl", 0], ["zones", "nba", 0], ["positional", "soccer", 0], ["density", "mlb", 0]] as const;
 
 test("the Data section draws a map on each surface, with its marks, its title and its description", async ({ page }) => {
-  const errors = await open(page, "?lang=en&help=off");
+  const errors = await open(page, "?lang=en&help=off#data");
   expect(errors).toEqual([]);
   const cards = page.locator(`${at("data-cards")} figure.card`);
   await expect(cards).toHaveCount(CARDS.length);
@@ -29,7 +29,7 @@ test("the Data section draws a map on each surface, with its marks, its title an
 });
 
 test("a hollow mark is hollow and a filled one is filled, in the colours of the page", async ({ page }) => {
-  await open(page, "?lang=en&help=off&theme=light");
+  await open(page, "?lang=en&help=off&theme=light#data");
   const svg = page.locator(`${at("data-cards")} svg.kyogijo`).first();
   await svg.scrollIntoViewIfNeeded();
   const look = (selector) => svg.locator(selector).first().evaluate((el) => { const s = getComputedStyle(el); return { fill: s.fill, stroke: s.stroke }; });
@@ -41,7 +41,7 @@ test("a hollow mark is hollow and a filled one is filled, in the colours of the 
 });
 
 test("every layer is cut to the surface: the rink's layer points at the clip of its own drawing", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#data");
   const svg = page.locator(`${at("data-cards")} svg.kyogijo`).first();
   const clip = await svg.locator("g.ky-layer").first().getAttribute("clip-path");
   const id = /url\(#([^)]+)\)/.exec(clip)[1];
@@ -52,7 +52,7 @@ test("every layer is cut to the surface: the rink's layer points at the clip of 
 });
 
 test("each drawing has a table of its data, shown by one switch for all of them, and the page does not scroll sideways", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#data");
   expect(await page.locator(`${at("data-cards")} details, ${at("data-cards")} summary`).count()).toBe(0);
   const table = page.locator(`${at("data-table-shots")}`);
   await expect(table.locator("table")).toBeHidden();
@@ -65,14 +65,14 @@ test("each drawing has a table of its data, shown by one switch for all of them,
 });
 
 test("the Data section is in Japanese too", async ({ page }) => {
-  await open(page, "?lang=ja&help=off");
+  await open(page, "?lang=ja&help=off#data");
   expect(await page.locator("#data-title").textContent()).toContain("データ");
   expect(await page.locator(`${at("data-cards")} svg.kyogijo desc`).first().textContent()).toContain("データ");
   await noSidewaysScroll(page);
 });
 
 test("the heat charts draw cells, zones and bands in a ramp, with a legend that is not cut to the surface and a table of their numbers", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#data");
   const cards = page.locator(`${at("data-cards")} figure.card`);
   const kinds = [[3, "heatmap"], [4, "zones"], [5, "zones"], [6, "contour"]] as const;
   for (const [index, kind] of kinds) {
@@ -105,7 +105,7 @@ test("the heat charts draw cells, zones and bands in a ramp, with a legend that 
 });
 
 test("the heat ramps change with the page's colour scheme: the same cells are lighter on a dark page", async ({ page }) => {
-  await open(page, "?lang=en&help=off&theme=light");
+  await open(page, "?lang=en&help=off&theme=light#data");
   const first = page.locator(`${at("data-cards")} svg.kyogijo`).nth(3);
   await first.scrollIntoViewIfNeeded();
   const cell = first.locator("g.ky-layer[data-kind='heatmap'] path[style*='ky-hv']").last();
@@ -119,7 +119,7 @@ test("the heat ramps change with the page's colour scheme: the same cells are li
 });
 
 test("the Data section's heat charts are in Japanese too", async ({ page }) => {
-  await open(page, "?lang=ja&help=off");
+  await open(page, "?lang=ja&help=off#data");
   const svg = page.locator(`${at("data-cards")} svg.kyogijo`).nth(4);
   await svg.scrollIntoViewIfNeeded();
   expect(await svg.locator("desc").first().textContent()).toContain("ゾーン別集計");

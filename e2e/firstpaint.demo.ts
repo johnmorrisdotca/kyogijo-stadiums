@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, serve } from "./demo.ts";
+import { demoOrigin, at, serve, openTab } from "./demo.ts";
 
 interface LayoutShift extends PerformanceEntry {
   hadRecentInput: boolean;
@@ -54,15 +54,16 @@ async function watchShifts(page) {
   });
 }
 
-for (const [name, query] of [["by default", ""], ["at a nondefault address", NONDEFAULT_ADDRESS]]) {
+for (const [name, query] of [["by default", ""], ["at a nondefault address", NONDEFAULT_ADDRESS], ["at a nondefault address, with the stage in sight", `${NONDEFAULT_ADDRESS}#try`]]) {
   test(`does not jump when the script takes over, ${name}`, async ({ page, browserName }, testInfo) => {
     test.skip(browserName !== "chromium", "only Chromium reports layout shifts");
     await page.emulateMedia({ colorScheme: "dark" });
     await watchShifts(page);
     await serveSlowly(page);
     await page.goto(`${demoOrigin}/${query}`);
-    await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
-    // The map, the examples and the rest come in after the first view; give them time to land.
+    await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`, { state: "attached" });
+    // The map, the examples and the rest come in after the first view, in the tab that has them; give them time to land.
+    await openTab(page, "venues");
     await page.waitForFunction(() => document.querySelectorAll("#atlas-list li").length > 0, null, { timeout: 15000 });
     await page.waitForTimeout(1500);
     const [total, shifts] = await page.evaluate(() => [window.__shift, window.__shifts]);
@@ -220,7 +221,8 @@ test.describe("with JavaScript off", () => {
 for (const [name, query] of [["by default", ""], ["at a nondefault address", NONDEFAULT_ADDRESS]]) {
   test(`keeps the stage's box and the drawing in it, ${name}`, async ({ page }) => {
     await serveSlowly(page, 700);
-    await page.goto(`${demoOrigin}/${query}`, { waitUntil: "commit" });
+    // The address names a place, which opens the map of the venues; the stage is asked for by name.
+    await page.goto(`${demoOrigin}/${query === "" ? "" : `${query}#try`}`, { waitUntil: "commit" });
     await page.waitForSelector("#atlas", { state: "attached" });
     expect(await page.locator(at("stage")).getAttribute("data-ready")).toBe("false");
     const before = await page.locator(at("stage")).boundingBox();
@@ -250,7 +252,7 @@ async function onlyThePlaces(page, delay) {
   await serveSlowly(page, delay);
   await page.goto(`${demoOrigin}/`, { waitUntil: "commit" });
   await page.waitForSelector("#grounds-body .park", { state: "attached" });
-  await page.addStyleTag({ content: `main > :not(${SECTIONS.map((id) => `#${id}`).join("):not(")}) { display: none !important; }` });
+  await page.addStyleTag({ content: `main .fam-page[hidden] { display: block !important; } main > :not(.fam-site), .fam-site > :not(.fam-page), .fam-page > :not(${SECTIONS.map((id) => `#${id}`).join("):not(")}) { display: none !important; }` });
   // Putting the rest aside moved the two sections itself: count from here.
   await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => { window.__shift = 0; window.__shifts = []; done(); }))));
 }

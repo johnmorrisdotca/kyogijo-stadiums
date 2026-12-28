@@ -34,14 +34,8 @@
       .key { display: flex; gap: 10px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); margin: 0 0 8px; }
       .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
       /* The sections are tabs, the sports and groups rows of chips: one screen, nothing folds open. */
-      .tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; margin: 6px 0 10px; max-width: 100%; }
-      .tabs button { font: inherit; font-size: .95rem; font-weight: 700; min-height: var(--hit); padding: 0 18px; border-radius: 999px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
-      .tabs button:hover:not([aria-selected="true"]) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-      .tabs button[aria-selected="true"] { background: var(--tab); color: var(--tab-ink); }
+      .tabs { margin: 6px 0 10px; max-width: 100%; }
       .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
-      .chips button { font: inherit; font-size: .85rem; font-weight: 700; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-      .chips button[aria-pressed="true"] { border-color: var(--tab); background: var(--tab); color: var(--tab-ink); }
-      .chips button:hover:not([aria-pressed="true"]) { border-color: var(--tab); }
       .chips button .n { font-weight: 500; opacity: .8; margin-left: 4px; }
       .search { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
       .search input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; min-height: 44px; }
@@ -72,8 +66,6 @@
       .card .links { margin-top: auto; padding-top: 4px; display: flex; gap: 12px; flex-wrap: wrap; font-size: .88rem; }
       .card .links a { min-height: 32px; display: inline-flex; align-items: center; }
       .pager { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
-      .pager button { font: inherit; font-weight: 700; min-height: var(--hit); padding: 0 18px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-      .pager button:disabled { opacity: .4; cursor: default; }
       .note { color: var(--muted); font-size: .9rem; margin: 8px 0; }
       .empty { color: var(--muted); padding: 24px 0; text-align: center; }
       [data-sport="baseball"] { --sport: #b8470d; } [data-sport="soccer"] { --sport: #0b6e8a; } [data-sport="hockey"] { --sport: #4b3fb0; } [data-sport="basketball"] { --sport: #c2571a; }
@@ -85,8 +77,8 @@
         .coverage { display: flex; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
         .cov { flex: 0 0 172px; padding: 8px 10px; }
         .cov .big { font-size: 1.25rem; }
-        .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 14px; width: 100%; }
-        .tabs button { padding: 0 4px; font-size: .86rem; border-radius: 11px; }
+        .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+        .tabs button { padding: 0 4px; font-size: .86rem; }
         .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
         .chips button { flex: none; white-space: nowrap; }
       }
@@ -111,7 +103,7 @@
       </div>
       <div class="coverage" id="coverage" data-testid="coverage"></div>
       <p class="key" id="key"></p>
-      <div class="tabs" role="tablist" id="tabs" data-testid="tabs"></div>
+      <div class="fam-seg tabs" role="tablist" id="tabs" data-testid="tabs"></div>
       <div class="chips" id="sports" role="group" data-testid="sports"></div>
       <div class="chips" id="groups" role="group" data-testid="groups"></div>
       <div class="search"><input id="q" type="search" data-testid="search" autocomplete="off" /></div>
@@ -121,9 +113,9 @@
           <p class="found" id="found" data-testid="found" aria-live="polite"></p>
           <div class="grid" id="grid" data-testid="grid"></div>
           <nav class="pager" id="pager" data-testid="pager">
-            <button type="button" id="prev" data-testid="prev"></button>
+            <button type="button" class="fam-button" id="prev" data-testid="prev"></button>
             <span id="page" data-testid="page"></span>
-            <button type="button" id="next" data-testid="next"></button>
+            <button type="button" class="fam-button" id="next" data-testid="next"></button>
           </nav>
         </div>
       </div>
@@ -259,6 +251,7 @@
           const button = document.createElement("button");
           button.type = "button";
           button.dataset.value = value;
+          button.className = "fam-chip";
           button.setAttribute("aria-pressed", String(value === current));
           button.innerHTML = `${escapeHtml(labelOf(value))}<span class="n">${num(countOf(value))}</span>`;
           button.addEventListener("click", () => { set(value); state.page = 1; render(); });

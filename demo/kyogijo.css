@@ -1,5 +1,4 @@
 /* Kyogijo's own look, after family.css: the stage, the controls, and the page of examples. Mobile first. */
-:root { --intro-room: 8rem; --intro-room-wide: 6.5rem; }
 .setup { margin-top: 10px; }
 .fam-field { max-width: 100%; }
 select.fam-field { min-width: min(100%, 20rem); }
@@ -52,8 +51,7 @@ details.group > .setup:first-of-type { margin-top: 0; }
 .team-grid .fam-field { width: 100%; min-width: 0; }
 .fam-colour { padding: 2px 4px; width: 100%; }
 .logo-url { width: 100%; margin-top: 8px; }
-.fam-chip { min-width: 44px; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 600; color: inherit; }
-.fam-chip[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.fam-chip { min-width: 44px; }
 
 /* The code. */
 .embed pre { max-height: 18rem; overflow: auto; white-space: pre; }
@@ -82,8 +80,7 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 /* A game on the ice: the view and the periods in rows of chips, the stage, the note, and the code with its Copy button. */
 .game-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 8px; }
 .game-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.game-row .fam-chip { cursor: pointer; font: inherit; font-size: .9rem; font-weight: 700; color: var(--ink); min-height: 44px; }
-.game-row .fam-chip[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.game-row .fam-chip { min-height: 44px; }
 .game-score { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .game-stage { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 8px; min-height: 260px; min-width: 0; }
 .game-note { margin: 8px 0 0; font-size: .9rem; color: var(--muted, inherit); }
@@ -100,14 +97,14 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 .feed-note { font-size: .85rem; color: var(--muted, inherit); margin: 4px 0; }
 .more .feed-sources { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .feed-source { display: flex; gap: 12px; align-items: flex-start; padding: 8px; border: 1px solid var(--rule); border-radius: 8px; }
-.more .feed-source > button { flex: none; width: auto; display: inline-flex; padding: 0 16px; border-radius: 999px; text-align: center; font-weight: 600; font-size: .85rem; }
+.more .feed-source > button { flex: none; width: auto; }
 .feed-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
 .feed-gives { font-size: .85rem; }
 .feed[data-drop="over"], .feed[data-drop="over"] ~ * { outline: 3px dashed var(--ink); outline-offset: 4px; }
 .feed-drop { font-size: .85rem; color: var(--muted, inherit); }
 .more .feed-kept { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px; border: 1px solid var(--rule); border-radius: 8px; }
 .more .feed-kept > .feed-body { flex: 1 1 200px; }
-.more .feed-kept > button { flex: none; width: auto; display: inline-flex; padding: 0 16px; border-radius: 999px; text-align: center; font-weight: 600; font-size: .85rem; }
+.more .feed-kept > button { flex: none; width: auto; }
 .feed-meta { font-size: .85rem; }
 .feed-links { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .85rem; }
 .live-grid { display: grid; gap: 10px; max-width: 720px; }
@@ -275,7 +272,7 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 @media (max-width: 480px) { .emblem-tiles { max-height: 208px; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); } .emblem-tiles button { min-width: 56px; min-height: 56px; } }
 
 /* The featured real arena at the head of the page: its buttons are the family's chips, and the view stands as tall as the screen leaves room for. */
-.feature { --rv-line: var(--rule); --rv-card: var(--surface); --rv-ink: var(--ink); --rv-on: var(--ink); --rv-on-ink: var(--page); --rv-accent: var(--accent); --rv-chrome: 556px; margin: 0 0 22px; }
+.feature { --rv-line: var(--rule); --rv-accent: var(--accent); --rv-chrome: 556px; margin: 0 0 22px; }
 .feature .rv-bar { margin-bottom: 6px; }
 /* The bar is in the page before the script fills it, as tall as it will be, so that the surface under it does not move when it comes. */
 #stage-bar { min-height: 44px; }
@@ -284,8 +281,6 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 /* The venue list is empty in the page's HTML and filled by the script: WebKit on macOS gives an empty select less than its minimum height, so the row keeps the height the filled select has. */
 #feature-pick { min-height: 44px; }
 #feature-bar { min-height: 44px; }
-.feature .rv-bar .fam-chip, .try-stage .rv-bar .fam-chip { cursor: pointer; font: inherit; font-size: .9rem; font-weight: 700; color: var(--ink); }
-.feature .rv-bar .fam-chip[aria-pressed="true"], .try-stage .rv-bar .fam-chip[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
 .feature .rv-bar select:not(.rv-pick) { min-width: min(100%, 16rem); }
 #feature-stage { --feature-h: clamp(430px, calc(100vh - var(--rv-chrome) + 130px), 890px); border: 1px solid var(--rule); border-radius: var(--radius, 12px); background: var(--surface); padding: 6px; height: var(--feature-h); box-sizing: border-box; }
 /* The box is as tall before the script has drawn the arena as after, so that nothing below it jumps (the buttons under the view take what they need and the view the rest). */
@@ -311,11 +306,11 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 .sk-picker { display: grid; justify-items: start; gap: 8px; flex: 1 1 100%; min-width: 0; }
 .sk-picker .sk-row { max-width: 100%; }
 .sk-picker .fam-seg.sk-row > button { gap: 6px; }
-.sk-picker .fam-seg.sk-row > button[aria-checked="true"]:not(:disabled) { background: var(--ink); color: var(--surface); }
+.sk-picker .fam-seg.sk-row > button[aria-checked="true"]:not(:disabled) { background: var(--raise); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 22%); }
 .sk-picker .sk-kinds > button[data-current="true"][aria-checked="false"] { box-shadow: inset 0 -3px 0 var(--accent); }
 .sk-picker .fam-seg.sk-sports { background: transparent; border: 0; padding: 0; gap: 6px; }
-.sk-picker .fam-seg.sk-sports > button { border: 1px solid var(--rule); background: var(--surface); padding: 0 12px; }
-.sk-picker .fam-seg.sk-sports > button[aria-checked="true"] { border-color: var(--ink); }
+.sk-picker .fam-seg.sk-sports > button { border: 1px solid var(--control-line); border-radius: var(--control-radius); background: var(--control); color: var(--ink); padding: 0 12px; }
+.sk-picker .fam-seg.sk-sports > button[aria-checked="true"]:not(:disabled) { border-color: var(--on); background: color-mix(in srgb, var(--control), var(--on) 16%); box-shadow: none; }
 .sk-picker .sk-variants { margin-left: 12px; }
 .sk-game { display: inline-flex; align-items: center; color: var(--accent); }
 .sk-picker button[aria-checked="true"] .sk-game { color: inherit; }
@@ -326,11 +321,11 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 /* In 3D the replay's controls are on the felt, under the view's: the felt's ink, as the flat replay's are. */
 #felt .ky-turn-replay .ky-controls { color: var(--felt-ink); }
 
-/* The header is as tall in Japanese as in English. */
-header .intro { flex: 1 1 0; }
-header .name a { white-space: nowrap; }
-@media (max-width: 999px) { header .intro { flex-basis: 100%; } }
-/* Before the language picker and the Menu start, their markup is wider than what they become: the row is kept to one line, so nothing below moves. */
-@media (max-width: 480px) { header nav:has(> :not(:defined)) { flex-wrap: nowrap; } header nav > :not(:defined) { min-width: 0; overflow: hidden; } }
-@media (max-width: 480px) { header nav { gap: 2px; } header nav a { padding: 0 2px; } header kazoku-menu.fam-menu::part(opener) { padding: 0 8px; } }
-@media (max-width: 379px) { header nav a { font-size: 0.8rem; } header kazoku-menu.fam-menu::part(opener) { padding: 0 6px; } }
+/* The front page's tabs: links to the parts of a long one, all six names on a phone, and a phone's drawings as wide as the page's own text column. */
+.parts { margin: 0 0 20px; }
+@media (max-width: 700px) { .parts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .parts .fam-button { flex: none; } }
+.rv-bar select.rv-pick { min-width: 0; }
+.more { scroll-margin-top: 12px; }
+@media (max-width: 479px) { .fam-site > .fam-tabs:has(:nth-child(6)) [role="tab"] { padding: 0 4px; } }
+@media (max-width: 374px) { .fam-site > .fam-tabs:has(:nth-child(6)) [role="tab"] { padding: 0 2px; font-size: .78rem; } }
+@media (max-width: 700px) { .stage-felt, #feature-stage, .game-stage, .live-stage, .card-stage, .atlas-map { margin-inline: -15px; } }

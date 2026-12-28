@@ -276,7 +276,7 @@ test.describe("the demo keeps the follow camera in its address", () => {
   test.use({ reducedMotion: "no-preference" });
 
   test("the game section: Action writes follow=action, pressing it again takes it away, and an address with follow=puck opens following the puck", async ({ page }) => {
-    const errors = await open(page, "?lang=en&help=off");
+    const errors = await open(page, "?lang=en&help=off#game");
     await page.locator("#game").scrollIntoViewIfNeeded();
     const bar = page.locator("#game-stage .ky-turn-replay");
     await expect(bar).toBeVisible();
@@ -288,7 +288,7 @@ test.describe("the demo keeps the follow camera in its address", () => {
     await action.click();
     await expect.poll(() => new URL(page.url()).searchParams.get("follow")).toBeNull();
     expect(errors).toEqual([]);
-    await open(page, "?lang=ja&help=off&follow=puck");
+    await open(page, "?lang=ja&help=off&follow=puck#game");
     await page.locator("#game").scrollIntoViewIfNeeded();
     await expect(page.locator("#game-stage .ky-turn-replay .ky-follow-puck")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#game-stage .ky-turn-replay .ky-follow-puck")).toHaveText("パック");
@@ -298,7 +298,7 @@ test.describe("the demo keeps the follow camera in its address", () => {
   });
 
   test("the game section's Auto-follow stands right after Auto-turn, looks like it, turns the camera on and off, and both can be on at once", async ({ page }) => {
-    const errors = await open(page, "?lang=en&help=off");
+    const errors = await open(page, "?lang=en&help=off#game");
     await page.locator("#game").scrollIntoViewIfNeeded();
     await expect(page.locator("#game-stage .ky-turn-replay")).toBeVisible();
     const row = "#game-stage .ky-turn-controls";
@@ -328,13 +328,13 @@ test.describe("the demo keeps the follow camera in its address", () => {
     await expect.poll(() => new URL(page.url()).searchParams.get("follow")).toBe("puck");
     expect(errors).toEqual([]);
     // In Japanese the toggle says its words.
-    await open(page, "?lang=ja&help=off");
+    await open(page, "?lang=ja&help=off#game");
     await page.locator("#game").scrollIntoViewIfNeeded();
     await expect(page.locator(`${row} [data-act="follow"]`)).toHaveText("自動で追う");
   });
 
   test("the hero's Play a game starts following when the address says so", async ({ page }) => {
-    const errors = await open(page, "?lang=en&help=off&follow=action");
+    const errors = await open(page, "?lang=en&help=off&follow=action#feature");
     await page.locator(at("feature-game")).click();
     const bar = page.locator("#feature-stage .ky-turn-replay");
     await expect(bar).toBeVisible();

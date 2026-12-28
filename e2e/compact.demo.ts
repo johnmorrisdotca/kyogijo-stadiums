@@ -2,7 +2,7 @@
 // a count that a screen reader hears, a "show all", a sideways row on a phone, and the state in the address.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, tap } from "./demo.ts";
+import { at, noSidewaysScroll, open, openTab, tap } from "./demo.ts";
 
 const SECTIONS = {
   gallery: { grid: "gallery-cards", chips: "gallery-family", card: "figure.card", total: 43, noun: "sports", param: "galleryfamily", all: "galleryall" },
@@ -27,7 +27,7 @@ for (const name of ["gallery", "pitches"]) {
   const id = name;
 
   test(`${name}: opens short, a screen or less, with the rest one press away`, async ({ page }, testInfo) => {
-    await open(page, "?lang=en&help=off");
+    await open(page, `?lang=en&help=off#${id}`);
     const phone = isPhone(page);
     await expect(page.locator(at(`${name}-count`))).toHaveText(`${one.total} of ${one.total} ${one.noun}`);
     await expect(pressed(page, name)).toHaveText("All");
@@ -103,7 +103,7 @@ test("the sports narrow to a family, every count is in a polite live region, and
 });
 
 test("the pitches narrow to a kind", async ({ page }, testInfo) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#pitches");
   const count = page.locator(at("pitches-count"));
   await expect(count).toHaveAttribute("aria-live", "polite");
   for (const [group, n] of Object.entries(GROUPS)) {
@@ -125,8 +125,9 @@ test("the pitches narrow to a kind", async ({ page }, testInfo) => {
 });
 
 test("the chips are in the address under names of their own, and an address restores them", async ({ page }, testInfo) => {
-  await open(page, "?lang=en&help=off&sport=nhl&place=wembley&pitch=futsal");
+  await open(page, "?lang=en&help=off&sport=nhl&place=wembley&pitch=futsal#gallery");
   await press(page, "gallery", "field", testInfo);
+  await openTab(page, "samples");
   await press(page, "pitches", "mowing", testInfo);
   let url = new URL(page.url());
   expect(url.searchParams.get("galleryfamily")).toBe("field");
@@ -140,12 +141,13 @@ test("the chips are in the address under names of their own, and an address rest
   expect(url.searchParams.get("pitchesall")).toBeNull();
   expect(url.searchParams.get("parkleague")).toBeNull();
   // The address opens the same view, show all included.
-  await open(page, "?lang=en&help=off&galleryfamily=field&galleryall=1&pitchesgroup=small");
+  await open(page, "?lang=en&help=off&galleryfamily=field&galleryall=1&pitchesgroup=small#gallery");
   await expect(page.locator(at("gallery-count"))).toHaveText("7 of 43 sports");
   await expect(pressed(page, "gallery")).toHaveText("Field sports");
   await expect(page.locator(at("gallery-more"))).toHaveAttribute("aria-expanded", "true");
   await expect(cards(page, "gallery")).toHaveCount(7);
   await expect(page.locator(`${at("gallery-cards")} svg.kyogijo`)).toHaveCount(7);
+  await openTab(page, "samples");
   await expect(page.locator(at("pitches-count"))).toHaveText("3 of 17 pitches");
   await expect(pressed(page, "pitches")).toHaveText("Small-sided");
   // The chip that is on is in sight, however far along the row it is.
@@ -182,6 +184,7 @@ test("the chips and the show-all button work from the keyboard", async ({ page, 
   await expect(net).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(at("gallery-count"))).toHaveText("12 of 43 sports");
   // Show all, and show fewer.
+  await openTab(page, "samples");
   const pitches = page.locator(at("pitches-more"));
   await pitches.focus();
   await page.keyboard.press("Enter");
@@ -215,11 +218,13 @@ test("the controls are labelled for a screen reader", async ({ page }) => {
   await expect(gallery).toBeAttached();
   await expect(gallery.getByRole("group", { name: "Family" })).toBeAttached();
   await expect(gallery.getByRole("button", { name: "Net and court sports" })).toBeAttached();
+  await openTab(page, "samples");
   const pitches = page.getByRole("search", { name: "Filter the pitches" });
   await expect(pitches).toBeAttached();
   await expect(pitches.getByRole("group", { name: "Kind" })).toBeAttached();
   await expect(pitches.getByRole("button", { name: "Small-sided" })).toBeAttached();
   // Each card is a figure with its name, and a drawing that says what it shows.
+  await openTab(page, "browse");
   await expect(page.locator(`${at("gallery-cards")} figure`).first()).toContainText("NFL");
 });
 
@@ -233,14 +238,18 @@ test("in Japanese the sections say everything in Japanese, and a change of langu
   await expect(page.locator(at("pitches-more"))).toHaveText("全17種を表示");
   await expect(pressed(page, "gallery")).toHaveText("すべて");
   await expect(page.getByRole("search", { name: "競技の絞り込み" })).toBeAttached();
+  await openTab(page, "samples");
   await expect(page.getByRole("search", { name: "ピッチの絞り込み" })).toBeAttached();
+  await openTab(page, "browse");
   expect(await page.locator(`${at("gallery-family")} button`).allTextContents()).toEqual(["すべて", "アメリカンフットボール", "アイスホッケー", "バスケットボール", "野球", "サッカー", "カーリング", "ネット球技・コート球技", "水泳競技", "フィールド球技", "陸上・スケート", "武道と道場"]);
   expect(await page.locator(`${at("pitches-group")} button`).allTextContents()).toEqual(["すべて", "規格", "5・7・9人制", "フットサル", "有名なスタジアム", "表示形式", "芝の模様とゴール"]);
   // The cards are drawn in Japanese, and the grounds' names too.
   await expect(page.locator(`${at("gallery-cards")} figcaption`).first()).toHaveText("NFL");
+  await openTab(page, "samples");
   await press(page, "pitches", "grounds", testInfo);
   await expect(page.locator(`${at("pitch-cards")} figcaption`).first()).toContainText("アンフィールド");
   expect(await page.locator(`${at("pitch-cards")} svg.kyogijo`).first().locator("title").textContent()).toMatch(/[぀-ヿ一-鿿]/);
+  await openTab(page, "browse");
   await press(page, "gallery", "net", testInfo);
   await expect(page.locator(at("gallery-count"))).toHaveText("43競技中12競技");
   await page.locator("kazoku-language-picker .opener").click();

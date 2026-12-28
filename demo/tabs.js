@@ -6,10 +6,7 @@
 // Arrow keys, Home and End move between tabs. Call `panesToTabs()` once, after the page has made its words.
 
 const STYLE = `
-.pane-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 0; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; max-width: 100%; }
-.pane-tabs button { font: inherit; font-size: .95rem; font-weight: 700; min-height: var(--hit, 48px); padding: 0 18px; border-radius: 999px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
-.pane-tabs button:hover:not([aria-selected="true"]) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-.pane-tabs button[aria-selected="true"] { background: var(--tab, var(--ink)); color: var(--tab-ink, var(--bg)); }
+.pane-tabs { margin: 12px 0 0; max-width: 100%; }
 details.pane > summary { display: none; }
 details.pane:not(.pane-on) { display: none; }
 details.pane { margin-top: 8px; }
@@ -36,7 +33,7 @@ export function panesToTabs(root = document) {
 
 function tabsOf(panes) {
   const bar = document.createElement("div");
-  bar.className = "pane-tabs";
+  bar.className = "fam-seg pane-tabs";
   bar.setAttribute("role", "tablist");
   bar.dataset.testid = "pane-tabs";
   panes[0].before(bar);

@@ -9,8 +9,9 @@ import { fileURLToPath } from "node:url";
 
 import ts from "typescript";
 
-import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
+import { FAMILY_SCRIPT, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { iconLinks } from "./icon-links.ts";
+import { siteFooter } from "./site.mjs";
 import { RELEASE_PAGE, firstPaintHead, sayEnglish } from "./first-paint.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -150,7 +151,7 @@ export function apiPage({ id, name, icon, api = apiBody() }: { id: string; name:
       ${familyHeader({ id, links: [{ href: "./", say: "pageBack" }, { href: "docs/", say: "pageDocs" }] })}
       ${api.html}
       ${familyUnreviewed({ id })}
-      ${familyFooter({ id })}
+      ${siteFooter}
     </main>
     <script>${FAMILY_SCRIPT}</script>\n<script type="module" src="kazoku-parts.js"></script>
     <script>familyLanguage({ id: ${JSON.stringify(id)}, words: ${JSON.stringify(API_WORDS)} });${RELEASE_PAGE}</script>

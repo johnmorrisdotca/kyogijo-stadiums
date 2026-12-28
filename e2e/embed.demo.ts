@@ -1,10 +1,10 @@
 // The ways in: the snippets the page writes, the custom element it shows, and the frame.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, open, serve, svg } from "./demo.ts";
+import { demoOrigin, at, open, openTab, serve, svg } from "./demo.ts";
 
 test("the snippet for each way in says what is on the stage", async ({ page }) => {
-  await open(page, "?sport=nhl&lang=en&help=off");
+  await open(page, "?sport=nhl&lang=en&help=off#embed");
   const code = () => page.locator('kazoku-embed-panel [part="code"]').textContent();
   await page.locator('kazoku-embed-panel button[data-kind="module"]').click();
   expect(await code()).toContain('import { drawKyogijo, useFlags } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kyogijo-stadiums@1/+esm"');
@@ -36,16 +36,19 @@ test("the snippet for each way in says what is on the stage", async ({ page }) =
 test("the snippet follows the controls, and copying says so", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
   await open(page, "?sport=nba&lang=en&help=off");
+  await openTab(page, "use");
   await page.locator('kazoku-embed-panel button[data-kind="element"]').click();
   await expect.poll(async () => (await page.locator('kazoku-embed-panel [part="preview"] svg.kyogijo').boundingBox())?.width).toBeGreaterThan(200);
+  await openTab(page, "browse");
   await page.locator(at("home-name")).fill("Hoop Dreams");
+  await openTab(page, "use");
   expect(await page.locator('kazoku-embed-panel [part="code"]').textContent()).toContain('home="Hoop Dreams"');
   await page.locator('kazoku-embed-panel [part="copy"]').click();
   await expect(page.locator("kazoku-embed-panel .status")).not.toHaveText("");
 });
 
 test("the element in the page draws in a shadow root, with named parts, and follows its attributes", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#elements");
   const nhl = page.locator(at("element-nhl"));
   await nhl.scrollIntoViewIfNeeded();
   const svgIn = nhl.locator("svg.kyogijo");
@@ -63,12 +66,14 @@ test("the element in the page draws in a shadow root, with named parts, and foll
 });
 
 test("the element's drawing follows the page's theme", async ({ page }) => {
-  await open(page, "?lang=en&help=off&theme=light");
+  await open(page, "?lang=en&help=off&theme=light#elements");
   const nhl = page.locator(at("element-nhl"));
   await nhl.scrollIntoViewIfNeeded();
   const fill = () => nhl.locator(".ky-surface").first().evaluate((el) => getComputedStyle(el).fill);
   const light = await fill();
+  await openTab(page, "browse");
   await page.locator(`${at("theme")} button[data-value="dark"]`).click();
+  await openTab(page, "use");
   await expect.poll(fill).not.toBe(light);
 });
 

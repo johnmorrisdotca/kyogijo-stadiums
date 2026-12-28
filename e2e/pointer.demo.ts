@@ -63,7 +63,7 @@ test("the arrow keys move the place by a foot, ten with Shift", async ({ page })
 });
 
 test("each sport shows each of its providers, and Japanese names the zone in Japanese", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#providers");
   await page.locator(at("point-sport")).scrollIntoViewIfNeeded();
   await page.locator(at("point-sport")).selectOption("soccer");
   const box = await stage(page).boundingBox();

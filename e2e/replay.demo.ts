@@ -29,7 +29,7 @@ const puck = (page, host = RINK) =>
   });
 const live = (page, host = RINK) => page.locator(`${host} .ky-live`).textContent();
 
-async function openReplay(page, query = "?lang=en&help=off") {
+async function openReplay(page, query = "?lang=en&help=off#replay") {
   const errors = await open(page, query);
   await page.locator(RINK).scrollIntoViewIfNeeded();
   return errors;
@@ -77,7 +77,7 @@ test.describe("with reduced motion, which is how the suite runs", () => {
   });
 
   test("is in Japanese too, as steps", async ({ page }) => {
-    await openReplay(page, "?lang=ja&help=off");
+    await openReplay(page, "?lang=ja&help=off#replay");
     await expect(page.locator(RINK).getByRole("button", { name: "前へ" })).toBeVisible();
     await expect(page.locator(RINK).getByRole("button", { name: "次へ" })).toBeVisible();
     await expect(page.locator(RINK).getByRole("button", { name: "再生", exact: true })).toBeHidden();
@@ -112,7 +112,7 @@ test.describe("with reduced motion, which is how the suite runs", () => {
   });
 
   test("a score that changes is highlighted with a fade and no movement", async ({ page }) => {
-    await open(page, "?lang=en&help=off");
+    await open(page, "?lang=en&help=off#live");
     await page.locator(at("live-step")).scrollIntoViewIfNeeded();
     await page.locator(at("live-step")).click();
     const keys = await page.locator(`${at("live-stage")} .ky-score`).evaluateAll((all) => all.flatMap((el) => el.getAnimations().map((a) => Object.keys((a.effect as KeyframeEffect).getKeyframes()[0]).filter((k) => !["offset", "computedOffset", "easing", "composite"].includes(k)).join())));
@@ -321,7 +321,7 @@ test.describe("with motion", () => {
   });
 
   test("a score that changes swells and settles", async ({ page }) => {
-    await open(page, "?lang=en&help=off");
+    await open(page, "?lang=en&help=off#live");
     await page.locator(at("live-step")).scrollIntoViewIfNeeded();
     await page.locator(at("live-step")).click();
     const keys = await page.locator(`${at("live-stage")} .ky-score`).evaluateAll((all) => all.flatMap((el) => el.getAnimations().map((a) => Object.keys((a.effect as KeyframeEffect).getKeyframes()[0]).filter((k) => !["offset", "computedOffset", "easing", "composite"].includes(k)).join())));
@@ -329,7 +329,7 @@ test.describe("with motion", () => {
   });
 
   test("is in Japanese too: the controls, the names and the announcement", async ({ page }) => {
-    await openReplay(page, "?lang=ja&help=off");
+    await openReplay(page, "?lang=ja&help=off#replay");
     expect(await page.locator("#replay-title").textContent()).toBe("リプレイ");
     await expect(stage(page)).toHaveAccessibleName("リプレイ");
     for (const name of ["最初に戻る", "前のコマ", "再生", "次のコマ", "繰り返し", "再生速度 1倍"]) await expect(page.locator(RINK).getByRole("button", { name, exact: true })).toBeVisible();
@@ -341,7 +341,7 @@ test.describe("with motion", () => {
   });
 
   test("autoplay plays at once, and controls=\"false\" leaves the bar out and keeps the keyboard", async ({ page }) => {
-    await open(page, "?lang=en&help=off");
+    await open(page, "?lang=en&help=off#replay");
     const out = await page.evaluate(async () => {
       const { replayPlay } = (await import("./replay-data.js" as string) as typeof import("../demo/replay-data.js"));
       const make = (attributes: Record<string, string>) => {
@@ -366,7 +366,7 @@ test.describe("with motion", () => {
   });
 
   test("the element plays too: loop and speed are attributes", async ({ page }) => {
-    await open(page, "?lang=en&help=off");
+    await open(page, "?lang=en&help=off#replay");
     const element = page.locator(at("replay-element"));
     await element.scrollIntoViewIfNeeded();
     await expect(element.locator(".ky-controls")).toBeVisible();

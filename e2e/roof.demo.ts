@@ -90,7 +90,7 @@ test("the venues page and the home page's featured arena: a Roof chip, off by de
   await chip.click();
   await expect.poll(() => roofParam(page)).toBe("1");
   await expect.poll(() => roofs(page)).toBeGreaterThan(0);
-  await page.goto(`${demoOrigin}/?fview=3d`);
+  await page.goto(`${demoOrigin}/?fview=3d#feature`);
   await page.waitForSelector("#feature-stage .ky-turn");
   const featured = page.locator('#feature-bar [data-testid="part-roof"]');
   await expect(featured).toHaveAttribute("aria-pressed", "false");

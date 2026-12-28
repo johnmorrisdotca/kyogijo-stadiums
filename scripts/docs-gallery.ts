@@ -1614,7 +1614,7 @@ export function galleryPageHtml(page) {
       return `<section aria-labelledby="${one.id}"><h2 id="${one.id}">${escapeHtml(one.title)}<a class="docs-anchor" href="#${one.id}" aria-label="${escapeHtml(one.title)}">#</a></h2>\n<p>${escapeHtml(one.intro).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>\n<div class="g-grid">\n${items}\n</div></section>`;
     })
     .join("\n");
-  const chips = page.sections.map((one) => `<li><a href="#${one.id}">${escapeHtml(one.title)}<span class="g-count">${one.items.length}</span></a></li>`).join("");
+  const chips = page.sections.map((one) => `<li><a class="fam-chip" href="#${one.id}">${escapeHtml(one.title)}<span class="g-count">${one.items.length}</span></a></li>`).join("");
   const html = `<h1 id="${headings[0].id}">${escapeHtml(page.title)}</h1>\n<p class="g-lead">${escapeHtml(page.intro).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>\n<ul class="g-chips" aria-label="Sections of this page">${chips}</ul>\n<p class="g-published">${count} pictures, each drawn by the build from the code under it, which the Copy button copies. They are drawn as they come near the screen. ${escapeHtml("Open in a page loads the published package from jsDelivr, which serves only released versions.")}</p>\n${sections}\n`;
   const major = page.major ?? "0";
   const version = page.version ?? `${major}.x`;

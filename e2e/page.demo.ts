@@ -2,7 +2,7 @@
 // the demo draws is blank.
 import { expect, test } from "@playwright/test";
 
-import { at, open, openGroups, svg, tap, pickSurface, least } from "./demo.ts";
+import { at, open, openTab, openGroups, svg, tap, pickSurface, least } from "./demo.ts";
 
 // A wide court is a strip on a phone, and a court has fewer parts than a ballpark or a pitch.
 const NET = ["tennis", "volleyball", "badminton", "pickleball", "tabletennis", "padel", "squash", "racquetball", "sepaktakraw", "teqball", "roundnet", "netball", "athletics", "skating", "lacrosse", "rugby", "afl", "gaelic", "cricket", "fieldhockey", "handball"];
@@ -251,7 +251,7 @@ test("the page speaks Japanese when asked, and the drawing with it", async ({ pa
 });
 
 test("a live score moves when asked", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#live");
   const scores = () => page.locator(`${at("live-stage")} .ky-score`).allTextContents();
   expect(await scores()).toEqual(["0", "0"]);
   await page.locator(at("live-step")).click();
@@ -273,6 +273,7 @@ test("the examples are all there: every sport, wide and tall, badges, compact ca
   expect(await page.locator(`${at("compact-cards")} svg.kyogijo`).count()).toBe(3);
   expect(await page.locator(`${at("court-cards")} svg.kyogijo`).count()).toBe(7);
   // The parks open on the MLB parks in use today (see places.demo.ts for the filters).
+  await openTab(page, "venues");
   await page.locator(at("parks-more")).scrollIntoViewIfNeeded();
   await expect(page.locator(`${at("park-grid")} .park`)).toHaveCount(30);
   await page.locator(`${at("park-grid")} .park[data-park="fenway-park"]`).click();

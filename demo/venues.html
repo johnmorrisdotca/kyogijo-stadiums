@@ -16,16 +16,18 @@
       #divisions { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 10px; }
       #divisions .conf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
       #divisions .conf-name { font-size: .85rem; font-weight: 700; color: var(--muted); margin-right: 2px; }
-      #divisions button { font: inherit; font-size: .95rem; font-weight: 700; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-      #divisions button[aria-pressed="true"] { border-color: var(--tab); background: var(--tab); color: var(--tab-ink); }
-      #tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
-      #tabs button { font: inherit; font-size: 1rem; font-weight: 800; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--tab); background: var(--card); color: var(--ink); cursor: pointer; }
-      #tabs button[aria-selected="true"] { background: var(--tab); color: var(--tab-ink); }
-      :root { --rv-line: var(--line); --rv-card: var(--card); --rv-ink: var(--ink); --rv-on: var(--tab); --rv-on-ink: var(--tab-ink); --rv-accent: var(--accent); --rv-chrome: 470px; }
+      #tabs { margin: 0 0 10px; }
+      :root { --rv-line: var(--line); --rv-accent: var(--accent); --rv-chrome: 470px; }
       #tools { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: center; }
       @media (max-width: 600px) {
         main { padding: 8px 12px 16px; }
-        p.lede { font-size: .85rem; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        /* what the page is about comes after the view, so that the view is in the first screen */
+        main { display: flex; flex-direction: column; }
+        main > * { min-width: 0; }
+        main > header { margin-bottom: 8px; }
+        #divisions, #tabs { margin-bottom: 4px; }
+        #stage ~ * { order: 2; }
+        p.lede { order: 1; font-size: .85rem; margin: 8px 0; }
         .back { margin: 0 0 2px; font-size: .9rem; }
         #divisions, #tabs, #tools { flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 4px; scrollbar-width: thin; }
         #divisions .conf { flex-wrap: nowrap; flex: none; }
@@ -51,7 +53,7 @@
       <h2 id="title"></h2>
       <p class="lede" id="lede"></p>
       <div id="divisions" role="group" data-testid="divisions"></div>
-      <div id="tabs" role="tablist" data-testid="tabs"></div>
+      <div id="tabs" class="fam-seg" role="tablist" data-testid="tabs"></div>
       <div id="tools">
         <div class="rv-bar" id="bar" data-testid="bar"></div>
         <div class="rv-bar" id="sound-bar" data-testid="sound-bar"></div>
@@ -164,6 +166,7 @@
           group.append(name, ...divisions.map((division) => {
             const button = document.createElement("button");
             button.type = "button";
+            button.className = "fam-chip";
             button.dataset.division = division;
             button.textContent = w[division];
             button.setAttribute("aria-pressed", String(division === state.division));
