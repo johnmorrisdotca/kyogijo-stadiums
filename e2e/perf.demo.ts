@@ -8,15 +8,16 @@ import { demoOrigin, serve } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 
-// planes: the `.ky-up` elements; drawn: those not left out because they face away from the eye; nodes: every element of the page.
+// planes: the `.ky-up` elements; drawn: those not left out because they face away from the eye; nodes: every element of the page outside the family's header and footer.
 // Rogers Arena's nodes went from 2800 to 2810 for the page's row of tabs (2026-11-02: a row and its buttons, no more planes), and to 2820 for the presets and the circuits to choose (2026-11-03: a tab and a checkbox each, no more planes).
 // Then to 2828 for the family's page header and credit line on every page (8 elements), and the family's header, footer and family list on the district page added 128 more to each count: no planes in either.
+// The family's header and footer are left out of the count since 2026-12-28, because they are Kazoku UI's to change: each budget went down by the 108 elements they had.
 const BUDGETS = [
-  { name: "Rogers Arena alone", query: "venues=rogers-arena", planes: 600, drawn: 500, nodes: 2956 },
-  { name: "Seattle, three venues", query: "venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city", planes: 2300, drawn: 1900, nodes: 8495 },
-  { name: "Tokyo Dome City with the Kodokan", query: "venues=tokyo-dome:mlb,korakuen-hall:boxing,kodokan", planes: 2400, drawn: 1950, nodes: 8495 },
+  { name: "Rogers Arena alone", query: "venues=rogers-arena", planes: 600, drawn: 500, nodes: 2848 },
+  { name: "Seattle, three venues", query: "venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city", planes: 2300, drawn: 1900, nodes: 8387 },
+  { name: "Tokyo Dome City with the Kodokan", query: "venues=tokyo-dome:mlb,korakuen-hall:boxing,kodokan", planes: 2400, drawn: 1950, nodes: 8387 },
   // The Strip Circuit, T-Mobile Arena and the Strip between them, with its four landmarks named (2026-11-03: 1,965 planes, 1,330 drawn, 6,977 elements).
-  { name: "Las Vegas: the Strip Circuit and T-Mobile Arena", query: "venues=t-mobile-arena&circuit=las-vegas&labels=1", planes: 2100, drawn: 1450, nodes: 7300 },
+  { name: "Las Vegas: the Strip Circuit and T-Mobile Arena", query: "venues=t-mobile-arena&circuit=las-vegas&labels=1", planes: 2100, drawn: 1450, nodes: 7192 },
 ];
 
 // What each lower tier holds the same views to (`quality=` in the address): the planes drawn, which are what a step of the turn costs.
@@ -58,7 +59,7 @@ for (const budget of BUDGETS) {
     await page.waitForSelector(`${STAGE} .ky-turn[data-mode="3d"]`);
     const counts = await page.evaluate((stage) => {
       const planes = [...document.querySelectorAll(`${stage} .ky-up`)];
-      return { planes: planes.length, drawn: planes.filter((el) => (el as HTMLElement).style.display !== "none").length, nodes: document.querySelectorAll("*").length };
+      return { planes: planes.length, drawn: planes.filter((el) => (el as HTMLElement).style.display !== "none").length, nodes: document.querySelectorAll("*").length - document.querySelectorAll("main > :is(header, footer), main > :is(header, footer) *").length };
     }, STAGE);
     expect(counts.planes, "planes").toBeLessThanOrEqual(budget.planes);
     expect(counts.drawn, "planes drawn at the opening view").toBeLessThanOrEqual(budget.drawn);

@@ -1,7 +1,7 @@
 // How the demo looks and holds still: no sideways scroll, finger-sized buttons, light and dark, tall and wide.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openGroups, svg, pickSurface, least } from "./demo.ts";
+import { at, noSidewaysScroll, open, openTab, openGroups, svg, pickSurface, least } from "./demo.ts";
 
 const SPORTS = ["nfl", "cfl", "ifaf", "nhl", "nba", "mlb", "soccer", "curling", "tennis", "volleyball", "badminton", "pickleball", "tabletennis", "padel", "squash", "racquetball", "sepaktakraw", "teqball", "roundnet", "netball", "athletics", "skating", "lacrosse", "rugby", "afl", "gaelic", "cricket", "fieldhockey", "handball", "swimming", "waterpolo", "diving", "artisticswimming"];
 
@@ -22,18 +22,26 @@ for (const sport of SPORTS) {
   });
 }
 
+const TABS = ["browse", "venues", "samples", "games", "more", "use"];
+
 test("the whole page, with every park and ground shown, does not scroll sideways, in English and in Japanese", async ({ page }) => {
   test.setTimeout(90_000);
   await open(page, "?lang=en&help=off&parkleague=all&parkstatus=all&parkall=1&groundgroup=all&groundall=1");
   await page.locator(at("park-grid")).scrollIntoViewIfNeeded();
   await expect(page.locator(`${at("park-grid")} .park`)).toHaveCount(94);
   await expect(page.locator(`${at("ground-grid")} .park`)).toHaveCount(64);
-  await noSidewaysScroll(page);
+  for (const tab of TABS) {
+    await openTab(page, tab);
+    await noSidewaysScroll(page);
+  }
   await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await page.keyboard.press("Escape");
   await expect(page.locator(at("parks-count"))).toHaveText("94球場中94球場");
-  await noSidewaysScroll(page);
+  for (const tab of TABS) {
+    await openTab(page, tab);
+    await noSidewaysScroll(page);
+  }
 });
 
 test("tall turns the surface a quarter and keeps every word upright", async ({ page }) => {

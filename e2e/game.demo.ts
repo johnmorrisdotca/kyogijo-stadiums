@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, open, pickSurface, serve } from "./demo.ts";
+import { demoOrigin, at, open, openTab, pickSurface, serve } from "./demo.ts";
 import { COUNTERS, framesOver } from "./budget.lib.ts";
 
 const GAME = "canada-japan.json";
@@ -345,6 +345,8 @@ test.describe("Play a game follows the index of the games", () => {
     await page.route(`${demoOrigin}/examples/games/index.json`, (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ kind: "kyogijo-games", version: 1, games: [] }) }));
     await page.goto(`${demoOrigin}/?lang=en&help=off`);
     await expect(page.locator(at("bar-game"))).toBeHidden();
+    await openTab(page, "venues");
+    await expect(page.locator(at("feature-venue"))).toBeVisible();
     await expect(page.locator(at("feature-game"))).toBeHidden();
     await page.goto(`${demoOrigin}/venues.html?view=3d`);
     await expect(page.locator("body")).toHaveAttribute("data-ready", "true");

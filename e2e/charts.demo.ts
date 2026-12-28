@@ -7,7 +7,7 @@ import { at, noSidewaysScroll, open } from "./demo.ts";
 const CARDS = ["nba", "nhl", "mlb", "nfl", "soccer", "goal"];
 
 test("the Charts section draws a chart for each sport, with a key, a title and a description", async ({ page }) => {
-  const errors = await open(page, "?lang=en&help=off");
+  const errors = await open(page, "?lang=en&help=off#charts");
   expect(errors).toEqual([]);
   const cards = page.locator(`${at("chart-cards")} figure.card`);
   await expect(cards).toHaveCount(CARDS.length);
@@ -31,7 +31,7 @@ test("the Charts section draws a chart for each sport, with a key, a title and a
 });
 
 test("the NBA chart colours its zones, the MLB chart draws balls beyond the fence over the ground, and the goal mouth shows the goal", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#charts");
   const cards = page.locator(`${at("chart-cards")} figure.card`);
   const nba = cards.nth(0).locator("svg.kyogijo");
   await nba.scrollIntoViewIfNeeded();
@@ -51,7 +51,7 @@ test("the NBA chart colours its zones, the MLB chart draws balls beyond the fenc
 });
 
 test("each chart has a table, shown by one switch for all of them and not by a fold in every card", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#charts");
   expect(await page.locator(`${at("chart-cards")} details, ${at("chart-cards")} summary`).count()).toBe(0);
   for (const key of CARDS) await expect(page.locator(at(`chart-table-${key}`)).locator("table").first()).toBeHidden();
   const button = page.locator(at("chart-tables"));
@@ -68,7 +68,7 @@ test("each chart has a table, shown by one switch for all of them and not by a f
 });
 
 test("the Charts section is in Japanese too", async ({ page }) => {
-  await open(page, "?lang=ja&help=off");
+  await open(page, "?lang=ja&help=off#charts");
   expect(await page.locator("#charts-title").textContent()).toContain("チャート");
   const nba = page.locator(`${at("chart-cards")} svg.kyogijo`).first();
   expect(await nba.locator("title").first().textContent()).toBe("NBAのショットチャート");

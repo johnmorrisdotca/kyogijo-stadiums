@@ -13,13 +13,10 @@
       p.lede { margin: 0 0 12px; color: var(--muted); }
       .back { margin: 0 0 6px; }
       [hidden] { display: none !important; }
-      #tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
-      #tabs button { font: inherit; font-size: 1rem; font-weight: 800; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--tab); background: var(--card); color: var(--ink); cursor: pointer; }
-      #tabs button[aria-selected="true"] { background: var(--tab); color: var(--tab-ink); }
+      #tabs { margin: 0 0 10px; }
       /* On a phone seven presets wrap into many rows: closer chips keep the crowd bar and the plan in the first screen. */
       @media (max-width: 520px) {
-        #tabs { gap: 6px; }
-        #tabs button { font-size: .9rem; min-height: 44px; padding: 0 10px; border-width: 1.5px; }
+        #tabs button { padding: 0 10px; }
         /* Twelve presets are a row that scrolls along, not twelve lines: the crowd bar and the plan stay in the first screen. */
         #tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
         #tabs button { flex: none; white-space: nowrap; }
@@ -28,16 +25,12 @@
       /* On a desk the presets and the crowd and quality bars are a column at the side of the view and the bar over it; on a phone they come in the order of orders below: the presets, the bar, the view, then the crowd and quality bars under its buttons. */
       .vb-layout { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); gap: 16px; align-items: start; }
       .vb-side #tabs { flex-direction: column; flex-wrap: nowrap; margin: 0 0 10px; }
-      .vb-side #tabs button { width: 100%; text-align: left; line-height: 1.2; padding-top: 6px; padding-bottom: 6px; }
+      .vb-side #tabs button { width: 100%; justify-content: flex-start; text-align: left; line-height: 1.2; padding-top: 6px; padding-bottom: 6px; }
       .vb-side #quality-bar, .vb-side #outside-bar { margin: 0 0 10px; }
       @media (max-width: 900px) { .vb-layout, .vb-side, .vb-view { display: contents; } .vb-side #tabs { flex-direction: row; } .vb-side #tabs button { width: auto; } }
       #outside-bar, #quality-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; padding: 8px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
       #outside-bar .label, #quality-bar .label { font-weight: 700; margin-right: 4px; }
-      #outside-levels, #quality-levels { display: flex; flex-wrap: wrap; gap: 6px; }
-      #quality-levels { gap: 4px; }
-      #outside-levels button, #quality-levels button { font: inherit; font-weight: 800; min-height: 48px; min-width: 56px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--tab); background: var(--card); color: var(--ink); cursor: pointer; }
-      #outside-levels button[aria-pressed="true"], #quality-levels button[aria-pressed="true"] { background: var(--tab); color: var(--tab-ink); }
-      #outside-count, #quality-now { color: var(--muted); font-size: .9rem; }
+            #outside-count, #quality-now { color: var(--muted); font-size: .9rem; }
       #quality-bar { margin: 0 0 10px; padding: 6px 10px; gap: 2px 8px; }
       #quality-bar .label { margin-right: 0; }
       #quality-levels button { min-width: 48px; padding: 0 9px; }
@@ -81,15 +74,15 @@
       <div class="vb-side">
       <div id="quality-bar" role="group" aria-labelledby="l-quality" data-testid="quality" hidden>
         <span class="label" id="l-quality"></span>
-        <div id="quality-levels"></div>
+        <div id="quality-levels" class="fam-seg"></div>
         <span id="quality-now" role="status" aria-live="polite" data-testid="quality-now"></span>
       </div>
       <div id="outside-bar" role="group" aria-labelledby="l-outside" data-testid="outside" hidden>
         <span class="label" id="l-outside"></span>
-        <div id="outside-levels"></div>
+        <div id="outside-levels" class="fam-seg"></div>
         <span id="outside-count" role="status" aria-live="polite" data-testid="outside-count"></span>
       </div>
-      <div id="tabs" role="tablist" data-testid="tabs"></div>
+      <div id="tabs" class="fam-seg" role="tablist" data-testid="tabs"></div>
       </div>
       <div class="vb-view">
       <p id="error" role="alert" hidden></p>

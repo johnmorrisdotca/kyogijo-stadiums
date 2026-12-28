@@ -36,7 +36,7 @@ async function feedServer(page, answer) {
 }
 
 /** The demo, scrolled to the feed panel, with its list written. */
-async function toFeed(page, query = "?lang=en&help=off") {
+async function toFeed(page, query = "?lang=en&help=off#game") {
   const errors = await open(page, query);
   await page.locator(at("feed")).scrollIntoViewIfNeeded();
   await expect(page.locator(`${at("feed-sources")} li`).first()).toBeVisible();
@@ -167,7 +167,7 @@ test.describe("bring your own feed", () => {
   });
 
   test("speaks Japanese", async ({ page }) => {
-    await toFeed(page, "?lang=ja&help=off");
+    await toFeed(page, "?lang=ja&help=off#game");
     await expect(page.locator(`${at("feed")} h3`)).toHaveText("自分のフィードの再生");
     await expect(page.locator(`${at("feed-sources")} li`).first()).toContainText("サンプルフィード（架空）");
     await page.locator(at("feed-load")).click();

@@ -284,11 +284,12 @@ test("the pages are light or dark with the device", async ({ page }) => {
 
 test("the demo and the API reference link to the docs", async ({ page }) => {
   await open(page, "?lang=en&help=off");
-  await expect(page.locator('header a[href="docs/"]')).toHaveText("Docs");
+  await expect(page.locator('header nav > a[href="docs/"]')).toHaveText("Docs");
   await serve(page);
   await page.goto(`${demoOrigin}/api.html?lang=en&help=off`);
-  await expect(page.locator('header a[href="docs/"]')).toHaveText("Docs");
-  await page.locator('header a[href="docs/"]').click();
+  await expect(page.locator('header nav > a[href="docs/"]')).toHaveText("Docs");
+  if (page.viewportSize().width < 700) await page.locator("header kazoku-menu.fam-menu").getByRole("button").first().click();
+  await page.locator('header a[href="docs/"]').filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/docs\/$/);
   await expect(page.locator(at("docs-article"))).toBeVisible();
 });

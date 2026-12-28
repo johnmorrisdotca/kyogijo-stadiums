@@ -40,8 +40,8 @@ importers:
         specifier: 1.37.0
         version: 1.37.0(react@19.3.1)(svelte@5.61.1)(vue@3.5.47(typescript@5.9.3))
       '@johnmorrisdotca/kazoku-ui':
-        specifier: ^1.17.1
-        version: 1.17.1(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.6.0)(typescript@5.9.3)
+        specifier: ^2.1.3
+        version: 2.1.3(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
       '@johnmorrisdotca/taisen-brackets':
         specifier: 1.4.0
         version: 1.4.0(@johnmorrisdotca/dougu-sports@1.3.0)(@johnmorrisdotca/hata@1.37.0(react@19.3.1)(svelte@5.61.1)(vue@3.5.47(typescript@5.9.3)))
@@ -424,14 +424,17 @@ packages:
       vue:
         optional: true
 
-  '@johnmorrisdotca/kazoku-ui@1.17.1':
-    resolution: {integrity: sha512-/Q7Hj1YczYBUQWQ+oIGUVauCBKoLd5EMA+k5d3oexfYxRHM18oSQzAM0p0MmenDxzzzHJ4uYmUECRok0vtCAbg==}
+  '@johnmorrisdotca/kazoku-ui@2.1.3':
+    resolution: {integrity: sha512-aPJy1BMZc6/aZLoq9XN0ooPmt22m/7KVpmvPwLh6ZbLkcjAKMhuvCjXDRKJkN5V3SkcfwpydXea8OrltDLDZjQ==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
       esbuild: '>=0.25.0'
       marked: '>=15.0.0'
       pagefind: '>=1.0.0'
+      radix-ui: '>=1.6.0'
+      react: '>=19.0.0'
+      react-dom: '>=19.0.0'
       three: '>=0.160.0'
       typescript: '>=5.0.0'
     peerDependenciesMeta:
@@ -441,10 +444,21 @@ packages:
         optional: true
       pagefind:
         optional: true
+      radix-ui:
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
       three:
         optional: true
       typescript:
         optional: true
+
+  '@johnmorrisdotca/ludishtein@1.1.0':
+    resolution: {integrity: sha512-04gMenfg+TUe57aZ/xSxdxA72fAz2/khF0RYcoI18vtWjK4oLMp4WyaG06zDQXsfyz1Huap2FJoHQe/BG7YHVA==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   '@johnmorrisdotca/taisen-brackets@1.4.0':
     resolution: {integrity: sha512-pu9k5nxgYr5PNec2c2uANofpEcZFvebnBOKapBUqeii+ehJzv+C38mciJr2dbXs5wHdx+aw9EfF/FR+ZiWMpJw==}
@@ -1705,12 +1719,18 @@ snapshots:
       svelte: 5.61.1
       vue: 3.5.47(typescript@5.9.3)
 
-  '@johnmorrisdotca/kazoku-ui@1.17.1(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.6.0)(typescript@5.9.3)':
+  '@johnmorrisdotca/kazoku-ui@2.1.3(esbuild@0.28.2)(marked@18.1.1)(pagefind@1.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)':
+    dependencies:
+      '@johnmorrisdotca/ludishtein': 1.1.0
     optionalDependencies:
       esbuild: 0.28.2
       marked: 18.1.1
       pagefind: 1.6.0
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
       typescript: 5.9.3
+
+  '@johnmorrisdotca/ludishtein@1.1.0': {}
 
   '@johnmorrisdotca/taisen-brackets@1.4.0(@johnmorrisdotca/dougu-sports@1.3.0)(@johnmorrisdotca/hata@1.37.0(react@19.3.1)(svelte@5.61.1)(vue@3.5.47(typescript@5.9.3)))':
     optionalDependencies:

@@ -15,14 +15,14 @@ import { atlasMapSvg } from "./atlas-map.ts";
 import { buildDocs } from "./docs-pages.ts";
 import { framesBlockHtml, framesFiles, galleryData, galleryPageHtml, libraryFrom } from "./docs-gallery.ts";
 import { galleryIndexBlock, homeBlock } from "./docs-hub.ts";
-import { FAMILY_SCRIPT, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
-import { siteFooter } from "./site.mjs";
+import { FAMILY_SCRIPT, familyHead, familyHeader, familyUnreviewed, withFamilyTabs } from "@johnmorrisdotca/kazoku-ui/family-template";
+import { CARDS, pageFooter } from "./site.mjs";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
 import { iconLinks } from "./icon-links.ts";
 import { firstPaintHead, sayEnglish } from "./first-paint.ts";
 import { addModulePreloads } from "./module-preload.ts";
 import { WORDS } from "../demo/words.js";
-import { creditsOf, headerOf, PAGE_HEADS } from "./page-frame.ts";
+import { embedCredits, headerOf, PAGE_HEADS } from "./page-frame.ts";
 
 const id = "kyogijo-stadiums";
 
@@ -265,20 +265,9 @@ const PAGE_HEAD = `${iconLinks("")}
     ${THUMBNAIL_HEAD}
     ${firstPaintHead(id, { theme: true })}`;
 
-/** The page's first part: the venue at the top, the playground and the atlas. */
-const TRY = `      <section class="feature" id="feature" aria-labelledby="feature-title">
-        <div class="try-head">
-          <h2 id="feature-title" data-say="featureTitle"></h2>
-          <p data-say="featureText"></p>
-        </div>
-        <div class="rv-bar" id="feature-bar" data-testid="feature-bar"></div>
-        <div class="rv-bar" id="feature-pick"><select class="fam-field" id="feature-venue" data-testid="feature-venue"></select><button type="button" class="fam-chip" id="feature-game" data-testid="feature-game" aria-pressed="false" data-say="gamePlay"${GAME_SURFACES.includes("nhl") ? "" : " hidden"}></button><span id="feature-sound" data-testid="feature-sound"><button type="button" class="fam-chip" aria-pressed="false" data-say="soundButton"></button></span></div>
-        <div id="feature-stage" data-testid="feature-stage"></div>
-        <p class="game-note" id="feature-game-note" data-testid="feature-game-note" hidden></p>
-        <p class="feature-links"><a href="venues.html" data-say="featureVenues"></a> · <a href="halls.html?preset=tabletennis-4&amp;view=3d" data-say="featureHalls"></a> · <a href="judging.html?mat=1&amp;view=broadcast" data-say="featureJudging"></a> · <a href="circuits.html" data-say="featureCircuits"></a> · <a href="circuits.html?race=1" data-say="featureRace"></a></p>
-      </section>
-
-      <section class="try" id="try" aria-labelledby="try-title">
+/** What each tab of the front page holds, by the tab's id: the playground first, then the real venues, the samples and the games. */
+const TABS: Record<string, string> = {
+  browse: `      <section class="try" id="try" aria-labelledby="try-title">
         <div class="try-head">
           <h2 id="try-title" data-say="tryTitle"></h2>
           <p data-say="tryText"></p>
@@ -463,7 +452,28 @@ const TRY = `      <section class="feature" id="feature" aria-labelledby="featur
           </div>
         </div>
       </section>
+
       <script>${FIRST_SCRIPT}</script>
+
+      <section class="more" id="gallery" aria-labelledby="gallery-title">
+        <h2 id="gallery-title" data-say="galleryTitle"></h2>
+        <p data-say="galleryText"></p>
+        <p><a href="halls.html" data-say="hallsLink"></a></p>
+        ${placeBody("gallery")}
+      </section>
+`,
+  venues: `      <p class="fam-actions parts"><a class="fam-button" href="#feature" data-say="featureTitle"></a><a class="fam-button" href="#atlas" data-say="atlasTitle"></a><a class="fam-button" href="#parks" data-say="parksTitle"></a><a class="fam-button" href="#grounds" data-say="groundsTitle"></a></p>
+      <section class="feature" id="feature" aria-labelledby="feature-title">
+        <div class="try-head">
+          <h2 id="feature-title" data-say="featureTitle"></h2>
+          <p data-say="featureText"></p>
+        </div>
+        <div class="rv-bar" id="feature-bar" data-testid="feature-bar"></div>
+        <div class="rv-bar" id="feature-pick"><select class="fam-field" id="feature-venue" data-testid="feature-venue"></select><button type="button" class="fam-chip" id="feature-game" data-testid="feature-game" aria-pressed="false" data-say="gamePlay"${GAME_SURFACES.includes("nhl") ? "" : " hidden"}></button><span id="feature-sound" data-testid="feature-sound"><button type="button" class="fam-chip" aria-pressed="false" data-say="soundButton"></button></span></div>
+        <div id="feature-stage" data-testid="feature-stage"></div>
+        <p class="game-note" id="feature-game-note" data-testid="feature-game-note" hidden></p>
+        <p class="feature-links"><a href="venues.html" data-say="featureVenues"></a> · <a href="halls.html?preset=tabletennis-4&amp;view=3d" data-say="featureHalls"></a> · <a href="judging.html?mat=1&amp;view=broadcast" data-say="featureJudging"></a> · <a href="circuits.html" data-say="featureCircuits"></a> · <a href="circuits.html?race=1" data-say="featureRace"></a></p>
+      </section>
 
       <section class="more atlas" id="atlas" aria-labelledby="atlas-title" data-testid="atlas">
         <h2 id="atlas-title" data-say="atlasTitle"></h2>
@@ -503,16 +513,20 @@ const TRY = `      <section class="feature" id="feature" aria-labelledby="featur
           <div><dt data-say="atlasCreditSurfaces"></dt><dd><a href="https://en.wikipedia.org/">Wikipedia</a> <span class="fam-muted" data-say="atlasCreditSurfacesNote"></span></dd></div>
         </dl>
       </section>
-`;
 
-/** The page's second part, under "Put it in your page". */
-const MORE = `      <section class="more" id="gallery" aria-labelledby="gallery-title">
-        <h2 id="gallery-title" data-say="galleryTitle"></h2>
-        <p data-say="galleryText"></p>
-        <p><a href="halls.html" data-say="hallsLink"></a></p>
-        ${placeBody("gallery")}
+      <section class="more" id="parks" aria-labelledby="parks-title">
+        <h2 id="parks-title" data-say="parksTitle"></h2>
+        <p data-say="parksText"></p>
+        ${placeBody("parks")}
       </section>
 
+      <section class="more" id="grounds" aria-labelledby="grounds-title">
+        <h2 id="grounds-title" data-say="groundsTitle"></h2>
+        <p data-say="groundsText"></p>
+        ${placeBody("grounds")}
+      </section>
+`,
+  samples: `      <p class="fam-actions parts"><a class="fam-button" href="#sides" data-say="sideTitle"></a><a class="fam-button" href="#badges" data-say="badgeTitle"></a><a class="fam-button" href="#compact" data-say="compactTitle"></a><a class="fam-button" href="#courts" data-say="courtTitle"></a><a class="fam-button" href="#pitches" data-say="pitchesTitle"></a><a class="fam-button" href="#marks" data-say="marksTitle"></a><a class="fam-button" href="#pools" data-say="poolsTitle"></a><a class="fam-button" href="#data" data-say="dataTitle"></a><a class="fam-button" href="#charts" data-say="chartsTitle"></a><a class="fam-button" href="#providers" data-say="providersTitle"></a></p>
       <section class="more" id="sides" aria-labelledby="sides-title">
         <h2 id="sides-title" data-say="sideTitle"></h2>
         <p data-say="sideText"></p>
@@ -543,6 +557,32 @@ const MORE = `      <section class="more" id="gallery" aria-labelledby="gallery-
         ${placeBody("pitches")}
       </section>
 
+      <section class="more" id="marks" aria-labelledby="marks-title">
+        <h2 id="marks-title" data-say="marksTitle"></h2>
+        <p data-say="marksText"></p>
+        <div class="cards cards-pair" id="mark-cards" data-testid="mark-cards"></div>
+      </section>
+
+      <section class="more" id="pools" aria-labelledby="pools-title">
+        <h2 id="pools-title" data-say="poolsTitle"></h2>
+        <p data-say="poolsText"></p>
+        <div class="cards cards-pair" id="pool-cards" data-testid="pool-cards"></div>
+      </section>
+
+      <section class="more" id="data" aria-labelledby="data-title">
+        <h2 id="data-title" data-say="dataTitle"></h2>
+        <p data-say="dataText"></p>
+        <p class="table-switch"><button type="button" class="fam-chip" id="data-tables" data-testid="data-tables" aria-pressed="false" data-say="dataTable"></button></p>
+        <div class="cards" id="data-cards" data-testid="data-cards"></div>
+      </section>
+
+      <section class="more" id="charts" aria-labelledby="charts-title">
+        <h2 id="charts-title" data-say="chartsTitle"></h2>
+        <p data-say="chartsText"></p>
+        <p class="table-switch"><button type="button" class="fam-chip" id="chart-tables" data-testid="chart-tables" aria-pressed="false" data-say="dataTable"></button></p>
+        <div class="cards" id="chart-cards" data-testid="chart-cards"></div>
+      </section>
+
       <section class="more" id="providers" aria-labelledby="providers-title">
         <h2 id="providers-title" data-say="providersTitle"></h2>
         <p data-say="providersText"></p>
@@ -569,60 +609,8 @@ const MORE = `      <section class="more" id="gallery" aria-labelledby="gallery-
           <table class="point-table" id="point-table" data-testid="point-table"><tbody></tbody></table>
         </div>
       </section>
-
-      <section class="more" id="data" aria-labelledby="data-title">
-        <h2 id="data-title" data-say="dataTitle"></h2>
-        <p data-say="dataText"></p>
-        <p class="table-switch"><button type="button" class="fam-chip" id="data-tables" data-testid="data-tables" aria-pressed="false" data-say="dataTable"></button></p>
-        <div class="cards" id="data-cards" data-testid="data-cards"></div>
-      </section>
-
-      <section class="more" id="charts" aria-labelledby="charts-title">
-        <h2 id="charts-title" data-say="chartsTitle"></h2>
-        <p data-say="chartsText"></p>
-        <p class="table-switch"><button type="button" class="fam-chip" id="chart-tables" data-testid="chart-tables" aria-pressed="false" data-say="dataTable"></button></p>
-        <div class="cards" id="chart-cards" data-testid="chart-cards"></div>
-      </section>
-
-      <section class="more" id="pools" aria-labelledby="pools-title">
-        <h2 id="pools-title" data-say="poolsTitle"></h2>
-        <p data-say="poolsText"></p>
-        <div class="cards cards-pair" id="pool-cards" data-testid="pool-cards"></div>
-      </section>
-
-      <section class="more" id="marks" aria-labelledby="marks-title">
-        <h2 id="marks-title" data-say="marksTitle"></h2>
-        <p data-say="marksText"></p>
-        <div class="cards cards-pair" id="mark-cards" data-testid="mark-cards"></div>
-      </section>
-
-      <section class="more" id="live" aria-labelledby="live-title">
-        <h2 id="live-title" data-say="liveTitle"></h2>
-        <p data-say="liveText"></p>
-        <div class="live-grid">
-          <div id="live-stage" class="live-stage" data-testid="live-stage"></div>
-          <div class="fam-actions">
-            <button type="button" class="fam-button" id="live-step" data-testid="live-step" data-say="liveStep"></button>
-            <button type="button" class="fam-button" id="live-play" data-testid="live-play" aria-pressed="false" data-say="livePlay"></button>
-            <button type="button" class="fam-button" id="live-new" data-testid="live-new" data-say="liveNew"></button>
-          </div>
-          <div class="game-row" id="live-sound" data-testid="live-sound"></div>
-        </div>
-      </section>
-
-      <section class="more" id="replay" aria-labelledby="replay-title">
-        <h2 id="replay-title" data-say="replayTitle"></h2>
-        <p data-say="replayText"></p>
-        <div class="replay-grid" data-testid="replay-cards">
-          <figure class="card"><div class="card-stage" id="replay-rink" data-testid="replay-rink"></div><figcaption data-say="replayRink"></figcaption></figure>
-          <figure class="card"><div class="card-stage" id="replay-pitch" data-testid="replay-pitch"></div><figcaption data-say="replayPitch"></figcaption></figure>
-          <figure class="card"><div class="card-stage" id="replay-pool" data-testid="replay-pool"></div><figcaption data-say="replayPool"></figcaption></figure>
-          <figure class="card"><kyogijo-field id="replay-element" data-testid="replay-element" sport="nhl" loop speed="2" language="en"></kyogijo-field><figcaption data-say="replayElement"></figcaption></figure>
-        </div>
-        <p><a href="#game" data-say="replayGame"></a></p>
-      </section>
-
-      <section class="more" id="game" aria-labelledby="game-title">
+`,
+  games: `      <section class="more" id="game" aria-labelledby="game-title">
         <h2 id="game-title" data-say="gameTitle"></h2>
         <p data-say="gameText"></p>
         <div class="game-bar">
@@ -667,19 +655,33 @@ const MORE = `      <section class="more" id="gallery" aria-labelledby="gallery-
         <p><a href="examples/games/canada-japan.json" data-testid="game-file" data-say="gameFile"></a> · <a href="docs/example-games.html" data-say="gameDocs"></a></p>
       </section>
 
-      <section class="more" id="parks" aria-labelledby="parks-title">
-        <h2 id="parks-title" data-say="parksTitle"></h2>
-        <p data-say="parksText"></p>
-        ${placeBody("parks")}
+      <section class="more" id="replay" aria-labelledby="replay-title">
+        <h2 id="replay-title" data-say="replayTitle"></h2>
+        <p data-say="replayText"></p>
+        <div class="replay-grid" data-testid="replay-cards">
+          <figure class="card"><div class="card-stage" id="replay-rink" data-testid="replay-rink"></div><figcaption data-say="replayRink"></figcaption></figure>
+          <figure class="card"><div class="card-stage" id="replay-pitch" data-testid="replay-pitch"></div><figcaption data-say="replayPitch"></figcaption></figure>
+          <figure class="card"><div class="card-stage" id="replay-pool" data-testid="replay-pool"></div><figcaption data-say="replayPool"></figcaption></figure>
+          <figure class="card"><kyogijo-field id="replay-element" data-testid="replay-element" sport="nhl" loop speed="2" language="en"></kyogijo-field><figcaption data-say="replayElement"></figcaption></figure>
+        </div>
+        <p><a href="#game" data-say="replayGame"></a></p>
       </section>
 
-      <section class="more" id="grounds" aria-labelledby="grounds-title">
-        <h2 id="grounds-title" data-say="groundsTitle"></h2>
-        <p data-say="groundsText"></p>
-        ${placeBody("grounds")}
+      <section class="more" id="live" aria-labelledby="live-title">
+        <h2 id="live-title" data-say="liveTitle"></h2>
+        <p data-say="liveText"></p>
+        <div class="live-grid">
+          <div id="live-stage" class="live-stage" data-testid="live-stage"></div>
+          <div class="fam-actions">
+            <button type="button" class="fam-button" id="live-step" data-testid="live-step" data-say="liveStep"></button>
+            <button type="button" class="fam-button" id="live-play" data-testid="live-play" aria-pressed="false" data-say="livePlay"></button>
+            <button type="button" class="fam-button" id="live-new" data-testid="live-new" data-say="liveNew"></button>
+          </div>
+          <div class="game-row" id="live-sound" data-testid="live-sound"></div>
+        </div>
       </section>
-
-      <section class="more" id="elements" aria-labelledby="elements-title">
+`,
+  use: `      <section class="more" id="elements" aria-labelledby="elements-title">
         <h2 id="elements-title" data-say="elementTitle"></h2>
         <p data-say="elementText"></p>
         <div class="cards cards-pair" data-testid="element-cards">
@@ -689,7 +691,6 @@ const MORE = `      <section class="more" id="gallery" aria-labelledby="gallery-
         </div>
       </section>
 
-      ${familyUnreviewed({ id })}
       <section class="more" aria-labelledby="more-title">
         <h2 id="more-title" data-say="usesTitle"></h2>
         <p data-say="moreText"></p>
@@ -701,37 +702,57 @@ const MORE = `      <section class="more" id="gallery" aria-labelledby="gallery-
           <li><code>&lt;kyogijo-field sport="nfl" away="Mexico" home="USA" score="24-27"&gt;</code></li>
         </ul>
       </section>
-`;
+`,
+};
+
+/** The front page's own tabs, between Browse and More drawings. */
+const OWN_TABS = [
+  { id: "venues", en: "Venues", ja: "会場" },
+  { id: "samples", en: "Samples", ja: "見本" },
+  { id: "games", en: "Games", ja: "試合" },
+];
+
+/** An address from before the tabs has no tab in it: one that chose a venue, a pitch or a provider's sport opens at that part of the page. */
+const OPEN_SCRIPT = `(function () {
+  if (location.hash !== "") return;
+  var keys = Array.from(new URLSearchParams(location.search).keys());
+  var parts = [["atlas", /^place$/], ["parks", /^park(league|status|era|q|all)$/], ["grounds", /^ground(group|status|country|q|all)$/], ["pitches", /^pitches/], ["providers", /^pointsport$/], ["venues", /^f(v|spin|game|roof|walls|boards|stands|labels|markings|building|lighting|wash|viewpoint|yaw|pitch|zoom|sound|volume|level)$/]];
+  var part = parts.find(function (one) { return keys.some(function (key) { return one[1].test(key); }); });
+  if (part) history.replaceState(history.state, "", location.pathname + location.search + "#" + part[0]);
+})();`;
 
 const parts: Record<string, string> = {
   header: familyHeader({ id, links: [{ href: "docs/", say: "pageDocs" }, { href: "api.html", say: "pageApi" }, { href: "halls.html", say: "pageHalls" }] }),
-  footer: siteFooter,
+  footer: pageFooter,
+  unreviewed: familyUnreviewed({ id }),
   script: `<script>${FAMILY_SCRIPT}</script>\n    <script type="module" src="kazoku-parts.js"></script>`,
 };
-const page = readFileSync("demo/index.html", "utf8")
-  .replace("<!--family:head-->", () => HEAD)
-  .replace("<!--page:head-->", () => PAGE_HEAD)
-  .replace("<!--page:style-->", () => `<style id="kyogijo-style">${style}</style>`)
-  .replace("<!--frame:header-->", () => headerOf("index"))
-  .replace("<!--page:try-->", () => TRY.trim())
-  .replace("<!--page:more-->", () => MORE.trim())
-  .replace("<!--frame:credits-->", () => creditsOf())
-  .replace(/<!-- family:([a-z]+) -->/g, (_match, key) => parts[key]);
-// The other pages of the demo take the same header line and credit line.
+const page = withFamilyTabs(
+  readFileSync("demo/index.html", "utf8")
+    .replace("<!--family:head-->", () => HEAD)
+    .replace("<!--page:head-->", () => PAGE_HEAD)
+    .replace("<!--page:style-->", () => `<style id="kyogijo-style">${style}</style>`)
+    .replace("<!--page:open-->", () => `<script>${OPEN_SCRIPT}</script>`)
+    .replace(/<!--page:([a-z]+)-->/g, (_match, tab) => TABS[tab].trim())
+    .replace(/<!-- family:([a-z]+) -->/g, (_match, key) => parts[key]),
+  { id, own: OWN_TABS, cards: CARDS, docs: "docs/", api: "api.html" },
+);
+// The other pages of the demo take the same header line.
 const said = new Set<string>();
-for (const name of Object.keys(PAGE_HEADS).filter((one) => one !== "index")) {
+for (const name of Object.keys(PAGE_HEADS)) {
   const file = `site/${name}.html`;
   const html = readFileSync(file, "utf8")
     .replace("<!--page:head-->", () => PAGE_HEAD)
     .replace("<!--frame:header-->", () => headerOf(name))
-    .replace("<!--frame:credits-->", () => creditsOf())
+    // The footer has the credits.
+    .replace("<!--frame:credits-->", "")
     .replace(/<!-- family:([a-z]+) -->/g, (_match, key) => parts[key]);
   writeFileSync(file, sayEnglish(html, WORDS.en));
   for (const [, key] of html.matchAll(/data-say[\w-]*="([^"]+)"/g)) said.add(key);
 }
 const only = (words: Record<string, unknown>) => Object.fromEntries(Object.entries(words).filter(([key]) => said.has(key)));
 writeFileSync("site/side-words.js", `export const WORDS = ${JSON.stringify({ en: only(WORDS.en), ja: only(WORDS.ja) })};\n`);
-writeFileSync("site/embed.html", readFileSync("site/embed.html", "utf8").replace("<!--frame:credits-->", () => creditsOf(true)));
+writeFileSync("site/embed.html", readFileSync("site/embed.html", "utf8").replace("<!--frame:credits-->", () => embedCredits()));
 // kazoku-ui's two elements the pages use, each with its own registration.
 for (const [name, part] of [["page-frame", "page-frame"], ["embed-panel", "embed-panel"]]) {
   await build({ stdin: { contents: `import "@johnmorrisdotca/kazoku-ui/${part}/define";`, resolveDir: process.cwd() }, bundle: true, format: "esm", minify: true, legalComments: "none", outfile: `site/${name}.js` });

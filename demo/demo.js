@@ -1300,6 +1300,7 @@ function tryPlace(place, surface) {
   $("ground").value = state.ground;
   refreshSegs();
   change();
+  $("tab-browse").click();
   $("try").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 let atlas = { relabel() { /* No view is mounted. */ } };
@@ -1378,7 +1379,6 @@ const featured = mountRealView({
   venue: Object.hasOwn(VENUES, featuredKey) ? featuredKey : FEATURED,
   prefix: "f",
   flat: false,
-  chipClass: "fam-chip",
   fit: false,
   // Play a game: the examples' game of the rink, in front of the arena's crowd, by the same `view.replay` as the game section and the Try it surface (`play-game.js`). Its button is the hero's own.
   game: { button: $("feature-game"), note: $("feature-game-note"), say, onReplay: (replay, game) => heroFollow(replay, game) },

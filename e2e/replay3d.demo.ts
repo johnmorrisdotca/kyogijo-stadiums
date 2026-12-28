@@ -2,7 +2,7 @@
 // nothing that grows over ten loops; nothing left after destroy), on a page of its own with the package and the examples' game, and the demo's game section and the hero's Play a game.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, open, serve } from "./demo.ts";
+import { demoOrigin, at, open, openTab, serve } from "./demo.ts";
 import { COUNTERS, framesOver } from "./budget.lib.ts";
 
 /** A page with nothing on it but the package, the game and a box for the view, below `offset` pixels of nothing. */
@@ -249,6 +249,7 @@ test.describe("the demo's game", () => {
     page.on("request", (request) => asked.push(request.url()));
     const errors = await open(page, "?lang=en&help=off");
     expect(asked.filter((url) => url.endsWith("canada-japan.json"))).toEqual([]);
+    await openTab(page, "games");
     await page.locator("#game").scrollIntoViewIfNeeded();
     await expect(page.locator("#game-stage .ky-turn-replay")).toBeVisible();
     expect(asked.filter((url) => url.endsWith("canada-japan.json"))).toHaveLength(1);
@@ -266,7 +267,7 @@ test.describe("the demo's game", () => {
   });
 
   test("plays the same game flat, from where it was, and in Japanese", async ({ page }) => {
-    await open(page, "?lang=ja&help=off");
+    await open(page, "?lang=ja&help=off#game");
     await page.locator("#game").scrollIntoViewIfNeeded();
     await expect(page.locator("#game-stage .ky-turn-replay")).toBeVisible();
     await expect(page.locator("#game-periods button").first()).toHaveText("第1ピリオド");
@@ -283,7 +284,7 @@ test.describe("the demo's game", () => {
     const asked = [];
     page.on("request", (request) => asked.push(request.url()));
     await page.addInitScript(COUNTERS);
-    await open(page, "?lang=en&help=off");
+    await open(page, "?lang=en&help=off#feature");
     const button = page.locator(at("feature-game"));
     await expect(button).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("#feature-stage .ky-up-player")).toHaveCount(0);
@@ -329,7 +330,7 @@ test.describe("the demo's game", () => {
   });
   test("the scoreboard hung over the hero's arena shows the game: seek past a goal and the score changes, seek back and it reverts; the clock is written once a second, not every frame", async ({ page }) => {
     await page.addInitScript(COUNTERS);
-    const errors = await open(page, "?lang=en&help=off");
+    const errors = await open(page, "?lang=en&help=off#feature");
     await page.locator('#feature-bar [data-testid="part-boards"]').click();
     const face = page.locator('#feature-stage [data-part="centre-board-south"]');
     await expect(face).toHaveCount(1);

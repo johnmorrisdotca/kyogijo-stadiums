@@ -6,14 +6,23 @@
     <link rel="stylesheet" href="family.css" />
     <link rel="stylesheet" href="text-contrast.css" />
     <link rel="stylesheet" href="kyogijo.css" />
+    <!-- Without its script the page is one page: every tab is open. -->
+    <noscript><style>.fam-page[hidden] { display: block !important; }</style></noscript>
     <!--page:style-->
   </head>
   <body>
     <main>
       <!-- family:header -->
-      <!--frame:header-->
-      <!--page:try-->
-
+      <!--family:tabs-->
+      <!--tab:browse-->
+      <!--page:browse-->
+      <!--tab:venues-->
+      <!--page:venues-->
+      <!--tab:samples-->
+      <!--page:samples-->
+      <!--tab:games-->
+      <!--page:games-->
+      <!--tab:use-->
       <section class="more embed" id="embed" aria-labelledby="embed-title">
         <h2 id="embed-title" data-say="embedTitle">Put it in your page</h2>
         <p data-say="embedText"></p>
@@ -24,12 +33,13 @@
         </kazoku-embed-panel>
       </section>
 
-      <!--page:more-->
-      <!--frame:credits-->
+      <!--page:use-->
+      <!--/family:tabs-->
+      <!-- family:unreviewed -->
       <!-- family:footer -->
     </main>
+    <!--page:open-->
     <!-- family:script -->
-    <script type="module" src="page-frame.js"></script>
     <script type="module" src="demo.js"></script>
   </body>
 </html>

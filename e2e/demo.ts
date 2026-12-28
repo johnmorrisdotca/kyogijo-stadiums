@@ -50,12 +50,15 @@ export const at = (id: string) => `[data-testid="${id}"]`;
 export const least = (page: Page) => page.evaluate(() => (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5));
 export const svg = (page: Page) => page.locator(`${at("stage")} svg.kyogijo`);
 
-/** Open the demo with a query and wait until its surface is drawn; returns what the page complains of. */
+/** Open one of the page's tabs, as a reader does. */
+export const openTab = (page: Page, id: string) => page.locator(`#tab-${id}`).click();
+
+/** Open the demo with a query (and the part of the page to open its tab at, such as `?lang=en#pools`) and wait until its surface is drawn; returns what the page complains of. */
 export async function open(page: Page, query = "") {
   const errors = listen(page);
   await serve(page);
   await page.goto(`${demoOrigin}/${query}`);
-  await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`);
+  await page.waitForSelector(`${at("stage")}[data-ready="true"] svg.kyogijo`, { state: "attached" });
   return errors;
 }
 

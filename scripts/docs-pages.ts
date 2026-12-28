@@ -18,8 +18,9 @@ import { Marked } from "marked";
 
 import { DOCS_CSS, DOCS_JS } from "./docs-assets.ts";
 import { GUIDES, NAV, NAV_WORDS, PLACES, SPORTS } from "./docs-nav.ts";
-import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
+import { FAMILY_SCRIPT, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
 import { iconLinks } from "./icon-links.ts";
+import { siteFooter } from "./site.mjs";
 import { RELEASE_PAGE, firstPaintHead, sayEnglish } from "./first-paint.ts";
 
 export const SITE_ORIGIN = "https://johnmorrisdotca.github.io/kyogijo-stadiums/";
@@ -298,7 +299,7 @@ function sidebar(current, headingsByPage) {
   };
   const places = PLACES.map((place) => `<li><a href="${pageUrl(place.page)}${place.at ? `#${place.at}` : ""}" data-ja="${escapeHtml(place.ja)}">${escapeHtml(place.en)}</a></li>`).join("");
   const placesGroup = `<details class="docs-group"><summary><span data-ja="${escapeHtml("会場と地区")}">Venues and districts</span></summary><ul>${places}</ul></details>`;
-  return `<div class="docs-views" role="tablist" data-say-label="navViews">
+  return `<div class="docs-views fam-seg" role="tablist" data-say-label="navViews">
             <button type="button" role="tab" aria-selected="true" data-view="task" data-say="navByTask"></button>
             <button type="button" role="tab" aria-selected="false" data-view="sport" data-say="navBySport"></button>
           </div>
@@ -358,7 +359,7 @@ ${article}
         </article>
       </div>
       ${familyUnreviewed({ id })}
-      ${familyFooter({ id })}
+      ${siteFooter}
     </main>
     <script>${FAMILY_SCRIPT}</script>\n<script type="module" src="../kazoku-parts.js"></script>
     <script src="search-index.js"></script>

@@ -1,7 +1,7 @@
 // The address holds every control and restores it; the link button copies it; a click drops a point and reads its place; a lineup is a layer; the pages have an icon file.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, open, openGroups, serve, svg, tap, pickSurface } from "./demo.ts";
+import { demoOrigin, at, open, openTab, openGroups, serve, svg, tap, pickSurface } from "./demo.ts";
 
 const query = (page) => new URL(page.url()).searchParams;
 
@@ -49,6 +49,7 @@ test("Copy link copies the address of this exact view", async ({ page, context }
   await open(page, "?sport=nhl&lang=en&help=off");
   await openGroups(page);
   await tap(page, `${at("lineup")} button[data-value="disc"]`, testInfo);
+  await openTab(page, "use");
   await tap(page, at("embed-link"), testInfo);
   await expect(page.locator("#embed-status")).toHaveText("Link copied: it opens this exact view");
   const copied = await page.evaluate(() => navigator.clipboard.readText()).catch(() => undefined);

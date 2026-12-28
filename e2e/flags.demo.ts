@@ -1,7 +1,7 @@
 // The country flags of the demo: real countries drawn with Hata's flags through the package's `useFlags` plug-in, a logo of your own beside them (the maple leaf and the sun disc), and the code that says
 // how a page loads the flags and plugs them in.
 import { expect, test } from "@playwright/test";
-import { at, noSidewaysScroll, open, svg } from "./demo.ts";
+import { at, noSidewaysScroll, open, openTab, svg } from "./demo.ts";
 
 const images = (page) =>
   svg(page).locator("image.ky-logo").evaluateAll((nodes) => nodes.map((n) => decodeURIComponent((n.getAttribute("href") ?? "").slice((n.getAttribute("href") ?? "").indexOf(",") + 1))));
@@ -20,6 +20,7 @@ test("the teams are countries drawn with their flags, and a logo of your own is 
   await page.locator(`${at("home-logo")} button[data-value="emblem"]`).click();
   await expect.poll(async () => (await images(page)).some((doc) => doc.includes("<polygon") && doc.includes(">CANADA<"))).toBe(true);
   // The code says what a page needs: the flag code, Hata loaded first, a lookup plugged in.
+  await openTab(page, "use");
   await page.locator('kazoku-embed-panel button[data-kind="module"]').click();
   await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText('"flag": "US"');
   await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText("useFlags((code, { shape }) => loaded[shape]?.[code.toUpperCase()]);");
@@ -35,7 +36,7 @@ test("a country without a logo of its own has a roundel of its letters, and the 
 });
 
 test("the section of round marks is two countries, round flags turned with their names", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
+  await open(page, "?lang=en&help=off#marks");
   const wide = page.locator(`${at("mark-cards")} figure[data-mark="mark_wide"] svg.kyogijo`);
   await wide.scrollIntoViewIfNeeded();
   expect(await wide.locator("g.ky-banner text.ky-name").allTextContents()).toEqual(["CANADA", "JAPAN"]);

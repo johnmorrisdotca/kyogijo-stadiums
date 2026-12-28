@@ -159,7 +159,7 @@ test.describe("the surface's sound in Try it (index.html)", () => {
 test.describe("the game's sound", () => {
   test("the hero's arena: its crowd on its own, then Follow the game while Play a game plays", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    const { errors } = await open(page, "");
+    const { errors } = await open(page, "#feature");
     await page.waitForSelector(`${at("feature-stage")} .ky-turn`);
     await page.locator(at("feature-sound-toggle")).click();
     await expect.poll(() => audio(page).then((a) => a.state)).toBe("running");
@@ -176,7 +176,7 @@ test.describe("the game's sound", () => {
 
   test("the game section: the horn at a goal while it plays, nothing while it is paused, nothing on a seek past a goal", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    const { errors } = await open(page, "");
+    const { errors } = await open(page, "#game");
     const bar = page.locator(at("game-sound"));
     await page.locator("#game").scrollIntoViewIfNeeded();
     await expect(page.locator("#game-stage .ky-turn-replay")).toBeVisible();
@@ -204,7 +204,7 @@ test.describe("the game's sound", () => {
 
 test.describe("live events", () => {
   test("the live score: each goal pushed as it comes plays the horn and the swell, and Follow the game is offered", async ({ page }) => {
-    const { errors } = await open(page, "");
+    const { errors } = await open(page, "#live");
     await page.locator("#live").scrollIntoViewIfNeeded();
     const bar = page.locator(at("live-sound"));
     await expect(page.locator(at("live-sound-level-auto"))).toHaveCount(0);
