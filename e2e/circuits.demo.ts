@@ -30,7 +30,11 @@ test("draws the circuit flat with all 17 turns, the facts and the code, in Engli
   const track = picker.getByRole("radio", { name: "Las Vegas Strip Circuit" });
   await expect(track).toBeChecked();
   await expect(track.locator("svg polygon")).toBeVisible();
-  await expect(track.locator("svg polygon")).toHaveAttribute("points", /\S+,\S+ \S+,\S+ \S+,\S+/);
+  const lap = await page.evaluate(async () => {
+    const { CIRCUITS, circuitPlan } = (await import("/dist/circuits-entry.js" as string) as typeof import("../src/circuits-entry.ts"));
+    return circuitPlan(CIRCUITS[0]).lap.join(" ");
+  });
+  await expect(track.locator("svg polygon")).toHaveAttribute("points", lap);
   const svg = page.locator(`${STAGE} svg.ky-circuit`);
   await expect(svg).toHaveAttribute("data-circuit", "las-vegas");
   await expect(svg.locator("g.ky-ci-turn")).toHaveCount(17);
@@ -81,20 +85,33 @@ test("the view buttons switch the drawing and its address by key and by click", 
 
 test("the track cards wrap on a phone and keep the chosen track marked", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await open(page, "circuits.html");
+  await serve(page);
+  // Give the two extra cards the same lap so the page can draw each by its own id.
+  await page.route("**/dist/circuits.data.js", (route) => route.fulfill({
+    contentType: "text/javascript",
+    body: `import { CIRCUIT_DATA as data } from "./circuits.data.js?original";
+      const first = data[0];
+      export const CIRCUIT_DATA = [first, { ...first, id: "second" }, { ...first, id: "third" }];`,
+  }));
+  await page.route("**/dist/circuits.osm.data.js", (route) => route.fulfill({
+    contentType: "text/javascript",
+    body: `import { CIRCUIT_OSM as maps } from "./circuits.osm.data.js?original";
+      const lap = maps["las-vegas"];
+      export const CIRCUIT_OSM = { ...maps, second: lap, third: lap };`,
+  }));
+  await page.goto(`${demoOrigin}/circuits.html`);
   const picker = page.locator("#circuit");
-  // The catalogue has one track. Repeat its picture to fill a second row.
-  await picker.evaluate((el) => {
-    const group = el as HTMLElement & { options: { value: string; label: string; icon: string }[] };
-    const first = group.options[0];
-    group.options = [first, { ...first, value: "second", label: "Second" }, { ...first, value: "third", label: "Third" }];
-  });
   const cards = picker.getByRole("radio");
   await expect(cards).toHaveCount(3);
   await expect(cards.first()).toBeChecked();
   const top = await cards.first().boundingBox();
   const bottom = await cards.last().boundingBox();
   expect(bottom.y).toBeGreaterThanOrEqual(top.y + top.height);
+  await cards.nth(1).click();
+  await expect(cards.nth(1)).toBeChecked();
+  await expect(picker.getByRole("radio", { checked: true })).toHaveCount(1);
+  await expect(page.locator(`${STAGE} svg.ky-circuit`)).toHaveAttribute("data-circuit", "second");
+  expect(new URL(page.url()).searchParams.get("circuit")).toBe("second");
   await noSidewaysScroll(page);
 });
 

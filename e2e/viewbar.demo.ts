@@ -77,8 +77,9 @@ for (const one of PAGES) {
   test(`${one.name}: a toggle, a list and the light pressed while the view turns neither stop it nor send it back`, async ({ page }) => {
     const errors = await open(page, one.path);
     const view = page.locator("#view");
-    await expect(view.getByRole("radio", { name: "2D" })).toBeInViewport();
-    await expect(view.getByRole("radio", { name: "3D" })).toBeInViewport();
+    if (page.viewportSize().width <= 600) await page.locator("#title").evaluate((title) => title.scrollIntoView());
+    await expect(view.getByRole("radio", { name: "2D" })).toBeInViewport({ ratio: 1 });
+    await expect(view.getByRole("radio", { name: "3D" })).toBeInViewport({ ratio: 1 });
     await expect(view.getByRole("radio", { name: "3D" })).toBeChecked();
     const play = page.locator('.ky-turn-controls button[data-act="play"]');
     await play.click();
