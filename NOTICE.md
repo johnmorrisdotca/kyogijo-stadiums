@@ -499,7 +499,13 @@ The catalogue (`catalogue.json`, `src/catalogue.data.ts`, `docs/catalogue.md`) w
 
 Downtown Vancouver's buildings and streets (`VANCOUVER_CENTRE`, `src/osm.context.data.ts`) are OpenStreetMap's, ODbL 1.0, (c) OpenStreetMap contributors, made by `pnpm osm-context` from the same raw answer as the walkable mask (`data-sources/walk/2026-10-22/osm-vancouver.json`): each building's outline simplified to 60 centimetres with the height OpenStreetMap maps (else its levels at 3.2 metres, else 10 metres, which is ours) and each street as a line with a width; no name, id or tag is copied. It is kept in its own file, apart from every CC0 and CC BY-SA file and from the PLATEAU data of Tokyo.
 
-BC Place's masts (`scripts/stadiums.data.json`, `roof.masts`: 36, 47.5 metres) are a fact read from STRUCTURE magazine's article on the roof (https://www.structuremag.org/article/bc-place-revitalization/, 2026-10-22); its words are not kept. The gates (`src/gates.ts`) are ours, placed on OpenStreetMap's outlines; the one fact is that BC Place has a Gate G on the south side, from the English Wikipedia article (revision 1372065649, CC BY-SA 4.0, our own words).
+BC Place's masts (`scripts/stadiums.data.json`, `roof.masts`: 36, 47.5 metres) are a fact read from STRUCTURE magazine's article on the roof (https://www.structuremag.org/article/bc-place-revitalization/, 2026-10-22); its words are not kept.
+
+We place the gates (`src/gates.ts`) on OpenStreetMap's outlines. Four entries come from English Wikipedia (CC BY-SA 4.0, our own words).
+
+- BC Place has Gate G on the south side (revision 1372065649).
+- Lumen Field has north and south entrances (revision 1373998493). We mark each group with one point.
+- T-Mobile Park's Right Field Entry opens onto the main concourse (revision 1379419810).
 
 ## The walkable masks' sources
 

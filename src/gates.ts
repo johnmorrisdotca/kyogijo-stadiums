@@ -1,4 +1,4 @@
-// The gates of a real venue: where the crowd goes in. A gate is a point on the building's outline (OpenStreetMap's, ODbL 1.0) with the way it faces (the bearing of its outward normal, degrees clockwise from north), a name in English
+// The gates of a real venue: where the crowd goes in. A gate is a point on the building's outline (OpenStreetMap's, ODbL 1.0) with an estimated queue direction along the ray that places it, a name in English
 // and Japanese, and how it is known: `documented` where a source cited with it says it, `plausible` where it is ours (a gate on each street side, put where a ray from the middle of the surface at the bearing meets the outline).
 // The data is the gates' list of facts (`GATE_FACTS`, with what each cites); the positions are worked out from the outline, so a venue whose outline changes keeps its gates on it. This is the data the crowd's timelapse will use
 // for queues and entrances: where people stand in a line, which way the line runs (away from the gate along its bearing) and where the walkable ground starts. Pure: ids in, gates out.
@@ -10,11 +10,11 @@ import type { Pt } from "./crowd.ts";
 /** How a gate is known: `documented` is what a source cited with it says; `plausible` is ours. */
 export type GateBasis = "documented" | "plausible";
 
-/** What is said of a venue's gate: the way it faces, and what is read from where. */
+/** What is said of a venue's gate: the direction of the queue, and what is read from where. */
 export interface GateFact {
   /** A key that is the same on every run: `south`, `south-west-corner`. */
   id: string;
-  /** The bearing of the gate's outward normal, degrees clockwise from north, 0 to under 360. */
+  /** The direction of the ray that places the gate, in degrees clockwise from north, 0 to under 360. */
   bearing: number;
   /** The name where a source gives one (`Gate G`); a plain description of where it is otherwise. */
   name?: { en: string; ja: string };
@@ -31,7 +31,7 @@ export interface Gate {
   name: { en: string; ja: string };
   /** Where it stands on the outline, `[longitude, latitude]`. */
   at: LonLat;
-  /** The bearing of its outward normal, degrees clockwise from north: the way a queue at it runs. */
+  /** The estimated direction of a queue out from the gate along the same ray, in degrees clockwise from north. */
   bearing: number;
   basis: GateBasis;
   read: string;

@@ -1,6 +1,6 @@
 # The gates of a venue
 
-Where the crowd goes in. A gate is a point on the building's outline (OpenStreetMap's, ODbL 1.0) with the way it faces, a name in English and Japanese, and how it is known: `documented` where a source cited with it says it, `plausible` where it is ours. `venueGates("bc-place")` gives BC Place's eight, `venueGates("rogers-arena")` Rogers Arena's four. In Seattle, `venueGates("lumen-field")` and `venueGates("t-mobile-park")` give three each. A venue with none gives `[]`.
+Where the crowd goes in. A gate is a point on the building's outline (OpenStreetMap's, ODbL 1.0) with an estimated queue direction, a name in English and Japanese, and how it is known: `documented` where a source cited with it says it, `plausible` where it is ours. `venueGates("bc-place")` gives BC Place's eight, `venueGates("rogers-arena")` Rogers Arena's four. In Seattle, `venueGates("lumen-field")` and `venueGates("t-mobile-park")` give three each. A venue with none gives `[]`.
 
 ![BC Place and Rogers Arena in 3D from the main camera among the streets and towers of downtown Vancouver, a door's bar on each building's outline and a dashed stub running out from it the way a queue would, on twelve gates](./pictures/vancouver-3d-desk-light.webp)
 
@@ -24,7 +24,7 @@ console.log(venueGates("rogers-arena").map((g) => g.id).join(" "));
 | `key`, `venue`, `id` | `bc-place:south`, `bc-place`, `south`: the same on every run |
 | `name` | English and Japanese: the source's where a source names the gate (`Gate G`), else its side (`South-west gate`) |
 | `at` | `[longitude, latitude]` on the building's outline: where a ray from the middle of the surface at `bearing` first meets it, to a metre. At a ballpark the ray starts at home plate. |
-| `bearing` | the way its outward normal points, degrees clockwise from north: the way a queue at the gate runs |
+| `bearing` | the estimated direction of a queue out from the gate along the ray that places it, in degrees clockwise from north |
 | `basis`, `read` | `documented` or `plausible`, and what is read from where |
 
 The facts (`GATE_FACTS`) are a bearing, a basis and a reading for each gate; the positions are worked out from the outline, so a venue whose outline changes keeps its gates on it (a test holds each within half a metre of the outline, on its bearing).
