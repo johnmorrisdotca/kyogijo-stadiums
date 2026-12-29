@@ -41,7 +41,7 @@ export function clean<T extends object>(value: T): T {
 export const MARGIN: Readonly<Partial<Record<Sport, number>>> = Object.freeze({ nba: 9, nhl: 10, nfl: 14, cfl: 14, ifaf: 14, mlb: 40, soccer: 16 });
 
 /** A frame by name, or the frame given. */
-export const frameOf = (from: Frame | string | undefined, fallback: string): Frame => (typeof from === "string" || from === undefined || from === null ? frameByName(from ?? fallback) : from);
+export const frameOf = (from: Frame | string | undefined, fallback: string): Frame => (typeof from === "object" && from !== null ? from : frameByName(from ?? fallback));
 
 /** What a layer's `from` is: the frame given, or the name of the one asked for (a name stays a name in the layer's JSON). */
 export const fromOf = (given: Frame | string | undefined, frame: Frame): Frame | string => (typeof given === "object" && given !== null ? given : frame.name);
