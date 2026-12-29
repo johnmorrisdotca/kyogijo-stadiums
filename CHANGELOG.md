@@ -24,6 +24,11 @@ All notable changes to this project are written here. The format follows
 - The demos now show language and theme buttons. The home and venues pages also have buttons for lighting and light colour. In Try it, you can search backgrounds and longer league lists, and see the game and look settings in a grid.
   <br>デモでは、言語とテーマをボタンで選べるようになりました。ホームと会場のページでは、照明と光の色もボタンで選べます。「試してみる」では、背景や項目の多いリーグ一覧を検索でき、試合と見た目の設定は並べて一度に確認できます。
 
+### Fixed
+
+- Replays from NHL play-by-play files now stop the game clock at whistles and goals. The scoreboard shows penalties with the time left on each, and how many skaters each side has.
+  <br>NHLのプレーバイプレーのファイルをリプレイすると、笛が鳴ったときやゴールが決まったときにゲームクロックが止まるようになりました。スコアボードには、ペナルティとその残り時間、両チームのスケーターの人数が表示されます。
+
 ## [1.5.0] - 2026-12-28
 
 ### Added
@@ -39,10 +44,6 @@ All notable changes to this project are written here. The format follows
 
 - In a race replay on the track, each runner's number is as wide as its lane, so the numbers no longer cover each other. / 陸上のレース再生で、各選手の番号の幅をレーンに合わせ、番号どうしが重ならないようにしました。
 - The 200 m starts are staggered on the bend. Every lane was drawn level, so the outer lanes ran more than 200 m and stopped short of the finish line in a replay. / 200mのスタート位置を、カーブ上でレーンごとにずらして描くように直しました。これまでは全レーンのスタートが横一列だったため、外側のレーンは200mより長くなり、再生では選手がゴールの手前で止まっていました。
-### Fixed
-
-- Replays from NHL play-by-play files now stop the game clock at whistles and goals. The scoreboard shows penalties with the time left on each, and how many skaters each side has.
-  <br>NHLのプレーバイプレーのファイルをリプレイすると、笛が鳴ったときやゴールが決まったときにゲームクロックが止まるようになりました。スコアボードには、ペナルティとその残り時間、両チームのスケーターの人数が表示されます。
 
 ## [1.4.3] - 2026-12-28
 
