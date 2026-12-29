@@ -446,7 +446,7 @@ export function raceReplay(runners: readonly AthleticsRunner[], options: RaceRep
   return replayRunners(runners, options);
 }
 
-export function replayRunners(runners: readonly AthleticsRunner[], options: RaceReplayOptions, times?: readonly number[], distance = distanceRun): RaceReplay {
+export function replayRunners(runners: readonly AthleticsRunner[], options: RaceReplayOptions, times?: readonly number[], distance = distanceRun, formatFinish = formatTime): RaceReplay {
   checkEntries(runners, "runners");
   const race = raceOf(options);
   const info = raceById(race);
@@ -481,7 +481,7 @@ export function replayRunners(runners: readonly AthleticsRunner[], options: Race
   const events: ReplayEvent[] = [{ t: 0, kind: "gun", label: w.data.gun }];
   for (const r of runners) {
     const [x, y] = runnerAt(plan, marks, r.lane, total);
-    events.push({ t: r.time, kind: "finish", team: "home", x: round(x, 3), y: round(y, 3), by: `lane-${r.lane}`, label: fill(w.data.finish, { name: r.name, time: formatTime(r.time) }) });
+    events.push({ t: r.time, kind: "finish", team: "home", x: round(x, 3), y: round(y, 3), by: `lane-${r.lane}`, label: fill(w.data.finish, { name: r.name, time: formatFinish(r.time) }) });
   }
   events.sort((a, b) => a.t - b.t);
   const timeline: ReplayTimeline = { frames, events, from: "athletics", units: "m" };

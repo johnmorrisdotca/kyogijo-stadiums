@@ -38,7 +38,8 @@ describe("the demo's meetings", () => {
   it("accepts one race and checks the whole meeting, including the last lane of the final", () => {
     expect(readMeeting(file("track-100m"), readResults)).toEqual([{ feed: track }]);
     const meeting = JSON.parse(file("track-100m-meeting"));
-    for (const bad of [{ version: 2 }, { heats: [] }, { semifinals: null }, { final: [...meeting.final, meeting.final[0]] }]) {
+    const final = [...meeting.final.slice(0, -1), { ...meeting.final.at(-1), time: 0 }];
+    for (const bad of [{ version: 2 }, { heats: [] }, { semifinals: null }, { final }]) {
       expect(() => readMeeting(JSON.stringify({ ...meeting, ...bad }), readResults)).toThrow();
     }
   });
@@ -73,6 +74,13 @@ describe("a file of results", () => {
     expect(() => readResults({ ...pool, lanes: [{ ...row, splits: [{ ...split, distance: 25 }] }] })).toThrow(FeedError);
   });
 
+  it("rejects times finer than a thousandth in numbers and text", () => {
+    const row = track.lanes[0];
+    for (const bad of [{ time: 10.2101 }, { time: "10.2102" }, { reaction: 0.1421 }, { splits: [{ distance: 50, time: 5.7101 }] }]) {
+      expect(() => readResults({ ...track, lanes: [{ ...row, ...bad }] })).toThrow(FeedError);
+    }
+  });
+
   it("takes a clock time and keeps the thousandth that separates two swimmers", () => {
     const feed = readResults({ ...pool, lanes: [{ lane: 0, athlete: "A", time: "1:52.001" }, { lane: 9, athlete: "B", time: "112,002" }] });
     const race = resultsReplay(feed);
@@ -80,6 +88,12 @@ describe("a file of results", () => {
     expect(resultsAt(race, race.finish).rows.map((row) => row.place)).toEqual([1, 2]);
     expect(resultTime(feed.lanes[0].time)).toBe("1:52.001");
     expect(resultsBoard(race).svg).toContain("1:52.002");
+    expect(race.timeline.events.filter((event) => event.kind === "finish").map((event) => event.label)).toEqual(["A, finish 1:52.001", "B, finish 1:52.002"]);
+  });
+
+  it("announces the recorded thousandth on the track", () => {
+    const race = resultsReplay({ ...track, lanes: [{ ...track.lanes[0], time: 10.211 }] });
+    expect(race.timeline.events.find((event) => event.kind === "finish")?.label).toBe("Rin Noma finishes in 10.211");
   });
 });
 
@@ -146,7 +160,7 @@ describe("the marks", () => {
 
   it("uses the staggered starts and the same finish line for the 200 and the 400", () => {
     for (const distance of [200, 400]) {
-      const lanes = [1, 8].map((lane) => ({ lane, athlete: String(lane), time: distance / 9 }));
+      const lanes = [1, 8].map((lane) => ({ lane, athlete: String(lane), time: distance / 10 }));
       const race = resultsReplay({ ...track, distance, lanes });
       const plan = athleticsPlan(race.options);
       const marks = plan.races.find((r) => r.race.distance === distance);

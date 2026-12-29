@@ -82,11 +82,11 @@ export function resultsReplay(feed: ResultsFeed, language: Language = "en"): Res
     });
     const count = lanes.some((row) => row.lane === 0 || row.lane === 9) ? 10 : 8;
     options = { sport, language, pool: { lanes: count, look: "water" } };
-    timeline = replaySwimmers({ pool: { lanes: count, race: { distance, splitEvery: 50, swimmers } } }, { language, lead: 0, block: 0 }, samples);
+    timeline = replaySwimmers({ pool: { lanes: count, race: { distance, splitEvery: 50, swimmers } } }, { language, lead: 0, block: 0 }, samples, resultTime);
     look = { trail: 0, numbers: true };
   } else {
     const race = distance === 100 ? "100m" : distance === 200 ? "200m" : "400m";
-    const replay = replayRunners(athletes, { language, race }, samples, run);
+    const replay = replayRunners(athletes, { language, race }, samples, run, resultTime);
     ({ options, timeline, look } = replay);
     let lo = 0;
     let hi = results[0].time;

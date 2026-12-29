@@ -468,12 +468,21 @@ test("the race clock, places and board follow the track and pool replays", async
   await page.locator("#lane-round").selectOption({ label: "Final" });
   await seek(page, 10.6, host);
   await expect(page.locator(`${host} .ky-speed[data-speed="0.25"]`)).toHaveAttribute("aria-pressed", "true");
+  const fast = page.locator(`${host} .ky-speed[data-speed="4"]`);
+  await fast.click();
+  await seek(page, 11, host);
+  await expect(fast).toHaveAttribute("aria-pressed", "true");
   await seek(page, 12, host);
+  await expect(fast).toHaveAttribute("aria-pressed", "true");
   await expect(rows.first()).toContainText("Maya Vale");
   await expect(board).toHaveCount(1);
   await seek(page, 0, host);
   await expect(board).toHaveCount(0);
   await expect(page.locator("#lane-clock")).toHaveText("100 m · 0.00");
+  await seek(page, 10.6, host);
+  await expect(page.locator(`${host} .ky-speed[data-speed="0.25"]`)).toHaveAttribute("aria-pressed", "true");
+  await seek(page, 12, host);
+  await expect(fast).toHaveAttribute("aria-pressed", "true");
 
   const pool = page.locator('[data-race="pool-200m"]');
   await pool.click();

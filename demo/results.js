@@ -30,6 +30,7 @@ export function mountResults({ say, lang }) {
   let stop;
   let unfollow;
   let normalSpeed;
+  let inStretch = false;
   let request = 0;
   let status = "";
   const sound = mountSoundBar({
@@ -63,6 +64,7 @@ export function mountResults({ say, lang }) {
     byId("lane-slow").hidden = race.slowFrom === undefined;
     holder = view === "3d" ? mountKyogijoTurn(stage, options, { preset: "broadcast" }) : mountKyogijo(stage, options);
     handle = holder.replay(race.timeline, { ...race.look, start: at?.t ?? 0, speed: at ? normalSpeed ?? at.speed : 1, loop: at?.loop });
+    if (!at?.t || normalSpeed !== undefined) inStretch = false;
     normalSpeed = undefined;
     sound.update();
     unfollow = sound.follow(handle, {});
@@ -82,10 +84,13 @@ export function mountResults({ say, lang }) {
       }
       // Set the saved speed first, since changing speed tells the listeners straight away.
       const lastStretch = slow.checked && race.slowFrom !== undefined && t >= race.slowFrom && t < race.finish;
-      if (lastStretch && normalSpeed === undefined) {
+      if (speed !== 0.25) normalSpeed = undefined;
+      if (lastStretch === inStretch) return;
+      inStretch = lastStretch;
+      if (lastStretch) {
         normalSpeed = speed;
         handle.setSpeed(0.25);
-      } else if (!lastStretch && normalSpeed !== undefined) {
+      } else if (normalSpeed !== undefined) {
         const restore = normalSpeed;
         normalSpeed = undefined;
         handle.setSpeed(restore);

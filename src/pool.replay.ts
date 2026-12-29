@@ -106,7 +106,7 @@ export function raceTimeline(options: Pick<SurfaceOptions, "pool">, replay: Race
   return replaySwimmers(options, replay);
 }
 
-export function replaySwimmers(options: Pick<SurfaceOptions, "pool">, replay: RaceReplayOptions, times?: readonly number[]): ReplayTimeline & { events: ReplayEvent[] } {
+export function replaySwimmers(options: Pick<SurfaceOptions, "pool">, replay: RaceReplayOptions, times?: readonly number[], formatFinish?: (seconds: number) => string): ReplayTimeline & { events: ReplayEvent[] } {
   const plan: SwimPlan = swimPlan({ sport: "swimming", pool: options.pool });
   const race = plan.race;
   if (race === undefined) throw new TypeError("a race replay needs a race: { pool: { race: { swimmers: [...] } } }");
@@ -144,7 +144,10 @@ export function replaySwimmers(options: Pick<SurfaceOptions, "pool">, replay: Ra
       }
     }
     const last = r.progress.points[r.progress.points.length - 1];
-    if (last[1] >= race.distance - 1e-6) events.push({ t: moments === undefined ? Math.round((lead + last[0]) * 1000) / 1000 : lead + last[0], kind: "finish", by: id, label: `${r.row.name}, ${words.finish.toLowerCase()} ${r.row.timeText ?? formatTime(last[0])}` });
+    if (last[1] >= race.distance - 1e-6) {
+      const time = formatFinish?.(last[0]) ?? r.row.timeText ?? formatTime(last[0]);
+      events.push({ t: moments === undefined ? Math.round((lead + last[0]) * 1000) / 1000 : lead + last[0], kind: "finish", by: id, label: `${r.row.name}, ${words.finish.toLowerCase()} ${time}` });
+    }
   }
   const frames: ReplayFrame[] = [];
   const samples = moments === undefined ? Array.from({ length: count + 1 }, (_, i) => Math.round((i / fps) * 1000) / 1000) : [...moments].sort((a, b) => a - b);

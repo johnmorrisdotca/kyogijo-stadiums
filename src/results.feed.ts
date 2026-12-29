@@ -17,7 +17,7 @@ export interface LaneResult {
   time: number;
 }
 
-/** The open results timeline. All times are in seconds from the signal. */
+/** The open results timeline. All times are in seconds from the signal, to at most three decimal places. */
 export interface ResultsFeed {
   kind: "kyogijo-results";
   version: 1;
@@ -29,6 +29,13 @@ export interface ResultsFeed {
 function record(value: unknown): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new FeedError("format", "expected an object in the results");
   return value as Record<string, unknown>;
+}
+
+function resultSeconds(value: unknown): number | undefined {
+  const time = parseTime(value);
+  if (time === undefined) return undefined;
+  const seconds = Math.round(time * 1000) / 1000;
+  return typeof value === "number" && time !== seconds ? undefined : seconds;
 }
 
 /** Check the whole field before making frames. A bad split would put a mark in the wrong place. */
@@ -53,8 +60,8 @@ export function readResults(json: unknown): ResultsFeed {
     const athlete = feedText(row.athlete);
     const nation = feedText(row.nation, 12);
     if (athlete === undefined || (row.nation !== undefined && nation === undefined)) throw new FeedError("format", `lane ${lane} needs an athlete's name and a nation if given`);
-    const time = parseTime(row.time);
-    const reaction = row.reaction === undefined ? undefined : parseTime(row.reaction);
+    const time = resultSeconds(row.time);
+    const reaction = row.reaction === undefined ? undefined : resultSeconds(row.reaction);
     if (time === undefined || time <= 0 || time > (pool ? 3600 : 300) || (row.reaction !== undefined && (reaction === undefined || reaction >= time))) {
       throw new FeedError("format", `lane ${lane} needs a finish time after the reaction`);
     }
@@ -66,7 +73,7 @@ export function readResults(json: unknown): ResultsFeed {
       for (const value of row.splits) {
         const split = record(value);
         const d = split.distance;
-        const t = parseTime(split.time);
+        const t = resultSeconds(split.time);
         if (typeof d !== "number" || !Number.isFinite(d) || d <= lastDistance || d >= distance || (pool && d % 50 !== 0) || t === undefined || t <= lastTime || t >= time) {
           throw new FeedError("format", `lane ${lane} needs increasing distances and times before the finish`);
         }

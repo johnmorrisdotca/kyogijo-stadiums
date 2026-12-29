@@ -278,6 +278,7 @@ await takePictures({
       ready: READY,
       target: "#lane-player",
       prepare: async (page) => {
+        await page.locator("#tab-games").click();
         await page.locator("#lane-player").scrollIntoViewIfNeeded();
         await page.waitForSelector("#lane-stage .ky-replay");
         if (sport === "pool") {

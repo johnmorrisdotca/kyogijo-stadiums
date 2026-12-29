@@ -36,7 +36,7 @@ console.log(winner.place, resultTime(winner.time ?? 0));
 // 1 10.21
 ```
 
-Use metres for `distance` and seconds from the signal for every time. A split gives the total time at that distance. You can also write a time as `"1:52.04"`. Each finisher needs a distinct `lane`, an `athlete` and a finish `time`. The `nation`, `reaction` and `splits` are optional. Give splits in increasing order of distance and time, after the reaction and before the finish.
+Use metres for `distance` and seconds from the signal for every time. Use up to three decimal places for both numbers and text. A split gives the total time at that distance. You can also write a time as `"1:52.04"`. Each finisher needs a distinct `lane`, an `athlete` and a finish `time`. The `nation`, `reaction` and `splits` are optional. Give splits in increasing order of distance and time, after the reaction and before the finish.
 
 - For `athletics`, use lanes 1–8 and 100, 200 or 400 m. The 200 and 400 m use the track's staggered starts. The finish must be within 300 seconds.
 - For `swimming`, use lanes 1–8 or include lane 0 or 9 for a ten-lane pool. Use 50 to 1500 m in steps of 50 m, with splits at the walls. The finish must be within an hour.
