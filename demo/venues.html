@@ -58,8 +58,8 @@
         <div class="rv-bar" id="bar" data-testid="bar"></div>
         <div class="rv-bar" id="sound-bar" data-testid="sound-bar"></div>
         <div class="rv-bar" id="page-bar">
-          <select id="theme" aria-label="Theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select>
-          <select id="language" aria-label="Language"><option value="en">English</option><option value="ja">日本語</option></select>
+          <input type="hidden" id="theme" value="auto" />
+          <input type="hidden" id="language" value="en" />
         </div>
       </div>
       <div id="stage" class="fam-felt" data-testid="stage"></div>
@@ -150,9 +150,6 @@
       function labelPage() {
         const w = words();
         for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["stadiums-link", "stadiumsLink"], ["district-link", "districtLink"], ["l-facts", "factsTitle"], ["credit", "credit"]]) $(id).textContent = w[key];
-        for (const option of $("theme").options) option.textContent = w[option.value];
-        $("theme").setAttribute("aria-label", w.theme);
-        $("language").setAttribute("aria-label", w.language);
         document.documentElement.lang = $("language").value;
         document.title = w.pageTitle;
         document.querySelector('meta[name="description"]').setAttribute("content", w.pageDescription);

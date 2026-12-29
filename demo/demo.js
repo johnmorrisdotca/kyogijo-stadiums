@@ -8,6 +8,7 @@ import { mountKyogijo } from "./dist/mount-entry.js";
 import { clientPointToField, clientPointToFrames, fieldPointToClient } from "./dist/pointer-entry.js";
 import { KYOGIJO_TURN_STYLE, mountKyogijoTurn } from "./dist/turn-entry.js";
 import "./dist/element-define.js";
+import { choiceButton, mountChoice, mountPageChoices, searchChoices } from "./choice-buttons.js";
 import { initAtlas } from "./atlas.js";
 import { mountRealView } from "./real-view.js";
 import { hoverOf, turnOnHover, wayOf, writeWay } from "./turn-way.js";
@@ -72,7 +73,7 @@ const keep = {
 
 const state = makeState(params, keep.get("kyogijo-stadiums.theme"));
 // The backgrounds the menu offers (None is the empty one); an address naming any other gets none.
-const BACKGROUNDS = [...document.querySelectorAll("#background option")].map((o) => o.value);
+const BACKGROUNDS = [...document.querySelectorAll("#background button")].map((o) => o.dataset.value);
 if (!BACKGROUNDS.includes(state.background)) state.background = "";
 
 /** The made-up game for a sport, laid into the state (names in the page's language until a name is typed). */
@@ -156,7 +157,6 @@ $("seat").addEventListener("change", (event) => {
   if (state.seat !== null) state.crowd = true;
   change();
 });
-makeSeg("theme", (v) => { state.theme = v; keep.set("kyogijo-stadiums.theme", v); applyTheme(); });
 makeSeg("status", (v) => { state.status = v; });
 makeSeg("winner", (v) => { state.winner = v; });
 makeSeg("detail", (v) => { state.detail = v; });
@@ -259,14 +259,21 @@ $("swap").addEventListener("click", () => {
 
 // The league picker: the sport's own league first, then every variant, in the page's language.
 function fillLeagues() {
-  const select = $("league");
-  select.replaceChildren();
-  for (const league of LEAGUES[state.sport]) select.append(opt(league.id, league.name[language.lang]));
-  const own = LEAGUES[state.sport].find((l) => l.builtIn && (l.family !== "football" || l.id === state.sport));
-  if (state.league !== null && !LEAGUES[state.sport].some((l) => l.id === state.league)) state.league = null;
-  select.value = state.league ?? own?.id ?? "";
+  const leagues = LEAGUES[state.sport];
+  const host = $("league");
+  const search = $("league-search");
+  search.value = "";
+  search.hidden = leagues.length <= 6;
+  host.replaceChildren(...leagues.map((league) => choiceButton(league.id, league.name[language.lang])));
+  const own = leagues.find((l) => l.builtIn && (l.family !== "football" || l.id === state.sport));
+  if (state.league !== null && !leagues.some((l) => l.id === state.league)) state.league = null;
+  mountChoice(host, state.league ?? own?.id ?? "", (value) => {
+    state.league = value;
+    clampYearNow();
+    change();
+  });
 }
-$("league").addEventListener("change", (event) => { state.league = event.target.value; clampYearNow(); change(); });
+searchChoices($("league-search"), $("league"));
 function clampYearNow() { if (state.year !== null) state.year = hasSeasons(state) ? clampYear(state.year) : null; }
 
 // The ballpark picker: every park by league, in the page's language.
@@ -390,8 +397,8 @@ async function paintBackground() {
 }
 dark.addEventListener("change", paintBackground);
 new ResizeObserver(() => { if (state.background !== "") paintBackground(); }).observe(felt);
-$("background").value = state.background;
-$("background").addEventListener("change", () => { state.background = $("background").value; paintBackground(); syncUrl(); });
+const filterBackgrounds = searchChoices($("background-search"), $("background"));
+mountChoice($("background"), state.background, (value) => { state.background = value; paintBackground(); syncUrl(); });
 
 // ----- The stage.
 const stage = $("stage");
@@ -533,7 +540,7 @@ const STAGE_BAR = [
     else { cutaway = !cutaway; render(); }
   } },
   { id: "bar-roof", label: () => say("venueRoof"), on: () => state.venueRoof, shown: () => state.view === "3d" && state.crowd && !(decorated && canDecorate()), press: () => $("venue-roof").click() },
-  { id: "bar-dark", label: () => say("theme_dark"), on: () => state.theme === "dark", press: () => $("theme").querySelector(`[data-value="${state.theme === "dark" ? "light" : "dark"}"]`).click() },
+  { id: "bar-dark", label: () => say("theme_dark"), on: () => state.theme === "dark", press: () => document.querySelector(`.page-choices [data-testid="theme"] button[data-value="${state.theme === "dark" ? "light" : "dark"}"]`).click() },
   // Play a game: its button is `play-game.js`'s to write and to answer.
   { id: "bar-game", own: true },
 ];
@@ -1368,6 +1375,7 @@ const grids = ["gallery", "pitches", "parks", "grounds"].map((name) => mountPlac
 
 // ----- A change of language redraws the words that were drawn in it.
 function onLanguage() {
+  filterBackgrounds();
   atlas.relabel();
   fillFeatured();
   featured.refresh();
@@ -1461,6 +1469,12 @@ $("feature-venue").addEventListener("input", (event) => featured.setVenue(event.
 fillFeatured();
 
 // ----- Start.
+mountPageChoices(language, state.theme, (value) => {
+  state.theme = value;
+  keep.set("kyogijo-stadiums.theme", value);
+  applyTheme();
+  change();
+});
 applyTheme();
 fillFields();
 fillParks();

@@ -40,7 +40,7 @@ type PictureState = Parameters<Prepare>[1];
 const behind = (names: string | Record<string, string> | ((state: PictureState) => string), before?: Prepare, after?: Prepare): Prepare => async (page, state) => {
   if (before) await before(page, state);
   const name = typeof names === "string" ? names : typeof names === "function" ? names(state) : names[state.scheme];
-  await page.selectOption("#background", name);
+  await page.locator(`#background button[data-value="${name}"]`).click();
   await page.waitForSelector(`#felt[data-background="${name}"]`);
   await settle(page);
   if (after) await after(page, state);

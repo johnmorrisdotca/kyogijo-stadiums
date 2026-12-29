@@ -64,8 +64,8 @@
           <label class="check" id="boards-row"><input id="boards" type="checkbox" data-testid="boards" /><span id="l-boards"></span></label>
           <label id="lighting-row"><span id="l-lighting"></span><select id="lighting" data-testid="lighting"><option value="off"></option><option value="night"></option><option value="game"></option><option value="lightsDown"></option><option value="intro"></option><option value="concert"></option><option value="celebration"></option></select></label>
           <label id="wash-row"><span id="l-wash"></span><select id="wash" data-testid="wash"><option value="none"></option><option value="purple"></option><option value="magenta"></option><option value="blue"></option><option value="white"></option></select></label>
-          <label><span id="l-language"></span><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></label>
-          <label><span id="l-theme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
+          <input type="hidden" id="language" value="en" />
+          <input type="hidden" id="theme" value="auto" />
         </div>
       </details>
       <p class="note" id="credit" data-testid="credit"></p>
@@ -172,8 +172,8 @@
 
       function labelPage() {
         const w = words();
-        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["district", "district"], ["l-facts", "factsTitle"], ["l-edit", "edit"], ["l-view", "view"], ["l-viewpoint", "viewpoint"], ["l-walls", "walls"], ["l-roof", "roof"], ["l-open", "roofOpen"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["l-language", "language"], ["l-theme", "theme"], ["credit", "credit"]]) $(id).textContent = w[key];
-        for (const select of ["viewpoint", "theme"]) for (const option of $(select).options) option.textContent = w[option.value];
+        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["district", "district"], ["l-facts", "factsTitle"], ["l-edit", "edit"], ["l-view", "view"], ["l-viewpoint", "viewpoint"], ["l-walls", "walls"], ["l-roof", "roof"], ["l-open", "roofOpen"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["credit", "credit"]]) $(id).textContent = w[key];
+        for (const select of ["viewpoint"]) for (const option of $(select).options) option.textContent = w[option.value];
         for (const option of $("wash").options) option.textContent = w[`wash_${option.value}`];
         for (const option of $("lighting").options) option.textContent = w[`lighting_${option.value}`];
         document.documentElement.lang = $("language").value;
@@ -335,8 +335,7 @@
         document.body.dataset.ready = "true";
       }
 
-      // The controls of the view are on the view: the toggles, the lights and the light or dark are in the bar over it, the rest stay in the panel under it.
-      moveToBar($("bar"), ["view", "walls", "roof", "open", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }], "theme"]);
+      moveToBar($("bar"), ["view", "walls", "roof", "open", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }]]);
       labelPage();
       $("stadium-tabs").addEventListener("click", (event) => {
         const button = event.target.closest("button[data-stadium]");

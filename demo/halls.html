@@ -49,8 +49,8 @@
         <label><span id="l-venue"></span><select id="venue"></select></label>
         <label><span id="l-rows"></span><input id="rows" type="number" min="1" max="12" inputmode="numeric" /></label>
         <label><span id="l-columns"></span><input id="columns" type="number" min="1" max="12" inputmode="numeric" /></label>
-        <label><span id="l-language"></span><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></label>
-        <label><span id="l-theme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
+        <input type="hidden" id="language" value="en" />
+        <input type="hidden" id="theme" value="auto" />
         <label><span id="l-view"></span><select id="view"><option value="flat">2D</option><option value="3d">3D</option></select></label>
         <label class="check"><input id="stadium" type="checkbox" /><span id="l-stadium"></span></label>
         <label class="check" id="roof-row" hidden><input id="roof" type="checkbox" /><span id="l-roof"></span></label>
@@ -144,9 +144,7 @@
         const language = $("language").value;
         for (const option of presetSelect.options) option.textContent = MULTI_PRESETS.find((p) => p.id === option.value).name[language];
         for (const option of venueSelect.options) option.textContent = option.value === "" ? w.none : MULTI_VENUES.find((v) => v.id === option.value).name[language];
-        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["l-preset", "preset"], ["l-venue", "venue"], ["l-rows", "rows"], ["l-columns", "columns"], ["l-language", "language"], ["l-theme", "theme"], ["l-view", "view"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["l-sample", "sample"], ["l-stadium", "stadium"], ["l-slots", "slots"], ["l-sample", "sample"], ["l-labels", "labels"], ["l-table", "table"], ["docs", "docs"], ["back", "back"]]) $(id).textContent = w[key];
-        const themeSelect = $("theme");
-        for (const option of themeSelect.options) option.textContent = w[option.value];
+        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["l-preset", "preset"], ["l-venue", "venue"], ["l-rows", "rows"], ["l-columns", "columns"], ["l-view", "view"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["l-sample", "sample"], ["l-stadium", "stadium"], ["l-slots", "slots"], ["l-sample", "sample"], ["l-labels", "labels"], ["l-table", "table"], ["docs", "docs"], ["back", "back"]]) $(id).textContent = w[key];
         for (const option of $("wash").options) option.textContent = w[`wash_${option.value}`];
         for (const option of $("lighting").options) option.textContent = w[`lighting_${option.value}`];
         document.documentElement.lang = language;
@@ -245,8 +243,7 @@
       presetSelect.addEventListener("change", () => { syncGrid(); if (turn !== undefined) { camera.carry(turn); turn.destroy(); turn = undefined; } draw(); });
       $("language").addEventListener("change", () => { labelOptions(); draw(); });
       for (const id of ["venue", "rows", "columns", "theme", "stadium", "slots", "sample", "labels", "view", "roof", "boards", "lighting", "wash"]) $(id).addEventListener("change", draw);
-      // The controls of the view are on the view: what the stadium round the floor is (its roof, its boards and its lights), what is drawn on the floor, light or dark and flat or 3D are in the bar over it; the layout, the hall and the grid stay in the panel.
-      moveToBar($("bar"), ["view", "stadium", "roof", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }], "labels", "theme"]);
+      moveToBar($("bar"), ["view", "stadium", "roof", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }], "labels"]);
       syncGrid();
       labelOptions();
       // The shape of the view is worked out where the page now stands (its text is in, its bars are drawn), before the view is first made in it.

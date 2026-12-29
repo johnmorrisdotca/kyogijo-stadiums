@@ -8,6 +8,7 @@ import { VENUES, drawKyogijo } from "./dist/index.js";
 import { seatOf, seatSettings, writeSeats } from "./seat.js";
 import { mountKyogijoTurn } from "./dist/turn-entry.js";
 import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
+import { choiceButton, mountChoice } from "./choice-buttons.js";
 import { LIGHTINGS, WASHES, lightPause, lightingFor, lightingOfAddress } from "./lighting.js";
 import { replaceAddress } from "./address.js";
 import { fitView, installViewBar } from "./view-bar.js";
@@ -137,22 +138,20 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     // Play a game, after the parts, when the page has not a button of its own for it: shown by `play-game.js` only while it can play.
     if (gameButton !== undefined && gameSettings.button === undefined) buttons.push(gameButton);
     // The lighting, a preset to choose, and the colour of light on the surface over the preset's own, beside the toggles.
-    const lighting = document.createElement("select");
-    lighting.setAttribute("aria-label", words.p_lighting);
-    lighting.dataset.testid = "lighting";
-    lighting.dataset.lighting = "";
-    lighting.className = "fam-field rv-pick";
-    for (const name of LIGHTINGS) lighting.append(new Option(words[`lighting_${name}`], name));
-    lighting.value = state.lighting;
-    buttons.push(lighting);
-    const wash = document.createElement("select");
-    wash.setAttribute("aria-label", words.p_wash);
-    wash.dataset.testid = "wash";
-    wash.dataset.wash = "";
-    wash.className = "fam-field rv-pick";
-    for (const name of WASHES) wash.append(new Option(words[`wash_${name}`], name));
-    wash.value = state.wash;
-    buttons.push(wash);
+    for (const [id, presets] of [["lighting", LIGHTINGS], ["wash", WASHES]]) {
+      const group = document.createElement("div");
+      group.className = "fam-seg";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", words[`p_${id}`]);
+      group.dataset.testid = id;
+      group.dataset[id] = "";
+      group.append(...presets.map((name) => choiceButton(name, words[`${id}_${name}`])));
+      mountChoice(group, state[id], (value) => {
+        state[id] = value;
+        apply();
+      });
+      buttons.push(group);
+    }
     const seat = document.createElement("select");
     seat.className = "fam-field rv-pick";
     seat.dataset.testid = "venue-seat";
@@ -161,7 +160,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     writeSeats(seat, levels(), state.seat, page().lang);
     buttons.push(seat);
     bar.replaceChildren(...buttons);
-    lightPause(lighting, stage, words.pause_lights);
+    lightPause(bar.querySelector("[data-lighting]"), stage, words.pause_lights);
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", words.group);
   }
@@ -258,9 +257,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
         state.stands = true;
         bar.querySelector('[data-part="stands"]').setAttribute("aria-pressed", "true");
       }
-    } else if (event.target.dataset?.wash !== undefined) state.wash = WASHES.includes(event.target.value) ? event.target.value : "none";
-    else if (event.target.dataset?.lighting !== undefined) state.lighting = LIGHTINGS.includes(event.target.value) ? event.target.value : "off";
-    else return;
+    } else return;
     apply();
   });
 

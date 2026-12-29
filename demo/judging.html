@@ -73,8 +73,8 @@
           <label><span id="l-focus"></span><select id="focus"><option value="mat"></option><option value="bench"></option></select></label>
           <label id="chart-row"><span id="l-chart"></span><select id="chart"><option value="auto"></option><option value="always"></option><option value="never"></option></select></label>
           <label id="orientation-row"><span id="l-orientation"></span><select id="orientation"><option value="auto"></option><option value="landscape"></option><option value="portrait"></option></select></label>
-          <label><span id="l-language"></span><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></label>
-          <label><span id="l-theme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
+          <input type="hidden" id="language" value="en" />
+          <input type="hidden" id="theme" value="auto" />
         </div>
         <div id="officials"></div>
         <div class="actions"><button type="button" class="fam-button" id="reset"></button></div>
@@ -177,8 +177,8 @@
       function labelPage() {
         const w = words();
         const language = $("language").value;
-        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["l-edit", "edit"], ["l-style", "style"], ["l-sidejudges", "sidejudges"], ["l-seatnames", "seatnames"], ["l-mats", "mats"], ["l-view", "view"], ["l-dim", "dim"], ["l-print", "print"], ["l-paper", "paper"], ["print-note", "printNote"], ["print-btn", "printBtn"], ["l-focus", "focus"], ["l-chart", "chart"], ["l-orientation", "orientation"], ["l-language", "language"], ["l-theme", "theme"], ["reset", "reset"], ["l-table", "table"], ["privacy", "privacy"]]) $(id).textContent = w[key];
-        const names = { view: { flat: "", "3d": "", broadcast: "broadcast" }, paper: { a4: "", letter: "letter" }, style: { kata: "kata", shiai: "shiai" }, focus: { mat: "focusMat", bench: "focusBench" }, chart: { auto: "auto", always: "always", never: "never" }, orientation: { auto: "follow", landscape: "landscape", portrait: "portrait" }, theme: { auto: "follow", light: "light", dark: "dark" } };
+        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["l-edit", "edit"], ["l-style", "style"], ["l-sidejudges", "sidejudges"], ["l-seatnames", "seatnames"], ["l-mats", "mats"], ["l-view", "view"], ["l-dim", "dim"], ["l-print", "print"], ["l-paper", "paper"], ["print-note", "printNote"], ["print-btn", "printBtn"], ["l-focus", "focus"], ["l-chart", "chart"], ["l-orientation", "orientation"], ["reset", "reset"], ["l-table", "table"], ["privacy", "privacy"]]) $(id).textContent = w[key];
+        const names = { view: { flat: "", "3d": "", broadcast: "broadcast" }, paper: { a4: "", letter: "letter" }, style: { kata: "kata", shiai: "shiai" }, focus: { mat: "focusMat", bench: "focusBench" }, chart: { auto: "auto", always: "always", never: "never" }, orientation: { auto: "follow", landscape: "landscape", portrait: "portrait" } };
         for (const [select, map] of Object.entries(names)) for (const option of $(select).options) if (map[option.value] !== "") option.textContent = w[map[option.value]];
         document.documentElement.lang = language;
         document.title = w.pageTitle;
@@ -408,8 +408,7 @@
       // The layout follows the screen: a tablet turned on its side puts the chart beside the plan, held upright under it.
       let resizing = 0;
       window.addEventListener("resize", () => { cancelAnimationFrame(resizing); resizing = requestAnimationFrame(() => { if ($("orientation").value === "auto") draw(); }); });
-      // The controls of the view are on the view: flat, 3D or broadcast, the camera's focus, the seat names and the side judges, light or dark; the mats' people, the chart and the paper stay in the panel under it.
-      moveToBar($("bar"), ["view", "dim", "focus", "seatnames", "sidejudges", "theme"]);
+      moveToBar($("bar"), ["view", "dim", "focus", "seatnames", "sidejudges"]);
       labelPage();
       $("side-row").hidden = $("style").value === "kata";
       buildTabs();

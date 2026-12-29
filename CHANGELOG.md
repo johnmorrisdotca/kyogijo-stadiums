@@ -31,6 +31,10 @@ All notable changes to this project are written here. The format follows
 - Pools in 3D show the floor and walls through rippling water. Open the cutaway to see the lane lines below the ropes. / 3Dのプールでは、水面の波紋を通して底と壁が見えます。断面表示にすると、コースロープの下にある底の線が見えます。
 - Turn on Venue in the 3D demo for stands, flags, a scoreboard and lights on the roof or on towers. / 3Dデモで「会場」をオンにすると、観客席、旗、得点板、屋根や照明塔のライトが表示されます。
 - Show sample seating section numbers in NHL arenas with `crowd: { real: true, sections: true }` or the Sample sections button on the venues page. / NHL アリーナの客席に区画番号の例を表示できます。`crowd: { real: true, sections: true }` を指定するか、会場ページの「区画番号（例）」を押してください。
+### Changed
+
+- The demos now show language and theme buttons. The home and venues pages also have buttons for lighting and light colour. In Try it, you can search backgrounds and longer league lists, and see the game and look settings in a grid.
+  <br>デモで言語とテーマをボタンで選べるようにしました。ホームと会場のページでは照明と光の色もボタンで選べます。「試してみる」では背景や候補の多いリーグを検索でき、試合と見た目の設定を一覧で確認できます。
 
 ## [1.4.3] - 2026-12-28
 

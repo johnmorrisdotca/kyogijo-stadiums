@@ -95,10 +95,11 @@ for (const one of PAGES) {
       await moving(id);
     }
     for (const [id, value] of one.picks) {
-      const pick = page.locator(`${one.bar} select#${id}`);
+      const pick = id === "theme" ? page.locator(`[data-testid="theme"] button[data-value="${value}"]`) : page.locator(`${one.bar} select#${id}`);
       if ((await pick.count()) === 0 || !(await pick.isVisible())) continue;
       const before = await angle(page);
-      await pick.selectOption(value);
+      if (id === "theme") await pick.click();
+      else await pick.selectOption(value);
       expect(apart(before, await angle(page)), `${id}: no jump`).toBeLessThan(45);
       await moving(`${id} ${value}`);
     }
