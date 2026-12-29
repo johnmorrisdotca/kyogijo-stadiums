@@ -65,7 +65,10 @@ console.log(html.includes("ky-up-roof"), html.includes("ky-crowd"));
 リンクやバスケットボールコートに `crowd: true` を指定し、設定に `seat: { level: 2, side: "top" }` を渡すと、2階席から見下ろせます。階は床に近い方から数えます。位置は横長の図の上下左右で指定します。デモでは階と位置が `seat=2-top` の形でアドレスに残ります。
 
 ```ts no-run
+import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";
+
 const rink = { sport: "nhl", crowd: true } as const;
+const view = mountKyogijoTurn(document.querySelector("#rink")!, rink);
 view.update(rink, { seat: { level: 2, side: "top" } });
 view.preset("overhead");
 ```

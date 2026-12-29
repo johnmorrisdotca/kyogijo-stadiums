@@ -65,7 +65,10 @@ console.log(html.includes("ky-up-roof"), html.includes("ky-crowd"));
 With `crowd: true` on a rink or basketball court, pass `seat: { level: 2, side: "top" }` in the settings to look down from the second tier. Count from the floor up. The four sides follow the wide drawing. The demo keeps the level and side in the address as `seat=2-top`.
 
 ```ts no-run
+import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";
+
 const rink = { sport: "nhl", crowd: true } as const;
+const view = mountKyogijoTurn(document.querySelector("#rink")!, rink);
 view.update(rink, { seat: { level: 2, side: "top" } });
 view.preset("overhead");
 ```

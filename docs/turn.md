@@ -52,7 +52,7 @@ Choose a level and a side of the rink or basketball court. Levels count from the
 ```ts no-run
 import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";
 
-const options = { sport: "nhl", crowd: true };
+const options = { sport: "nhl", crowd: true } as const;
 const view = mountKyogijoTurn(document.querySelector("#rink")!, options, { seat: { level: 2, side: "top" } });
 view.update(options, { seat: { level: 1, side: "left" } });
 view.preset("overhead");
