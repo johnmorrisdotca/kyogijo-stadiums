@@ -49,9 +49,11 @@ A view is `{ yaw, pitch, zoom }`: the turn about the vertical in degrees, the ti
 
 Choose a level and a side of the rink or basketball court. Levels count from the floor up, including courtside seats. The sides `top`, `bottom`, `left` and `right` follow the wide drawing. The camera looks towards the centre from a row in the chosen tier. You can see the near rows in front of you.
 
-```js
+```ts no-run
+import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";
+
 const options = { sport: "nhl", crowd: true };
-const view = mountKyogijoTurn(host, options, { seat: { level: 2, side: "top" } });
+const view = mountKyogijoTurn(document.querySelector("#rink")!, options, { seat: { level: 2, side: "top" } });
 view.update(options, { seat: { level: 1, side: "left" } });
 view.preset("overhead");
 ```
