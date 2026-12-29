@@ -1,0 +1,40 @@
+{
+  "kind": "kyogijo-meeting",
+  "version": 1,
+  "sport": "swimming",
+  "distance": 200,
+  "heats": [
+    [
+      {"lane": 3, "athlete": "Kai Lake", "reaction": 0.69, "time": 112.32},
+      {"lane": 4, "athlete": "Ian Reed", "reaction": 0.72, "time": 114.11},
+      {"lane": 5, "athlete": "Jay Cove", "reaction": 0.67, "time": 116.1}
+    ],
+    [
+      {"lane": 3, "athlete": "Leo Yun", "reaction": 0.73, "time": 112.15},
+      {"lane": 4, "athlete": "Tomo Ise", "reaction": 0.63, "time": 112.89},
+      {"lane": 5, "athlete": "Ben Ash", "reaction": 0.75, "time": 115.04}
+    ],
+    [
+      {"lane": 3, "athlete": "Pax Ford", "reaction": 0.66, "time": 113.67},
+      {"lane": 4, "athlete": "Oli Fox", "reaction": 0.64, "time": 116.12},
+      {"lane": 5, "athlete": "Dan West", "reaction": 0.7, "time": 113.09}
+    ]
+  ],
+  "semifinals": [
+    [
+      {"lane": 3, "athlete": "Dan West", "reaction": 0.68, "time": 113.11},
+      {"lane": 4, "athlete": "Kai Lake", "reaction": 0.7, "time": 112.08},
+      {"lane": 5, "athlete": "Pax Ford", "reaction": 0.65, "time": 113.39}
+    ],
+    [
+      {"lane": 3, "athlete": "Tomo Ise", "reaction": 0.67, "time": 112.48},
+      {"lane": 4, "athlete": "Leo Yun", "reaction": 0.71, "time": 112.19},
+      {"lane": 5, "athlete": "Ian Reed", "reaction": 0.7, "time": 114.2}
+    ]
+  ],
+  "final": [
+    {"lane": 3, "athlete": "Kai Lake", "nation": "CAN", "reaction": 0.68, "splits": [{"distance": 50, "time": 26.51}, {"distance": 100, "time": 54.78}, {"distance": 150, "time": 83.39}], "time": 111.88},
+    {"lane": 4, "athlete": "Leo Yun", "nation": "KOR", "reaction": 0.72, "splits": [{"distance": 50, "time": 26.27}, {"distance": 100, "time": 54.63}, {"distance": 150, "time": 83.58}], "time": 112.04},
+    {"lane": 5, "athlete": "Tomo Ise", "nation": "JPN", "reaction": 0.65, "splits": [{"distance": 50, "time": 26.93}, {"distance": 100, "time": 55.11}, {"distance": 150, "time": 83.81}], "time": 112.57}
+  ]
+}

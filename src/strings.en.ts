@@ -194,6 +194,7 @@ export const WORDS_EN: KyogijoWords = {
       no: "no",
       layers: { names: "Names", flags: "Flags", medals: "Places", splits: "Splits", reactions: "Reaction times", attempts: "Attempts", best: "Best mark" },
       gun: "Gun",
+      model: "modelled between the known times",
       finish: "{name} finishes in {time}",
       seconds: "s",
       metres: "m",

@@ -82,6 +82,15 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 .game-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .game-row .fam-chip { min-height: 44px; }
 .game-score { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+#lane-player { min-width: 0; }
+#lane-round { min-width: 0; max-width: 100%; }
+#lane-round[hidden] { display: none; }
+#lane-slow { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
+#lane-slow[hidden] { display: none; }
+.lane-table { overflow-x: auto; margin: 12px 0; }
+.lane-table table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.lane-table th, .lane-table td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; white-space: nowrap; }
+.lane-table td:nth-child(3), .lane-table td:nth-child(6) { white-space: normal; min-width: 8rem; overflow-wrap: anywhere; }
 .game-stage { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 8px; min-height: 260px; min-width: 0; }
 .game-note { margin: 8px 0 0; font-size: .9rem; color: var(--muted, inherit); }
 .game-code pre { max-width: 100%; overflow-x: auto; margin: 12px 0 8px; }

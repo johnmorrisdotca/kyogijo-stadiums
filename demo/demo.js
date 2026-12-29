@@ -25,6 +25,7 @@ import { followOfAddress, keepFollow } from "./follow.js";
 import { gameFromFeed, gameOptions, gameTimeline, loadGame as loadExampleGame, periodAt, scoreAt } from "./game.js";
 import { mountFeedControls } from "./feed.js";
 import { mountSoundBar, venueSound } from "./sound-bar.js";
+import { mountResults } from "./results.js";
 import { poolRace, shortRace } from "./pool-data.js";
 import { raceTimeline } from "./dist/replay-entry.js";
 import { nation } from "./nations.js";
@@ -1034,7 +1035,9 @@ $("live-play").addEventListener("click", () => {
 // ----- Replay: a made-up play on the rink and on the pitch, from seeded tracking data. Nothing plays by itself; the language changes the words and the clock goes on from where it was.
 const REPLAY_PLAYS = { hockey: replayPlay("hockey", { seconds: 14 }), soccer: replayPlay("soccer", { seconds: 24 }) };
 const replays = new Map();
+const lanePlayer = mountResults({ say, lang: () => language.lang });
 function drawReplays() {
+  lanePlayer.update();
   const lang = language.lang;
   // The race: the splits of a made-up 200 m final played as swimmers going down their lanes and back, with a wake behind each.
   const swum = { look: "water", race: { ...poolRace(lang), show: { results: false, seeds: false, medals: false } } };
