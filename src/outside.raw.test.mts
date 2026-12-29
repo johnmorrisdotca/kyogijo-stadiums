@@ -115,6 +115,11 @@ describe("the raw answer of OpenStreetMap the mask was made from", () => {
     expect(publicEntrance({})).toBe(false);
     expect(publicEntrance({ entrance: "yes", access: "private" })).toBe(false);
     expect(publicEntrance({ entrance: "main", layer: "1" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", foot: "no" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", foot: "private" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", level: "1" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", level: "-1;1" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", level: "0;1" })).toBe(true);
     const nodes = raw.elements.filter((e) => e.type === "node" && publicEntrance(e.tags ?? {}));
     expect(data.entrances ?? []).toEqual(nodes.map((e) => [e.lon, e.lat]));
   });

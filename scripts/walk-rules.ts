@@ -14,7 +14,8 @@ const number = (value: string | undefined) => {
 export const atGround = (t: Record<string, string>) => !yes(t.tunnel) && !yes(t.bridge) && !(Number(t.layer ?? 0) !== 0) && t.location !== "underground" && t.indoor !== "yes" && t.highway !== "corridor";
 
 export function publicEntrance(t: Record<string, string>): boolean {
-  return yes(t.entrance) && !["exit", "emergency", "service", "private"].includes(t.entrance) && !["private", "no"].includes(t.access) && atGround(t);
+  const ground = t.level === undefined || t.level.split(";").some((level) => level.trim() === "0");
+  return ground && yes(t.entrance) && !["exit", "emergency", "service", "private"].includes(t.entrance) && !["private", "no"].includes(t.access) && !["private", "no"].includes(t.foot) && atGround(t);
 }
 
 /** The roads a vehicle drives on. */

@@ -1,3 +1,4 @@
+import { describeDistrict } from "./dist/district-lean-entry.js";
 import { showOutsideWalk } from "./dist/outside.dom.js";
 import { planWalk, WALK_SECONDS, walkFrame } from "./dist/outside.walk.js";
 
@@ -19,6 +20,7 @@ export function walkControls(params, words, syncUrl, fitStage) {
   let seconds = Math.min(WALK_SECONDS, Math.max(0, Number(params.get("walk-time")) || 0));
   let plan;
   let layout;
+  let level;
   let levelsText;
   let walk;
   let frame;
@@ -28,6 +30,23 @@ export function walkControls(params, words, syncUrl, fitStage) {
   direction.value = phase === "leave" ? "leave" : "enter";
   speed.value = ["1", "60", "120"].includes(params.get("walk-speed")) ? params.get("walk-speed") : "60";
   slider.max = String(WALK_SECONDS);
+
+  function describe() {
+    const svg = document.querySelector("#stage .ky-district-view > svg.ky-district");
+    if (svg) {
+      const language = document.getElementById("language").value;
+      const outside = { level: active ? 0 : level };
+      svg.querySelector("desc").textContent = describeDistrict({ language, outside }, plan).description;
+      if (active) svg.setAttribute("aria-describedby", count.id);
+      else svg.removeAttribute("aria-describedby");
+    }
+    const view = document.querySelector("#stage .ky-turn-view");
+    if (view) {
+      const help = view.getAttribute("aria-describedby").split(" ").filter((id) => id !== count.id);
+      if (active) help.push(count.id);
+      view.setAttribute("aria-describedby", help.join(" "));
+    }
+  }
 
   function paint() {
     if (!active || plan === undefined) return;
@@ -93,8 +112,8 @@ export function walkControls(params, words, syncUrl, fitStage) {
       count.textContent = levelsText;
       showOutsideWalk(canvas());
       frame = undefined;
-      walk = undefined;
     }
+    describe();
     refresh();
     fitStage();
     syncUrl();
@@ -144,11 +163,11 @@ export function walkControls(params, words, syncUrl, fitStage) {
     write(next) {
       if (!active) return;
       next.set("walk", direction.value);
-      next.set("walk-time", String(Math.floor(seconds)));
+      next.set("walk-time", String(seconds));
       next.set("walk-speed", speed.value);
       if (running) next.set("walk-play", "1");
     },
-    setPlan(next) {
+    setPlan(next, nextLevel) {
       if (next === undefined) {
         stop();
         active = false;
@@ -161,6 +180,8 @@ export function walkControls(params, words, syncUrl, fitStage) {
       }
       levelsText = count.textContent;
       plan = next;
+      level = nextLevel;
+      if (plan !== undefined) describe();
       if (seconds === WALK_SECONDS) stop();
       refresh();
     },

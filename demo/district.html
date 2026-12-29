@@ -461,7 +461,7 @@
         const seats = plan.members.filter((p) => OUTSIDE_VENUES.includes(p.member.id)).reduce((sum, p) => sum + p.member.seats, 0);
         $("outside-count").textContent = state.outside === 0 ? w.outsideNone : fillIn(w.outsideCount, { people: Math.round((seats * state.outside) / 100).toLocaleString(lang), percent: state.outside, seats: seats.toLocaleString(lang) });
         $("outside-bar").dataset.level = String(state.outside);
-        walk.setPlan(plan);
+        walk.setPlan(plan, state.outside);
       }
 
       /** The quality bar: the choices, the one asked for pressed, and what the view is drawn at now (for `auto` the tier the frames have led it to). Only a 3D view has it. */

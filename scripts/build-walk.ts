@@ -13,7 +13,7 @@ import "../src/parks.ts";
 import "../src/grounds.ts";
 import "../src/venues.all.ts";
 import { districtMember } from "../src/district.ts";
-import type { WalkData } from "../src/walk.ts";
+import type { WalkSurvey } from "../src/walk.ts";
 import type { LonLat } from "../src/venues.geo.ts";
 import { WALK_UNIT } from "../src/walk.ts";
 import { metresFrom, middleOf, simplified } from "../src/venues.geo.ts";
@@ -35,7 +35,7 @@ function newest(id: string) {
   return days[days.length - 1];
 }
 
-const built: Record<string, Omit<WalkData, "licence" | "attribution">> = {};
+const built: Record<string, Omit<Required<WalkSurvey>, "licence" | "attribution">> = {};
 const days = new Set();
 for (const district of config.districts) {
   const day = newest(district.id);

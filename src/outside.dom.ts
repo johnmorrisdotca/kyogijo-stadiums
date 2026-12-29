@@ -102,7 +102,7 @@ function layerOf(canvas: HTMLCanvasElement, spec: OutsideSpec, colourFrom: () =>
     repaint(force = false) {
       if (!alive) return;
       const width = Math.min(MAX_WIDE, Math.max(1, Math.round(size() * detail.width)));
-      const shown = walk === undefined ? (Math.round(level * detail.people) as OutsideLevel) : 100;
+      const shown = Math.round((walk === undefined ? level : 100) * detail.people) as OutsideLevel;
       if (shown === 0 || walk?.count === 0) {
         // Nobody: the canvas is made one pixel, so that it holds no memory.
         if (canvas.width !== 1 || canvas.height !== 1) {

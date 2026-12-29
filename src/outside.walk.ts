@@ -59,7 +59,7 @@ function centreOf(mask: WalkMask, cell: number): Pt {
 }
 
 // A road can cut the line short. Try the gate's bearing first, then fan out along the apron.
-function lineFor(mask: WalkMask, { at, bearing }: Door): Line {
+export function lineFor(mask: WalkMask, { at, bearing }: Door): Line {
   let cell = -1;
   let length = 0;
   for (const offset of [0, -30, 30, -60, 60, -75, 75]) {
@@ -67,10 +67,7 @@ function lineFor(mask: WalkMask, { at, bearing }: Door): Line {
     for (let d = mask.cell; d <= LINE_METRES; d += mask.cell) {
       const x = at[0] + Math.sin(angle) * d;
       const y = at[1] + Math.cos(angle) * d;
-      if (!walkable(mask, x, y)) {
-        if (d > 1) break;
-        continue;
-      }
+      if (!walkable(mask, x, y)) break;
       if (d > length) {
         length = d;
         cell = cellOf(mask, x, y);
