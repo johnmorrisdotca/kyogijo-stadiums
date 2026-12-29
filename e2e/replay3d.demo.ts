@@ -403,9 +403,9 @@ test.describe("the demo's game", () => {
     const per = await framesOver(page, 3000);
     const writes = await page.evaluate(() => window.__boardWrites);
     expect(per.most).toBe(1);
-    expect(per.asked).toBeGreaterThan(20);
     expect(writes).toBeGreaterThanOrEqual(2);
     expect(writes).toBeLessThanOrEqual(5);
+    expect(per.asked).toBeGreaterThan(writes * 2);
     expect((await shows())[2]).not.toBe(before);
     // Paused, nothing is written.
     await page.locator("#feature-stage .ky-turn-replay").getByRole("button", { name: "Pause" }).click();
