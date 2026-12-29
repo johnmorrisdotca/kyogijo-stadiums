@@ -47,6 +47,8 @@ src/
 ├── budo.style.ts       the budō surfaces' rules (the mats in three tones, the heri, the floor, the clay, the straw, the tape) in the sheet's properties, and the colours of each look in light and dark
 ├── budo.score.ts       what a judo, karate or kendo side has scored, as its sport counts it: the total and the cleaned numbers a board draws
 ├── budo.board.ts       the budō scoreboards: judo's waza-ari, yuko and shido, karate's warnings and senshu, kendo's techniques, sumo's kimarite
+├── bowling.ts          a ten-pin lane from the rulebook's sizes: the plan, the pin deck and the lane in 3D (`drawBowlingLane`)
+├── bowling.words.ts    the lane's words in three languages
 ├── budo-entry.ts       the budō entry (`@johnmorrisdotca/kyogijo-stadiums/budo`): the plans, the dojo builder, the tatami layout, the kimarite, the looks and the halls
 ├── halls.ts            the five famous halls of the budō, with only the facts a source gives and what each surface offers
 ├── budo/
@@ -227,6 +229,8 @@ src/
 ├── replay.follow.ts    following the play, pure: the shot the play asks for (the action, the puck, a stoppage's faceoff dot), the camera that eases to it, and its runner on the replay's clock
 ├── replay.follow.dom.ts the follow camera's buttons in the replay's bar, and the flat replay's camera, which shows part of the drawing by its viewBox
 ├── replay.types.ts     the replay's types
+├── results.feed.ts     the results of one race on the track or in the pool, checked lane by lane
+├── results.ts          the race clock, the positions between known times, the places and the finish board
 ├── feeds.core.ts       a feed's shared parts: the formats, the game a feed is read into, the error that says why one could not be read, the limits
 ├── feeds.ts            a feed read into a replay: kyogijo's open timeline or a game file, checked, and the format told apart
 ├── feeds.nhl.ts        an adapter: an NHL-style play-by-play read into a replay (the puck between the plays, the shots, goals and whistles, the periods and the clock)
@@ -436,6 +440,7 @@ src/
 ├── turn.camera.ts      the eye: the four viewpoints, a drag or a key as a new view, the fit of the scene in a box, and the one matrix that places a plane
 ├── turn.model.ts       a 3D view as data: the flat floor, what stands on it, the sizes and the words
 ├── turn.markup.ts      a 3D view as markup: every element carries its place in one `matrix3d`, stacked far to near; the buttons
+├── turn.seat.ts        the view from a seat: a level and a side of the drawn stands as a place for the eye
 ├── turn.style.ts       the 3D view's colours, light and dark, and its rules
 ├── turn.dom.ts         the 3D view in a page: the pointer, the touch, the wheel, the keys, the glide, the live region, and the flat fallback
 ├── turn.frames.ts    the frames of a 3D view: one window frame shared by everything that moves and by the quality's timing of the frames (`frameBatch`) and the one-time measure of the display, each stopped at once with nothing left asking

@@ -322,6 +322,10 @@ describe("the home page and the gallery's index", () => {
     }
     for (const sport of SPORTS) {
       expect(pages.has(sport.guide), `${sport.id}: guide ${sport.guide}`).toBe(true);
+      const href = `href="${fileSlug(sport.guide)}.html"`;
+      const tile = home.split(`id="sport-${sport.id}"`)[1].split("</li>")[0];
+      expect(tile).toContain(`class="hub-main" ${href}`);
+      expect(tile).toContain(`${href} data-say="navGuide"`);
       for (const link of sport.pages) {
         const target = gallery.find((page) => page.slug === link.slug) ?? pages.get(link.slug);
         expect(target, `${sport.id}: ${link.slug}`).toBeDefined();
@@ -335,6 +339,10 @@ describe("the home page and the gallery's index", () => {
 
   it("make the index from the gallery's own pictures, a group at a time, each tile drawn when it comes near and carrying its code", () => {
     const index = galleryIndexBlock({ gallery, root: "." });
+    for (const sport of SPORTS) {
+      const group = index.split(`data-group="${sport.id}"`)[1].split("</section>")[0];
+      expect(group).toContain(`href="${fileSlug(sport.guide)}.html">The guide</a>`);
+    }
     const tiles = index.match(/data-testid="gallery-tile"/g) ?? [];
     expect(tiles.length).toBeGreaterThanOrEqual(100);
     expect(index).not.toContain("<svg");

@@ -315,7 +315,7 @@ function drawText(layer: { data: readonly TextDatum[]; style?: TextStyle } & Lay
     } else made.skipped += 1;
   });
   const at = place(layer, env, raw, unit);
-  const size = isNum(style.size) && style.size > 0 ? style.size * k : env.base * 1.5;
+  const size = isNum(style.size) && style.size > 0 ? style.size * k : env.base * 1.5 * (isNum(style.scale) && style.scale > 0 ? style.scale : 1);
   const layerExpr = fixedPaint(style.color);
   const values = keep.map((i) => data[i].value).filter(isNum);
   const domain = typeof style.color === "object" && style.color.by === "value" ? scaleOf({ domain: style.color.domain, range: [0, 1] }, values, false) : () => 0;

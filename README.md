@@ -109,6 +109,10 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 </tr>
 </table>
 
+See [a ten-pin lane in 2D and 3D](./docs/guides/bowling.md) with `drawBowlingLane`.
+
+`drawBowlingLane` で描いた[テンピンボウリングのレーンの2Dと3Dの図](./docs/guides/ja/bowling.md)もあります。
+
 More pictures, of halls and judging, circuits, districts and a game on the ice, are in [the showcase](./docs/showcase.md).
 
 大会の会場と審判、サーキット、地区、氷の上の試合の画像は、[見本](./docs/showcase.ja.md)にあります。
@@ -174,13 +178,13 @@ Each entry point, and what it holds, is in the table in [features and parts](./d
 
 ## Guides / ガイド
 
-Sixteen guides, each with a Japanese twin in [`docs/guides/ja/`](./docs/guides/ja/), written for someone using the package: every example is run against the built package by `pnpm test:readme` or `pnpm test:usage`, and the guides are held with the rest of the documentation by `pnpm docs:check`.
+Seventeen guides, each with a Japanese twin in [`docs/guides/ja/`](./docs/guides/ja/), written for someone using the package: every example is run against the built package by `pnpm test:readme` or `pnpm test:usage`, and the guides are held with the rest of the documentation by `pnpm docs:check`.
 
-パッケージを使う人向けのガイドが16本あり、どれも [`docs/guides/ja/`](./docs/guides/ja/) に日本語版があります。すべての例はビルドしたパッケージに対して `pnpm test:readme` か `pnpm test:usage` で実行し、ガイドは `pnpm docs:check` でほかのドキュメントと一緒に確かめます。
+パッケージを使う人向けのガイドが17本あり、どれも [`docs/guides/ja/`](./docs/guides/ja/) に日本語版があります。すべての例はビルドしたパッケージに対して `pnpm test:readme` か `pnpm test:usage` で実行し、ガイドは `pnpm docs:check` でほかのドキュメントと一緒に確かめます。
 
-[Getting started: a results page](./docs/guides/getting-started.md), [A score on a surface](./docs/guides/score-and-layout.md), [Looks, colours and dark mode](./docs/guides/looks-and-colours.md), [Embedding](./docs/guides/embed-in-a-page.md), [Plain HTML and CDNs](./docs/guides/html-and-cdn.md), [An iframe](./docs/guides/embed-in-an-iframe.md), [Vite and webpack](./docs/guides/bundlers.md), [TypeScript and Node](./docs/guides/typescript-and-node.md), [React, Vue, Svelte and Angular](./docs/guides/frameworks.md), [Ballparks, grounds, arenas and real venues](./docs/guides/real-venues.md), [Data on a surface](./docs/guides/data-on-a-surface.md), [The 3D view](./docs/guides/the-3d-view.md), [Accessibility, English and Japanese](./docs/guides/accessibility-and-languages.md), [Architecture](./docs/guides/architecture.md), [Troubleshooting](./docs/guides/troubleshooting.md), [Upgrading](./docs/guides/upgrading.md).
+[Getting started: a results page](./docs/guides/getting-started.md), [A score on a surface](./docs/guides/score-and-layout.md), [Looks, colours and dark mode](./docs/guides/looks-and-colours.md), [Embedding](./docs/guides/embed-in-a-page.md), [Plain HTML and CDNs](./docs/guides/html-and-cdn.md), [An iframe](./docs/guides/embed-in-an-iframe.md), [Vite and webpack](./docs/guides/bundlers.md), [TypeScript and Node](./docs/guides/typescript-and-node.md), [React, Vue, Svelte and Angular](./docs/guides/frameworks.md), [Ballparks, grounds, arenas and real venues](./docs/guides/real-venues.md), [Data on a surface](./docs/guides/data-on-a-surface.md), [The 3D view](./docs/guides/the-3d-view.md), [Draw a ten-pin bowling lane](./docs/guides/bowling.md), [Accessibility, English and Japanese](./docs/guides/accessibility-and-languages.md), [Architecture](./docs/guides/architecture.md), [Troubleshooting](./docs/guides/troubleshooting.md), [Upgrading](./docs/guides/upgrading.md).
 
-[はじめに：結果ページを作る](./docs/guides/ja/getting-started.md)、[競技面にスコアを載せる](./docs/guides/ja/score-and-layout.md)、[見た目・色・ダークモード](./docs/guides/ja/looks-and-colours.md)、[埋め込み](./docs/guides/ja/embed-in-a-page.md)、[素の HTML と CDN](./docs/guides/ja/html-and-cdn.md)、[iframe で埋め込む](./docs/guides/ja/embed-in-an-iframe.md)、[Vite と webpack](./docs/guides/ja/bundlers.md)、[TypeScript と Node](./docs/guides/ja/typescript-and-node.md)、[React、Vue、Svelte、Angular での使い方](./docs/guides/ja/frameworks.md)、[球場、スタジアム、アリーナ、実在の会場](./docs/guides/ja/real-venues.md)、[競技面の上のデータ](./docs/guides/ja/data-on-a-surface.md)、[3D 表示](./docs/guides/ja/the-3d-view.md)、[アクセシビリティ、英語と日本語](./docs/guides/ja/accessibility-and-languages.md)、[設計](./docs/guides/ja/architecture.md)、[困ったとき](./docs/guides/ja/troubleshooting.md)、[アップグレード](./docs/guides/ja/upgrading.md)。
+[はじめに：結果ページを作る](./docs/guides/ja/getting-started.md)、[競技面にスコアを載せる](./docs/guides/ja/score-and-layout.md)、[見た目・色・ダークモード](./docs/guides/ja/looks-and-colours.md)、[埋め込み](./docs/guides/ja/embed-in-a-page.md)、[素の HTML と CDN](./docs/guides/ja/html-and-cdn.md)、[iframe で埋め込む](./docs/guides/ja/embed-in-an-iframe.md)、[Vite と webpack](./docs/guides/ja/bundlers.md)、[TypeScript と Node](./docs/guides/ja/typescript-and-node.md)、[React、Vue、Svelte、Angular での使い方](./docs/guides/ja/frameworks.md)、[球場、スタジアム、アリーナ、実在の会場](./docs/guides/ja/real-venues.md)、[競技面の上のデータ](./docs/guides/ja/data-on-a-surface.md)、[3D 表示](./docs/guides/ja/the-3d-view.md)、[テンピンボウリングのレーンを描く](./docs/guides/ja/bowling.md)、[アクセシビリティ、英語と日本語](./docs/guides/ja/accessibility-and-languages.md)、[設計](./docs/guides/ja/architecture.md)、[困ったとき](./docs/guides/ja/troubleshooting.md)、[アップグレード](./docs/guides/ja/upgrading.md)。
 
 What each guide is for is in [features and parts](./docs/features.md#the-guides).
 
@@ -305,6 +309,12 @@ console.log(items.map((item) => item.kind).join(), html.includes("preserve-3d"))
 A drag, a swipe, the keys or four viewpoints turn it: [the 3D view](./docs/turn.md).
 
 ドラッグ、スワイプ、キー、4つの視点で回せます。[3D 表示](./docs/turn.md)をご覧ください。
+
+### From the stands / 観客席から
+
+Choose a level and side in 3D. The address keeps your choice. [See the rink from the second level](https://johnmorrisdotca.github.io/kyogijo-stadiums/?sport=nhl&view=3d&seat=2-top#try) or [look down the court from behind the basket](https://johnmorrisdotca.github.io/kyogijo-stadiums/?sport=nba&view=3d&seat=2-left#try).
+
+3D 表示で階と位置を選ぶと、選んだ席がアドレスに残ります。[2階席からリンクを見る](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja&sport=nhl&view=3d&seat=2-top#try)・[ゴールの後ろからコートを見る](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja&sport=nba&view=3d&seat=2-left#try)
 
 ### The element in a page / ページに要素を置く
 
@@ -518,6 +528,16 @@ From 1.0.0 the package follows [semantic versioning](https://semver.org/). Venue
 Each is held by a test: forty-three sports, ten soccer pitches and ten providers, 94 ballparks, 64 grounds, six units, forty-eight frames, a drawing of under 22 kB. The table, made from the code, is [limits](./docs/limits.md).
 
 どれもテストで確かめています。43の競技、10種のサッカーピッチと10の提供元、94の球場、64のスタジアム、6つの単位、48の座標系、22 kB 未満の図です。コードから作る表は[制限](./docs/limits.md)にあります。
+
+## Race replays / レースの再生
+
+Play a 100, 200 or 400 m run or a swim in a 50 m pool. Give each athlete a lane and a finish time. Add reactions and splits when you have them. The clock and results follow the race, and the player labels the estimated motion. [Watch the two made-up meetings](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=en#lane-player) · [Read the results format](./docs/results.md)
+
+陸上の100m、200m、400mや、50mプールでの競泳を再生できます。選手ごとにレーンとタイムを指定します。反応時間や途中時間があれば、それも加えます。レースに合わせて時計と結果が更新され、選手の動きが推定であることを表示します。[架空の2つの大会を見る](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja#lane-player) · [記録の形式を読む](./docs/results.ja.md)
+
+The 100 m sprint and the 200 m swim each play for over ten minutes. Watch the heats, semifinals and final in order or choose a race. Switch between 2D and 3D and slow the last 20 m on the track.
+
+陸上100mと競泳200mは、どちらも通して再生すると10分以上かかります。予選、準決勝、決勝を順番に見ることも、レースを選ぶこともできます。2Dと3Dを切り替えられます。陸上では最後の20mをスロー再生できます。
 
 ## Accessibility / アクセシビリティ
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BOWLING_WORDS } from "./bowling.words.ts";
 import { CIRCUIT_WORDS } from "./circuits.words.ts";
 import { RACE_WORDS } from "./circuits.race.words.ts";
 import { drawKyogijo, describe as describeOf } from "./draw.ts";
@@ -16,6 +17,7 @@ const flat = (words: unknown, prefix = ""): [string, string][] =>
 const slots = (text: string): string[] => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 const TABLES = {
+  "a ten-pin lane's words": [BOWLING_WORDS.en, BOWLING_WORDS.fr],
   "the drawing's words": [KYOGIJO_STRINGS.en, KYOGIJO_STRINGS.fr],
   "a circuit's words": [CIRCUIT_WORDS.en, CIRCUIT_WORDS.fr],
   "a race's words": [RACE_WORDS.en, RACE_WORDS.fr],

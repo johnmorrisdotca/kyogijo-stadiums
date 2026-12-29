@@ -133,6 +133,8 @@ export interface AthleticsData {
   /** The start of a replay: the gun; a finish ({name}, {time}). */
   gun: string;
   finish: string;
+  /** The note beside a race played from its results. */
+  model?: string;
   /** The unit and the abbreviations used in the table: seconds and metres. */
   seconds: string;
   metres: string;

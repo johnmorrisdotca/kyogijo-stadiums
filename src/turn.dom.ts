@@ -12,6 +12,7 @@ import { esc } from "./format.ts";
 import { turnBoardMarkup } from "./overlay.ts";
 import type { ScoreOptions, SurfaceOptions } from "./types.ts";
 import type { VenueSettings } from "./venue.ts";
+import { atSeat, type ArenaSeat } from "./turn.seat.ts";
 import { attachOutside3d, type OutsideLayer } from "./outside.dom.ts";
 import { TIER_PROFILES, createGovernor, handheld, layerBudget, qualityOf, rasterOf, rasterShares, tierOf, viewShare, FLOOR_SHARE, type Governor, type Quality, type QualityTier } from "./quality.ts";
 import { size } from "./turn.kit.ts";
@@ -53,8 +54,9 @@ export interface KyogijoTurn<O = SurfaceOptions | ScoreOptions> {
   /**
    * Draw again with new options (a score that moved, a look that changed), keeping the view and the auto-turn: the view goes on turning. `change` alters what the venue's walls and roof stand on (the settings `venue` was
    * mounted with, the parts given), so that a page can switch them on and off without mounting the view again.
+   * A new `seat` stops the turn and opens that view. `seat: false` takes the camera back to the opening viewpoint.
    */
-  update(options: O, change?: { venue?: VenueSettings }): void;
+  update(options: O, change?: { venue?: VenueSettings; seat?: ArenaSeat | false }): void;
   /** Whether the auto-turn is running. */
   readonly playing: boolean;
   /** Start the auto-turn, a slow turn of the whole view. It gives whether it is running (a surface that cannot turn gives `false`). Nothing turns by itself until this, the Play button or Space starts it, unless `autoPlay` asked. */
@@ -148,6 +150,7 @@ export function mountTurn<O>(
   const win = doc.defaultView;
   /** The venue's settings as they are now: the mounted ones, altered by `update`. */
   let venue: boolean | VenueSettings | undefined = settings.venue;
+  let seat = settings.seat;
   // How much is drawn: what was asked, and the tier it is drawn at (`auto` starts on `high` and is moved by the frames the view makes while it turns).
   let quality: Quality = qualityOf(settings.quality);
   let tier: QualityTier = tierOf(quality);
@@ -220,8 +223,9 @@ export function mountTurn<O>(
       setQuality: () => undefined,
       update: (next, change) => {
         if (change?.venue !== undefined) venue = { ...(typeof venue === "object" ? venue : {}), ...change.venue };
+        if (change?.seat !== undefined) seat = change.seat || undefined;
         current = next;
-        model = build(next, { ...settings, id: settings.id ?? model.id, venue });
+        model = build(next, { ...settings, id: settings.id ?? model.id, venue, seat });
         flat(next);
       },
       svg: () => (alive ? host.querySelector<SVGSVGElement>("svg.kyogijo") : null),
@@ -356,7 +360,7 @@ export function mountTurn<O>(
   const renderWorld = (): void => {
     // A model with a replay on it is made fresh each time, at the replay's time: only a plain one is kept.
     const known = decorate === undefined ? made.get(tier) : undefined;
-    const plain = known ?? (decorate === undefined ? undefined : made.get(tier)) ?? build(current, { ...settings, quality: tier, id: settings.id ?? baseId, venue, preset: undefined, view });
+    const plain = known ?? (decorate === undefined ? undefined : made.get(tier)) ?? build(current, { ...settings, quality: tier, id: settings.id ?? baseId, venue, seat, preset: undefined, view });
     made.set(tier, plain);
     model = decorate === undefined ? plain : decorate(plain);
     ceiling = ceilingFor(model, stage.clientWidth || 960, stage.clientHeight || 600, shown.zoom);
@@ -451,8 +455,9 @@ export function mountTurn<O>(
     touched();
   };
   const label = (): void => {
-    const here = presetOf(view, sport());
-    root.dataset.preset = here ?? "custom";
+    const seated = atSeat(model.seat, view);
+    const here = seated ? undefined : presetOf(view, sport());
+    root.dataset.preset = seated ? "seat" : here ?? "custom";
     for (const button of buttons()) button.setAttribute("aria-pressed", String(button.dataset.preset === here));
   };
   paint(shown);
@@ -472,7 +477,7 @@ export function mountTurn<O>(
     stop();
     view = to;
     label();
-    if (ms <= 0 || calm() || win === null) {
+    if (ms <= 0 || calm() || win === null || atSeat(model.seat, shown) !== atSeat(model.seat, to)) {
       shown = to;
       if (aiming !== undefined) aim = aiming.to;
       paint(shown);
@@ -505,7 +510,7 @@ export function mountTurn<O>(
   };
   const angles = (): string => turnWords(model).announceAngle.replace("{yaw}", String(Math.round(((view.yaw % 360) + 360) % 360))).replace("{pitch}", String(Math.round(90 - view.pitch)));
 
-  const changed = (): void => settings.onChange?.(view, presetOf(view, sport()));
+  const changed = (): void => settings.onChange?.(view, atSeat(model.seat, view) ? undefined : presetOf(view, sport()));
   /** Move to a view the controls asked for: glide, say where it is, tell the page. */
   const go = (next: TurnView, ms: number, speak: "preset" | "angle" | "none" = "angle", keepPlaying = false): void => {
     // Anything the reader (or the page) asks of the view takes it over from the auto-turn, but a zoom, which does not turn it.
@@ -551,11 +556,13 @@ export function mountTurn<O>(
     lastTick = stamp;
     if (dt > 0) {
       stop();
+      const leavingSeat = atSeat(model.seat, view);
       view = clampView({ ...view, yaw: view.yaw - (way === "clockwise" ? -1 : 1) * speed * dt });
       shown = view;
       advanced = true;
       paint(shown);
       label();
+      if (leavingSeat) changed();
     }
     loop();
   };
@@ -821,11 +828,21 @@ export function mountTurn<O>(
     update(next, change) {
       if (!alive) return;
       if (change?.venue !== undefined) venue = { ...(typeof venue === "object" ? venue : {}), ...change.venue };
+      const seated = atSeat(model.seat, view);
+      if (change?.seat !== undefined) {
+        advanced = false;
+        setPlaying(false, true);
+        seat = change.seat || undefined;
+      }
       current = next;
       made = new Map();
       view = clampView(view);
       renderWorld();
-      opening = openingView(settings, sport());
+      opening = model.seat?.view ?? openingView(settings, sport());
+      if (change?.seat !== undefined || seated) {
+        stop();
+        view = shown = change?.seat === undefined && model.seat !== undefined ? { ...opening, zoom: view.zoom } : opening;
+      }
       // The board is a layer of its own over the view, after the scene: it is written again, and the view's turn is not touched.
       stage.querySelector(".ky-turn-board")?.remove();
       if (model.board !== undefined) stage.insertAdjacentHTML("beforeend", turnBoardMarkup(model.board));

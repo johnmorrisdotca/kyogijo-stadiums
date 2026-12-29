@@ -225,7 +225,8 @@ export function markRace(ctx: RaceContext, race: RaceInfo): RaceMarks {
     const bends = indoor ? 2 : (race.bends ?? 2);
     for (let n = 1; n <= lanes; n += 1) {
       const st = staggerOf(o, n, bends, race.breakline === true, fig);
-      const s = s1 + st;
+      // Measured in the lane itself, a start half a lap round is past the first bend, which is longer by one bend's stagger than lane 1's.
+      const s = s1 + st + (s1 < Math.PI * laneRadius(o, 1) + S ? 0 : stagger(o, n, 1));
       const p = pose(o, laneRadius(o, n), s);
       out.starts.push({ lane: n, s, x: p.x, y: p.y, heading: p.heading, stagger: st });
       const [ra, rb] = laneSpan(o, n);

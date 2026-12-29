@@ -527,7 +527,7 @@ export function replayGroups(timeline: ReplayTimeline, snap: ReplaySnapshot, loo
       moving: true,
       keys: numbered.map((o) => o.id),
       coords: numbered.map((o): P => [o.x, o.y]),
-      layer: { ...base, kind: "text", id: "replay-numbers", title: w.numbers, data: numbered.map((o) => ({ x: o.x, y: o.y, text: o.number as string | number })) } as Layer,
+      layer: { ...base, kind: "text", id: "replay-numbers", title: w.numbers, data: numbered.map((o) => ({ x: o.x, y: o.y, text: o.number as string | number })), style: size === 1 ? undefined : { scale: size } } as Layer,
     });
   }
   const balls = pick(["ball", "puck"]);
