@@ -318,7 +318,7 @@ export const WORDS = {
     featureRace: "そのコースでのシミュレーションレース（レース時計とタイミングボード付き）",
     featureGroup: "表示する要素",
     stageBar: "表示の切り替え：平面と3D、観客、屋根、ダークモード",
-    p_stands: "観客席", p_walls: "壁", p_roof: "屋根", p_boards: "LEDビジョン", p_lighting: "照明", lighting_off: "照明：なし", lighting_night: "夜間", lighting_game: "試合中", lighting_lightsDown: "場内暗転", lighting_intro: "選手紹介", lighting_concert: "コンサート", lighting_celebration: "お祝い", pause_lights: "照明を一時停止", p_wash: "競技面の照明の色", wash_none: "照明の色：プリセットのまま", wash_purple: "紫の照明", wash_magenta: "マゼンタの照明", wash_blue: "青の照明", wash_white: "白の照明", p_building: "建物", p_markings: "ライン", p_labels: "ラベル",
+    p_stands: "観客席", p_walls: "壁", p_roof: "屋根", p_boards: "LEDビジョン", p_lighting: "照明", lighting_off: "照明：なし", lighting_night: "夜間", lighting_game: "試合中", lighting_lightsDown: "場内暗転", lighting_intro: "選手紹介", lighting_concert: "コンサート", lighting_celebration: "お祝い", pause_lights: "照明の動きを一時停止", p_wash: "競技面の照明の色", wash_none: "照明の色：プリセットのまま", wash_purple: "紫の照明", wash_magenta: "マゼンタの照明", wash_blue: "青の照明", wash_white: "白の照明", p_building: "建物", p_markings: "ライン", p_labels: "ラベル",
     tryTitle: "試してみる",
     tryText: "競技場を選び、2チームと得点を入力します。その図のコードは「導入方法」のタブにあります。すべてブラウザー上で動作します。",
     sport: "競技",

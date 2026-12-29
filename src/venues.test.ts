@@ -481,7 +481,7 @@ describe("a real venue drawn in 2D", () => {
     const crowd = { real: true, sections: true };
     const svg = draw("honda-center", { crowd, orientation: "portrait", language: "ja" });
     expect(svg).toMatch(/class="ky-cr-section"[^>]*transform="rotate\(-90 /);
-    expect(svg).toContain("区画番号は一例です");
+    expect(svg).toContain("ブロック番号は一例です");
     expect(describeDrawing({ sport: "nhl", arena: "honda-center", crowd, language: "fr" }).description).toContain("Exemples de numéros de section");
   });
 

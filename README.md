@@ -60,7 +60,7 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/venues-saddledome-3d-desk-dark.webp">
 <img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/venues-saddledome-3d-desk-light.webp" alt="The Scotiabank Saddledome in 3D with sample section numbers on two tiers of seats under its saddle roof." width="250">
 </picture>
-<br><em>Sample section numbers at the Saddledome</em><br><em lang="ja">Saddledome の区画番号の例</em>
+<br>Saddledome のブロック番号の例
 </td>
 <td align="center" valign="top">
 <picture>
@@ -81,7 +81,7 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 
 Use `crowd: { real: true, sections: true }` to show sample section numbers in an NHL arena. [Try it in 2D](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?venue=honda-center&sections=1).
 
-NHL アリーナの客席に区画番号の例を表示するには、`crowd: { real: true, sections: true }` を指定します。[平面図で試す](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?venue=honda-center&sections=1&lang=ja)
+NHL アリーナの客席にブロック番号の例を表示するには、`crowd: { real: true, sections: true }` を指定します。[平面図で試す](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?venue=honda-center&sections=1&lang=ja)
 
 **Surfaces** ([the surfaces](./docs/surfaces.md), [score and layout](./docs/score.md))
 
@@ -320,7 +320,7 @@ A drag, a swipe, the keys or four viewpoints turn it: [the 3D view](./docs/turn.
 
 In 3D, open the [pool cutaway](./docs/pools.md#pools-in-3d) to see the lane lines below the water. Add [stands and lights](./docs/turn.md#a-generic-venue) or try [celebration lighting](./docs/venues.md#celebration) in an arena.
 
-3Dの[プールの断面表示](./docs/pools.md#pools-in-3d)で、水中のコースの線が見えます。[観客席と照明](./docs/turn.md#a-generic-venue)を加えたり、アリーナで[お祝いの照明](./docs/venues.md#celebration)を試したりできます。
+3Dの[プールの断面表示](./docs/pools.md#pools-in-3d)で、水面の下のレーンラインが見えます。[観客席と照明](./docs/turn.md#a-generic-venue)を加えたり、アリーナで[お祝いの照明](./docs/venues.md#celebration)を試したりできます。
 
 ### From the stands / 観客席から
 

@@ -498,8 +498,8 @@ test("is in Japanese on request, the title, the facts and the drawing's own desc
   await expect(page.locator("#title")).toContainText("実在のアリーナ");
   await expect(page.locator('[data-testid="facts"]')).toContainText("17,151席");
   await expect(page.locator(`${STAGE} svg.kyogijo desc`)).toContainText("OpenStreetMap");
-  await expect(chip(page, "sections")).toHaveText("区画番号（例）");
+  await expect(chip(page, "sections")).toHaveText("ブロック番号（例）");
   await chip(page, "sections").click();
-  await expect(page.locator(`${STAGE} .ky-cr-section-note`)).toHaveText("区画番号は一例です");
+  await expect(page.locator(`${STAGE} .ky-cr-section-note`)).toHaveText("ブロック番号は一例です");
   await noSidewaysScroll(page);
 });

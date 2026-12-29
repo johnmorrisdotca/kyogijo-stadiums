@@ -51,7 +51,7 @@ console.log(svg.includes("ky-cr-shell"), typeof VENUE_ATTRIBUTION);
 // true string
 ```
 
-`real: true` と一緒に `sections: true` を指定すると、通路と通路の間に[区画番号の例](../../venues.md#sample-section-numbers)を表示できます。
+`real: true` と一緒に `sections: true` を指定すると、通路と通路の間に[ブロック番号の例](../../venues.md#sample-section-numbers)を表示できます。
 
 建物の輪郭を表示する場所には、必ずこの帰属表示を載せてください。各建物の情報と出典は[実在の会場](../../venues.md)に、スタジアムと球場は[実在のスタジアム](../../stadiums.md)にあります。
 

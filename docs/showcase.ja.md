@@ -16,9 +16,9 @@
 
 **アリーナとスタジアム**（[実在のアリーナ](venues.md)、[実在のスタジアム](stadiums.md)）
 
-![Scotiabank Saddledome の3Dの図です。サドル形の屋根の下にある2層の客席に区画番号の例を表示しています。](images/venues-saddledome-3d-desk-light.webp)
+Scotiabank Saddledome の3Dの図です。サドル形の屋根の下にある2層の客席にブロック番号の例を表示しています。
 
-*Saddledome の区画番号の例*
+Saddledome のブロック番号の例
 
 ![実在のアリーナの Climate Pledge Arena が、3D でゆっくり1周します。建物の輪郭の中に2段の座席があり、間に窓のあるスイート席の階、すり鉢形の周りに暗い色の通路があります。](images/turning-venue-desk-light.webp)
 
