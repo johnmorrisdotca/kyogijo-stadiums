@@ -149,7 +149,7 @@
       // A district: several real venues of one city on one plan, each at its real position and orientation (OpenStreetMap, ODbL 1.0), to look down on in 2D or turn around together in 3D. The page only asks the package to draw
       // (`drawDistrict`, `mountDistrictTurn`): the venues, the mode and the turn are options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.
       // The lean district: it holds the records of the venues it is asked to show and no others (`loadVenueDataFor`), and lists the rest by name alone (`venueName`).
-      import { areaKeysFor, CIRCUIT_INDEX, DISTRICT_IDS, KODOKAN_FLOORS, loadAreasFor, loadCircuits, loadOutside, loadStrings, loadVenueDataFor, mountDistrict, mountDistrictRace, mountDistrictTurn, OUTSIDE_LEVELS, OUTSIDE_VENUES, planDistrict, QUALITIES, STADIUMS, unknownVenues, venueName, VENUE_ATTRIBUTION } from "./dist/district-lean-entry.js";
+      import { areaKeysFor, CIRCUIT_INDEX, DISTRICT_IDS, GATE_VENUES, KODOKAN_FLOORS, loadAreasFor, loadCircuits, loadOutside, loadStrings, loadVenueDataFor, mountDistrict, mountDistrictRace, mountDistrictTurn, OUTSIDE_LEVELS, OUTSIDE_VENUES, planDistrict, QUALITIES, STADIUMS, unknownVenues, venueName, VENUE_ATTRIBUTION } from "./dist/district-lean-entry.js";
       import { replaceAddress } from "./address.js";
       import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
       import { lightingFor, lightingOfAddress } from "./lighting.js";
@@ -264,7 +264,7 @@
       /** Whether the page has something to draw: a venue, or a circuit. */
       const anything = () => state.venues.length > 0 || state.circuit !== undefined;
       /** Whether a venue chosen has gates (`venueGates`) or a retractable roof that opens. */
-      const hasGates = () => state.venues.some((key) => ["bc-place", "rogers-arena"].includes(idOf(key)));
+      const hasGates = () => state.venues.some((key) => GATE_VENUES.includes(idOf(key)));
       const hasOpening = () => state.venues.some((key) => ["bc-place", "t-mobile-park"].includes(idOf(key)));
       /** The Kodokan's building, round its main dojo in the air: see-through by default, solid, or left out. */
       const BUILDINGS = ["xray", "solid", "none"];

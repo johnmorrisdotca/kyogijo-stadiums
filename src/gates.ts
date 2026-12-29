@@ -64,6 +64,25 @@ export const GATE_FACTS: Readonly<Record<string, readonly GateFact[]>> = Object.
     { id: "south-east", bearing: 135, basis: "plausible", read: ours("a corner entrance plaza on the Pat Quinn Way side") },
     { id: "north-west", bearing: 315, basis: "plausible", read: ours("a corner gate on the side of the Georgia Viaduct and the towers") },
   ],
+  "lumen-field": [
+    {
+      id: "north", bearing: 0, name: { en: "North entrance", ja: "北入口" }, basis: "documented",
+      read: "English Wikipedia, Lumen Field, revision 1373998493: north entrances near International District/Chinatown station. One point due north is ours.",
+    },
+    {
+      id: "south", bearing: 180, name: { en: "South entrance", ja: "南入口" }, basis: "documented",
+      read: "English Wikipedia, Lumen Field, revision 1373998493: south entrances near Stadium station. One point due south is ours.",
+    },
+    { id: "west", bearing: 270, basis: "plausible", read: ours("a gate at the west field plaza. English Wikipedia, Lumen Field, revision 1373998493, says the Event Center connects to the plaza.") },
+  ],
+  "t-mobile-park": [
+    { id: "north", bearing: 0, basis: "plausible", read: ours("a gate facing South Royal Brougham Way, mapped by OpenStreetMap, way 55698445") },
+    {
+      id: "right-field", bearing: 94.4, name: { en: "Right Field Entry", ja: "ライト側入口" }, basis: "documented",
+      read: "English Wikipedia, T-Mobile Park, revision 1379419810: Right Field Entry opens onto the main concourse. The bearing is ours, 45 degrees right of centre field.",
+    },
+    { id: "south-west", bearing: 235, basis: "plausible", read: ours("a gate at the rounded corner behind home plate, OpenStreetMap relation 3008332") },
+  ],
 });
 
 /** The ids of the venues that have gates. */
@@ -102,7 +121,7 @@ export function gateName(fact: GateFact, language: "en" | "ja" | "fr"): string {
 }
 
 /**
- * The gates of a venue (`bc-place`, `rogers-arena`), each on the building's outline where a ray from the middle of the surface at its bearing meets it; empty for a venue with none. A gate whose ray misses the outline is left out
+ * The gates of a venue in `GATE_VENUES`, each on the building's outline where a ray from the middle of the surface (home plate for a ballpark) at its bearing meets it; empty for a venue with none. A gate whose ray misses the outline is left out
  * (none does for the venues here: a test holds it).
  * @example
  * ```ts

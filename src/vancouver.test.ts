@@ -113,7 +113,7 @@ describe("Rogers Arena's roof and facade", () => {
 
 describe("the gates of a venue", () => {
   it("are eight for BC Place, one of them Gate G on the south side, which the Wikipedia article names, and four for Rogers Arena, on the Pat Quinn Way side and at the north-west", () => {
-    expect(GATE_VENUES).toEqual(["bc-place", "rogers-arena"]);
+    expect(GATE_VENUES).toEqual(["bc-place", "rogers-arena", "lumen-field", "t-mobile-park"]);
     const bcGates = venueGates("bc-place");
     expect(bcGates.map((g) => g.id)).toEqual(["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]);
     expect(bcGates.filter((g) => g.basis === "documented").map((g) => g.name.en)).toEqual(["Gate G"]);
@@ -155,7 +155,7 @@ describe("the gates of a venue", () => {
     // Turned with the map: the way a gate faces on the page is its bearing and the map's turn.
     const south = plan.gates.find((g) => g.key === "bc-place:south")!;
     expect(south.angle).toBeCloseTo((180 + plan.turn) % 360, 6);
-    expect(planDistrict({ venues: ["t-mobile-park"], gates: true }).gates).toEqual([]);
+    expect(planDistrict({ venues: ["climate-pledge-arena"], gates: true }).gates).toEqual([]);
   });
 });
 

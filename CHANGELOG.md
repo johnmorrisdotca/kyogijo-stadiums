@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `venueGates` now gives three gates each for Lumen Field and T-Mobile Park, with English and Japanese names, bearings and sources. The Seattle district shows them with `gates: true`. / `venueGates` でルーメン・フィールドとT-モバイル・パークのゲートをそれぞれ3か所、英語と日本語の名前、向き、出典とともに確認できます。シアトルの地図では `gates: true` で表示できます。
+
 ## [1.4.3] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。

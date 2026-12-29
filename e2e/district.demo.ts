@@ -454,7 +454,7 @@ test("opens and closes BC Place's retractable roof in 3D, kept in the address, w
   expect(errors).toEqual([]);
 });
 
-test("marks the gates of BC Place and Rogers Arena on the plan and the 3D floor on request: twelve, one of them named by a source, kept in the address", async ({ page }) => {
+test("marks the gates on the plan and the 3D floor, keeping the choice in the address from Vancouver to Seattle", async ({ page }) => {
   const { errors } = await open(page);
   await expect(page.locator(`${STAGE} [data-gate]`)).toHaveCount(0);
   await page.locator('[data-testid="gates"]').check();
@@ -465,6 +465,10 @@ test("marks the gates of BC Place and Rogers Arena on the plan and the 3D floor 
   await page.locator("#view").selectOption("3d");
   await expect(page.locator(`${STAGE} .ky-turn-floor [data-gate]`)).toHaveCount(12);
   await page.locator('#tabs button[data-preset="sodo"]').click();
+  await expect(page.locator(`${STAGE} .ky-turn-floor [data-gate]`)).toHaveCount(6);
+  await expect(page.locator(`${STAGE} .ky-turn-floor .ky-dist-gate-documented`)).toHaveCount(3);
+  await expect(page.locator(`${STAGE} [data-gate="t-mobile-park:right-field"]`)).toHaveCount(1);
+  await page.locator('#tabs button[data-preset="seattlecenter"]').click();
   await expect(page.locator('[data-testid="gates"]')).toBeHidden();
   await expect(page.locator(`${STAGE} [data-gate]`)).toHaveCount(0);
   expect(errors).toEqual([]);

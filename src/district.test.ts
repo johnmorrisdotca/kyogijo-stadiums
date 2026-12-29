@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { crowdStands } from "./draw.ts";
 import { DISTRICT_IDS, DISTRICT_MARGIN, districtMember, describeDistrict, drawDistrict, isDistrictId, metresText, planDistrict, scaleOf, unknownVenues, type DistrictOptions } from "./district.ts";
 import { buildDistrictTurn, districtPresets, districtTurnMarkup } from "./district.turn.ts";
+import { venueGates } from "./gates.ts";
 import { STADIUMS, planStadium, stadiumSeats } from "./stadiums.ts";
 import { VENUES, VENUE_ATTRIBUTION, planVenue } from "./venues.ts";
 import { areaOf, hullOf, metresFrom, middleOf } from "./venues.geo.ts";
@@ -434,6 +435,37 @@ const SODO: DistrictOptions = { venues: ["t-mobile-park", "lumen-field"] };
 const SEATTLE: DistrictOptions = { venues: ["t-mobile-park", "lumen-field", "climate-pledge-arena"], mode: "city" };
 
 describe("Seattle: the venues of a ballpark, a stadium and an arena", () => {
+  it("places one point for each group of entrances at Lumen Field and puts Right Field Entry on the first-base side of T-Mobile Park", () => {
+    const lumen = venueGates("lumen-field");
+    expect(lumen).toMatchObject([
+      { key: "lumen-field:north", bearing: 0, name: { en: "North entrance", ja: "北入口" }, basis: "documented" },
+      { key: "lumen-field:south", bearing: 180, name: { en: "South entrance", ja: "南入口" }, basis: "documented" },
+      { key: "lumen-field:west", bearing: 270, name: { en: "West gate", ja: "西ゲート" }, basis: "plausible" },
+    ]);
+    const park = venueGates("t-mobile-park");
+    expect(park).toMatchObject([
+      { key: "t-mobile-park:north", bearing: 0, name: { en: "North gate", ja: "北ゲート" }, basis: "plausible" },
+      { key: "t-mobile-park:right-field", bearing: 94.4, name: { en: "Right Field Entry", ja: "ライト側入口" }, basis: "documented" },
+      { key: "t-mobile-park:south-west", bearing: 235, name: { en: "South-west gate", ja: "南西ゲート" }, basis: "plausible" },
+    ]);
+    for (const gate of [...lumen, ...park]) {
+      if (gate.basis === "plausible") expect(gate.read).toMatch(/^ours:/);
+      else expect(gate.read).toContain(String(STADIUMS[gate.venue].en.revision));
+    }
+  });
+
+  it("marks the same gates for football and soccer, with the ballpark's gates beside them", () => {
+    expect(planDistrict(SODO).gates).toEqual([]);
+    const plan = planDistrict({ ...SODO, gates: true });
+    expect(plan.gates.map((g) => g.key)).toEqual([
+      "t-mobile-park:north", "t-mobile-park:right-field", "t-mobile-park:south-west",
+      "lumen-field:north", "lumen-field:south", "lumen-field:west",
+    ]);
+    const soccer = planDistrict({ venues: ["lumen-field:soccer"], gates: true });
+    expect(soccer.gates.map((g) => g.key)).toEqual(["lumen-field:north", "lumen-field:south", "lumen-field:west"]);
+    expect(soccer.gates.every((g) => g.venue === "lumen-field:soccer")).toBe(true);
+  });
+
   it("are a park (its one configuration, home plate its middle), a stadium in its first configuration and an arena, each a key a district takes", () => {
     expect(DISTRICT_IDS).toEqual(expect.arrayContaining(["t-mobile-park", "lumen-field", "climate-pledge-arena"]));
     expect(districtMember("t-mobile-park")).toMatchObject({ key: "t-mobile-park:mlb", kind: "park", config: "mlb", seats: 47368, name: { en: "T-Mobile Park", ja: "T-モバイル・パーク" } });
