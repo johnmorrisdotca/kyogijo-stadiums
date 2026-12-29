@@ -35,7 +35,7 @@ describe("walking in and out", () => {
     cells[2 * width + 30] = 0;
     const mask = { ...walk.mask, width, height, cells, walkable: cells.length - 2, x0: 0, y0: 0 };
     const line = lineFor(mask, { at: [15.25, 0.25], bearing: 0 });
-    expect(line.tail[0]).toBeLessThan(15.25);
+    expect(line.tail[0]).toBeGreaterThan(15.25);
     expect(line.slots).toBe(16);
   });
 

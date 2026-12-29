@@ -282,6 +282,15 @@ function sector(s: StandSector, id: string, fine: boolean, density: number): str
   return fine ? el("path", { class: "ky-cr-tifo", d: poly(s.points), fill: `url(#${id}-cr-${team})` }) : el("path", { class: s.kind === "tifo-home" ? "ky-cr-th" : "ky-cr-ta", d: poly(s.points) });
 }
 
+/** The colours that run round the aisles in a celebration, written only into a drawing that has them. */
+export const KYOGIJO_CHASE_STYLE = `
+@media (prefers-reduced-motion:no-preference){
+@keyframes ky-aisle-light{0%,100%{stroke:var(--ky-first)}50%{stroke:var(--ky-second)}}
+.kyogijo .ky-cr-chase .ky-cr-beam{animation:ky-aisle-light 16s linear infinite;animation-delay:var(--ky-delay)}
+[data-lights-paused] .ky-cr-chase .ky-cr-beam{animation-play-state:paused}
+}
+`.trim();
+
 /** The rules of the stands and the crowd, written into a drawing that has one (and in `KYOGIJO_STYLE`, for a page that supplies the stylesheet), light and dark. */
 export const KYOGIJO_CROWD_STYLE = `
 :where(.kyogijo){--ky-cr-bed:#4a525d;--ky-cr-empty:#7d8794;--ky-cr-gap:#14181d;--ky-cr-conc:#8c929b;--ky-cr-rim:#1c2127;--ky-cr-dim:1}
@@ -319,11 +328,7 @@ export const KYOGIJO_CROWD_STYLE = `
 .kyogijo .ky-cr-veil-down{fill-opacity:.8}
 .kyogijo .ky-cr-veil-half{fill-opacity:.3}
 .kyogijo .ky-half{--ky-cr-bed:#2a3039;--ky-cr-empty:#4a535f;--ky-cr-gap:#0a0c0f;--ky-cr-conc:#2a3038}
-@media (prefers-reduced-motion:no-preference){
-@keyframes ky-aisle-light{0%,100%{stroke:var(--ky-first)}50%{stroke:var(--ky-second)}}
-.kyogijo .ky-cr-chase .ky-cr-beam{animation:ky-aisle-light 16s linear infinite;animation-delay:var(--ky-delay)}
-[data-lights-paused] .ky-cr-chase .ky-cr-beam{animation-play-state:paused}
-}
+${KYOGIJO_CHASE_STYLE}
 .kyogijo .ky-cr-beam,.kyogijo .ky-cr-edge{stroke-linecap:butt}
 .kyogijo .ky-night .ky-cr-aisle{stroke:#ffd9a3;stroke-opacity:.95;stroke-dasharray:1.1 3.4;stroke-linecap:round}
 .kyogijo .ky-night .ky-cr-vom{stroke:#7dffb0;stroke-opacity:.6;stroke-dasharray:none}
