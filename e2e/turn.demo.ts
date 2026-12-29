@@ -2,7 +2,7 @@
 // context of the browser's is needed, with controls a finger can hit, in both languages.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openGroups, tap } from "./demo.ts";
+import { at, noSidewaysScroll, open, tap } from "./demo.ts";
 
 const STAGE = at("stage");
 const turn = (page) => page.locator(`${STAGE} .ky-turn`);
@@ -469,7 +469,6 @@ test("a dojo has its room in 3D: its walls and the edge of the mats", async ({ p
 
 test("the roof is a toggle of the 3D view over the stands, and is in the address and the code", async ({ page }, testInfo) => {
   await open(page, "?sport=nhl&crowd=1&view=3d&lang=en&help=off");
-  await openGroups(page);
   await expect(page.locator(`${STAGE} .ky-up-roof`)).toHaveCount(0);
   await tap(page, page.locator(at("venue-roof")), testInfo);
   expect(await page.locator(`${STAGE} .ky-up-roof`).count()).toBeGreaterThan(8);

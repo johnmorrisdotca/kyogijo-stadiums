@@ -1,7 +1,7 @@
 // Pointing at the field: a click or a drag on a drawing is a place in every provider's numbers, with its zone; in a real browser, where the drawing's matrix is the browser's own.
 import { expect, test } from "@playwright/test";
 
-import { at, open } from "./demo.ts";
+import { at, open, pickLanguage } from "./demo.ts";
 
 const stage = (page) => page.locator(at("point-stage"));
 const cell = async (page, row, column) => (await page.locator(`${at("point-table")} tr`).nth(row).locator("td").nth(column).textContent()) ?? "";
@@ -71,8 +71,7 @@ test("each sport shows each of its providers, and Japanese names the zone in Jap
   // Ten providers and the surface's own.
   await expect(page.locator(`${at("point-table")} tr`)).toHaveCount(11);
   await expect(page.locator(at("point-zone"))).toContainText("Attacking third");
-  await page.locator("kazoku-language-picker .opener").click();
-  await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+  await pickLanguage(page, "ja");
   await page.keyboard.press("Escape");
   await expect(page.locator(at("point-zone"))).toContainText("アタッキングサード");
   await page.locator(at("point-sport")).selectOption("nba");

@@ -97,8 +97,8 @@
           <p class="lede" id="lede"></p>
         </div>
         <div class="settings">
-          <label class="pick"><span id="l-language"></span><select id="language" data-testid="language"><option value="en">English</option><option value="ja">日本語</option></select></label>
-          <label class="pick"><span id="l-theme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
+          <input type="hidden" id="language" value="en" />
+          <input type="hidden" id="theme" value="auto" />
         </div>
       </div>
       <div class="coverage" id="coverage" data-testid="coverage"></div>
@@ -330,8 +330,7 @@
 
       function label() {
         const t = w();
-        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["l-language", "language"], ["l-theme", "theme"], ["credit", "credit"], ["json", "json"], ["docs", "docs"], ["stadiums", "stadiums"], ["prev", "prev"], ["next", "next"]]) $(id).textContent = t[key];
-        for (const option of $("theme").options) option.textContent = t[option.value];
+        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["credit", "credit"], ["json", "json"], ["docs", "docs"], ["stadiums", "stadiums"], ["prev", "prev"], ["next", "next"]]) $(id).textContent = t[key];
         $("q").placeholder = t.search;
         $("q").setAttribute("aria-label", t.search);
         $("tabs").setAttribute("aria-label", t.sections);

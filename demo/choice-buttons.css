@@ -1,0 +1,35 @@
+header .page-choices {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (min-width: 1000px) {
+  header:has(> .page-choices) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+  }
+  header:has(> .page-choices) .intro {
+    grid-row: 1 / 3;
+  }
+  header .page-choices, header:has(> .page-choices) > nav {
+    justify-content: flex-end;
+  }
+}
+header .fam-menu-row:has(kazoku-theme-switch),
+header kazoku-language-picker[hidden] {
+  display: none !important;
+}
+.page-choices .fam-seg, .rv-bar .fam-seg {
+  max-width: 100%;
+}
+.rv-bar .fam-seg button {
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .rv-bar .fam-seg {
+    max-width: none;
+    flex-wrap: nowrap;
+  }
+}

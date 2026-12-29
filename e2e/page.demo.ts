@@ -2,7 +2,7 @@
 // the demo draws is blank.
 import { expect, test } from "@playwright/test";
 
-import { at, open, openTab, openGroups, svg, tap, pickSurface, least } from "./demo.ts";
+import { at, open, openTab, svg, tap, pickSurface, least, pickLanguage } from "./demo.ts";
 
 // A wide court is a strip on a phone, and a court has fewer parts than a ballpark or a pitch.
 const NET = ["tennis", "volleyball", "badminton", "pickleball", "tabletennis", "padel", "squash", "racquetball", "sepaktakraw", "teqball", "roundnet", "netball", "athletics", "skating", "lacrosse", "rugby", "afl", "gaelic", "cricket", "fieldhockey", "handball"];
@@ -79,14 +79,11 @@ test("the park picker appears for baseball only, and the court's looks for baske
   await pickSurface(page, "mlb");
   await expect(page.locator("#park-row")).toBeVisible();
   await pickSurface(page, "nba");
-  await expect(page.locator("#court-group")).toBeHidden();
-  await openGroups(page);
   await expect(page.locator("#court-group")).toBeVisible();
 });
 
 test("the court's real hardwood chip is a finger wide, draws the boards and the address can ask for them", async ({ page }, testInfo) => {
   await open(page, "?sport=nba&lang=en&help=off&size=surface&orientation=landscape");
-  await openGroups(page);
   const chip = page.locator(at("hardwood"));
   await expect(chip).toHaveText("Real hardwood");
   await expect(chip).toHaveAttribute("aria-pressed", "false");
@@ -108,7 +105,6 @@ test("the court's real hardwood chip is a finger wide, draws the boards and the 
 
 test("the crowd chip draws the stands on any sport, its slider sets how full they are, both a finger wide, and the address can ask for them", async ({ page }, testInfo) => {
   await open(page, "?sport=soccer&lang=en&help=off&size=surface&orientation=landscape");
-  await openGroups(page);
   const chip = page.locator(at("crowd"));
   await expect(chip).toHaveText("Crowd");
   await expect(chip).toHaveAttribute("aria-pressed", "false");
@@ -147,7 +143,6 @@ test("the situation's controls are a finger wide, draw a power play, the lit bas
     expect(box.height).toBeGreaterThanOrEqual(await least(page));
   };
   await open(page, "?sport=nhl&lang=en&help=off&size=surface&orientation=landscape");
-  await openGroups(page);
   const chip = page.locator(at("situation"));
   await expect(chip).toHaveText("Show the situation");
   await expect(chip).toHaveAttribute("aria-pressed", "false");
@@ -218,7 +213,6 @@ test("a name of markup stays text", async ({ page }) => {
 
 test("the status, the size and the swap change what is drawn", async ({ page }) => {
   await open(page, "?sport=nba&lang=en&help=off&orientation=landscape");
-  await openGroups(page);
   await page.locator(`${at("status")} button[data-value="live"]`).click();
   expect(await svg(page).getAttribute("data-winner")).toBe("none");
   await page.locator(`${at("size")} button[data-value="badge"]`).click();
@@ -234,8 +228,7 @@ test("the status, the size and the swap change what is drawn", async ({ page }) 
 
 test("the page speaks Japanese when asked, and the drawing with it", async ({ page }) => {
   await open(page, "?sport=nhl&lang=en&help=off");
-  await page.locator("kazoku-language-picker .opener").click();
-  await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+  await pickLanguage(page, "ja");
   await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   expect(await svg(page).locator("title").textContent()).toContain("試合終了");
@@ -244,8 +237,7 @@ test("the page speaks Japanese when asked, and the drawing with it", async ({ pa
   await pickSurface(page, "mlb");
   await page.locator(at("park")).selectOption("tokyo-dome");
   expect(await svg(page).locator("desc").textContent()).toContain("東京ドーム");
-  await page.locator("kazoku-language-picker .opener").click();
-  await page.locator('kazoku-language-picker button[data-v="en"]').click();
+  await pickLanguage(page, "en");
   await page.keyboard.press("Escape");
   expect(await page.locator("#try-title").textContent()).toBe("Try it");
 });

@@ -2,7 +2,7 @@
 // drawn while it is idle (no animation frame asked for, no element changed), the auto-turn stops while the page is hidden and while the view is out of sight and does not start again by itself, and turning it adds no element.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, noSidewaysScroll, serve, pickLanguage } from "./demo.ts";
+import { demoOrigin, noSidewaysScroll, serve, pickLanguage, pickTheme } from "./demo.ts";
 
 const STAGE = '[data-testid="stage"]';
 
@@ -31,11 +31,23 @@ test("draws the circuit flat with all 17 turns, the facts and the code, in Engli
   await expect(svg.locator("g.ky-ci-turn")).toHaveCount(17);
   await expect(page.locator('[data-testid="code"]')).toContainText('drawCircuit({ circuit: "las-vegas" })');
   await noSidewaysScroll(page);
+  const events = await page.evaluateHandle(() => {
+    const seen: string[] = [];
+    for (const id of ["language", "theme"]) {
+      const field = document.getElementById(id) as HTMLInputElement;
+      for (const type of ["input", "change"]) field.addEventListener(type, () => seen.push(`${id}:${type}`));
+    }
+    return seen;
+  });
   await pickLanguage(page, "ja");
   await expect(page.locator("#title")).toHaveText("サーキット");
   await expect(svg.locator("text.ky-ci-facts")).toHaveText("全長6.201 km・17コーナー");
   await expect(page.locator('[data-testid="code"]')).toContainText('language: "ja"');
   expect(new URL(page.url()).searchParams.get("lang")).toBe("ja");
+  await pickTheme(page, "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(new URL(page.url()).searchParams.get("theme")).toBe("dark");
+  expect(await events.jsonValue()).toEqual(["language:input", "language:change", "theme:input", "theme:change"]);
   expect(errors).toEqual([]);
 });
 

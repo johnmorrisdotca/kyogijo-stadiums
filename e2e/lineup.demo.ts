@@ -1,14 +1,13 @@
 // The address holds every control and restores it; the link button copies it; a click drops a point and reads its place; a lineup is a layer; the pages have an icon file.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, open, openTab, openGroups, serve, svg, tap, pickSurface } from "./demo.ts";
+import { demoOrigin, at, open, openTab, serve, svg, tap, pickSurface } from "./demo.ts";
 
 const query = (page) => new URL(page.url()).searchParams;
 
 test("every control is in the address, and an address restores the same view", async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   const errors = await open(page, "?sport=nba&lang=en&help=off");
-  await openGroups(page);
   await tap(page, `${at("court")} button[data-value="maple"]`, testInfo);
   await tap(page, at("crowd"), testInfo);
   await tap(page, at("hardwood"), testInfo);
@@ -47,7 +46,6 @@ test("the keys the page has always had keep their names, and a sport's own game 
 test("Copy link copies the address of this exact view", async ({ page, context }, testInfo) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => undefined);
   await open(page, "?sport=nhl&lang=en&help=off");
-  await openGroups(page);
   await tap(page, `${at("lineup")} button[data-value="disc"]`, testInfo);
   await openTab(page, "use");
   await tap(page, at("embed-link"), testInfo);
@@ -61,7 +59,6 @@ test("a lineup is a layer of each side, and has no row where the sport has none"
   await open(page, "?sport=soccer&lang=en&help=off&lineup=disc");
   await expect(page.locator(`${at("stage")} svg g[data-kind="lineup"]`)).toHaveCount(2);
   await expect(page.locator(`${at("stage")} svg.kyogijo`)).toContainText("Lineup in 4-2-3-1");
-  await openGroups(page);
   await expect(page.locator("#lineup-group")).toBeVisible();
   await pickSurface(page, "curling", testInfo);
   await expect(page.locator("#lineup-group")).toBeHidden();
@@ -71,7 +68,6 @@ test("a lineup is a layer of each side, and has no row where the sport has none"
 test("Click to place drops a point where the pointer is, reads its feet and keeps it in the address", async ({ page }, testInfo) => {
   test.skip(testInfo.project.use.hasTouch === true, "a pointer feature: the readout follows a mouse");
   await open(page, "?sport=nhl&lang=en&help=off&size=surface");
-  await openGroups(page);
   await page.locator(at("place")).click();
   const box = await svg(page).boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -86,7 +82,6 @@ test("Click to place drops a point where the pointer is, reads its feet and keep
   expect(Math.abs(y - 42.5)).toBeLessThan(6);
   await open(page, new URL(page.url()).search);
   await expect(page.locator(`${at("stage")} g[data-kind="points"] circle`)).toHaveCount(1);
-  await openGroups(page);
   await page.locator(at("place-clear")).click();
   await expect(page.locator(`${at("stage")} g[data-kind="points"] circle`)).toHaveCount(0);
   expect(query(page).has("shots")).toBe(false);

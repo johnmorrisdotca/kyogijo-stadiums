@@ -7,6 +7,11 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The demos now show language and theme buttons. The home and venues pages also have buttons for lighting and light colour. In Try it, you can search backgrounds and longer league lists, and see the game and look settings in a grid.
+  <br>デモで言語とテーマをボタンで選べるようにしました。ホームと会場のページでは照明と光の色もボタンで選べます。「試してみる」では背景や候補の多いリーグを検索でき、試合と見た目の設定を一覧で確認できます。
+
 ## [1.4.3] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。

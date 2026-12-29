@@ -2,7 +2,7 @@
 // a count that a screen reader hears, a "show all", a sideways row on a phone, and the state in the address.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openTab, tap } from "./demo.ts";
+import { at, noSidewaysScroll, open, openTab, tap, pickLanguage } from "./demo.ts";
 
 const SECTIONS = {
   gallery: { grid: "gallery-cards", chips: "gallery-family", card: "figure.card", total: 43, noun: "sports", param: "galleryfamily", all: "galleryall" },
@@ -252,8 +252,7 @@ test("in Japanese the sections say everything in Japanese, and a change of langu
   await openTab(page, "browse");
   await press(page, "gallery", "net", testInfo);
   await expect(page.locator(at("gallery-count"))).toHaveText("43競技中12競技");
-  await page.locator("kazoku-language-picker .opener").click();
-  await page.locator('kazoku-language-picker button[data-v="en"]').click();
+  await pickLanguage(page, "en");
   await page.keyboard.press("Escape");
   await expect(page.locator(at("gallery-count"))).toHaveText("12 of 43 sports");
   await expect(pressed(page, "gallery")).toHaveText("Net and court sports");

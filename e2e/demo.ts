@@ -33,16 +33,13 @@ function listen(page: Page) {
   return errors;
 }
 
-/** The header's language picker and the Menu's theme switch, on every page. */
+/** The header's choices, on every page. */
 export async function pickLanguage(page: Page, lang: string) {
-  await page.locator("header kazoku-language-picker button.opener").click();
-  await page.locator(`header kazoku-language-picker button[data-v="${lang}"]`).click();
+  await page.locator(`header ${at("language")} button[data-value="${lang}"]`).click();
 }
 
 export async function pickTheme(page: Page, theme: string) {
-  await page.locator("header kazoku-menu.fam-menu button.opener").click();
-  await page.locator(`header kazoku-theme-switch button[data-v="${theme}"]`).click();
-  await page.keyboard.press("Escape");
+  await page.locator(`header ${at("theme")} button[data-value="${theme}"]`).click();
 }
 
 export const at = (id: string) => `[data-testid="${id}"]`;
@@ -91,6 +88,3 @@ export async function pickSurface(page: Page, sport: string, testInfo?: TestInfo
 }
 /** The surface the picker has chosen: the sport's chip, or for a sport of several surfaces the surface's own in the row under it (its `data-value` is the key). */
 export const chosenSurface = (page: Page) => page.locator(`${at("sport")} [role="radio"][aria-checked="true"][data-value]`);
-
-/** Open every group of controls (two are shut when the page opens). */
-export const openGroups = (page: Page) => page.locator("details.group").evaluateAll((all) => all.forEach((d) => { (d as HTMLDetailsElement).open = true; }));

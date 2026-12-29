@@ -113,7 +113,7 @@ test.describe("with JavaScript off", () => {
     expect(unlabelled).toEqual([]);
     await expect(page.locator("h1")).toContainText("Kyogijo");
     await expect(page.locator("#try-title")).toHaveText("Try it");
-    await expect(page.locator("details.group > summary").first()).toHaveText("Surface");
+    await expect(page.locator(".try-controls .group > h3").first()).toHaveText("Surface");
     await expect(page.locator("footer")).toContainText("Every dimension is from a rulebook");
     // The controls: every choice has its buttons, the one that is on is pressed, and the fields hold their values.
     // The surface: its kind (the ice), that kind's three sports only, ice hockey chosen, and no row of a sport's own surfaces.

@@ -34,10 +34,17 @@ select.fam-field { min-width: min(100%, 20rem); }
 @media (min-width: 700px) { .stage-felt[data-background] { padding: 56px 64px; } }
 .stage-felt[data-background]::after { display: none; }
 
-.try-controls { display: grid; gap: 10px; min-width: 0; }
-details.group { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); padding: 0 12px 12px; min-width: 0; }
-details.group > summary { font-weight: 700; font-size: .95rem; }
-details.group > .setup:first-of-type { margin-top: 0; }
+.try-controls { display: grid; gap: 10px; min-width: 0; align-items: start; }
+@media (min-width: 700px) and (max-width: 979px), (min-width: 1400px) {
+  .try-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .try-controls .group:first-child { grid-column: 1 / -1; }
+}
+#league, #background { max-width: 100%; }
+#league-search, #background-search { width: 100%; }
+#league, #background { max-height: 10rem; overflow-y: auto; }
+.try-controls .group { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); padding: 0 12px 12px; min-width: 0; }
+.try-controls .group > h3 { margin: 12px 0; font-weight: 700; font-size: .95rem; }
+.try-controls .group > .setup:first-of-type { margin-top: 0; }
 .fam-seg { max-width: 100%; }
 .setup > .fam-label { min-width: 5.4rem; }
 .era-range { flex: 1 1 10rem; min-width: 0; padding: 0; accent-color: var(--accent); }
@@ -281,7 +288,7 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 /* The venue list is empty in the page's HTML and filled by the script: WebKit on macOS gives an empty select less than its minimum height, so the row keeps the height the filled select has. */
 #feature-pick { min-height: 44px; }
 #feature-bar { min-height: 44px; }
-.feature .rv-bar select:not(.rv-pick) { min-width: min(100%, 16rem); }
+.feature .rv-bar select { min-width: min(100%, 16rem); }
 #feature-stage { --feature-h: clamp(430px, calc(100vh - var(--rv-chrome) + 130px), 890px); border: 1px solid var(--rule); border-radius: var(--radius, 12px); background: var(--surface); padding: 6px; height: var(--feature-h); box-sizing: border-box; }
 /* The box is as tall before the script has drawn the arena as after, so that nothing below it jumps (the buttons under the view take what they need and the view the rest). */
 #feature-stage .rv-three, #feature-stage .ky-turn { height: 100%; }
@@ -324,7 +331,6 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 /* The front page's tabs: links to the parts of a long one, all six names on a phone, and a phone's drawings as wide as the page's own text column. */
 .parts { margin: 0 0 20px; }
 @media (max-width: 700px) { .parts { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .parts .fam-button { flex: none; } }
-.rv-bar select.rv-pick { min-width: 0; }
 .more { scroll-margin-top: 12px; }
 @media (max-width: 479px) { .fam-site > .fam-tabs:has(:nth-child(6)) [role="tab"] { padding: 0 4px; } }
 @media (max-width: 374px) { .fam-site > .fam-tabs:has(:nth-child(6)) [role="tab"] { padding: 0 2px; font-size: .78rem; } }
