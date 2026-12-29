@@ -1,6 +1,6 @@
 // The crowd outside on a page: one canvas per view, painted from the typed arrays of `outside.paint.ts` with a single `putImageData`. In the 3D view the canvas is a child of the floor, so the floor's own `matrix3d` carries it
 // round with the turn and no frame of the turn spends anything on it; in the 2D plan it lies over the drawing's own box. It is painted when its level, its size, its zoom's detail or its colour changes, and never because a view
-// turned or a pointer moved: nothing here animates, nothing is polled, and a reader who prefers reduced motion sees the same. The crowd (a quarter of a second of work, once) is asked for only when a level above 0 is shown or,
+// turned or a pointer moved. The district demo can supply a frame of its walk. The crowd (a quarter of a second of work, once) is asked for only when a level above 0 is shown or,
 // when a page asked for one, in an idle moment after the mount, so that the first press of a level is not slow.
 import { frameOf, rasterOutside, type OutsideCrowd, type OutsideLevel, type OutsideStats } from "./outside.paint.ts";
 
@@ -58,10 +58,18 @@ function watchTheme(doc: Document, change: () => void): () => void {
   };
 }
 
+const walks = new WeakMap<HTMLCanvasElement, (frame: OutsideCrowd | undefined) => void>();
+
+/** The demo's walk uses the mounted layer's own sizing, colours and floor. Clearing it restores the level. */
+export function showOutsideWalk(canvas: HTMLCanvasElement, frame?: OutsideCrowd): void {
+  walks.get(canvas)?.(frame);
+}
+
 /** The shared body of both layers: a canvas, what to paint on it and where. */
 function layerOf(canvas: HTMLCanvasElement, spec: OutsideSpec, colourFrom: () => Element, size: () => number): OutsideLayer & { repaint(force?: boolean): void; zoomTier: number } {
   const doc = canvas.ownerDocument;
   let level = spec.level;
+  let walk: OutsideCrowd | undefined;
   let detail = { people: 1, width: 1 };
   let ink = inkOf(colourFrom());
   let drawn = "";
@@ -94,8 +102,8 @@ function layerOf(canvas: HTMLCanvasElement, spec: OutsideSpec, colourFrom: () =>
     repaint(force = false) {
       if (!alive) return;
       const width = Math.min(MAX_WIDE, Math.max(1, Math.round(size() * detail.width)));
-      const shown = (Math.round(level * detail.people) as OutsideLevel);
-      if (level === 0 || shown === 0) {
+      const shown = walk === undefined ? (Math.round(level * detail.people) as OutsideLevel) : 100;
+      if (shown === 0 || walk?.count === 0) {
         // Nobody: the canvas is made one pixel, so that it holds no memory.
         if (canvas.width !== 1 || canvas.height !== 1) {
           canvas.width = 1;
@@ -105,7 +113,7 @@ function layerOf(canvas: HTMLCanvasElement, spec: OutsideSpec, colourFrom: () =>
         drawn = "";
         return;
       }
-      const crowd = spec.crowd();
+      const crowd = walk ?? spec.crowd();
       if (crowd === undefined) return;
       canvas.hidden = false;
       const frame = frameOf(spec.viewBox, width);
@@ -127,9 +135,16 @@ function layerOf(canvas: HTMLCanvasElement, spec: OutsideSpec, colourFrom: () =>
       if (!alive) return;
       alive = false;
       stopTheme();
+      walks.delete(canvas);
       canvas.remove();
     },
   };
+  walks.set(canvas, (frame) => {
+    const shown = frame === undefined ? level : frame.count === 0 ? 0 : 100;
+    if (canvas.dataset.outside !== String(shown)) canvas.dataset.outside = String(shown);
+    walk = frame;
+    layer.repaint(true);
+  });
   const stopTheme = watchTheme(doc, () => {
     const next = inkOf(colourFrom());
     if (next.join() !== ink.join()) {

@@ -18,7 +18,7 @@ import type { LonLat } from "../src/venues.geo.ts";
 import { WALK_UNIT } from "../src/walk.ts";
 import { metresFrom, middleOf, simplified } from "../src/venues.geo.ts";
 import { geometryOf, packed, simplifiedLine } from "./osm-geometry.ts";
-import { classify } from "./walk-rules.ts";
+import { classify, publicEntrance } from "./walk-rules.ts";
 
 const config = JSON.parse(readFileSync(new URL("./walk.data.json", import.meta.url), "utf8"));
 const root = new URL("../data-sources/walk/", import.meta.url);
@@ -49,9 +49,14 @@ for (const district of config.districts) {
   const box: [number, number, number, number] = [Math.floor(corners[0][0]), Math.floor(corners[0][1]), Math.ceil(corners[1][0]), Math.ceil(corners[1][1])];
   const touches = (points, margin) => points.some(([x, y]) => x >= box[0] - margin && x <= box[2] + margin && y >= box[1] - margin && y <= box[3] + margin);
   const out = { walkLines: [], walkAreas: [], blockLines: [], blockAreas: [] };
+  const entrances: LonLat[] = [];
   const counted = {};
   for (const element of raw.elements) {
     const tags = element.tags ?? {};
+    if (element.type === "node") {
+      if (publicEntrance(tags)) entrances.push([element.lon, element.lat]);
+      continue;
+    }
     const { rings, line } = geometryOf(element);
     const closed = rings.length > 0 && element.type === "way";
     const verdict = classify(tags, closed);
@@ -89,7 +94,7 @@ for (const district of config.districts) {
     }
     return inside;
   }
-  built[district.id] = { source: `data-sources/walk/${day}/osm-${district.id}.json`, read: raw.read, base: raw.osmBase, venues: district.venues, origin: roundedOrigin, box, ...out };
+  built[district.id] = { source: `data-sources/walk/${day}/osm-${district.id}.json`, read: raw.read, base: raw.osmBase, venues: district.venues, origin: roundedOrigin, box, entrances, ...out };
   console.log(`${district.id}: ${Object.entries(counted).map(([k, n]) => `${n} ${k}`).join(", ")}; kept ${out.walkLines.length} walk lines, ${out.walkAreas.length} walk areas, ${out.blockLines.length} block lines, ${out.blockAreas.length} block areas`);
 }
 
@@ -101,7 +106,7 @@ const entry = (d) => `{
     "attribution": "(c) OpenStreetMap contributors, ODbL 1.0, openstreetmap.org/copyright",
     "venues": ${JSON.stringify(d.venues)},
     "origin": ${JSON.stringify(d.origin)},
-    "box": ${JSON.stringify(d.box)},
+    "box": ${JSON.stringify(d.box)},${d.entrances.length ? `\n    "entrances": ${JSON.stringify(d.entrances)},` : ""}
     "walkLines": [
 ${d.walkLines.map((l) => `      ${JSON.stringify(l)}`).join(",\n")}
     ],
@@ -129,7 +134,8 @@ const dir = new URL("../src/walk/", import.meta.url);
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
 for (const [id, d] of Object.entries(built)) {
-  writeFileSync(new URL(`${id}.data.ts`, dir), `// Made by ${by}: do not edit by hand. One district of src/walk.data.ts, for a page that draws it.\n//\n${licence()}\nimport type { WalkData } from "../walk.ts";\n\nexport const WALK: WalkData = ${entry(d)};\n`);
+  const type = d.entrances.length ? "WalkSurvey" : "WalkData";
+  writeFileSync(new URL(`${id}.data.ts`, dir), `// Made by ${by}: do not edit by hand. One district of src/walk.data.ts, for a page that draws it.\n//\n${licence()}\nimport type { ${type} } from "../walk.ts";\n\nexport const WALK: ${type} = ${entry(d)};\n`);
 }
 writeFileSync(
   new URL("../src/walk.index.ts", import.meta.url),

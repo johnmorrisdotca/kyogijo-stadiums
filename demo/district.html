@@ -30,6 +30,10 @@
       @media (max-width: 900px) { .vb-layout, .vb-side, .vb-view { display: contents; } .vb-side #tabs { flex-direction: row; } .vb-side #tabs button { width: auto; } }
       #outside-bar, #quality-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; padding: 8px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
       #outside-bar .label, #quality-bar .label { font-weight: 700; margin-right: 4px; }
+      #walk-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; }
+      #walk-controls select { width: auto; }
+      #walk-time { flex: 1 1 110px; min-width: 0; height: 36px; }
+      #walk-clock { font-variant-numeric: tabular-nums; }
             #outside-count, #quality-now { color: var(--muted); font-size: .9rem; }
       #quality-bar { margin: 0 0 10px; padding: 6px 10px; gap: 2px 8px; }
       #quality-bar .label { margin-right: 0; }
@@ -58,6 +62,8 @@
         #quality-bar, #outside-bar { flex-wrap: nowrap; overflow-x: auto; padding: 4px 10px; margin: 0 0 8px; scrollbar-width: none; }
         #quality-bar > *, #outside-bar > * { flex: none; }
         #outside-levels { flex-wrap: nowrap; }
+        #walk-controls { flex-wrap: nowrap; width: auto; }
+        #walk-time { flex: 0 0 120px; }
       }
     </style>
     <link rel="stylesheet" href="./check-pill.css" />
@@ -80,6 +86,14 @@
       <div id="outside-bar" role="group" aria-labelledby="l-outside" data-testid="outside" hidden>
         <span class="label" id="l-outside"></span>
         <div id="outside-levels" class="fam-seg"></div>
+        <button id="walk-toggle" type="button" class="fam-button"></button>
+        <div id="walk-controls" hidden>
+          <select id="walk-direction"><option value="enter"></option><option value="leave"></option></select>
+          <button id="walk-play" type="button" class="fam-button"></button>
+          <select id="walk-speed"><option value="1">1×</option><option value="60">60×</option><option value="120">120×</option></select>
+          <input id="walk-time" type="range" min="0" step="1" />
+          <span id="walk-clock"></span>
+        </div>
         <span id="outside-count" role="status" aria-live="polite" data-testid="outside-count"></span>
       </div>
       <div id="tabs" class="fam-seg" role="tablist" data-testid="tabs"></div>
@@ -151,6 +165,7 @@
       // The lean district: it holds the records of the venues it is asked to show and no others (`loadVenueDataFor`), and lists the rest by name alone (`venueName`).
       import { areaKeysFor, CIRCUIT_INDEX, DISTRICT_IDS, KODOKAN_FLOORS, loadAreasFor, loadCircuits, loadOutside, loadStrings, loadVenueDataFor, mountDistrict, mountDistrictRace, mountDistrictTurn, OUTSIDE_LEVELS, OUTSIDE_VENUES, planDistrict, QUALITIES, STADIUMS, unknownVenues, venueName, VENUE_ATTRIBUTION } from "./dist/district-lean-entry.js";
       import { replaceAddress } from "./address.js";
+      import { walkControls } from "./district-walk.js";
       import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
       import { lightingFor, lightingOfAddress } from "./lighting.js";
       import { quietTitles } from "./quiet.js";
@@ -173,6 +188,8 @@
           between: "The middles of {a} and {b} are {metres} metres apart.", pickOne: "Choose at least one venue.",
           quality: "Quality", quality_auto: "Auto", quality_high: "High", quality_medium: "Medium", quality_low: "Low", qualityHeld: "Held at {tier}.", qualityAuto: "Auto: drawn at {tier} for now.",
           outside: "People outside", outsideNote: "A crowd outside is drawn for BC Place and Rogers Arena for now; the other venues come later.",
+          walk: "Walk in and out", levels: "Crowd levels", enter: "Doors open to puck drop", leave: "After the game",
+          play: "Play", pause: "Pause", speed: "Walking speed", time: "Time since the start", walkCount: "{people} people outside",
           outsideCount: "{people} people outside, {percent}% of the {seats} seats. They stand on sidewalks, plazas and the venues' grounds, never on a road. Walkable ground: OpenStreetMap.", outsideNone: "Nobody outside. Choose a share of the seats to put outside the venues.",
           credit: "Building outlines, roofs and the ground a crowd outside may stand on (sidewalks, plazas, roads, buildings): (c) OpenStreetMap contributors, ODbL 1.0, openstreetmap.org/copyright. Seats, tiers and roofs: Wikidata (CC0) and the English Wikipedia article each venue cites, in our own words.",
           presets: { pair: "BC Place and Rogers Arena", soccer: "BC Place for soccer and Rogers Arena", alone: "Rogers Arena alone", sodo: "Seattle SoDo: T-Mobile Park and Lumen Field", seattlecenter: "Seattle Center", seattle: "Seattle city: all three venues", tokyo: "Tokyo Dome City: Tokyo Dome and Korakuen Hall", tokyokodokan: "Tokyo Dome City and the Kodokan", kodokan: "Tokyo Dome City and the Kodokan", midtown: "New York Midtown: Madison Square Garden", newyork: "New York: six venues at their real distances", montrealolympic: "Montreal: the Olympic Stadium and its tower", montreal: "Montreal: the Bell Centre and the Olympic Stadium", lasvegas: "Las Vegas: the Strip Circuit, T-Mobile Arena and the Sphere" },
@@ -191,6 +208,8 @@
           between: "{a}と{b}の中心は{metres}m離れています。", pickOne: "会場を1つ以上選んでください。",
           quality: "画質", quality_auto: "自動", quality_high: "高", quality_medium: "中", quality_low: "低", qualityHeld: "画質を{tier}に固定しています。", qualityAuto: "自動：いまは{tier}の画質で表示しています。",
           outside: "会場の外の人出", outsideNote: "会場の外の人出は、今のところBCプレイスとロジャーズ・アリーナの周辺で描けます。ほかの会場には、まだ対応していません。",
+          walk: "入場と退場", levels: "人出の割合", enter: "開場から試合開始まで", leave: "試合終了後",
+          play: "再生", pause: "一時停止", speed: "再生速度", time: "開始からの時間", walkCount: "会場の外に{people}人",
           outsideCount: "会場の外に{people}人（{seats}席の{percent}％）。人が立つのは歩道、広場、会場の敷地だけで、車道には立ちません。人が立てる場所のデータは、OpenStreetMapをもとにしています。", outsideNone: "会場の外には誰もいません。座席数に対する割合を選ぶと、その分の人が外に出ます。",
           credit: "建物の輪郭、屋根、および会場の外で人が立てる場所を判断するためのデータ（歩道、広場、道路、建物）：(c) OpenStreetMap contributors（ODbL 1.0、openstreetmap.org/copyright）。座席数、スタンドの層、屋根：Wikidata（CC0）と、各会場が出典としている英語版ウィキペディアの記事（内容は自分たちの言葉でまとめ直しています）。",
           presets: { pair: "BCプレイスとロジャース・アリーナ", soccer: "サッカー用のBCプレイスとロジャース・アリーナ", alone: "ロジャース・アリーナのみ", sodo: "シアトルのSoDo：T-モバイル・パークとルーメン・フィールド", seattlecenter: "シアトル・センター", seattle: "シアトル市内：3つの会場", tokyo: "東京ドームシティ：東京ドームと後楽園ホール", tokyokodokan: "東京ドームシティと講道館", midtown: "ニューヨーク・ミッドタウン：マディソン・スクエア・ガーデン", newyork: "ニューヨーク：6つの会場を実際の距離で", montrealolympic: "モントリオール：オリンピック・スタジアムとその塔", montreal: "モントリオール：ベル・センターとオリンピック・スタジアム", lasvegas: "ラスベガス：ストリップ・サーキット、T-モバイル・アリーナとスフィア" },
@@ -407,6 +426,7 @@
         if ($("lighting").value !== "off") next.set("lighting", $("lighting").value);
         if ($("lighting").value !== "off" && $("wash").value !== "none") next.set("wash", $("wash").value);
         if (masked() && state.outside > 0) next.set("outside", String(state.outside));
+        if (masked()) walk.write(next);
         if ($("language").value === "ja") next.set("lang", "ja");
         if ($("theme").value !== "auto") next.set("theme", $("theme").value);
         writeWay(next);
@@ -426,7 +446,10 @@
         $("outside-bar").hidden = !on;
         $("outside-note").hidden = on;
         $("outside-note").textContent = w.outsideNote;
-        if (!on) return;
+        if (!on) {
+          walk.setPlan(undefined);
+          return;
+        }
         $("outside-levels").replaceChildren(...OUTSIDE_LEVELS.map((level) => {
           const button = document.createElement("button");
           button.type = "button";
@@ -438,6 +461,7 @@
         const seats = plan.members.filter((p) => OUTSIDE_VENUES.includes(p.member.id)).reduce((sum, p) => sum + p.member.seats, 0);
         $("outside-count").textContent = state.outside === 0 ? w.outsideNone : fillIn(w.outsideCount, { people: Math.round((seats * state.outside) / 100).toLocaleString(lang), percent: state.outside, seats: seats.toLocaleString(lang) });
         $("outside-bar").dataset.level = String(state.outside);
+        walk.setPlan(plan);
       }
 
       /** The quality bar: the choices, the one asked for pressed, and what the view is drawn at now (for `auto` the tier the frames have led it to). Only a 3D view has it. */
@@ -510,6 +534,7 @@
           dropRace();
           stage.replaceChildren();
           $("outside-bar").hidden = true;
+          walk.setPlan(undefined);
           $("error").textContent = words().pickOne;
           $("error").hidden = false;
           $("list").replaceChildren();
@@ -602,7 +627,7 @@
                 quality: state.quality,
                 // (A test sets how the frames are judged, so that it need not wait for the real defaults.)
                 ...(window.__kyogijoQualityTuning === undefined ? {} : { qualityTuning: window.__kyogijoQualityTuning }),
-                onQualityChange: () => paintQualityBar(),
+                onQualityChange: () => { paintQualityBar(); walk.repaint(); },
                 ...camera.settings(),
                 onChange: (view, preset) => {
                   // A viewpoint chosen on the view's own buttons is the page's too.
@@ -716,6 +741,7 @@
       $("language").addEventListener("input", () => { labelPage(); draw(); });
       // The shape of the view is worked out where the page now stands (its text is in, its bars are drawn), before the view is first made in it.
       const fitStage = fitView($("stage"));
+      const walk = walkControls(params, words, syncUrl, fitStage);
       draw();
     </script>
     <!-- family:script -->

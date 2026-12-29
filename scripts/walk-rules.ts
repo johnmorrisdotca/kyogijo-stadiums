@@ -13,6 +13,10 @@ const number = (value: string | undefined) => {
 /** Whether a feature is at street level: not in a tunnel, on a bridge or an overpass, a level above or below the ground, indoors or underground. A viaduct is not a carriageway people stand on, and not one they are stopped by. */
 export const atGround = (t: Record<string, string>) => !yes(t.tunnel) && !yes(t.bridge) && !(Number(t.layer ?? 0) !== 0) && t.location !== "underground" && t.indoor !== "yes" && t.highway !== "corridor";
 
+export function publicEntrance(t: Record<string, string>): boolean {
+  return yes(t.entrance) && !["exit", "emergency", "service", "private"].includes(t.entrance) && !["private", "no"].includes(t.access) && atGround(t);
+}
+
 /** The roads a vehicle drives on. */
 export const CARRIAGEWAYS = new Set(["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "service", "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link", "road"]);
 /** The lines of area:highway that are carriageways drawn as areas. */

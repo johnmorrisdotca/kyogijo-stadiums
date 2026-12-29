@@ -1,6 +1,6 @@
 // The crowd outside as pixels: every person of a level's prefix stamped into one buffer, as a typed array and a loop, never an element, a path or a call to the canvas per person. Pure (no page, no canvas): a crowd and a frame in,
 // RGBA bytes out, so that the same bytes come out in Node and in a browser, and a test can hold them to a budget. A person is 0.55 metres across; where that is under a pixel and a fifth (a district seen whole) a person is one
-// pixel and the crowd reads as density, where it is more (a venue seen near) each is a small disc. Nothing animates: a crowd is painted when its level, its size or its colour changes, not when the view turns.
+// pixel and the crowd reads as density, where it is more (a venue seen near) each is a small disc.
 import { FEET_PER_METRE } from "./geometry.ts";
 
 /** The crowds outside there are: a share of the venues' seats, in percent. */

@@ -51,7 +51,9 @@ console.log(planDistrict(options).gates.length, drawDistrict(options).includes('
 
 ## For the crowd's walk in and out
 
-The data is made for the timelapse of [the crowd outside the venue](./outside.md) that comes later: each person's queue position at a gate is a distance along its `bearing` from `at`, the line runs over the [walkable ground](./outside.md#how-the-mask-is-made) and a person's entry time follows from its place in the line. Nothing of that is drawn yet: today the gates are marks, and the crowd stands still.
+The [walk in the district demo](./outside.md#walking-in-and-out) uses the gates as entrances. The saved Vancouver survey has no entrance nodes. When a survey includes public `entrance=*` nodes within five metres of a building's outline, each replaces the nearest gate within 20 metres or adds a door of its own.
+
+The queue starts at the door and runs out along the gate's bearing. The walk tries nearby angles if a road cuts the line short. A line can hold up to 12 metres of people at roughly 75 centimetres apart. A person's entry time follows from their place in the line.
 
 ## Limits
 
