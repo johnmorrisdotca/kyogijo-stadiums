@@ -364,7 +364,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `athletics.data.finish` | {name} finishes in {time} | {name}が{time}でフィニッシュ |
 | `athletics.data.seconds` | s | 秒 |
 | `athletics.data.metres` | m | m |
-| `sampleSections` | Sample section numbers | 区画番号は一例です |
+| `sampleSections` | Sample section numbers | ブロック番号は一例です |
 | `scoreTitle` | {away} {awayScore}, {home} {homeScore} | {away} {awayScore}、{home} {homeScore} |
 | `said.home` | home | ホーム |
 | `said.away` | away | アウェイ |
@@ -1548,7 +1548,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `lighting_intro` | Intro | 選手紹介 |
 | `lighting_concert` | Concert | コンサート |
 | `lighting_celebration` | Celebration | お祝い |
-| `pause_lights` | Pause lights | 照明を一時停止 |
+| `pause_lights` | Pause lights | 照明の動きを一時停止 |
 | `p_wash` | Surface light colour | 競技面の照明の色 |
 | `wash_none` | Light colour: preset | 照明の色：プリセットのまま |
 | `wash_purple` | Purple light | 紫の照明 |
