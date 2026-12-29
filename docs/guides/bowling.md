@@ -42,6 +42,6 @@ The 3D view uses a fixed camera. Each pin rises from the same spot as in the pla
 
 ## Language and colour
 
-Use `language: "ja"` or `language: "fr"` for the title and description in Japanese or French. The default is English. Use `theme: "dark"` for darker boards. The SVG has its own accessible name. When you use it as an image in HTML, give the image an alt description in the language of your page.
+Use `language: "ja"` or `language: "fr"` for the title and description in Japanese or French. The default is English. The boards follow the page’s `data-theme` or, if the page leaves it open, the device’s colour setting. Use `theme: "dark"` or `theme: "light"` to keep one colour scheme. The SVG has its own accessible name. When you use it as an image in HTML, give the image an alt description in the language of your page.
 
 The [sources and drawing choices](../sources.md#ten-pin-bowling) give the measurements behind the picture. The 60 foot distance to the head pin and the 15 foot approach come from the project's USBC research. The width and other details still need checking against the current equipment specifications.

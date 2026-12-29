@@ -35,6 +35,14 @@ const pins = Array.from({ length: 4 }, (_, row) =>
 
 type Point = [number, number, number];
 
+const darkBoards = { approach: "#bc844d", lane: "#d8a466", "pin-deck": "#e4b67d", seam: "#ac733e" };
+const autoBoards = ".ky-bowling:not([data-theme])";
+const darkRules = (scope: string) => Object.entries(darkBoards)
+  .map(([part, fill]) => `:where(${scope})>[data-part=${part}]{fill:${fill}}`)
+  .join("");
+const boardStyle = `@media (prefers-color-scheme:dark){${darkRules(`html:not([data-theme=light]) ${autoBoards},${autoBoards}:root`)}}
+${darkRules(`html[data-theme=dark] ${autoBoards}`)}`;
+
 /** Draw a single ten-pin bowling lane as an SVG string. The plan's coordinates are inches. */
 export function drawBowlingLane(options: BowlingLaneOptions = {}): string {
   const deck = options.part === "deck";
@@ -85,7 +93,7 @@ export function drawBowlingLane(options: BowlingLaneOptions = {}): string {
   }
   floor("pit", "#171f26", back, pitEnd, -outer, outer, -10);
   const dark = options.theme === "dark";
-  if (!deck) floor("approach", dark ? "#bc844d" : "#edbf83", start, 0, -outer, outer);
+  if (!deck) floor("approach", dark ? darkBoards.approach : "#edbf83", start, 0, -outer, outer);
   const laneStart = deck ? start : 0;
   for (const side of [-1, 1]) {
     const inner = side * half;
@@ -93,11 +101,11 @@ export function drawBowlingLane(options: BowlingLaneOptions = {}): string {
     floor("gutter", "#27353f", laneStart, back, inner, edge);
     floor("gutter-bed", "#42505b", laneStart, back, inner + side * 2, edge - side * 2, -2);
   }
-  floor("lane", dark ? "#d8a466" : "#f5ce94", laneStart, head, -half, half);
-  floor("pin-deck", dark ? "#e4b67d" : "#f9d9a7", head, back, -half, half);
+  floor("lane", dark ? darkBoards.lane : "#f5ce94", laneStart, head, -half, half);
+  floor("pin-deck", dark ? darkBoards["pin-deck"] : "#f9d9a7", head, back, -half, half);
   for (let i = 1; i < 39; i++) {
     const y = i * board - half;
-    floor("seam", dark ? "#ac733e" : "#d99e63", start, back, y, y + 0.06);
+    floor("seam", dark ? darkBoards.seam : "#d99e63", start, back, y, y + 0.06);
   }
   if (!deck) {
     floor("foul-line", "#222529", -1, 0, -outer, outer);
@@ -121,13 +129,15 @@ export function drawBowlingLane(options: BowlingLaneOptions = {}): string {
   if (raised) {
     // Paint farthest first so the near pins hide the ones behind them.
     const angle = (-camera.yaw * Math.PI) / 180;
+    const neck = [[9, 1.05], [11, 0.92]];
+    const [[low, wide], [high, narrow]] = neck;
+    const neckRadius = (z: number) => wide + ((z - low) / (high - low)) * (narrow - wide);
     const profile = [
       [0, 1],
       [1, 1.5],
       [4, radius],
       [6, 2.2],
-      [9, 1.05],
-      [11, 0.92],
+      ...neck,
       [13, 1.25],
       [14, 1.1],
       [height, 0.45],
@@ -144,25 +154,29 @@ export function drawBowlingLane(options: BowlingLaneOptions = {}): string {
       });
       const bands = [9.4, 10.3]
         .map((z) => {
-          const stripe = [point(z, -1), point(z, 1), point(z + 0.5, 1), point(z + 0.5, -1)];
+          const bottom = neckRadius(z);
+          const top = neckRadius(z + 0.5);
+          const stripe = [point(z, -bottom), point(z, bottom), point(z + 0.5, top), point(z + 0.5, -top)];
           return el("polygon", { points: stripe.map((p) => screen(p).map(num).join(",")).join(" "), fill: "#c52830" });
         })
         .join("");
       art.push(el("g", { "data-pin": number }, body + bands));
     }
   }
+  const theme = options.theme === "dark" || options.theme === "light" ? options.theme : undefined;
   return el(
     "svg",
     {
       xmlns: "http://www.w3.org/2000/svg",
+      class: "ky-bowling",
       role: "img",
       lang: language,
       "aria-label": title,
       "data-version": VERSION,
       "data-view": raised ? "3d" : "2d",
-      "data-theme": options.theme === "dark" || options.theme === "light" ? options.theme : undefined,
+      "data-theme": theme,
       viewBox: [left, top, width, depth].map(num).join(" "),
     },
-    el("title", {}, title) + el("desc", {}, description) + art.join(""),
+    el("title", {}, title) + el("desc", {}, description) + (theme ? "" : el("style", {}, boardStyle)) + art.join(""),
   );
 }

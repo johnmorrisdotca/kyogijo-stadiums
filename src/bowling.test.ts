@@ -54,16 +54,42 @@ describe("a ten-pin lane", () => {
 
   it("stands ten striped pins over the projected spots and drops the pit below the deck", () => {
     const svg = drawBowlingLane({ view: "3d" });
-    expect(parts(svg, "spot")).toHaveLength(10);
+    const spots = parts(svg, "spot").map(points);
+    expect(spots).toHaveLength(10);
     expect(parts(svg, "arrow")).toHaveLength(7);
-    expect(parts(svg, "pit-wall")).toHaveLength(2);
+    const walls = parts(svg, "pit-wall").map(points);
+    expect(walls).toHaveLength(2);
+    for (const wall of walls) {
+      expect(wall[3][1] - wall[0][1]).toBeGreaterThan(8);
+      expect(wall[2][1] - wall[1][1]).toBeGreaterThan(8);
+    }
+    const pit = points(parts(svg, "pit")[0]);
+    expect(walls[0].slice(2)).toEqual([pit[2], pit[1]]);
+    expect(walls[1].slice(2)).toEqual([pit[1], pit[0]]);
     const pins = [...svg.matchAll(/<g data-pin="(\d+)">(.*?)<\/g>/g)];
-    expect(pins.map(([, number]) => Number(number)).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    for (const [, , body] of pins) {
+    expect(pins.map(([, number]) => Number(number))).toEqual([7, 4, 8, 2, 5, 9, 1, 3, 6, 10]);
+    for (const [, number, body] of pins) {
       const outline = points(body);
+      const spot = spots[Number(number) - 1];
+      for (const axis of [0, 1]) {
+        const base = (outline[0][axis] + outline.at(-1)![axis]) / 2;
+        const centre = (spot[0][axis] + spot[8][axis]) / 2;
+        expect(Math.abs(base - centre)).toBeLessThan(0.02);
+      }
       expect(outline[0][1] - outline[8][1]).toBeGreaterThan(10);
       expect(Math.abs(outline[0][0] - outline.at(-1)![0])).toBeGreaterThan(1);
-      expect(body.match(/fill="#c52830"/g)).toHaveLength(2);
+      const bands = [...body.matchAll(/<polygon [^>]+fill="#c52830"[^>]*>/g)];
+      expect(bands).toHaveLength(2);
+      for (const [tag] of bands) {
+        const stripe = points(tag);
+        for (const [i, [x, y]] of stripe.entries()) {
+          const [low, high] = i === 0 || i === 3 ? [13, 12] : [4, 5];
+          const [x0, y0] = outline[low];
+          const [x1, y1] = outline[high];
+          const edge = x0 + ((y - y0) / (y1 - y0)) * (x1 - x0);
+          expect(Math.abs(x - edge)).toBeLessThan(0.02);
+        }
+      }
     }
   });
 
@@ -87,14 +113,39 @@ describe("a ten-pin lane", () => {
     }
   });
 
+  it("follows the page and device unless the lane has its own theme", () => {
+    expect(drawBowlingLane({ theme: "auto" })).toBe(plan);
+    const dark = drawBowlingLane({ theme: "dark" });
+    const light = drawBowlingLane({ theme: "light" });
+    expect(dark).toContain('data-theme="dark"');
+    expect(light).toContain('data-theme="light"');
+    expect(dark).not.toContain("<style>");
+    expect(light).not.toContain("<style>");
+    const [device, page] = plan.match(/<style>([\s\S]+)<\/style>/)![1].split("\n");
+    expect(device).toContain("@media (prefers-color-scheme:dark)");
+    expect(device).toContain("html:not([data-theme=light]) .ky-bowling:not([data-theme])");
+    expect(device).toContain(".ky-bowling:not([data-theme]):root");
+    expect(page).toContain("html[data-theme=dark] .ky-bowling:not([data-theme])");
+    for (const [part, day, night] of [
+      ["approach", "#edbf83", "#bc844d"],
+      ["lane", "#f5ce94", "#d8a466"],
+      ["pin-deck", "#f9d9a7", "#e4b67d"],
+      ["seam", "#d99e63", "#ac733e"],
+    ]) {
+      expect(parts(plan, part)[0]).toContain(`fill="${day}"`);
+      expect(parts(light, part)[0]).toContain(`fill="${day}"`);
+      expect(parts(dark, part)[0]).toContain(`fill="${night}"`);
+      expect(device).toContain(`[data-part=${part}]{fill:${night}}`);
+      expect(page).toContain(`[data-part=${part}]{fill:${night}}`);
+    }
+  });
+
   it("is repeatable, names the view and keeps outside values out of the markup", () => {
     expect(drawBowlingLane({ view: "2d" })).toBe(plan);
     expect(plan).toContain('role="img"');
     expect(plan).toContain("60 feet");
     expect(drawBowlingLane({ language: "ja", view: "3d" })).toContain("アプローチ側から見た3D");
     expect(drawBowlingLane({ language: "fr", part: "deck" })).toContain("Plateau des dix quilles");
-    expect(drawBowlingLane({ theme: "dark" })).toContain('data-theme="dark"');
-    expect(drawBowlingLane({ theme: "light" })).toContain('data-theme="light"');
     const hostile = '"><script>alert(1)</script>' as never;
     expect(drawBowlingLane({ language: hostile, view: hostile, theme: hostile, part: hostile })).toBe(plan);
   });
