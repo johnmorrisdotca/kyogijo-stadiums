@@ -25,7 +25,10 @@
         main { display: flex; flex-direction: column; }
         main > * { min-width: 0; }
         main > header { margin-bottom: 8px; }
-        #divisions, #tabs { margin-bottom: 4px; }
+        #divisions, #tabs { margin-bottom: 0; }
+        /* the language and theme buttons come under the view, so that the view is in the first screen */
+        main > header { display: contents; }
+        main > header .page-choices { order: 3; }
         #stage ~ * { order: 2; }
         p.lede { order: 1; font-size: .85rem; margin: 8px 0; }
         .back { margin: 0 0 2px; font-size: .9rem; }
@@ -33,6 +36,13 @@
         #divisions .conf { flex-wrap: nowrap; flex: none; }
         #divisions button, #tabs button { flex: none; white-space: nowrap; min-height: 44px; }
         #tools .rv-bar { flex-wrap: nowrap; overflow: visible; padding: 0; margin: 0 0 4px; flex: none; }
+      }
+      /* the sound button sits at the end of the bar's last row */
+      @media (min-width: 601px) {
+        #tools { display: grid; grid-template-columns: minmax(0, 1fr); }
+        #tools > #bar, #tools > #sound-bar { grid-area: 1 / 1; }
+        #tools > #bar { padding-right: 76px; }
+        #tools > #sound-bar { justify-self: end; align-self: end; }
       }
       details { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
       summary { cursor: pointer; min-height: 36px; font-weight: 700; display: flex; align-items: center; }

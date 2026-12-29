@@ -150,6 +150,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
         state[id] = value;
         apply();
       });
+      group.hidden = id === "wash" && state.lighting === "off";
       buttons.push(group);
     }
     const seat = document.createElement("select");
@@ -218,6 +219,8 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   }
 
   function apply() {
+    // The colour of light changes nothing with the lighting off.
+    bar.querySelector("[data-wash]").hidden = state.lighting === "off";
     lightPause(bar.querySelector("[data-lighting]"), stage, page().words.pause_lights);
     // A flat drawing cannot play the game: it stops before the 3D view goes.
     game?.refresh();

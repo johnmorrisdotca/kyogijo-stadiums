@@ -5,53 +5,53 @@
     "dataKB": 1410
   },
   "venues": {
-    "totalKB": 3520,
-    "totalGzipKB": 1020,
+    "totalKB": 3535,
+    "totalGzipKB": 1030,
     "dataKB": 615
   },
   "district:pair": {
-    "totalKB": 2625,
+    "totalKB": 2635,
     "totalGzipKB": 830,
     "dataKB": 265
   },
   "district:alone": {
-    "totalKB": 2625,
-    "totalGzipKB": 825,
+    "totalKB": 2635,
+    "totalGzipKB": 830,
     "dataKB": 265
   },
   "district:soccer": {
-    "totalKB": 2625,
+    "totalKB": 2635,
     "totalGzipKB": 830,
     "dataKB": 265
   },
   "district:seattlecenter": {
-    "totalKB": 2575,
+    "totalKB": 2585,
     "totalGzipKB": 810,
     "dataKB": 210
   },
   "district:sodo": {
-    "totalKB": 2540,
-    "totalGzipKB": 800,
+    "totalKB": 2555,
+    "totalGzipKB": 805,
     "dataKB": 175
   },
   "district:seattle": {
     "totalKB": 2665,
-    "totalGzipKB": 825,
+    "totalGzipKB": 830,
     "dataKB": 300
   },
   "district:tokyo": {
-    "totalKB": 2495,
-    "totalGzipKB": 790,
+    "totalKB": 2510,
+    "totalGzipKB": 795,
     "dataKB": 135
   },
   "district:tokyokodokan": {
-    "totalKB": 2495,
-    "totalGzipKB": 790,
+    "totalKB": 2510,
+    "totalGzipKB": 795,
     "dataKB": 135
   },
   "district:kodokan": {
-    "totalKB": 2435,
-    "totalGzipKB": 775,
+    "totalKB": 2450,
+    "totalGzipKB": 780,
     "dataKB": 75
   },
   "district:lasvegas": {
@@ -75,8 +75,8 @@
     "dataKB": 730
   },
   "flythrough": {
-    "totalKB": 3850,
-    "totalGzipKB": 1120,
+    "totalKB": 3860,
+    "totalGzipKB": 1130,
     "dataKB": 820
   },
   "judging": {

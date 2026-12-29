@@ -34,7 +34,7 @@ async function swing(page) {
 test("the featured arena has lighting and light colour buttons and keeps both choices in the address", async ({ page }) => {
   const errors = await open(page, "?lang=en");
   const bar = page.locator(at("feature-bar"));
-  await expect(bar.locator(`${at("lighting")} button`)).toHaveCount(6);
+  await expect(bar.locator(`${at("lighting")} button`)).toHaveCount(7);
   await expect(bar.locator(`${at("wash")} button`)).toHaveCount(5);
   await bar.locator(`${at("lighting")} button[data-value="lightsDown"]`).click();
   await bar.locator(`${at("wash")} button[data-value="blue"]`).click();
