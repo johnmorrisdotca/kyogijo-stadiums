@@ -30,7 +30,10 @@ try {
 }
 const first = params.get("theme") ?? kept;
 if (first === "light" || first === "dark") choose("theme", first);
-mountPageChoices(language, $("theme")?.value ?? root.dataset.theme ?? "auto", (value) => choose("theme", value));
+mountPageChoices(language, $("theme")?.value ?? root.dataset.theme ?? "auto", (value) => {
+  document.querySelector("kazoku-theme-switch").value = value;
+  choose("theme", value);
+});
 
 // The page's way back (its own link, hidden) carries the choices home, so the header's Home link does too.
 const back = $("back");

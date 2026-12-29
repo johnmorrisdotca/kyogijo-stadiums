@@ -1,7 +1,7 @@
 // The demo's Background choices: none by default, the family's twenty-five when asked, in the page's light or dark, and presentation only: the surface the package draws is the same string with or without one.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, open, svg } from "./demo.ts";
+import { demoOrigin, at, open, pickLanguage, svg } from "./demo.ts";
 
 const felt = (page) => page.locator("#felt").evaluate((node) => node.style.backgroundImage);
 
@@ -16,6 +16,17 @@ test("the buttons list None and the family's twenty-five, and no background is d
   expect(served).toHaveLength(25);
   expect(names).toEqual(["", ...served]);
   expect(errors).toEqual([]);
+});
+
+test("the background search follows the translated name of None", async ({ page }) => {
+  await open(page, "?lang=en&help=off");
+  const matches = page.locator(`${at("background")} button:visible`);
+  await page.locator("#background-search").fill("なし");
+  await expect(matches).toHaveCount(0);
+  await pickLanguage(page, "ja");
+  await expect(matches).toHaveText(["なし"]);
+  await pickLanguage(page, "en");
+  await expect(matches).toHaveCount(0);
 });
 
 test("a chosen background is a picture behind the stage in the page's look, and the drawing's SVG is the same string with it and without it", async ({ page }) => {

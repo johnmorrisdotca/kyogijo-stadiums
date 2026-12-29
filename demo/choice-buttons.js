@@ -24,22 +24,23 @@ export function choiceButton(value, label) {
   return button;
 }
 
-/** Keep the family's language and theme events, address and storage. */
+/** The picker writes the address before the page handles the language change. */
 export function mountPageChoices(language, theme, onTheme) {
   const group = (id) => document.querySelector(`.page-choices [data-testid="${id}"]`);
-  const setLanguage = mountChoice(group("language"), language.lang, (lang) => language.set(lang));
-  const setTheme = mountChoice(group("theme"), theme, (value) => {
-    document.querySelector("kazoku-theme-switch").value = value;
-    onTheme(value);
+  const setLanguage = mountChoice(group("language"), language.lang, (lang) => {
+    document.querySelector("kazoku-language-picker").value = lang;
   });
+  const setTheme = mountChoice(group("theme"), theme, onTheme);
   document.addEventListener("kazoku-languagechange", () => setLanguage(language.lang));
   document.addEventListener("kazoku-themechange", () => setTheme(document.documentElement.dataset.theme ?? "auto"));
 }
 
 /** Filter the current buttons, including new league names after a change of sport or language. */
 export function searchChoices(input, host) {
-  input.addEventListener("input", () => {
+  function filter() {
     const query = input.value.trim().toLowerCase();
     for (const button of host.children) button.hidden = !button.textContent.toLowerCase().includes(query);
-  });
+  }
+  input.addEventListener("input", filter);
+  return filter;
 }

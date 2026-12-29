@@ -76,6 +76,24 @@ test("light and dark differ, and each is drawn in its own colours", async ({ pag
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
 });
 
+test("the stage's dark button saves the theme for this demo alone", async ({ page }) => {
+  await open(page, "?lang=en&help=off&theme=light");
+  await page.evaluate(() => localStorage.setItem("johnmorrisdotca.theme", "light"));
+  await page.locator(at("bar-dark")).click();
+  await expect(page.locator(`${at("theme")} button[data-value="dark"]`)).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => localStorage.getItem("kyogijo-stadiums.theme"))).toBe("dark");
+  expect(await page.evaluate(() => localStorage.getItem("johnmorrisdotca.theme"))).toBe("light");
+});
+
+test("the header explains how the theme affects drawings in both languages", async ({ page }) => {
+  await open(page, "?lang=en&help=on");
+  const help = page.locator(`header ${at("theme")} + .fam-help`);
+  await expect(help).toBeVisible();
+  await expect(help).toContainText("Drawings follow it unless they are told otherwise.");
+  await pickLanguage(page, "ja");
+  await expect(help).toContainText("特に指定しなければ、図もこれに従います。");
+});
+
 test("every sport's surface differs from every other's", async ({ page }) => {
   await open(page, "?lang=en&help=off&orientation=landscape&size=surface");
   const shots = [];
@@ -100,9 +118,14 @@ test("nothing on the drawing can be selected by accident, every control is a fin
 });
 
 test("the controls share a grid, with the game and the look ready to use", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, "?sport=nhl&lang=en&help=off");
   await expect(page.locator(".try-controls details")).toHaveCount(0);
   await expect(page.locator(".try-controls .group > h3")).toHaveText(["Surface", "Teams", "The game", "The look", "Situation"]);
+  const teams = await page.locator(".try-controls .group").nth(1).boundingBox();
+  const game = await page.locator(".try-controls .group").nth(2).boundingBox();
+  expect(game.y).toBe(teams.y);
+  expect(game.x).toBeGreaterThan(teams.x + teams.width);
   await expect(page.locator(at("status"))).toBeVisible();
   await expect(page.locator(at("detail"))).toBeVisible();
 });

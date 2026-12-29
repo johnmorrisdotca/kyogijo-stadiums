@@ -334,7 +334,6 @@
         document.body.dataset.ready = "true";
       }
 
-      // The controls of the view are on the view: the toggles, the lights and the light or dark are in the bar over it, the rest stay in the panel under it.
       moveToBar($("bar"), ["view", "walls", "roof", "open", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }]]);
       labelPage();
       $("stadium-tabs").addEventListener("click", (event) => {

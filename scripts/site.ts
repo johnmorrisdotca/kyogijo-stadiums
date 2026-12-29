@@ -137,7 +137,8 @@ const shape = (svg) => {
   const [, , width, height] = /viewBox="([^"]+)"/.exec(svg)[1].split(" ").map(Number);
   return [Math.round((width / height) * 10000) / 10000, /data-orientation="portrait"/.test(svg) ? 1 : 0];
 };
-const FIRST = { sport: first.sport, sports: SPORTS, sizes: SIZES, shapes: {}, rows: {}, eras: {}, statuses: {}, use: {} };
+const FIRST = { sport: first.sport, sports: SPORTS, sizes: SIZES, shapes: {}, rows: {}, leagues: {}, eras: {}, statuses: {}, use: {} };
+const leagueButtons = (sport) => LEAGUES[sport].map((league) => `<button type="button" data-value="${escapeHtml(league.id)}" aria-pressed="${model.isOwnLeague(sport, league.id)}">${escapeHtml(league.name.en)}</button>`).join("");
 const hiddenStatuses = (sport) => model.STATUSES.filter((value) => model.hiddenStatus(sport, value));
 for (const sport of SPORTS) {
   const one = stateFor(sport);
@@ -148,6 +149,7 @@ for (const sport of SPORTS) {
   }
   const rows = model.hiddenRows(one);
   FIRST.rows[sport] = Object.fromEntries(Object.entries(rows).filter(([id, value]) => value !== hidden[id]));
+  if (sport !== first.sport) FIRST.leagues[sport] = leagueButtons(sport);
   // The rows that change with the league named: only the season rows, by whether the league has a history.
   FIRST.eras[sport] = {};
   for (const league of LEAGUES[sport]) {
@@ -197,6 +199,17 @@ const FIRST_SCRIPT = `(function () {
   Object.keys(rows).forEach(function (id) { $(id).hidden = rows[id]; });
   var eras = F.eras[sport] || {};
   var league = q.get("league");
+  var leagues = $("league");
+  if (sport !== F.sport) leagues.innerHTML = F.leagues[sport];
+  $("league-search").hidden = leagues.children.length <= 6;
+  var press = function (row, value) {
+    var buttons = Array.from(row.children);
+    if (!buttons.some(function (button) { return button.dataset.value === value; })) return;
+    buttons.forEach(function (button) { button.setAttribute("aria-pressed", String(button.dataset.value === value)); });
+  };
+  press(leagues, league);
+  press($("background"), q.get("background") || "");
+  press(document.querySelector('.page-choices [data-testid="theme"]'), document.documentElement.dataset.theme || "auto");
   if (league !== null && Object.prototype.hasOwnProperty.call(eras, league)) $("era-group").hidden = eras[league];
   var off = F.statuses[sport];
   if (off) Array.prototype.forEach.call($("status").children, function (button) { button.hidden = off.indexOf(button.dataset.value) >= 0; });
@@ -289,7 +302,7 @@ const TABS: Record<string, string> = {
               <div class="setup fam-row" id="league-row"${hid("league-row")} ${help("Choose the league whose rulebook marks the surface: FIBA, the WNBA or the NCAA for the court; the IIHF, the NCAA, the AHL or the CHL for the rink; the NCAA, the high schools or arena football for the field; Little League, PONY or softball for the diamond; World Curling or Curling Canada for the sheet; beach volleyball for the volleyball court. Each is drawn from its own rulebook.", "どのリーグのルールブックに沿って描くかを選びます。コートならFIBA・WNBA・NCAA、リンクならIIHF・NCAA・AHL・CHL、フィールドならNCAA・全米高校連盟（NFHS）・インドアフットボール、野球場とソフトボール場ならリトルリーグ・PONY・USAソフトボール、カーリングのシートならワールドカーリングやカーリング・カナダ、バレーボールのコートならビーチバレーボールなど。どれもそのリーグ自身のルールブックに基づいて描きます。")}>
                 <span class="fam-label" data-say="leagueLabel"></span>
                 <input type="search" id="league-search" class="fam-field" data-say-label="leagueSearch" data-say-placeholder="leagueSearch" />
-                <div class="fam-seg" role="group" id="league" data-testid="league" data-say-label="leagueLabel">${LEAGUES[first.sport].map((league) => `<button type="button" data-value="${league.id}" aria-pressed="${league.id === first.sport}">${escapeHtml(league.name.en)}</button>`).join("")}</div>
+                <div class="fam-seg" role="group" id="league" data-testid="league" data-say-label="leagueLabel">${leagueButtons(first.sport)}</div>
               </div>
               <div class="setup fam-row" id="pitch-row"${hid("pitch-row")} ${help("Choose the pitch: the international 105 by 68 metres, the sizes UEFA, the MLS and the NCAA publish, the least and most the Laws allow, the FA's small-sided pitches or FIFA's futsal court.", "ピッチを選びます。国際標準の105×68m、UEFA・MLS・NCAAの公表する広さ、競技規則が認める最小と最大、FAの少人数制ピッチ、FIFAのフットサルのコートがあります。")}>
                 <span class="fam-label" data-say="pitchLabel"></span>
@@ -734,7 +747,7 @@ const parts: Record<string, string> = {
             <button type="button" data-value="en" lang="en" aria-pressed="true">English</button>
             <button type="button" data-value="ja" lang="ja" aria-pressed="false">日本語</button>
           </div>
-          <div class="fam-seg" role="group" data-testid="theme" data-say-label="menu_theme">
+          <div class="fam-seg" role="group" data-testid="theme" data-say-label="menu_theme" ${help("The page's light or dark. Drawings follow it unless they are told otherwise.", "ページのライト／ダークを選びます。特に指定しなければ、図もこれに従います。")}>
             <button type="button" data-value="auto" aria-pressed="true" data-say="theme_auto"></button>
             <button type="button" data-value="light" aria-pressed="false" data-say="theme_light"></button>
             <button type="button" data-value="dark" aria-pressed="false" data-say="theme_dark"></button>

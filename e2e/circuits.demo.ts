@@ -48,6 +48,10 @@ test("draws the circuit flat with all 17 turns, the facts and the code, in Engli
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(new URL(page.url()).searchParams.get("theme")).toBe("dark");
   expect(await events.jsonValue()).toEqual(["language:input", "language:change", "theme:input", "theme:change"]);
+  await pickLanguage(page, "en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  expect(new URL(page.url()).searchParams.has("lang")).toBe(false);
+  expect(new URL(page.url()).searchParams.get("theme")).toBe("dark");
   expect(errors).toEqual([]);
 });
 

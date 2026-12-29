@@ -388,7 +388,7 @@ async function paintBackground() {
 }
 dark.addEventListener("change", paintBackground);
 new ResizeObserver(() => { if (state.background !== "") paintBackground(); }).observe(felt);
-searchChoices($("background-search"), $("background"));
+const filterBackgrounds = searchChoices($("background-search"), $("background"));
 mountChoice($("background"), state.background, (value) => { state.background = value; paintBackground(); syncUrl(); });
 
 // ----- The stage.
@@ -1316,6 +1316,7 @@ const grids = ["gallery", "pitches", "parks", "grounds"].map((name) => mountPlac
 
 // ----- A change of language redraws the words that were drawn in it.
 function onLanguage() {
+  filterBackgrounds();
   atlas.relabel();
   fillFeatured();
   featured.refresh();

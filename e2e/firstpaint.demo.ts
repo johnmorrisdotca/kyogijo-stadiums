@@ -88,6 +88,19 @@ for (const path of ["docs/", "docs/getting-started.html", "docs/gallery-fields.h
   });
 }
 
+test("the address sets the league, theme and background before the modules run", async ({ page }) => {
+  await serve(page);
+  // Keep the inline script and let the page finish loading without the modules.
+  await page.route(`${demoOrigin}/**/*.js`, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
+  await page.goto(`${demoOrigin}/?lang=en&sport=nba&league=gleague&theme=dark&background=glow`);
+  expect(await page.locator(at("stage")).getAttribute("data-ready")).toBe("false");
+  await expect(page.locator(`${at("league")} button`)).toHaveCount(7);
+  await expect(page.locator(`${at("league")} button[aria-pressed="true"]`)).toHaveText("NBA G League basketball court");
+  await expect(page.locator("#league-search")).toBeVisible();
+  await expect(page.locator(`${at("theme")} button[aria-pressed="true"]`)).toHaveAttribute("data-value", "dark");
+  await expect(page.locator(`${at("background")} button[aria-pressed="true"]`)).toHaveAttribute("data-value", "glow");
+});
+
 // ----- Before the script runs, the page is whole: the drawing is in it, and so is every word.
 
 test.describe("with JavaScript off", () => {
