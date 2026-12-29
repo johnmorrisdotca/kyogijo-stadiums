@@ -67,7 +67,9 @@ document.querySelector<HTMLInputElement>("#file")!.addEventListener("change", as
 | `kyogijo` | `kyogijoFeed` | オープンなタイムライン、または試合ファイル。 |
 | `nhl` | `nhlPlayByPlay` | NHLの公開データと同じ形のプレーバイプレー。`plays`（それぞれ `periodDescriptor`、`timeInPeriod`、`typeDescKey`、`sortOrder`、そして `xCoord`・`yCoord`・`eventOwnerTeamId`・選手IDを含む `details`）、`homeTeam` と `awayTeam`（`id`、`abbrev`、`commonName`）、`rosterSpots`、`gameState`。 |
 
-プレーバイプレーにはイベントだけがあり、トラッキングデータはありません。そのため `nhlPlayByPlay` は、パックをプレーの位置から次のプレーの位置まで直線で動かし（既知の位置の間を補間したものです）、シュート、ゴール、笛をそれぞれ起きた位置に表示します。すべてのプレーは試合本来の時間軸に置きます（1ピリオド20分、延長はレギュラーシーズンが5分、プレーオフが20分。シュートアウトは含めず、そのゴールもスコアには数えません）。チームは `abbrev`、選手は名前で、いずれも実行時に表示します。`gameState` が `OFF` または `FINAL` になると、`ended` が true になります。
+プレーバイプレーにはイベントだけがあり、トラッキングデータはありません。そのため `nhlPlayByPlay` は、パックをプレーの位置から次のプレーの位置まで直線で動かし（既知の位置の間を補間したものです）、シュート、ゴール、笛をそれぞれ起きた位置に表示します。スコアボードは1ピリオド20分、延長はレギュラーシーズンが5分、プレーオフが20分で残り時間を数えます。シュートアウトは含めず、そのゴールもスコアには数えません。チームは `abbrev`、選手は名前で、いずれも実行時に表示します。`gameState` が `OFF` または `FINAL` になると、`ended` が true になります。
+
+リプレイにはプレーが止まるたびに中断時間を加えます。パックが落とされるまで、試合の時計もペナルティの残り時間も止まります。ディレイドペナルティの間はプレーが続きます。笛と同じ試合時刻にフェイスオフが記録されていれば、パックはその位置に戻ります。記録がなければ、[ホッケーのルール](./replay.md#stoppages-the-clock-stops-the-players-line-up)に従って位置を決めます。パワープレーでゴールが決まると、マイナーペナルティが早く終わることがあります。
 
 ## アドレスから
 

@@ -3,7 +3,8 @@
 // modelled between the known places), the shots, the goals and the whistles are marked where they were, and the clock is the game's (twenty minutes a period). Pure; every value is checked. The shape was read
 // from public descriptions of the answer; tests run on answers we made up.
 import { FEED_LIMITS, FeedError, feedText, type FeedGame, type FeedPlayer, type FeedSide } from "./feeds.core.ts";
-import type { ReplayEvent, ReplayFrame, ReplayPeriod } from "./replay.types.ts";
+import { HOCKEY_PENALTY_MINUTES, HOCKEY_RULES, type HockeyCall, type HockeyStopAt, hockeyFaceoffDot, hockeyPenaltyEnds, hockeyPenaltyKind, hockeyStopOf } from "./replay.hockey.ts";
+import type { ReplayEvent, ReplayFrame, ReplayPeriod, ReplayStoppage } from "./replay.types.ts";
 
 const isNum = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const isObj = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -20,7 +21,7 @@ export const NHL_PERIOD = 1200;
 export const NHL_OVERTIME = 300;
 
 /** What a kind of play is on the replay: the shots, the goal, and a whistle for a stoppage or a penalty. The rest only moves the puck. */
-const KINDS: Record<string, string> = { "shot-on-goal": "shot", "missed-shot": "shot", "blocked-shot": "shot", goal: "goal", stoppage: "whistle", penalty: "whistle", "delayed-penalty": "whistle" };
+const KINDS: Record<string, string> = { "shot-on-goal": "shot", "missed-shot": "shot", "blocked-shot": "shot", goal: "goal", stoppage: "whistle", penalty: "whistle" };
 
 /** The states of a game the NHL's shape says are over. */
 const OVER = new Set(["OFF", "FINAL"]);
@@ -28,7 +29,7 @@ const OVER = new Set(["OFF", "FINAL"]);
 /**
  * Read a play-by-play shaped as the NHL's public one into a game: the puck's places at the plays that have one (between them it moves in a straight line), a mark for each shot, goal and whistle, the periods with their
  * clocks (a twenty-minute period, the board counting it down, an overtime of five minutes in the regular season and twenty in the playoffs, the shoot-out left out), each side's letters and name from the feed, and the players it names
- * (by `p` and their id). Times are the game's, so the board's clock is the game's: period 2 starts at 1200 s. Throws a `FeedError` when it is not of the shape, or has no play with a place.
+ * (by `p` and their id). The replay adds time for each stoppage. The board and the penalties count only the seconds of play. Throws a `FeedError` when it is not of the shape, or has no play with a place.
  * @example
  * ```ts
  * import { nhlPlayByPlay } from "@johnmorrisdotca/kyogijo-stadiums/feeds";
@@ -62,8 +63,12 @@ export function nhlPlayByPlay(json: unknown): FeedGame {
     .map((play, i) => ({ play, order: isNum(play.sortOrder) ? play.sortOrder : i }))
     .sort((a, b) => a.order - b.order)
     .map((one) => one.play);
-  const periods = new Map<number, ReplayPeriod>();
-  const frames: ReplayFrame[] = [];
+  const periods = new Map<number, ReplayPeriod & { number: number }>();
+  const places = new Map<number, { x: number; y: number }>();
+  const drops = new Map<number, { x: number; y: number }>();
+  const stops = new Map<number, HockeyStopAt & { period: number; team?: "home" | "away" }>();
+  const calls: (HockeyCall & { by?: string })[] = [];
+  const goals: { team: "home" | "away"; at: number }[] = [];
   const events: ReplayEvent[] = [];
   /** The time a period starts on the game's clock: the lengths of the periods before it. */
   const startOf = (number: number, type: unknown): number => {
@@ -85,20 +90,93 @@ export function nhlPlayByPlay(json: unknown): FeedGame {
     const placed = isNum(details.xCoord) && isNum(details.yCoord);
     const [x, y] = placed ? [Math.max(-100, Math.min(100, details.xCoord as number)), Math.max(-42.5, Math.min(42.5, details.yCoord as number))] : [0, 0];
     const type = typeof play.typeDescKey === "string" ? play.typeDescKey : "";
-    // A period starts with the puck at centre ice.
-    if (type === "period-start") frames.push({ t, objects: [{ id: "puck", team: "puck", x: 0, y: 0 }] });
-    if (placed) frames.push({ t, objects: [{ id: "puck", team: "puck", x, y }] });
-    const kind = KINDS[type];
-    if (kind === undefined) continue;
+    // A face-off at the same game time as a whistle belongs at the other end of the stoppage.
+    if (type === "period-start") drops.set(t, { x: 0, y: 0 });
+    if (placed && type === "faceoff") drops.set(t, { x, y });
+    else if (placed) places.set(t, { x, y });
     const team = sideOf(details.eventOwnerTeamId);
+    const reason = hockeyStopOf(type, textOf(details.reason));
+    if (reason !== undefined && (stops.has(t) || stops.size < FEED_LIMITS.stoppages)) {
+      // Several calls can share one whistle. A goal takes precedence over a penalty, and a penalty over a plain whistle.
+      const previous = stops.get(t);
+      if (previous === undefined || reason === "goal" || (reason === "penalty" && previous.reason !== "goal" && previous.reason !== "penalty")) {
+        const homeEnd = play.homeTeamDefendingSide === "left" ? -1 : play.homeTeamDefendingSide === "right" ? 1 : undefined;
+        const defends = team === "home" ? homeEnd : team === "away" && homeEnd !== undefined ? (-homeEnd as 1 | -1) : undefined;
+        stops.set(t, { reason, period: number, team: reason === "goal" ? undefined : team, defends });
+      }
+    }
+    if (type === "goal" && team !== undefined) goals.push({ team, at: t });
+    if (type === "penalty" && team !== undefined && calls.length < FEED_LIMITS.penalties) {
+      const penalty = hockeyPenaltyKind(textOf(details.typeCode), isNum(details.duration) ? details.duration : undefined);
+      const player = isNum(details.servedByPlayerId) ? details.servedByPlayerId : details.committedByPlayerId;
+      if (penalty !== undefined) calls.push({ team, kind: penalty, at: t, ...(isNum(player) ? { by: `p${player}` } : {}) });
+    }
+    const kind = Object.hasOwn(KINDS, type) ? KINDS[type] : undefined;
+    if (kind === undefined) continue;
     const by = isNum(details.scoringPlayerId) ? details.scoringPlayerId : isNum(details.shootingPlayerId) ? details.shootingPlayerId : isNum(details.committedByPlayerId) ? details.committedByPlayerId : undefined;
     events.push({ t, kind, ...(placed ? { x, y } : {}), ...(team === undefined ? {} : { team }), ...(by === undefined ? {} : { by: `p${by}` }) });
   }
-  if (frames.length === 0) throw new FeedError("empty", "the play-by-play has no play with a place on the ice yet");
-  // Frames at one time keep the last; the timeline is in order.
-  const byTime = new Map<number, ReplayFrame>();
-  for (const f of frames) byTime.set(f.t, f);
-  const ordered = [...byTime.values()].sort((a, b) => a.t - b.t);
+  if (places.size === 0 && drops.size === 0) throw new FeedError("empty", "the play-by-play has no play with a place on the ice yet");
+  const served = hockeyPenaltyEnds(calls, goals);
+  const frames: ReplayFrame[] = [];
+  const stoppages: ReplayStoppage[] = [];
+  const times = new Set([...places.keys(), ...drops.keys(), ...stops.keys(), ...events.map((e) => e.t), ...served.map((s) => s.to)]);
+  for (const period of periods.values()) {
+    times.add(period.start);
+    times.add(period.end);
+  }
+  // The feed has only the puck. With no players to skate into place, the line-up takes the rules' minimum time.
+  const before = new Map<number, number>();
+  const restarts = new Map<number, number>();
+  let dead = 0;
+  let puck = { x: 0, y: 0 };
+  for (const t of [...times].sort((a, b) => a - b)) {
+    const start = t + dead;
+    before.set(t, start);
+    const place = places.get(t);
+    const drop = drops.get(t);
+    const stop = stops.get(t);
+    if (stop === undefined) {
+      const next = drop ?? place;
+      if (next === undefined) continue;
+      puck = next;
+    } else {
+      puck = place ?? puck;
+      const [x, y] = hockeyFaceoffDot({ ...stop, ...puck });
+      const restart = drop ?? { x, y };
+      const duration = HOCKEY_RULES.pause(stop.reason) + HOCKEY_RULES.least + HOCKEY_RULES.hold;
+      dead = Math.round((dead + duration) * 100) / 100;
+      const end = t + dead;
+      restarts.set(t, end);
+      stoppages.push({ start, end, reason: stop.reason, ...restart, ...(stop.team === undefined ? {} : { team: stop.team }) });
+      frames.push({ t: start, objects: [{ id: "puck", team: "puck", ...puck }] }, { t: start + HOCKEY_RULES.shown(stop.reason), objects: [] });
+      if (drop !== undefined && events.length < FEED_LIMITS.events) events.push({ t: end, kind: "faceoff", ...drop });
+      puck = restart;
+    }
+    frames.push({ t: t + dead, objects: [{ id: "puck", team: "puck", ...puck }] });
+  }
+  // At a shared boundary the pause belongs to the period that recorded it.
+  const boundary = (t: number, number: number) => stops.get(t)?.period === number ? before.get(t)! : restarts.get(t) ?? before.get(t)!;
+  const ordered = [...periods.values()].sort((a, b) => a.start - b.start);
+  const replayPeriods = ordered.map((p) => ({
+    number: p.number,
+    start: boundary(p.start, p.number),
+    end: boundary(p.end, p.number + 1),
+    length: p.end - p.start,
+  }));
+  const last = ordered[ordered.length - 1].end;
+  const penalties = calls.map(({ at, team, kind, by }, i) => ({
+    team,
+    ...(by === undefined ? {} : { by }),
+    start: before.get(at)!,
+    ...(served[i].to <= last ? { end: before.get(served[i].to)! } : {}),
+    minutes: HOCKEY_PENALTY_MINUTES[kind],
+    kind,
+    short: served[i].short,
+    ...(served[i].byGoal ? { endedBy: "goal" as const } : {}),
+  }));
+  for (const event of events) if (event.kind !== "faceoff") event.t = before.get(event.t)!;
+  events.sort((a, b) => a.t - b.t);
   const side = (team: Record<string, unknown>): FeedSide => {
     const abbr = textOf(team.abbrev, 8);
     const name = textOf(team.commonName) ?? textOf(team.name) ?? textOf(team.placeName);
@@ -118,7 +196,7 @@ export function nhlPlayByPlay(json: unknown): FeedGame {
   return {
     format: "nhl",
     sport: "nhl",
-    timeline: { from: "nhl-api", frames: ordered, events, periods: [...periods.values()].sort((a, b) => a.start - b.start) },
+    timeline: { from: "nhl-api", frames, events, periods: replayPeriods, ...(stoppages.length > 0 ? { stoppages } : {}), ...(penalties.length > 0 ? { penalties } : {}) },
     teams: { home: side(home), away: side(away) },
     ended: OVER.has(state),
     players,

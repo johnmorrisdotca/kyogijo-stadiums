@@ -167,7 +167,7 @@ export function hockeyStopOf(typeDescKey: string, reason?: string): HockeyStop |
   if (typeDescKey === "penalty") return "penalty";
   if (typeDescKey === "period-end") return "period-end";
   if (typeDescKey !== "stoppage") return undefined;
-  return NHL_REASONS[reason ?? ""] ?? "whistle";
+  return reason !== undefined && Object.hasOwn(NHL_REASONS, reason) ? NHL_REASONS[reason] : "whistle";
 }
 
 /** The kinds of penalty, and their minutes on the game clock (NHL Rules 16 to 21: a minor 2, a double minor 4, a major 5, a misconduct 10; a bench minor is a minor served by a player the coach names). */

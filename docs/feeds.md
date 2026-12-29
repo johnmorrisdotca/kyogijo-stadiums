@@ -67,7 +67,9 @@ An adapter is a pure function from a feed's own shape to the open timeline, test
 | `kyogijo` | `kyogijoFeed` | The open timeline, or a game file. |
 | `nhl` | `nhlPlayByPlay` | A play-by-play shaped as the NHL's public one: `plays` (each with `periodDescriptor`, `timeInPeriod`, `typeDescKey`, `sortOrder` and `details` with `xCoord`, `yCoord`, `eventOwnerTeamId` and the player's id), `homeTeam` and `awayTeam` (`id`, `abbrev`, `commonName`), `rosterSpots` and `gameState`. |
 
-A play-by-play has events and no tracking, so `nhlPlayByPlay` moves the puck between the places of the plays in a straight line (modelled between the known places), marks each shot, goal and whistle where it was, puts every play on the game's own clock (twenty minutes a period, an overtime of five in the regular season and twenty in the playoffs; the shoot-out is left out, and its goals are not the score's), and names the sides by their `abbrev` and the players by their names, at run time. `ended` is true once `gameState` is `OFF` or `FINAL`.
+A play-by-play has events and no tracking, so `nhlPlayByPlay` moves the puck in a straight line between known places and marks each shot, goal and whistle. The board counts down twenty minutes a period, with five minutes of overtime in the regular season and twenty in the playoffs. The shoot-out and its goals are left out. The feed gives the sides' `abbrev` and the players' names. `ended` is true once `gameState` is `OFF` or `FINAL`.
+
+The replay adds time for each stoppage. The game clock and the penalties stand still until the drop. A delayed penalty leaves play running. When the feed gives a face-off at the same game time as the whistle, the puck returns there. Otherwise the replay uses the [hockey rules](./replay.md#stoppages-the-clock-stops-the-players-line-up) for the spot. A power-play goal can end a minor early.
 
 
 ## From an address

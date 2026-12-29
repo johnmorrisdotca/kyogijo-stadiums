@@ -7,6 +7,11 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Replays from NHL play-by-play files now stop the game clock at whistles and goals. The scoreboard shows penalties, time left and how many skaters each side has.
+  <br>NHLのプレーバイプレーをリプレイすると、笛が鳴ったときやゴールが決まったときに試合の時計が止まるようになりました。スコアボードにペナルティとその残り時間、両チームのスケーターの人数が表示されます。
+
 ## [1.4.3] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。
