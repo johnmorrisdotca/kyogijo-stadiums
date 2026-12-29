@@ -2143,6 +2143,17 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `moreText` | Everything here is a call of one function. | ここにあるものは、すべて1つの関数の呼び出しです。 |
 | `copiedLine` | Copied to the clipboard | クリップボードにコピーしました |
 
+## Ten-pin bowling (`BOWLING_WORDS`)
+
+| Key | English | 日本語 |
+| --- | --- | --- |
+| `lane` | Ten-pin bowling lane | 10本立てのボウリングレーン |
+| `deck` | Ten-pin bowling pin deck | ボウリングのピンデッキ |
+| `plan` | View from above. | 真上から見た図です。 |
+| `side` | 3D view from the approach side. | アプローチ側から見た3Dの図です。 |
+| `approach` | The approach leads to the foul line. Dots and seven arrows mark the lane between the gutters. | アプローチの先にファウルラインがあります。両側のガターの間に、点と7本の矢印があります。 |
+| `pins` | The head pin stands 60 feet from the foul line. Ten pins form a triangle in front of the pit. | 先頭のピンはファウルラインから60フィート先にあります。ピットの手前に10本のピンが三角形に並びます。 |
+
 ## The docs site's words (`DOCS_WORDS`)
 
 | Key | English | 日本語 |
@@ -2199,6 +2210,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | page `guides/real-venues` | Ballparks, grounds, arenas and real venues | 球場、スタジアム、アリーナ、実在の会場 |
 | page `guides/data-on-a-surface` | Data on a surface: layers, frames and zones | 競技面の上のデータ：レイヤー、座標系、ゾーン |
 | page `guides/the-3d-view` | The 3D view | 3D 表示 |
+| page `guides/bowling` | Draw a ten-pin bowling lane | 10本立てのボウリングレーンを描く |
 | page `guides/accessibility-and-languages` | Accessibility, English and Japanese | アクセシビリティ、英語と日本語 |
 | page `guides/architecture` | Architecture: how a drawing is made | 設計：図はどう作られるか |
 | page `guides/troubleshooting` | Troubleshooting and questions | 困ったとき・よくある質問 |
@@ -2285,6 +2297,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | page `gallery-special` | Gallery: special games | ギャラリー：特設会場での試合 |
 | page `gallery-data` | Gallery: data on a surface | ギャラリー：競技場の上のデータ |
 | page `gallery-curling` | Gallery: curling | ギャラリー：カーリング |
+| page `gallery-bowling` | Gallery: ten-pin bowling | ギャラリー：ボウリング |
 | page `gallery-courts` | Gallery: net, racket and court sports | ギャラリー：ネット型・ラケット型などのコート競技 |
 | page `gallery-fields` | Gallery: lacrosse, rugby, Australian football, Gaelic games, cricket, hockey and handball | ギャラリー：ラクロス、ラグビー、オーストラリアンフットボール、ゲーリック・ゲームズ、クリケット、フィールドホッケー、ハンドボール |
 | page `gallery-pools` | Gallery: swimming, water polo, diving and artistic swimming | ギャラリー：競泳、水球、飛込、アーティスティックスイミング |

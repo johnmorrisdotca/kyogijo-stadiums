@@ -109,6 +109,10 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 </tr>
 </table>
 
+See [a ten-pin lane in 2D and 3D](./docs/guides/bowling.md) with `drawBowlingLane`.
+
+`drawBowlingLane` で描いた[10本立てのボウリングレーンの2Dと3Dの図](./docs/guides/ja/bowling.md)もあります。
+
 More pictures, of halls and judging, circuits, districts and a game on the ice, are in [the showcase](./docs/showcase.md).
 
 大会の会場と審判、サーキット、地区、氷の上の試合の画像は、[見本](./docs/showcase.ja.md)にあります。
@@ -174,13 +178,13 @@ Each entry point, and what it holds, is in the table in [features and parts](./d
 
 ## Guides / ガイド
 
-Sixteen guides, each with a Japanese twin in [`docs/guides/ja/`](./docs/guides/ja/), written for someone using the package: every example is run against the built package by `pnpm test:readme` or `pnpm test:usage`, and the guides are held with the rest of the documentation by `pnpm docs:check`.
+Seventeen guides, each with a Japanese twin in [`docs/guides/ja/`](./docs/guides/ja/), written for someone using the package: every example is run against the built package by `pnpm test:readme` or `pnpm test:usage`, and the guides are held with the rest of the documentation by `pnpm docs:check`.
 
-パッケージを使う人向けのガイドが16本あり、どれも [`docs/guides/ja/`](./docs/guides/ja/) に日本語版があります。すべての例はビルドしたパッケージに対して `pnpm test:readme` か `pnpm test:usage` で実行し、ガイドは `pnpm docs:check` でほかのドキュメントと一緒に確かめます。
+パッケージを使う人向けのガイドが17本あり、どれも [`docs/guides/ja/`](./docs/guides/ja/) に日本語版があります。すべての例はビルドしたパッケージに対して `pnpm test:readme` か `pnpm test:usage` で実行し、ガイドは `pnpm docs:check` でほかのドキュメントと一緒に確かめます。
 
-[Getting started: a results page](./docs/guides/getting-started.md), [A score on a surface](./docs/guides/score-and-layout.md), [Looks, colours and dark mode](./docs/guides/looks-and-colours.md), [Embedding](./docs/guides/embed-in-a-page.md), [Plain HTML and CDNs](./docs/guides/html-and-cdn.md), [An iframe](./docs/guides/embed-in-an-iframe.md), [Vite and webpack](./docs/guides/bundlers.md), [TypeScript and Node](./docs/guides/typescript-and-node.md), [React, Vue, Svelte and Angular](./docs/guides/frameworks.md), [Ballparks, grounds, arenas and real venues](./docs/guides/real-venues.md), [Data on a surface](./docs/guides/data-on-a-surface.md), [The 3D view](./docs/guides/the-3d-view.md), [Accessibility, English and Japanese](./docs/guides/accessibility-and-languages.md), [Architecture](./docs/guides/architecture.md), [Troubleshooting](./docs/guides/troubleshooting.md), [Upgrading](./docs/guides/upgrading.md).
+[Getting started: a results page](./docs/guides/getting-started.md), [A score on a surface](./docs/guides/score-and-layout.md), [Looks, colours and dark mode](./docs/guides/looks-and-colours.md), [Embedding](./docs/guides/embed-in-a-page.md), [Plain HTML and CDNs](./docs/guides/html-and-cdn.md), [An iframe](./docs/guides/embed-in-an-iframe.md), [Vite and webpack](./docs/guides/bundlers.md), [TypeScript and Node](./docs/guides/typescript-and-node.md), [React, Vue, Svelte and Angular](./docs/guides/frameworks.md), [Ballparks, grounds, arenas and real venues](./docs/guides/real-venues.md), [Data on a surface](./docs/guides/data-on-a-surface.md), [The 3D view](./docs/guides/the-3d-view.md), [Draw a ten-pin bowling lane](./docs/guides/bowling.md), [Accessibility, English and Japanese](./docs/guides/accessibility-and-languages.md), [Architecture](./docs/guides/architecture.md), [Troubleshooting](./docs/guides/troubleshooting.md), [Upgrading](./docs/guides/upgrading.md).
 
-[はじめに：結果ページを作る](./docs/guides/ja/getting-started.md)、[競技面にスコアを載せる](./docs/guides/ja/score-and-layout.md)、[見た目・色・ダークモード](./docs/guides/ja/looks-and-colours.md)、[埋め込み](./docs/guides/ja/embed-in-a-page.md)、[素の HTML と CDN](./docs/guides/ja/html-and-cdn.md)、[iframe で埋め込む](./docs/guides/ja/embed-in-an-iframe.md)、[Vite と webpack](./docs/guides/ja/bundlers.md)、[TypeScript と Node](./docs/guides/ja/typescript-and-node.md)、[React、Vue、Svelte、Angular での使い方](./docs/guides/ja/frameworks.md)、[球場、スタジアム、アリーナ、実在の会場](./docs/guides/ja/real-venues.md)、[競技面の上のデータ](./docs/guides/ja/data-on-a-surface.md)、[3D 表示](./docs/guides/ja/the-3d-view.md)、[アクセシビリティ、英語と日本語](./docs/guides/ja/accessibility-and-languages.md)、[設計](./docs/guides/ja/architecture.md)、[困ったとき](./docs/guides/ja/troubleshooting.md)、[アップグレード](./docs/guides/ja/upgrading.md)。
+[はじめに：結果ページを作る](./docs/guides/ja/getting-started.md)、[競技面にスコアを載せる](./docs/guides/ja/score-and-layout.md)、[見た目・色・ダークモード](./docs/guides/ja/looks-and-colours.md)、[埋め込み](./docs/guides/ja/embed-in-a-page.md)、[素の HTML と CDN](./docs/guides/ja/html-and-cdn.md)、[iframe で埋め込む](./docs/guides/ja/embed-in-an-iframe.md)、[Vite と webpack](./docs/guides/ja/bundlers.md)、[TypeScript と Node](./docs/guides/ja/typescript-and-node.md)、[React、Vue、Svelte、Angular での使い方](./docs/guides/ja/frameworks.md)、[球場、スタジアム、アリーナ、実在の会場](./docs/guides/ja/real-venues.md)、[競技面の上のデータ](./docs/guides/ja/data-on-a-surface.md)、[3D 表示](./docs/guides/ja/the-3d-view.md)、[10本立てのボウリングレーンを描く](./docs/guides/ja/bowling.md)、[アクセシビリティ、英語と日本語](./docs/guides/ja/accessibility-and-languages.md)、[設計](./docs/guides/ja/architecture.md)、[困ったとき](./docs/guides/ja/troubleshooting.md)、[アップグレード](./docs/guides/ja/upgrading.md)。
 
 What each guide is for is in [features and parts](./docs/features.md#the-guides).
 

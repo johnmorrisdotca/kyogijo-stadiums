@@ -107,6 +107,16 @@ The MLB parks of the past are read the same way, from the English article of eac
 
 **Ours.** The stone's drawn size (a circle of 36 inches, the most the rules allow), the colours of the house (blue 12-foot band, white 8-foot band, red 4-foot band, white button, which neither book prints), the colour of the hog line, the place of the board, and the width of Curling Canada's hacks. The sheet's apron is not set by the rules. Both books print metres and feet; the feet are used to draw, and `wcf`'s figures are kept in the metres it prints first (so `45.72` and `4.75` m, which are 150 ft and 15.583 ft to the thousandth of a foot, and a tee line 17.375 m from the middle, which is 57.003 ft against Curling Canada's 57). The books say nothing of the colour of a stone's handle; red and yellow are the usual.
 
+## Ten-pin bowling
+
+The [USBC Tiered Center Certification Handbook, May 2025](https://bowl.com/getmedia/5d757433-f147-4c1e-b941-1a8e02394a36/May-2025_Tiered-Center-Certification-Handbook_final.pdf) gives 59 ft 11½ in to 60 ft ½ in from the foul line to the head pin spot and at least 15 ft for the approach. These figures come from the [research notes](research/multi-surface-research.md#tenpin-bowling). The drawing uses 60 ft and 15 ft.
+
+**Ours.** The plan uses the example width of 41½ in between the gutters. It divides the strip into 39 boards and gives each gutter 9¼ in. The foul line takes the last inch of the approach. The dots lie 12 ft, 10 ft and 2 ft before the line and 7 ft beyond it. The middle arrow ends 15 ft down the lane. Each step outwards brings the tip 6 in nearer the line.
+
+The ten spots form an equilateral triangle with 12 in between neighbours. The deck ends 34 3/16 in past the head pin. The pit extends another 30 in and drops 10 in. The pins stand 15 in tall and measure 4.766 in across at their widest point. The curves, bands and colours are for the picture.
+
+The width and the other drawing choices above still need checking against the current USBC or World Bowling equipment specifications. Use the plan as an illustration.
+
 ## The net sports
 
 Tennis, volleyball (indoor, beach and sitting), badminton, pickleball, table tennis, padel, squash, racquetball, sepak takraw, teqball, roundnet and netball ([the page](./courts.md)). Each rulebook's figures are in `src/leagues/courts.ts` in the unit it prints first and are held by `src/courts.test.ts`, one test for each rule below. A court is measured, as each book measures it, to the outside edge of its lines. The documents, with the edition and the address read on 2026-10-13, are in `LEAGUE_SOURCES` (`itf-rules`, `fivb-volleyball`, `fivb-beach`, `bwf-laws`, `usap-rulebook`, `ittf-laws`, `wpv-sitting`, `fip-padel`, `wsf-court-specs`, `wsf-singles-rules`, `irf-racquetball-rules`, `irf-racquetball-courts`, `istaf-law`, `fiteq-rules`, `roundnet-rules`, `world-netball-rules`). Only dimensions and the rules of scoring are taken from them, as facts; no text and no diagram of any is copied. Where a rulebook is copyrighted (the IRF's, the FITEQ's, World Netball's, the FIP's by its footer) that is the whole of the use; the licence notes are in [references](./references.md#padel-squash-racquetball-sepak-takraw-teqball-roundnet-and-netball).

@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { ERA_SPORTS, eraChanges, eraStates } from "./eras.ts";
 import { FORMATIONS, POSITION_NAMES } from "./formations.ts";
 import { KYOGIJO_STRINGS } from "./strings.ts";
+import { BOWLING_WORDS } from "./bowling.words.ts";
 import { CIRCUIT_WORDS } from "./circuits.words.ts";
 import { RACE_WORDS } from "./circuits.race.words.ts";
 import { FLYTHROUGH_WORDS } from "./flythrough.words.ts";
@@ -44,6 +45,8 @@ function stringsDocument() {
   for (const key of Object.keys(en)) lines.push(`| \`${key}\` | ${en[key].replace(/\|/g, "\\|")} | ${ja[key].replace(/\|/g, "\\|")} |`);
   lines.push("", "## The demo's words (`WORDS`)", "", "| Key | English | 日本語 |", "| --- | --- | --- |");
   for (const key of Object.keys(WORDS.en)) lines.push(`| \`${key}\` | ${WORDS.en[key].replace(/\|/g, "\\|")} | ${WORDS.ja[key].replace(/\|/g, "\\|")} |`);
+  lines.push("", "## Ten-pin bowling (`BOWLING_WORDS`)", "", "| Key | English | 日本語 |", "| --- | --- | --- |");
+  for (const [key, text] of Object.entries(BOWLING_WORDS.en)) lines.push(`| \`${key}\` | ${text} | ${BOWLING_WORDS.ja[key]} |`);
   const docsWords = (words: Record<string, string>) => Object.entries(words).filter(([, text]) => text !== "");
   lines.push("", "## The docs site's words (`DOCS_WORDS`)", "", "| Key | English | 日本語 |", "| --- | --- | --- |");
   for (const [key, text] of docsWords(DOCS_WORDS.en)) lines.push(`| \`${key}\` | ${text.replace(/\|/g, "\\|")} | ${DOCS_WORDS.ja[key].replace(/\|/g, "\\|")} |`);
@@ -97,7 +100,7 @@ function stringsDocumentFr() {
     for (const [key, text] of flat(en)) lines.push(`| \`${key}\` | ${cell(text)} | ${cell(french[key])} |`);
   };
   table(KYOGIJO_STRINGS.en, KYOGIJO_STRINGS.fr);
-  for (const [title, words] of [["a circuit's drawing (`CIRCUIT_WORDS`)", CIRCUIT_WORDS], ["a simulated race (`RACE_WORDS`)", RACE_WORDS], ["the fly-through (`FLYTHROUGH_WORDS`)", FLYTHROUGH_WORDS], ["a judging assignment (`JUDGING_WORDS`)", JUDGING_WORDS], ["a tournament layout (`MULTI_WORDS`)", MULTI_WORDS], ["the sound (`SOUND_WORDS`)", SOUND_WORDS]] as const) {
+  for (const [title, words] of [["a ten-pin lane (`BOWLING_WORDS`)", BOWLING_WORDS], ["a circuit's drawing (`CIRCUIT_WORDS`)", CIRCUIT_WORDS], ["a simulated race (`RACE_WORDS`)", RACE_WORDS], ["the fly-through (`FLYTHROUGH_WORDS`)", FLYTHROUGH_WORDS], ["a judging assignment (`JUDGING_WORDS`)", JUDGING_WORDS], ["a tournament layout (`MULTI_WORDS`)", MULTI_WORDS], ["the sound (`SOUND_WORDS`)", SOUND_WORDS]] as const) {
     lines.push("", `## The words of ${title}`, "", "| Key | English | Français |", "| --- | --- | --- |");
     table(words.en, words.fr);
   }

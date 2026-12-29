@@ -65,7 +65,7 @@ Left out on purpose: statistics, rosters and schedules.
 
 ## The guides
 
-Sixteen guides, each written for someone using the package.
+Seventeen guides, each written for someone using the package.
 
 | Guide | What it is for |
 | --- | --- |
@@ -81,6 +81,7 @@ Sixteen guides, each written for someone using the package.
 | [Ballparks, grounds, arenas and real venues](guides/real-venues.md) | From a park's fence to a district of buildings on one plan, and the catalogue of what exists. |
 | [Data on a surface](guides/data-on-a-surface.md) | Layers, coordinate frames, zones by the rules, a click as a place, charts. |
 | [The 3D view](guides/the-3d-view.md) | The floor that turns, what stands on it, stands and roof, quality on a phone. |
+| [Draw a ten-pin bowling lane](guides/bowling.md) | The whole lane and a close-up of the pins and pit in 2D and 3D. |
 | [Accessibility, English and Japanese](guides/accessibility-and-languages.md) | What a drawing says for itself, and what the page around it must say. |
 | [Architecture](guides/architecture.md) | The rules a drawing is made by, and the checks that keep them true. |
 | [Troubleshooting](guides/troubleshooting.md) | Nothing appears, a colour is wrong, a snapshot fails after an upgrade. |
