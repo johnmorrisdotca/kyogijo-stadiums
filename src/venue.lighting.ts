@@ -1,6 +1,6 @@
 // The lighting of a venue. `night` is the first preset: the house goes down, the playing surface stays lit, small lights show along the aisles and stairs, the ribbon boards and the scoreboard glow and the exits and the concourse rim are
 // softly lit. It is made of what the venue already has: the colours are custom properties a stylesheet sets on the 3D view's root (`data-lighting="night"`, see turn.style.ts) and on the plan's crowd (`ky-night`), a veil over each
-// plane of seats, a pool of light on the floor round the surface and a halo under each lit board panel; nothing is worked out again as the view turns. Later presets (a show's colours and chases) are added to the same option.
+// plane of seats, a pool of light on the floor round the surface and a halo under each lit board panel; nothing is worked out again as the view turns.
 // Pure: data in, planes out.
 import { flat, n, type Plane } from "./turn.kit.ts";
 import { safeColor } from "./venue.boards.ts";
@@ -28,7 +28,7 @@ export interface LightPreset {
 
 /**
  * The named lightings. `night`: the calm dim house with small lights along the aisles. `game`: white light, the house half lit, a pool of light round the surface. `lightsDown`: the house nearly black, a white beam down each aisle. `intro`: the
- * house dark, the home team's colour washed over the surface and the visitors' (the second colour) in the beams. `concert`: warm amber beams and a purple surface. (The `celebration` of the plan, colours chasing round the bowl, is a later one.)
+ * house dark, the home team's colour washed over the surface and the visitors' (the second colour) in the beams. `concert`: warm amber beams and a purple surface. `celebration` moves the team colours around the bowl.
  */
 export const LIGHT_PRESETS: Readonly<Record<LightingPreset, LightPreset>> = {
   night: { house: "dim", aisles: "dots", pool: true },
@@ -36,6 +36,7 @@ export const LIGHT_PRESETS: Readonly<Record<LightingPreset, LightPreset>> = {
   lightsDown: { house: "dark", aisles: "beams", pool: false },
   intro: { house: "dark", aisles: "beams", pool: false, wash: "home", beam: "away", fallback: { home: "blue", away: "amber" } },
   concert: { house: "dark", aisles: "beams", pool: false, wash: "purple", beam: "amber" },
+  celebration: { house: "dark", aisles: "beams", pool: false, wash: "home", beam: "away", fallback: { home: "blue", away: "cyan" } },
 };
 export const LIGHTING_PRESETS = Object.keys(LIGHT_PRESETS) as readonly LightingPreset[];
 
@@ -71,9 +72,16 @@ export function resolveLighting(ask: LightingOptions | undefined | null, team: {
   const preset = name as LightingPreset;
   const base = LIGHT_PRESETS[preset];
   const given = (Array.isArray(o.colors) ? o.colors : []).map(colorOf).filter((c): c is string => c !== undefined);
-  const side = (which: "home" | "away"): string => (which === "home" ? given[0] ?? team.home : given[1] ?? team.away) ?? LIGHT_COLORS[base.fallback?.[which] ?? (which === "home" ? "blue" : "amber")];
+  const side = (which: "home" | "away"): string => (which === "home" ? given[0] ?? safeColor(team.home) : given[1] ?? safeColor(team.away)) ?? LIGHT_COLORS[base.fallback?.[which] ?? (which === "home" ? "blue" : "amber")];
   const pick = (token: LightPreset["wash"]): string | undefined => (token === undefined ? undefined : token === "home" || token === "away" ? side(token) : LIGHT_COLORS[token]);
   return { preset, house: base.house, aisles: base.aisles, pool: base.pool, beam: colorOf(o.aisles) ?? pick(base.beam) ?? LIGHT_COLORS.white, wash: colorOf(o.wash) ?? pick(base.wash) };
+}
+
+// A seat's angle sets its delay, even across gaps in a tier.
+export function chase(light: Lighting, centre: readonly number[], x: number, y: number): string {
+  const angle = Math.atan2(y - centre[1], x - centre[0]);
+  const delay = (angle / (2 * Math.PI) + 0.5) * 16;
+  return `--ky-delay:-${n(delay)}s;--ky-first:${light.wash};--ky-second:${light.beam}`;
 }
 
 /** How far the pool of light round the surface reaches beyond its box, in feet, and the share of the pool that is bright (the surface's own edge). The surface itself stays as drawn: the pool is brightest just outside its markings. */

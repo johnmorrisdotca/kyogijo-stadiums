@@ -28,7 +28,7 @@ const seats = (m: TurnModel) => m.planes.filter((p) => p.kind === "seats");
 
 describe("what the lighting option asks for", () => {
   it("is nothing by default and when false, night for night, true and { preset: night }, and nothing for a name it does not know", () => {
-    expect(LIGHTING_PRESETS).toEqual(["night", "game", "lightsDown", "intro", "concert"]);
+    expect(LIGHTING_PRESETS).toEqual(["night", "game", "lightsDown", "intro", "concert", "celebration"]);
     expect(resolveLighting(undefined)).toBeUndefined();
     expect(resolveLighting(false)).toBeUndefined();
     expect(resolveLighting("night")?.preset).toBe("night");
@@ -226,7 +226,7 @@ describe("the lights down", () => {
 
   it("is on the view's root as lightsDown, and the stylesheet makes the house darker than at night", () => {
     expect(turnMarkupOf(buildTurn(td, { venue: { lighting: "lightsDown" } }), {})).toContain('data-lighting="lightsDown"');
-    expect(KYOGIJO_TURN_STYLE).toMatch(/\.ky-turn:is\(\[data-lighting=lightsDown\],\[data-lighting=intro\],\[data-lighting=concert\]\)\{--ky-cr-bed:#0a0d11/);
+    expect(KYOGIJO_TURN_STYLE).toMatch(/\.ky-turn:is\(\[data-lighting=lightsDown\],\[data-lighting=intro\],\[data-lighting=concert\],\[data-lighting=celebration\]\)\{--ky-cr-bed:#0a0d11/);
     expect(KYOGIJO_TURN_STYLE).toContain(".ky-turn .u-veil-down{fill-opacity:.8}");
   });
 
@@ -354,5 +354,27 @@ describe("the named presets", () => {
     const bed = /--ky-cr-bed:(#[0-9a-f]{6})/.exec(rule)![1];
     expect(luminance(rgbOf(bed)!)).toBeGreaterThan(luminance(rgbOf("#11151a")!));
     expect(KYOGIJO_TURN_STYLE).toContain(".ky-turn .u-veil-half{fill-opacity:.3}");
+  });
+});
+
+describe("celebration and light from the boards", () => {
+  const arena = { sport: "nhl", arena: "td-garden", crowd: { real: true } } as SurfaceOptions;
+  it("sets a different delay around the bowl and uses the team colours", () => {
+    const model = buildTurn(arena, { venue: { lighting: { preset: "celebration", colors: ["#ff0000", "#0000ff"] } } });
+    const seats = model.planes.map((p) => p.svg).join("");
+    expect(seats).toContain("--ky-first:#ff0000;--ky-second:#0000ff");
+    expect(new Set(seats.match(/--ky-delay:-[\d.]+s/g)).size).toBeGreaterThan(3);
+    expect(KYOGIJO_TURN_STYLE).toContain("prefers-reduced-motion:no-preference");
+    expect(drawKyogijo({ ...arena, crowd: { real: true, lighting: "celebration" } } as SurfaceOptions)).toContain("ky-cr-chase");
+  });
+
+  it("tints the front rows only for lit boards, without adding planes", () => {
+    const seats = (venue: { boards: boolean; lighting?: "night" }) => buildTurn(arena, { venue }).planes.filter((p) => p.kind === "seats").map((p) => p.svg);
+    const plain = seats({ boards: true });
+    const lit = seats({ boards: true, lighting: "night" });
+    expect(lit).toHaveLength(plain.length);
+    expect(lit.join("")).toContain('class="u-spill"');
+    expect(plain.join("")).not.toContain("u-spill");
+    expect(seats({ boards: false, lighting: "night" }).join("")).not.toContain("u-spill");
   });
 });

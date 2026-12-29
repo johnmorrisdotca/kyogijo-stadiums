@@ -5,7 +5,7 @@
 import { el, num } from "./format.ts";
 import { hangsOver, planRibbons, planScoreboard, resolveBoards } from "./venue.boards.ts";
 import { NHL } from "./geometry.ts";
-import { POOL, WASH, beamSvg, resolveLighting } from "./venue.lighting.ts";
+import { POOL, WASH, beamSvg, chase, resolveLighting } from "./venue.lighting.ts";
 import { NORTH_AT, generator, outlinePath, type Crowd, type CrowdStands, type Pt, type RealShell, type StandRing, type StandSector } from "./crowd.ts";
 
 /** The width and the height of a tile of the crowd, in feet, and the seats' pitch. */
@@ -221,7 +221,11 @@ export function drawCrowd(stands: CrowdStands, o: DrawInput): { defs: string; ma
       else {
         // The lights down: the front of each tier edged with light, each stair aisle a beam from above with its rails (a vomitory a broader one).
         body += rows(ring) + (ring.hole === null ? "" : el("path", { class: "ky-cr-edge", d: outlinePath(ring.hole), fill: "none", stroke: light.beam, "stroke-opacity": 0.6, "stroke-width": 0.6 }));
-        ring.aisles.forEach(([[x0, y0], [x1, y1]], i) => (body += beamSvg([x0, y0], [x1, y1], light.beam, "ky-cr-beam", i % 4 === 0)));
+        ring.aisles.forEach(([[x0, y0], [x1, y1]], i) => {
+          const beam = beamSvg([x0, y0], [x1, y1], light.beam, "ky-cr-beam", i % 4 === 0);
+          const { x, y, w, h } = stands.box;
+          body += light.preset === "celebration" ? el("g", { class: "ky-cr-chase", style: chase(light, [x + w / 2, y + h / 2], x0, y0) }, beam) : beam;
+        });
       }
     }
   }
@@ -308,6 +312,11 @@ export const KYOGIJO_CROWD_STYLE = `
 .kyogijo .ky-cr-veil-down{fill-opacity:.8}
 .kyogijo .ky-cr-veil-half{fill-opacity:.3}
 .kyogijo .ky-half{--ky-cr-bed:#2a3039;--ky-cr-empty:#4a535f;--ky-cr-gap:#0a0c0f;--ky-cr-conc:#2a3038}
+@media (prefers-reduced-motion:no-preference){
+@keyframes ky-aisle-light{0%,100%{stroke:var(--ky-first)}50%{stroke:var(--ky-second)}}
+.kyogijo .ky-cr-chase .ky-cr-beam{animation:ky-aisle-light 16s linear infinite;animation-delay:var(--ky-delay)}
+[data-lights-paused] .ky-cr-chase .ky-cr-beam{animation-play-state:paused}
+}
 .kyogijo .ky-cr-beam,.kyogijo .ky-cr-edge{stroke-linecap:butt}
 .kyogijo .ky-night .ky-cr-aisle{stroke:#ffd9a3;stroke-opacity:.95;stroke-dasharray:1.1 3.4;stroke-linecap:round}
 .kyogijo .ky-night .ky-cr-vom{stroke:#7dffb0;stroke-opacity:.6;stroke-dasharray:none}

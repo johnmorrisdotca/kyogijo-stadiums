@@ -1,7 +1,7 @@
 import { el, num } from "../format.ts";
 import { feet } from "../pool.ts";
 import type { Board, DivePlan } from "../pool.ts";
-import { box, deckMarkup, leastWidth, paintDefs, poolIds, waterMarkup, type PoolCtx } from "../pool.kit.ts";
+import { box, deckMarkup, leastWidth, paintDefs, poolBase, poolIds, waterMarkup, type PoolCtx } from "../pool.kit.ts";
 import { DIVING, DIVING_LINES } from "../pool.figures.ts";
 import { textWidth } from "../text.ts";
 import { GUTTER } from "./pool.ts";
@@ -33,7 +33,10 @@ export function diving(o: BuildOptions, plan: DivePlan, ctx: PoolCtx = {}): Surf
   let floor = "";
   const y0 = (W - DIVING.lines.length) / 2;
   for (let k = 0; k < DIVING_LINES; k += 1) floor += `M${num(feet(first + k * DIVING.lines.apart))} ${num(feet(y0))}V${num(feet(y0 + DIVING.lines.length))}`;
-  lines += el("path", { class: ft(o, "lane-lines", "ky-line"), d: floor, "stroke-width": lw, fill: "none" });
+  if (o.basin !== undefined) {
+    o.basin.line = floor;
+    o.basin.width = feet(DIVING.lines.width);
+  } else lines += el("path", { class: ft(o, "lane-lines", "ky-line"), d: floor, "stroke-width": lw, fill: "none" });
   // The stands behind the wall: one block under the platforms, a pedestal under each springboard.
   const platforms = plan.boards.filter((b) => b.kind === "platform");
   let stands = "";
@@ -88,7 +91,7 @@ export function diving(o: BuildOptions, plan: DivePlan, ctx: PoolCtx = {}): Surf
     marks.push({ id: "diving-line", x: feet(first + DIVING.lines.apart), y: feet(y0 + DIVING.lines.length), side: "bottom" });
   }
   const view0 = { x: -feet(behind) - m, y: -m - feet(GUTTER), w: feet(L + behind) + 2 * m, h: feet(W) + 2 * m + 2 * feet(GUTTER) };
-  if (ctx.bare !== true) base = deckMarkup(o, ids, plan.deck, view0.x, view0.y, view0.w, view0.h) + base;
+  if (ctx.bare !== true) base = poolBase(o, ids, plan, deckMarkup(o, ids, plan.deck, view0.x, view0.y, view0.w, view0.h), base);
   const Lf = feet(L);
   const Wf = feet(W);
   const cy = Wf / 2;
@@ -98,7 +101,7 @@ export function diving(o: BuildOptions, plan: DivePlan, ctx: PoolCtx = {}): Surf
     view: view0,
     base,
     lines,
-    defs: ctx.bare === true ? "" : paintDefs(ids, plan.look, plan.deck, plan.seed),
+    defs: ctx.bare === true ? "" : paintDefs(ids, o.basin === undefined ? plan.look : "flat", plan.deck, plan.seed),
     left: { cx: -feet(behind) - m / 2, cy, w: Wf, h: m, rot: -90 },
     right: { cx: Lf + m / 2, cy, w: Wf, h: m, rot: 90 },
     plate: turned ? { cx: Lf * 0.62, cy, w: Wf * 0.9, h: Lf * 0.3 } : { cx: Lf * 0.62, cy, w: Lf * 0.34, h: Wf * 0.5 },

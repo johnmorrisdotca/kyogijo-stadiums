@@ -129,7 +129,14 @@ export interface Mark {
 }
 
 /** What every builder is given. */
+export interface Basin {
+  cut: boolean;
+  line?: string;
+  width?: number;
+}
+
 export interface BuildOptions {
+  basin?: Basin;
   portrait: boolean;
   margin: number | undefined;
   exact: boolean;

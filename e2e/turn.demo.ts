@@ -27,6 +27,20 @@ test("opens in 3D from the address, with the flat drawing for a floor and the ne
   await noSidewaysScroll(page);
 });
 
+test("opens a pool wall and adds a venue in 3D", async ({ page }) => {
+  await open(page, "?sport=swimming&size=surface&view=3d&lang=en&help=off");
+  const part = (id: string) => page.locator(`${STAGE} [data-part="${id}"]`);
+  await expect(part("basin-floor")).toHaveCount(1);
+  await expect(part("venue-0-0-roof-light")).toHaveCount(0);
+  await page.getByTestId("bar-cutaway").click();
+  await expect(page.getByTestId("bar-cutaway")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("bar-venue").click();
+  await expect(part("venue-0-0-roof-light")).toHaveCount(1);
+  await expect(part("venue-flag-0-0")).toHaveCount(1);
+  await page.getByTestId("bar-venue").click();
+  await expect(part("venue-0-0-roof-light")).toHaveCount(0);
+});
+
 test("the view switch goes to 3D and back, and the address follows", async ({ page }, testInfo) => {
   await open(page, "?sport=nhl&lang=en&help=off");
   await expect(turn(page)).toHaveCount(0);

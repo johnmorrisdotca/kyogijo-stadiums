@@ -1,7 +1,7 @@
 import { el, num } from "../format.ts";
 import { feet } from "../pool.ts";
 import type { SwimPlan } from "../pool.ts";
-import { box, deckMarkup, leastWidth, paintDefs, poolIds, ropeMarkup, waterMarkup, type PoolCtx, type PoolIds } from "../pool.kit.ts";
+import { box, deckMarkup, leastWidth, paintDefs, poolBase, poolIds, ropeMarkup, waterMarkup, type PoolCtx, type PoolIds } from "../pool.kit.ts";
 import { raceArt } from "../pool.labels.ts";
 import { sectionOf } from "../pool.section.ts";
 import { SWIMMING } from "../pool.figures.ts";
@@ -52,9 +52,12 @@ export function swimBody(o: BuildOptions, plan: SwimPlan, ids: PoolIds): SwimBod
     d += `M${num(feet(gap))} ${num(feet(lane.y - half))}V${num(feet(lane.y + half))}M${num(feet(L - gap))} ${num(feet(lane.y - half))}V${num(feet(lane.y + half))}`;
     if (full) for (const x of [SWIMMING.markAt15, L - SWIMMING.markAt15]) crosses += `M${num(feet(x))} ${num(feet(lane.y - SWIMMING.target.crossAt15 / 2))}V${num(feet(lane.y + SWIMMING.target.crossAt15 / 2))}`;
   }
-  if (!neutral) lines += el("path", { class: ft(o, "lane-lines", "ky-line"), d: d + crosses, "stroke-width": lw, fill: "none" });
+  if (!neutral && o.basin !== undefined) {
+    o.basin.line = d + crosses;
+    o.basin.width = feet(SWIMMING.laneLine.width);
+  } else if (!neutral) lines += el("path", { class: ft(o, "lane-lines", "ky-line"), d: d + crosses, "stroke-width": lw, fill: "none" });
   // The touch panels on the end walls, 2.4 m wide in each lane, with the target line down the middle and its cross line.
-  if (plan.pads && !neutral) {
+  if (plan.pads && !neutral && o.basin === undefined) {
     const depth = o.exact ? 0.05 : 0.3;
     const pad = SWIMMING.pad.width;
     let pads = "";
@@ -96,13 +99,13 @@ export function swimBody(o: BuildOptions, plan: SwimPlan, ids: PoolIds): SwimBod
     lines += el("path", { class: ft(o, "lane-lines", "ky-line"), d: ticks, "stroke-width": feet(0.22), fill: "none" });
   }
   // The false start rope, 15 m from the starting end, on its standards.
-  if (plan.falseStart && !neutral) {
+  if (plan.falseStart && !neutral && o.basin === undefined) {
     const x = SWIMMING.falseStart.at;
     lines += el("path", { class: ft(o, "false-start-rope", "ky-pl-fs"), d: `M${num(feet(x))} ${num(feet(-0.7))}V${num(feet(W + 0.7))}`, "stroke-width": feet(0.1) * s, fill: "none", "stroke-dasharray": `${num(feet(0.5))} ${num(feet(0.3))}` });
     if (full) for (const y of [-0.7, W + 0.7]) lines += el("circle", { class: "ky-pl-st", cx: feet(x), cy: feet(y), r: feet(0.22) * s });
   }
   // The backstroke flags: a rope across the pool 5 m from each wall, flags of two colours hanging from it.
-  if (plan.flags && !neutral) {
+  if (plan.flags && !neutral && o.basin === undefined) {
     for (const x of [SWIMMING.flags.at, L - SWIMMING.flags.at]) {
       const fx = feet(x);
       lines += el("path", { class: ft(o, "backstroke-flags", "ky-pl-fa"), d: `M${num(fx)} ${num(feet(-0.6))}V${num(feet(W + 0.6))}`, "stroke-width": feet(0.26) * s, fill: "none", "stroke-dasharray": `${num(feet(0.4))} ${num(feet(0.4))}` });
@@ -111,7 +114,7 @@ export function swimBody(o: BuildOptions, plan: SwimPlan, ids: PoolIds): SwimBod
     }
   }
   // The starting blocks, 0.5 by 0.5 m (Part Two 15.8.1 asks at least that; the June 2025 edition asked 0.6 m long at the Olympic Games and the World Championships), one in each lane at each end, numbered on the top (Part Two 15.8.1 and 15.8.6).
-  if (plan.blocks && !neutral) {
+  if (plan.blocks && !neutral && o.basin === undefined) {
     const bw = SWIMMING.block.width * s;
     const bl = SWIMMING.block.length * s;
     let blocks = "";
@@ -138,7 +141,7 @@ export function swimBody(o: BuildOptions, plan: SwimPlan, ids: PoolIds): SwimBod
         { id: "fifteen-metre-mark", x: feet(SWIMMING.markAt15), y: 0, side: "top" },
       );
     }
-    if (plan.pads && !neutral) marks.push({ id: "touch-pad", x: feet(0.15), y: feet(plan.lanes[plan.lanes.length - 1].y), side: "bottom" });
+    if (plan.pads && !neutral && o.basin === undefined) marks.push({ id: "touch-pad", x: feet(0.15), y: feet(plan.lanes[plan.lanes.length - 1].y), side: "bottom" });
     if (plan.blocks && !neutral) marks.push({ id: "starting-block", x: feet(-0.6), y: feet(plan.lanes[plan.lanes.length - 1].y), side: "bottom" });
     if (plan.flags && !neutral) marks.push({ id: "backstroke-flags", x: feet(SWIMMING.flags.at), y: feet(W), side: "bottom" });
     if (plan.falseStart && !neutral) marks.push({ id: "false-start-rope", x: feet(SWIMMING.falseStart.at), y: feet(W), side: "bottom" });
@@ -158,15 +161,15 @@ export function swimming(o: BuildOptions, plan: SwimPlan, ctx: PoolCtx = {}): Su
   const m = ctx.bare === true ? 0 : (o.margin ?? feet(SWIMMING.deck));
   const body = swimBody(o, plan, ids);
   const art = ctx.bare === true ? raceArt({ ...plan, race: undefined }, o) : raceArt(plan, o);
-  const section = ctx.bare === true ? sectionOf({ ...plan, section: undefined }, o, 0) : sectionOf(plan, o, W + feet(GUTTER) + m);
+  const section = ctx.bare === true || o.basin !== undefined ? sectionOf({ ...plan, section: undefined }, o, 0) : sectionOf(plan, o, W + feet(GUTTER) + m);
   // The view: the deck all round, the plates at the walls, the title or the distances above, the section below.
   // The depth of a section is written to the left of it.
   const left = m + Math.max(art.reachLeft, section.height > 0 ? feet(4) : 0);
   const right = m + art.reachRight;
   const topExtra = Math.max(0, art.reachTop, plan.race?.event === undefined ? 0 : feet(1.6));
   const view0 = { x: -left, y: -m - topExtra, w: L + left + right, h: W + 2 * m + topExtra + (section.height > 0 ? section.height + feet(0.6) : 0) };
-  const defs = ctx.bare === true ? "" : paintDefs(ids, plan.look, plan.deck, plan.seed) + section.defs;
-  const basis = (ctx.bare === true ? "" : deckMarkup(o, ids, plan.deck, view0.x, view0.y, view0.w, view0.h)) + body.base;
+  const defs = ctx.bare === true ? "" : paintDefs(ids, o.basin === undefined ? plan.look : "flat", plan.deck, plan.seed) + section.defs;
+  const basis = poolBase(o, ids, plan, ctx.bare === true ? "" : deckMarkup(o, ids, plan.deck, view0.x, view0.y, view0.w, view0.h), body.base);
   let lines = body.lines + art.pace + art.left + art.right + art.top;
   if (section.markup !== "") lines += section.markup;
   const turned = o.portrait;

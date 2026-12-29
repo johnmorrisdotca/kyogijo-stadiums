@@ -10,9 +10,9 @@ import { heldGround } from "./grounds.core.ts";
 import { ARC_STEPS, clipAround, clipConvex, clipSegment, areaOf, pointList, raked, slopeOf, stripsOf, tidy, type Cut, type Strip } from "./venue.geom.ts";
 import { APRON_RISE, apronPlanes, backEdges, backWall, concourseFloor, rimAt, suiteWall } from "./venue.fill.ts";
 import { firstHit, realBuilding } from "./venue.real.ts";
-import { beamSvg, edgeSvg, lightPool, lightWash, resolveLighting, teamColors } from "./venue.lighting.ts";
-import { centreBoard, fasciaRibbon, hangsOver, ledStrip, resolveBoards, ribbonHigh, ribbonShare, tierLinks } from "./venue.boards.ts";
-import { n, shy, wall, type Plane, type Upright } from "./turn.kit.ts";
+import { beamSvg, chase, edgeSvg, lightPool, lightWash, resolveLighting, teamColors } from "./venue.lighting.ts";
+import { boardFace, centreBoard, fasciaRibbon, hangsOver, ledStrip, resolveBoards, ribbonHigh, ribbonShare, tierLinks } from "./venue.boards.ts";
+import { n, pole, shy, wall, type Plane, type Upright } from "./turn.kit.ts";
 import type { LedBoardOptions, LightingOptions, SurfaceOptions } from "./types.ts";
 
 /** What can be asked of the venue. */
@@ -80,6 +80,32 @@ function* quadsOf(strips: readonly Strip[]): Generator<[Pt, Pt, Pt, Pt]> {
   for (const strip of strips) for (let i = 0; i + 1 < strip.inner.length; i += 1) yield [strip.inner[i], strip.inner[i + 1], strip.outer[i + 1], strip.outer[i]];
 }
 
+// The fittings of a generic venue. The dimensions here are in feet.
+function fittings(stands: CrowdStands, top: StandRing, lift: number, indoor: boolean, colors: readonly string[]): Plane[] {
+  const { box, reach } = stands;
+  const planes: Plane[] = [];
+  const back = lift + top.height[1];
+  const height = back + ROOF.clearance;
+  const lamps = `<rect width="12" height="6" class="u-leg"/>` + [0, 1, 2].map((row) => `<path stroke="#fff7cf" stroke-width="1.2" stroke-dasharray="1.4 .8" d="M1 ${row * 2 + 1}H11"/>`).join("");
+  for (const [i, y] of [box.y - reach.top, box.y + box.h + reach.bottom].entries()) {
+    const sign = i === 0 ? 1 : -1;
+    for (const [j, x] of [box.x + box.w * 0.2, box.x + box.w * 0.8].entries()) {
+      const id = `venue-${i}-${j}`;
+      const at = y + sign * (indoor ? 8 : 2);
+      if (!indoor) planes.push(...pole(`${id}-mast`, "mast", x, at, 0, height, 2, "u-leg"));
+      const light = wall(`${id}-${indoor ? "roof-light" : "floodlight"}`, "board", x - 6, at, x + 6, at, height - 6, height, lamps);
+      planes.push({ ...light, shy: [0, -sign] });
+    }
+    for (let j = 0; j < 6; j += 1) {
+      const x = box.x + (j + 0.5) * box.w / 6;
+      const banner = `<path fill="${colors[j % 2]}" d="M0 0H6V7L3 9L0 7Z"/><path fill="#fff" fill-opacity=".8" d="M0 2H6V3H0Z"/>`;
+      const p = wall(`venue-flag-${i}-${j}`, "flag", x - 3, y, x + 3, y, back, back + 9, banner);
+      planes.push({ ...p, shy: [0, -sign] });
+    }
+  }
+  return planes;
+}
+
 /** The stands of a surface as planes: `undefined`-free, an empty venue when the options have no crowd (or the crowd is a hall's gallery, which `venue.room.ts` raises). */
 export function standsVenue(o: SurfaceOptions, v: VenueBuild, lift: number): Venue {
   const stands = crowdStands(o);
@@ -109,7 +135,7 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
   const wallSeats: Plane[] = [];
   let count = 0;
 
-  const paint = (ring: StandRing, piece: Pt[]) => (corners: Pt[], local: (p: Pt) => Pt): string => {
+  const paint = (ring: StandRing, piece: Pt[], q: [Pt, Pt, Pt, Pt]) => (corners: Pt[], local: (p: Pt) => Pt): string => {
     let svg = `<polygon class="u-bed" points="${pointList(corners)}"/>`;
     const people = ring.fill < 0.95 ? ` fill-opacity="${round(1 - Math.min(0.5, (1 - ring.fill) * 1.6))}"` : "";
     // Closed seats are the same seats, every one empty.
@@ -125,6 +151,21 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
       else svg += fine ? `<polygon fill="url(#${pid}-cr-${s.kind === "tifo-home" ? "th" : "ta"})" points="${points}"/>` : `<polygon class="${s.kind === "tifo-home" ? "u-th" : "u-ta"}" points="${points}"/>`;
     }
     if (light !== undefined) svg += `<polygon class="${light.house === "dark" ? "u-veil u-veil-down" : light.house === "half" ? "u-veil u-veil-half" : "u-veil"}" points="${pointList(corners)}"/>`;
+    if (light?.preset === "celebration") {
+      const style = chase(light, centre, (q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2);
+      svg += `<polygon class="u-chase" style="${style}" fill="${light.wash}" fill-opacity=".45" points="${pointList(corners)}"/>`;
+    }
+    if (boards?.glow === true) {
+      const ribbon = boards.ribbon && (links.length === 0 ? ring.height[0] >= 5 && ring.tier !== "wall" : chained.has(ring));
+      const screen = hung && !chained.has(ring);
+      if (ribbon || screen) {
+        const [x1, y1] = local(q[0]);
+        const [x2, y2] = local(q[3]);
+        const id = `${pid}-spill-${count}`;
+        const color = boards.colors[ribbon ? 0 : 1];
+        svg += `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}"><stop stop-color="${color}" stop-opacity=".24"/><stop offset=".32" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><polygon class="u-spill" fill="url(#${id})" points="${pointList(corners)}"/>`;
+      }
+    }
     // The lights down: the front of each step is edged with light, and each stair aisle is a beam from above with the rails beside it (the aisle lines the stands' dark ones are, are left out).
     if (down && light !== undefined) {
       if (corners.length === 4) svg += edgeSvg(corners[0], corners[1], light.beam, "u-edge");
@@ -160,6 +201,11 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
   const night = light?.aisles === "dots";
   const down = light?.aisles === "beams";
   const boards = resolveBoards(v.boards !== undefined ? v.boards : crowd.boards, { home: crowd.home, away: crowd.away }, light !== undefined);
+  const decorated = stands.real === undefined && v.noCentre !== true && v.boards === undefined && crowd.boards === true;
+  const indoor = INDOOR.includes(String(o.sport)) && crowd.roof && v.roof !== false;
+  const fittingsTop = decorated ? topRing(stands) : undefined;
+  const outdoorBoard = fittingsTop !== undefined && !indoor;
+  const hung = boards?.scoreboard === true && v.noCentre !== true && !outdoorBoard && hangsOver(String(o.sport));
   const ribbons: Plane[] = [];
   /** How far along the ribbon of one level the next piece of it starts, in feet, so that its panels carry on. */
   let run = 0;
@@ -172,7 +218,7 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
       if (slope === undefined) continue;
       for (const piece of pieces(tidy(q))) {
         count += 1;
-        const p = raked(`${ring.id}-${count}`, "seats", piece, slope.slope, slope.along, paint(ring, piece));
+        const p = raked(`${ring.id}-${count}`, "seats", piece, slope.slope, slope.along, paint(ring, piece, q));
         if (p !== undefined) into.push({ ...p, shy: slope.out });
       }
     }
@@ -247,10 +293,21 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
   // A colour of light on the surface (a show's wash), over the markings, which stay visible through it.
   if (light?.wash !== undefined) seatPlanes.push(lightWash("light-wash", stands.box, lift + APRON_RISE + 0.06, light.wash, stands.sport === "nhl" ? NHL.cornerRadius : 0));
   const items: Upright[] = [];
-  if (seatPlanes.length > 0) items.push({ id: "stands", kind: "stands", at: centre, height: topOf(seatPlanes), planes: seatPlanes });
   if (ribbons.length > 0) items.push({ id: "ribbon-boards", kind: "ribbon-boards", at: centre, height: topOf(ribbons), planes: ribbons });
   // The scoreboard hung over the middle of the surface (a ballpark has none, and a hall's own scoreboards stand in its place).
-  if (boards?.scoreboard === true && v.noCentre !== true && hangsOver(String(o.sport))) {
+  if (fittingsTop !== undefined && boards !== undefined) {
+    seatPlanes.push(...fittings(stands, fittingsTop, lift, indoor, boards.colors));
+    if (outdoorBoard && boards.scoreboard) {
+      const x = stands.box.x + stands.box.w + stands.reach.right - 2;
+      const z = lift + fittingsTop.height[1] + 4;
+      const y = centre[1];
+      const screen = wall("venue-screen", "board", x, y - 15, x, y + 15, z, z + 14, boardFace(30, 14, boards));
+      seatPlanes.push({ ...screen, shy: [1, 0] });
+      for (const offset of [-12, 12]) seatPlanes.push(...pole(`venue-screen-${offset}`, "post", x, y + offset, 0, z, 2, "u-leg"));
+    }
+  }
+  if (seatPlanes.length > 0) items.unshift({ id: "stands", kind: "stands", at: centre, height: topOf(seatPlanes), planes: seatPlanes });
+  if (hung && boards !== undefined) {
     const planes = centreBoard("centre-board", stands.box, lift, boards);
     items.push({ id: "centre-board", kind: "hung-board", at: centre, height: topOf(planes), planes, hung: { id: "centre-board", box: stands.box, lift, look: boards } });
   }
@@ -259,7 +316,7 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
   // The roof: a canopy over the back of the top tier, or a lid over it in a hall. A real venue has its own: the walls of its building and a roof of its kind over them.
   const [walls, roof] = [v.walls ?? v.roof === true, v.roof === true];
   if (stands.real !== undefined && (walls || roof)) items.push(...realBuilding(stands.real, topRing(stands), centre, lift, ARC_STEPS[cut].oval * 2, v.roofOpen === true, { walls, roof }));
-  const top = v.roof === true && crowd.roof && stands.real === undefined ? topRing(stands) : undefined;
+  const top = v.roof === true && crowd.roof && stands.real === undefined ? topRing(stands) : indoor ? fittingsTop : undefined;
   if (top !== undefined) {
     const lid = INDOOR.includes(String(o.sport));
     const reach = lid ? 1 : ROOF.canopyReach;

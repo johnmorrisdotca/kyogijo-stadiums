@@ -62,7 +62,7 @@
           <label class="check" id="roof-row"><input id="roof" type="checkbox" data-testid="roof" /><span id="l-roof"></span></label>
           <label class="check" id="open-row"><input id="open" type="checkbox" /><span id="l-open"></span></label>
           <label class="check" id="boards-row"><input id="boards" type="checkbox" data-testid="boards" /><span id="l-boards"></span></label>
-          <label id="lighting-row"><span id="l-lighting"></span><select id="lighting" data-testid="lighting"><option value="off"></option><option value="night"></option><option value="game"></option><option value="lightsDown"></option><option value="intro"></option><option value="concert"></option></select></label>
+          <label id="lighting-row"><span id="l-lighting"></span><select id="lighting" data-testid="lighting"><option value="off"></option><option value="night"></option><option value="game"></option><option value="lightsDown"></option><option value="intro"></option><option value="concert"></option><option value="celebration"></option></select></label>
           <label id="wash-row"><span id="l-wash"></span><select id="wash" data-testid="wash"><option value="none"></option><option value="purple"></option><option value="magenta"></option><option value="blue"></option><option value="white"></option></select></label>
           <label><span id="l-language"></span><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></label>
           <label><span id="l-theme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
@@ -79,7 +79,7 @@
       // each configuration. The page only asks the package to draw: `crowd: { real: true }` and a `stadium` (or a `park`) in the options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.
       import { drawKyogijo } from "./dist/index.js";
       import { replaceAddress } from "./address.js";
-      import { lightingFor, lightingOfAddress } from "./lighting.js";
+      import { lightPause, lightingFor, lightingOfAddress } from "./lighting.js";
       import { STADIUMS, STADIUM_IDS, stadiumConfigs, stadiumKind, stadiumNames } from "./dist/stadiums-entry.js";
       import { mountKyogijoTurn } from "./dist/turn-entry.js";
       import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
@@ -96,7 +96,7 @@
           pageDescription: "BC Place, Lumen Field, T-Mobile Park, Tokyo Dome, Koshien Stadium and Korakuen Hall drawn inside the real outline of their buildings from OpenStreetMap, with their roofs, the field lying as the sources say and a plausible bowl of the seats of each configuration, in 2D and in 3D.",
           lede: "Each stadium is drawn inside the outline of its building, as OpenStreetMap maps it, with the field lying as the roof's opening, the pitch or the infield says and a bowl of the seats the sources give for each configuration. The bowl is a plausible one, never a seat map: no section, row or seat of a real plan, and no mark of a club, a league or a tournament.",
           back: "Back to the Kyogijo Stadiums demo", docs: "The real stadiums page of the docs", district: "Beside its neighbours, in the district view",
-          factsTitle: "What the drawing is made from", edit: "View", view: "View", viewpoint: "Viewpoint", walls: "Walls (3D)", roof: "Roof (3D)", roofOpen: "Roof open (3D)", boards: "LED boards", lighting: "Lighting", lighting_off: "Lighting: off", lighting_night: "Night", lighting_game: "Game", lighting_lightsDown: "Lights down", lighting_intro: "Intro", lighting_concert: "Concert", wash: "Surface light colour", wash_none: "as the preset", wash_purple: "Purple", wash_magenta: "Magenta", wash_blue: "Blue", wash_white: "White", language: "Language", theme: "Theme", auto: "Follow the device", light: "Light", dark: "Dark",
+          factsTitle: "What the drawing is made from", edit: "View", view: "View", viewpoint: "Viewpoint", walls: "Walls (3D)", roof: "Roof (3D)", roofOpen: "Roof open (3D)", boards: "LED boards", lighting: "Lighting", lighting_off: "Lighting: off", lighting_night: "Night", lighting_game: "Game", lighting_lightsDown: "Lights down", lighting_intro: "Intro", lighting_concert: "Concert", lighting_celebration: "Celebration", pause_lights: "Pause lights", wash: "Surface light colour", wash_none: "as the preset", wash_purple: "Purple", wash_magenta: "Magenta", wash_blue: "Blue", wash_white: "White", language: "Language", theme: "Theme", auto: "Follow the device", light: "Light", dark: "Dark",
           overhead: "Overhead", broadcast: "Broadcast", end: "End", corner: "Corner", formLabel: "How the stadium is shown",
           cfl: "Football field", nfl: "Football field", soccer: "Soccer pitch", mlb: "Baseball field", boxing: "Boxing ring", nba: "Basketball court",
           stadium: "Stadium", city: "City", seats: "Seats in this configuration", bowls: "Seating bowls", roofKind: "Roof", roofDetail: "The roof", orientation: "How the field lies", outline: "Building outline", pitch: "The field",
@@ -121,7 +121,7 @@
           pageDescription: "BCプレイス、ルーメン・フィールド、T-モバイル・パーク、東京ドーム、阪神甲子園球場、後楽園ホールを、OpenStreetMapの建物の輪郭の内側に描きます。屋根、資料に基づくフィールドの向き、構成ごとの座席数から推定したスタンドを、2Dと3Dで見られます。",
           lede: "スタジアムは、OpenStreetMapに記録された建物の輪郭の内側に、屋根の開口部・ピッチ・内野が示す向きにフィールドを置き、公表されている構成ごとの座席数からスタンドを推定して描いています。座席表ではありません。実際のブロック・列・座席は描いておらず、クラブ・リーグ・大会のマークもありません。",
           back: "競技場 Kyogijo Stadiums のデモに戻る", docs: "ドキュメントの「実在のスタジアム」ページ", district: "近くの会場と並べた地区の表示",
-          factsTitle: "この図の元になった情報", edit: "表示", view: "表示", viewpoint: "視点", walls: "壁（3D）", roof: "屋根（3D）", roofOpen: "屋根を開く（3D）", boards: "LEDビジョン", lighting: "照明", lighting_off: "照明：なし", lighting_night: "夜間", lighting_game: "試合中", lighting_lightsDown: "場内暗転", lighting_intro: "選手紹介", lighting_concert: "コンサート", wash: "競技面の照明の色", wash_none: "プリセットのまま", wash_purple: "紫", wash_magenta: "マゼンタ", wash_blue: "青", wash_white: "白", language: "言語", theme: "テーマ", auto: "端末に合わせる", light: "ライト", dark: "ダーク",
+          factsTitle: "この図の元になった情報", edit: "表示", view: "表示", viewpoint: "視点", walls: "壁（3D）", roof: "屋根（3D）", roofOpen: "屋根を開く（3D）", boards: "LEDビジョン", lighting: "照明", lighting_off: "照明：なし", lighting_night: "夜間", lighting_game: "試合中", lighting_lightsDown: "場内暗転", lighting_intro: "選手紹介", lighting_concert: "コンサート", lighting_celebration: "お祝い", pause_lights: "照明を一時停止", wash: "競技面の照明の色", wash_none: "プリセットのまま", wash_purple: "紫", wash_magenta: "マゼンタ", wash_blue: "青", wash_white: "白", language: "言語", theme: "テーマ", auto: "端末に合わせる", light: "ライト", dark: "ダーク",
           overhead: "真上", broadcast: "中継", end: "エンド", corner: "コーナー", formLabel: "スタジアムの見せ方",
           cfl: "フットボール場", nfl: "フットボール場", soccer: "サッカー場", mlb: "野球場", boxing: "ボクシングのリング", nba: "バスケットボールコート",
           stadium: "スタジアム", city: "都市", seats: "この構成の座席数", bowls: "観客席の層数", roofKind: "屋根", roofDetail: "屋根の詳細", orientation: "フィールドの向き", outline: "建物の輪郭", pitch: "フィールド",
@@ -279,6 +279,7 @@
         $("open-row").hidden = !three || !$("roof").checked || !retractable();
         if (!$("roof").checked || !retractable()) $("open").checked = false;
         const stage = $("stage");
+        lightPause($("lighting"), stage, words().pause_lights);
         $("error").hidden = true;
         const options = optionsOf(theme);
         document.body.dataset.view = $("view").value;

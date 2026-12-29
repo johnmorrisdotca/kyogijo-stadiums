@@ -40,6 +40,31 @@ const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
 
 const LOOK: Boards = { ribbon: true, scoreboard: true, colors: ["#ff0000", "#00ff00", "#0000ff"], pattern: "bands", score: [3, 2], glow: false };
 
+describe("fittings for a generic venue", () => {
+  const crowd = { boards: true, home: "#123456", away: "#789abc" };
+  it("adds the stands, flags, roof lights and board together on request", () => {
+    const plain = buildTurn({ sport: "swimming" });
+    expect(plain.planes.some((p) => p.id.startsWith("venue-"))).toBe(false);
+    const model = buildTurn({ sport: "swimming", crowd });
+    expect(model.uprights.items.map((item) => item.kind)).toEqual(expect.arrayContaining(["stands", "roof", "hung-board"]));
+    expect(model.planes.filter((p) => p.id.endsWith("-roof-light"))).toHaveLength(4);
+    const flags = model.planes.filter((p) => p.id.startsWith("venue-flag-"));
+    expect(flags).toHaveLength(12);
+    expect(flags[0].svg).toContain("#123456");
+    expect(flags[1].svg).toContain("#789abc");
+    expect(buildTurn({ sport: "volleyball", crowd }).planes.some((p) => p.id.endsWith("-roof-light"))).toBe(true);
+  });
+
+  it("uses masts and a screen at the end of a field or an open pool", () => {
+    for (const model of [buildTurn({ sport: "soccer", crowd }), buildTurn({ sport: "swimming", crowd: { ...crowd, roof: false } })]) {
+      expect(model.planes.filter((p) => p.id.endsWith("-floodlight"))).toHaveLength(4);
+      expect(model.planes.some((p) => p.kind === "mast")).toBe(true);
+      expect(model.planes.some((p) => p.id === "venue-screen")).toBe(true);
+      expect(model.uprights.items.some((item) => item.kind === "hung-board")).toBe(false);
+    }
+  });
+});
+
 describe("what the boards option asks for", () => {
   it("is nothing by default and when it is false, and both boards with the package's colours for true", () => {
     expect(resolveBoards(undefined)).toBeUndefined();

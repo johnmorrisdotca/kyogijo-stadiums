@@ -138,6 +138,12 @@ console.log(html.includes("ky-up-roof"), html.includes("ky-crowd"));
 
 The venue is on when the drawing has a `crowd` or is a dojo, and `venue: false` leaves it out (the floor then draws the flat crowd as before). With it on the floor draws no crowd, only the ground the stands stand on. `uprights: false` leaves the venue out too, unless `venue: true` asks for it. A badge has none.
 
+### A generic venue
+
+Choose **Venue** in the 3D demo to add stands, flags, lighting and a scoreboard together. For a generic surface with stands, set `crowd: { boards: true }` and let the view choose the roof. Set `crowd.home` and `crowd.away` for the team colours. The indoor layout has roof lights and a hanging board. Outdoor fields have light towers and a screen at one end. Set `crowd.roof: false` for an open pool. The flags, lights and their positions are our own design.
+
+![Pool stands with team flags, roof lights and a scoreboard](./pictures/turn-venue-desk-light.webp)
+
 ## The auto-turn
 
 A trophy case's slow turn of the whole view. Nothing moves until the reader presses the **Auto-turn** button (a toggle, `aria-pressed` while it turns, named for what it is in either language, with a tooltip that says what pressing it does) or **Space**, with the view focused. The page can ask for more:

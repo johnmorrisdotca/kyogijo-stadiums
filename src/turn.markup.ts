@@ -66,7 +66,7 @@ export interface Layout {
   at: Placement;
   /** The floor, then the planes in the model's order. A plane that `cull` says is turned away has `""` here. */
   transforms: string[];
-  /** The stack of each: 0 for the ground of a hall, 1 for the floor, then the planes far to near from 2. */
+  /** The stack of each: 0 for the ground of a hall, then the basin, the floor and the planes above it. */
   stack: number[];
   /** How much of each is left: 1 for all but the walls that are between the eye and the surface, which are cut away as the view is low and on their side (`fadeOf`). */
   fade: number[];
@@ -195,10 +195,17 @@ export function layoutOf(model: TurnModel, view: TurnView, width: number, height
     if (far.length > 0) order.splice(0, at + 1, ...order.slice(0, at).filter((one) => !known.bowl[one.i - 1]), order[at], ...far);
   }
   const stack = new Array<number>(count + 1).fill(0);
-  stack[0] = 1;
-  order.forEach((one, rank) => {
-    stack[one.i] = rank + 2;
-  });
+  // The deck and the water sit between the basin and the fixtures above it.
+  let level = 1;
+  if (model.box.z0 < 0) {
+    for (const { i } of order) {
+      if (i !== 0 && planes[i - 1].id.startsWith("basin-")) stack[i] = level++;
+    }
+  }
+  stack[0] = level++;
+  for (const { i } of order) {
+    if (i === 0 || stack[i] === 0) stack[i] = level++;
+  }
   const fade = new Array<number>(count + 1);
   fade[0] = 1;
   for (let i = 0; i < count; i += 1) fade[i + 1] = fadeOf(model.planes[i], view.yaw, view.pitch);

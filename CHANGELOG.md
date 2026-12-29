@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+- Celebration lighting sends team colours around the stands. Pause the lights in the demo. Lit ribbon boards and scoreboards tint the front rows. / お祝いの照明ではチームの色が客席を一周します。デモで照明を一時停止できます。帯状の画面や得点板の光が前列の席を照らします。
+- Pools in 3D show the floor and walls through rippling water. Open the cutaway to see the lane lines below the ropes. / 3Dのプールでは、水面の波紋を通して底と壁が見えます。断面表示にすると、コースロープの下にある底の線が見えます。
+- Turn on Venue in the 3D demo for stands, flags, a scoreboard and lights on the roof or on towers. / 3Dデモで「会場」をオンにすると、観客席、旗、得点板、屋根や照明塔のライトが表示されます。
+
 ## [1.4.3] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。

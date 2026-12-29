@@ -81,6 +81,12 @@ export function sectionOf(plan: SwimPlan, o: Pick<BuildOptions, "portrait" | "fe
   }
   // A lane rope at the surface: its floats half under the water.
   out += el("path", { class: ft(o, ["lane-ropes", "rope-blue"], "ky-pl-r ky-pl-r-blue"), d: `M0 ${num(surfaceY)}H${num(L)}`, "stroke-width": 1.7, "stroke-dasharray": "0 1.45", fill: "none" });
+  for (const mark of [SWIMMING.target.crossBelowSurface, SWIMMING.wall.slipResistant]) {
+    if (mark >= depth) continue;
+    const y = surfaceY + v(mark);
+    out += el("path", { class: "ky-line", d: `M${num(L)} ${num(y)}h${num(feet(0.5))}`, "stroke-width": 0.3 });
+    out += textOn(turned, L - feet(0.6), y + 0.5, `${mark.toFixed(2)} m`, { size: 1.5, anchor: "end", cls: "ky-pl-sx" });
+  }
   // The lane marking on the floor, and the depth.
   out += el("path", { class: "ky-line", d: `M${num(feet(SWIMMING.laneLine.endGap))} ${num(floorY - 0.3)}H${num(L - feet(SWIMMING.laneLine.endGap))}`, "stroke-width": 0.5, fill: "none" });
   const dx = -wall - 2.2;

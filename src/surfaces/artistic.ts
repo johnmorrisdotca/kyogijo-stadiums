@@ -1,7 +1,7 @@
 import { el, num } from "../format.ts";
 import { feet } from "../pool.ts";
 import type { ArtisticPlan } from "../pool.ts";
-import { box, deckMarkup, leastWidth, paintDefs, poolIds, waterMarkup, type PoolCtx } from "../pool.kit.ts";
+import { box, deckMarkup, leastWidth, paintDefs, poolBase, poolIds, waterMarkup, type PoolCtx } from "../pool.kit.ts";
 import { ARTISTIC, SWIMMING } from "../pool.figures.ts";
 import { GUTTER } from "./pool.ts";
 import { atEnds, edges, ft, quarterTurn, textOn, type BuildOptions, type Mark, type Surface } from "./surface.ts";
@@ -21,7 +21,7 @@ export function artistic(o: BuildOptions, plan: ArtisticPlan, ctx: PoolCtx = {})
   const start = ARTISTIC.drawn.start;
   let base = box(o, "gutter", "ky-boards", -GUTTER, -GUTTER, L + GUTTER, W + GUTTER);
   base += waterMarkup(o, ids, plan.look, 0, 0, L, W);
-  if (plan.deep !== undefined) {
+  if (plan.deep !== undefined && o.basin === undefined) {
     const d = plan.deep;
     base += el("rect", { class: ft(o, "deep-part", "ky-pl-dp"), x: feet(d.x), y: feet(d.y), width: feet(d.length), height: feet(d.width) });
   }
@@ -35,8 +35,12 @@ export function artistic(o: BuildOptions, plan: ArtisticPlan, ctx: PoolCtx = {})
     const y = (W - (count - 1) * SWIMMING.lane) / 2 + k * SWIMMING.lane;
     d += `M${num(feet(gap))} ${num(feet(y))}H${num(feet(L - gap))}M${num(feet(gap))} ${num(feet(y - half))}V${num(feet(y + half))}M${num(feet(L - gap))} ${num(feet(y - half))}V${num(feet(y + half))}`;
   }
-  let lines = el("path", { class: ft(o, "floor-lines", "ky-line"), d, "stroke-width": lw, fill: "none" });
-  if (plan.deep !== undefined) {
+  let lines = "";
+  if (o.basin !== undefined) {
+    o.basin.line = d;
+    o.basin.width = feet(ARTISTIC.line);
+  } else lines = el("path", { class: ft(o, "floor-lines", "ky-line"), d, "stroke-width": lw, fill: "none" });
+  if (plan.deep !== undefined && o.basin === undefined) {
     const dp = plan.deep;
     lines += el("rect", { class: "ky-line ky-pl-dpl", x: feet(dp.x), y: feet(dp.y), width: feet(dp.length), height: feet(dp.width), "stroke-width": lw * 0.6, "stroke-dasharray": `${num(feet(0.8))} ${num(feet(0.5))}`, fill: "none" });
     lines += textOn(o.portrait, feet(dp.x + dp.length / 2), feet(dp.y + dp.width / 2) + 1, `${ARTISTIC.minimum.deepDepth} m`, { size: feet(1.1), anchor: "middle", cls: "ky-pl-sx", weight: 800 });
@@ -69,7 +73,7 @@ export function artistic(o: BuildOptions, plan: ArtisticPlan, ctx: PoolCtx = {})
   // The deck is narrower along the sides than at the ends; a margin that is asked for (the ground the stands of a crowd stand on) is the same all round.
   const across = o.margin === undefined ? m * 0.4 : m;
   const view0 = { x: -m, y: -feet(top) - across, w: feet(L) + 2 * m, h: feet(W) + feet(top + bottom) + 2 * across };
-  base = (ctx.bare === true ? "" : deckMarkup(o, ids, plan.deck, view0.x, view0.y, view0.w, view0.h)) + base + deck;
+  base = poolBase(o, ids, plan, ctx.bare === true ? "" : deckMarkup(o, ids, plan.deck, view0.x, view0.y, view0.w, view0.h), base + deck);
   const Lf = feet(L);
   const Wf = feet(W);
   const cy = Wf / 2;
@@ -79,7 +83,7 @@ export function artistic(o: BuildOptions, plan: ArtisticPlan, ctx: PoolCtx = {})
     view: view0,
     base,
     lines,
-    defs: ctx.bare === true ? "" : paintDefs(ids, plan.look, plan.deck, plan.seed),
+    defs: ctx.bare === true ? "" : paintDefs(ids, o.basin === undefined ? plan.look : "flat", plan.deck, plan.seed),
     left: { cx: -m / 2, cy, w: Wf, h: m, rot: -90 },
     right: { cx: Lf + m / 2, cy, w: Wf, h: m, rot: 90 },
     plate: turned ? { cx: Lf / 2, cy, w: Wf * 0.9, h: Lf * 0.34 } : { cx: Lf / 2, cy, w: Lf * 0.34, h: Wf * 0.55 },

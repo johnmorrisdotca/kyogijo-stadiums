@@ -255,7 +255,7 @@ const wash = (page) => page.locator('#bar [data-testid="wash"]');
 test("lights the venue with a preset on request, in the plan and in 3D, kept in the address, with a colour of light over the preset's own", async ({ page }) => {
   const { errors } = await open(page, "?venue=td-garden");
   await expect(lighting(page)).toHaveValue("off");
-  await expect(lighting(page).locator("option")).toHaveText(["Lighting: off", "Night", "Game", "Lights down", "Intro", "Concert"]);
+  await expect(lighting(page).locator("option")).toHaveText(["Lighting: off", "Night", "Game", "Lights down", "Intro", "Concert", "Celebration"]);
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-night`)).toHaveCount(0);
   await lighting(page).selectOption("night");
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-night`)).toHaveCount(1);
@@ -296,6 +296,22 @@ test("lights the venue with a preset on request, in the plan and in 3D, kept in 
   await page.waitForSelector(`${STAGE} .ky-turn`);
   await expect(lighting(page)).toHaveValue("night");
   expect(errors).toEqual([]);
+});
+
+test("pauses the colours independently of the camera and respects reduced motion", async ({ page }) => {
+  await open(page, "?venue=td-garden&view=3d&boards=1", "no-preference");
+  await lighting(page).selectOption("celebration");
+  const seat = page.locator(`${STAGE} .u-chase`).first();
+  const pause = page.getByTestId("pause-lights");
+  await expect(seat).toHaveCSS("animation-duration", "16s");
+  await pause.click();
+  await expect(seat).toHaveCSS("animation-play-state", "paused");
+  await pause.click();
+  await expect(seat).toHaveCSS("animation-play-state", "running");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(seat).toHaveCSS("animation-name", "none");
+  await lighting(page).selectOption("night");
+  await expect(pause).toBeHidden();
 });
 
 test("changes the lighting while the view turns, the same scene afterwards and still turning, in the light theme and in the dark", async ({ page }) => {
