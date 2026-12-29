@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `drawBowlingLane` draws one ten-pin lane in 2D or 3D, with a close-up of the pin deck and pit. / `drawBowlingLane` で10本立てのボウリングレーンを1本、2Dまたは3Dで描けます。ピンデッキとピットの拡大図もあります。
+
 ## [1.4.3] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。

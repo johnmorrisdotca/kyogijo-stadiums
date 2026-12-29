@@ -28,6 +28,7 @@ The contents of the site, by task. On the site the same pages are also listed by
 
 - [Soccer](./soccer.md): sizes, mowing patterns, goals, shoot-outs and the providers' coordinates.
 - [Curling](./curling.md): the sheet from World Curling's and Curling Canada's rules, the board with the hammer, and the stones of an end scored by the rules.
+- [Ten-pin bowling](./guides/bowling.md) shows the lane and the pin deck in 2D and 3D.
 - [Net, racket and court sports](./courts.md): the courts of tennis, volleyball (beach and sitting), badminton, pickleball, table tennis, padel, squash, racquetball, sepak takraw, teqball, roundnet and netball from their rulebooks, their looks, the board of sets and games with the server's ball.
 - [A realistic basketball floor](./hardwood.md): maple boards with staggered ends, grain and tone, stained paint, the baskets and their shadows from above, and a satin sheen, in every league, with the detail dropping at small sizes.
 - [Lacrosse, rugby, Australian football and the other field sports](./field-sports.md): lacrosse (the field and the box), rugby union and league, Australian football, Gaelic football and hurling, cricket, field hockey and handball from their rulebooks, with goals and behinds, goals and points, and a board of runs and wickets.

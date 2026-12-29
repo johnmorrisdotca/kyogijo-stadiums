@@ -109,6 +109,10 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 </tr>
 </table>
 
+See [a ten-pin lane in 2D and 3D](./docs/guides/bowling.md) with `drawBowlingLane`.
+
+`drawBowlingLane` で描いた[10本立てのボウリングレーンの2Dと3Dの図](./docs/guides/ja/bowling.md)もあります。
+
 More pictures, of halls and judging, circuits, districts and a game on the ice, are in [the showcase](./docs/showcase.md).
 
 大会の会場と審判、サーキット、地区、氷の上の試合の画像は、[見本](./docs/showcase.ja.md)にあります。
