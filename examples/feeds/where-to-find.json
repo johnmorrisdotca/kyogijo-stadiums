@@ -6,6 +6,50 @@
     "ja": "フィードの探し方：知られている公開の提供元、それぞれが提供するもの、サンプルのアドレス、レースや試合のIDの見つけ方。選んだアドレスは、お使いのブラウザーが直接読み込みます。kyogijoはサーバーを持たず、何も保存しません。使うフィードの提供元が定める利用条件を守る責任は、利用者にあります。"
   },
   "sports": {
+    "athletics": [
+      {
+        "id": "track-100m",
+        "name": { "en": "Sample feed (made up)", "ja": "サンプルフィード（架空）" },
+        "url": "examples/races/track-100m.json",
+        "gives": { "en": "A 100 m final with four runners, one split and a tie.", "ja": "4人が走る100m決勝です。1人の途中時間があり、2人が同着です。" },
+        "id_help": { "en": "One race per file.", "ja": "ファイルごとに1レースです。" },
+        "docs": "docs/results.md",
+        "terms": null,
+        "licence": { "en": "MIT, with the package", "ja": "パッケージと同じMITライセンス" }
+      },
+      {
+        "id": "spx-athletics",
+        "name": { "en": "SPX Stats", "ja": "SPX Stats" },
+        "url": "https://spxn.com/",
+        "gives": { "en": "Planned source for Olympic track results.", "ja": "オリンピックの陸上競技の記録を提供する予定です。" },
+        "id_help": { "en": "Use the race file's address when published.", "ja": "公開後にレースのファイルのアドレスを使います。" },
+        "docs": "docs/results.md",
+        "terms": null,
+        "licence": { "en": "Check the credit and licence on the file.", "ja": "ファイルの出典と利用条件を確認してください。" }
+      }
+    ],
+    "swimming": [
+      {
+        "id": "pool-200m",
+        "name": { "en": "Sample feed (made up)", "ja": "サンプルフィード（架空）" },
+        "url": "examples/races/pool-200m.json",
+        "gives": { "en": "A 200 m swim with three swimmers and times at every wall.", "ja": "3人が泳ぐ200mのレースです。壁にタッチするたびにタイムを記録しています。" },
+        "id_help": { "en": "One race per file.", "ja": "ファイルごとに1レースです。" },
+        "docs": "docs/results.md",
+        "terms": null,
+        "licence": { "en": "MIT, with the package", "ja": "パッケージと同じMITライセンス" }
+      },
+      {
+        "id": "spx-swimming",
+        "name": { "en": "SPX Stats", "ja": "SPX Stats" },
+        "url": "https://spxn.com/",
+        "gives": { "en": "Planned source for Olympic swimming results.", "ja": "オリンピックの競泳の記録を提供する予定です。" },
+        "id_help": { "en": "Use the race file's address when published.", "ja": "公開後にレースのファイルのアドレスを使います。" },
+        "docs": "docs/results.md",
+        "terms": null,
+        "licence": { "en": "Check the credit and licence on the file.", "ja": "ファイルの出典と利用条件を確認してください。" }
+      }
+    ],
     "racing": [
       {
         "id": "sample",

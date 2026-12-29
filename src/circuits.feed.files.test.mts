@@ -48,7 +48,7 @@ describe("the Where to find a feed page", () => {
 
   it("has a section for each sport of the data file, in the file's order", () => {
     const data: typeof import("../examples/feeds/where-to-find.json") = JSON.parse(readFileSync("examples/feeds/where-to-find.json", "utf8"));
-    const headings = { racing: ["## Racing", "## レース"], nhl: ["## Ice hockey", "## アイスホッケー"] };
+    const headings = { athletics: ["## Athletics", "## 陸上競技"], swimming: ["## Swimming", "## 競泳"], racing: ["## Racing", "## レース"], nhl: ["## Ice hockey", "## アイスホッケー"] };
     const en = readFileSync("docs/where-to-find-a-feed.md", "utf8");
     const ja = readFileSync("docs/where-to-find-a-feed.ja.md", "utf8");
     const sports = Object.keys(data.sports);

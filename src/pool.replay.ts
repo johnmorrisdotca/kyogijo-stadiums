@@ -103,6 +103,10 @@ function timeAt(progress: Progress, d: number): number | undefined {
  * ```
  */
 export function raceTimeline(options: Pick<SurfaceOptions, "pool">, replay: RaceReplayOptions = {}): ReplayTimeline & { events: ReplayEvent[] } {
+  return replaySwimmers(options, replay);
+}
+
+export function replaySwimmers(options: Pick<SurfaceOptions, "pool">, replay: RaceReplayOptions, times?: readonly number[]): ReplayTimeline & { events: ReplayEvent[] } {
   const plan: SwimPlan = swimPlan({ sport: "swimming", pool: options.pool });
   const race = plan.race;
   if (race === undefined) throw new TypeError("a race replay needs a race: { pool: { race: { swimmers: [...] } } }");
@@ -126,11 +130,7 @@ export function raceTimeline(options: Pick<SurfaceOptions, "pool">, replay: Race
     const x = onBlock ? -block : alongPool(d, L);
     return { id: `lane-${r.row.lane}`, team: "home", x: Math.round((x - L / 2) * 1000) / 1000, y: Math.round((plan.width / 2 - lane.y) * 1000) / 1000, label: r.row.name, number: r.row.lane };
   };
-  const frames: ReplayFrame[] = [];
-  for (let i = 0; i <= count; i += 1) {
-    const t = Math.round((i / fps) * 1000) / 1000;
-    frames.push({ t, objects: rows.map((r) => objectAt(r, t)) });
-  }
+  const moments = times === undefined ? undefined : new Set(times);
   const events: ReplayEvent[] = [{ t: lead, kind: "start", label: words.start }];
   for (const r of rows) {
     if (!r.progress.swims) continue;
@@ -138,11 +138,17 @@ export function raceTimeline(options: Pick<SurfaceOptions, "pool">, replay: Race
     // A turn at each wall the swimmer touches before the finish.
     for (let wall = 1; wall * L < race.distance - 1e-6; wall += 1) {
       const at = timeAt(r.progress, wall * L);
-      if (at !== undefined) events.push({ t: Math.round((lead + at) * 1000) / 1000, kind: "turn", by: id, label: `${r.row.name}, ${words.turn.toLowerCase()}` });
+      if (at !== undefined) {
+        moments?.add(lead + at);
+        events.push({ t: moments === undefined ? Math.round((lead + at) * 1000) / 1000 : lead + at, kind: "turn", by: id, label: `${r.row.name}, ${words.turn.toLowerCase()}` });
+      }
     }
     const last = r.progress.points[r.progress.points.length - 1];
-    if (last[1] >= race.distance - 1e-6) events.push({ t: Math.round((lead + last[0]) * 1000) / 1000, kind: "finish", by: id, label: `${r.row.name}, ${words.finish.toLowerCase()} ${r.row.timeText ?? formatTime(last[0])}` });
+    if (last[1] >= race.distance - 1e-6) events.push({ t: moments === undefined ? Math.round((lead + last[0]) * 1000) / 1000 : lead + last[0], kind: "finish", by: id, label: `${r.row.name}, ${words.finish.toLowerCase()} ${r.row.timeText ?? formatTime(last[0])}` });
   }
+  const frames: ReplayFrame[] = [];
+  const samples = moments === undefined ? Array.from({ length: count + 1 }, (_, i) => Math.round((i / fps) * 1000) / 1000) : [...moments].sort((a, b) => a - b);
+  for (const t of samples) frames.push({ t, objects: rows.map((r) => objectAt(r, t)) });
   events.sort((a, b) => a.t - b.t);
   return { frames, events, from: "swimming", units: "m" };
 }

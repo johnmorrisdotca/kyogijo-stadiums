@@ -271,6 +271,24 @@ await takePictures({
     // A game on the ice (0.52.0): the examples' made-up game in the home page's game section, in 3D from the main camera and flat, a moment after a goal (the shot's arrow and the goal's star on the ice), and on the
     // hero's arena with Play a game on, in front of its crowd.
     { subject: "replay-game-3d", views: ["desk"], url: address(""), ready: READY, target: "#game-stage .ky-turn-view", prepare: game("3d", 393.1) },
+    ...["track", "pool"].map((sport) => ({
+      subject: `results-${sport}`,
+      views: ["desk"] as ["desk"],
+      url: address(""),
+      ready: READY,
+      target: "#lane-player",
+      prepare: async (page) => {
+        await page.locator("#lane-player").scrollIntoViewIfNeeded();
+        await page.waitForSelector("#lane-stage .ky-replay");
+        if (sport === "pool") {
+          await page.locator('[data-race="pool-200m"]').click();
+          await page.waitForSelector('[data-race="pool-200m"][aria-pressed="true"]');
+        }
+        await seekTo(page, "#lane-stage", sport === "track" ? 10.6 : 58);
+        await page.mouse.move(0, 0);
+        await settle(page);
+      },
+    })),
     { subject: "replay-game-flat", views: ["desk"], url: address(""), ready: READY, target: "#game-stage .ky-stage", prepare: game("flat", 393.1) },
     {
       subject: "hero-game-3d",

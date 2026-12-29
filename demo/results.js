@@ -1,0 +1,134 @@
+import { mountKyogijo } from "./dist/mount-entry.js";
+import { formatTime, resultTime, resultsAt, resultsBoard, resultsReplay } from "./dist/replay-entry.js";
+import { mountKyogijoTurn } from "./dist/turn-entry.js";
+import { mountSoundBar } from "./sound-bar.js";
+
+const byId = (id) => document.getElementById(id);
+
+function showRows(rows) {
+  byId("lane-rows").replaceChildren(...rows.map((row) => {
+    const tr = document.createElement("tr");
+    const splits = row.splits.map((split) => `${split.distance} m · ${resultTime(split.time)}`).join(" / ");
+    const time = row.time === undefined ? "" : resultTime(row.time);
+    for (const value of [row.place, row.lane, row.athlete, row.nation, row.reaction?.toFixed(3), splits, time]) {
+      tr.insertCell().textContent = value ?? "–";
+    }
+    return tr;
+  }));
+}
+
+export function mountResults({ say, lang }) {
+  const stage = byId("lane-stage");
+  const slow = byId("lane-slow").querySelector("input");
+  let feed;
+  let view = "2d";
+  let holder;
+  let handle;
+  let stop;
+  let unfollow;
+  let normalSpeed;
+  let request = 0;
+  let status = "";
+  const sound = mountSoundBar({
+    bar: byId("lane-sound"), host: stage, lang, id: "lane-sound", prefix: "r",
+    context: () => ({ sport: feed?.sport ?? "athletics", view }),
+  });
+
+  function draw(at) {
+    if (!feed) return;
+    const race = resultsReplay(feed, lang());
+    const options = { ...race.options, orientation: "landscape", style: "none", id: "lane-race" };
+    stop?.();
+    unfollow?.();
+    handle?.destroy();
+    holder?.destroy();
+    stage.replaceChildren();
+    byId("lane-model").textContent = race.model;
+    byId("lane-slow").hidden = race.slowFrom === undefined;
+    holder = view === "3d" ? mountKyogijoTurn(stage, options, { preset: "broadcast" }) : mountKyogijo(stage, options);
+    handle = holder.replay(race.timeline, { ...race.look, start: at?.t ?? 0, speed: at ? normalSpeed ?? at.speed : 1, loop: at?.loop });
+    normalSpeed = undefined;
+    sound.update();
+    unfollow = sound.follow(handle, {});
+    let finished = false;
+    let shown = "";
+    function paint({ t, speed }) {
+      const state = resultsAt(race, t);
+      byId("lane-clock").textContent = `${race.distance} m · ${formatTime(state.clock)}`;
+      const key = JSON.stringify(state.rows);
+      if (key !== shown) {
+        showRows(state.rows);
+        shown = key;
+      }
+      if (finished !== state.finished) {
+        finished = state.finished;
+        holder.update({ ...options, board: finished ? resultsBoard(race) : undefined });
+      }
+      // Set the saved speed first, since changing speed tells the listeners straight away.
+      const lastStretch = slow.checked && race.slowFrom !== undefined && t >= race.slowFrom && t < race.finish;
+      if (lastStretch && normalSpeed === undefined) {
+        normalSpeed = speed;
+        handle.setSpeed(0.25);
+      } else if (!lastStretch && normalSpeed !== undefined) {
+        const restore = normalSpeed;
+        normalSpeed = undefined;
+        handle.setSpeed(restore);
+      }
+    }
+    stop = handle.subscribe(({ state }) => paint(state));
+    slow.onchange = () => paint(handle.state());
+    paint(handle.state());
+    if (at?.playing) handle.play();
+  }
+
+  function sayStatus(key) {
+    status = key;
+    byId("lane-status").textContent = key ? say(key) : "";
+  }
+
+  async function load(source, sample) {
+    const id = ++request;
+    sayStatus("laneLoading");
+    try {
+      const { loadResults, readResultsText, FEED_MOST } = await import("./dist/feeds-entry.js");
+      if (typeof source !== "string" && source.size > FEED_MOST) throw new RangeError();
+      const next = typeof source === "string" ? await loadResults(source) : readResultsText(await source.text());
+      if (id !== request) return;
+      feed = next;
+      draw();
+      for (const button of byId("lane-samples").children) button.setAttribute("aria-pressed", String(button.dataset.race === sample));
+      sayStatus("");
+    } catch {
+      if (id === request) sayStatus("laneFailed");
+    }
+  }
+
+  const choose = (sample) => load(`examples/races/${sample}.json`, sample);
+  for (const button of byId("lane-samples").children) button.onclick = () => choose(button.dataset.race);
+  for (const button of byId("lane-views").children) {
+    button.onclick = () => {
+      view = button.dataset.view;
+      for (const item of byId("lane-views").children) item.setAttribute("aria-pressed", String(item === button));
+      draw(handle?.state());
+    };
+  }
+  const url = byId("lane-url");
+  byId("lane-load").onclick = () => load(url.value);
+  url.onkeydown = (event) => {
+    if (event.key === "Enter") load(url.value);
+  };
+  const file = byId("lane-file");
+  byId("lane-pick").onclick = () => file.click();
+  file.onchange = () => {
+    if (file.files.length) load(file.files[0]);
+    file.value = "";
+  };
+  choose("track-100m");
+  return {
+    update() {
+      sayStatus(status);
+      sound.update();
+      draw(handle?.state());
+    },
+  };
+}

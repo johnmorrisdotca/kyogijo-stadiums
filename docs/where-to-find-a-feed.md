@@ -6,6 +6,16 @@ kyogijo holds no league data and runs no server: a race or a game plays from a f
 
 The list is one data file, [`examples/feeds/where-to-find.json`](../examples/feeds/where-to-find.json), which the demo reads for its suggestions; a test holds this page to it.
 
+## Athletics
+
+**Sample feed (made up)**. A 100 m final with four runners, one split and a tie. See [the file](../examples/races/track-100m.json) and the [results format](./results.md).
+
+## Swimming
+
+**Sample feed (made up)**. A 200 m swim with three swimmers and times at every wall. See [the file](../examples/races/pool-200m.json) and the [results format](./results.md).
+
+[SPX Stats](https://spxn.com/). Planned source for Olympic track results. Planned source for Olympic swimming results. Use the address of a race file when available. Check its credit and licence.
+
 ## Racing
 
 | Source | What it gives | Sample address | Finding a race | Docs and terms |

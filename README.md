@@ -519,6 +519,12 @@ Each is held by a test: forty-three sports, ten soccer pitches and ten providers
 
 どれもテストで確かめています。43の競技、10種のサッカーピッチと10の提供元、94の球場、64のスタジアム、6つの単位、48の座標系、22 kB 未満の図です。コードから作る表は[制限](./docs/limits.md)にあります。
 
+## Race replays / レースの再生
+
+Play a 100, 200 or 400 m run or a swim in a 50 m pool. Give each athlete a lane and a finish time. Add reactions and splits when you have them. The clock and results follow the race, and the player labels the estimated motion. [Try the two made-up races](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=en#lane-player) · [Read the results format](./docs/results.md)
+
+陸上の100m、200m、400mや、50mプールでの競泳を再生できます。選手ごとにレーンとタイムを指定します。反応時間や途中時間があれば、それも加えます。レースに合わせて時計と結果が更新され、選手の動きが推定であることを表示します。[架空の2つのレースを試す](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja#lane-player) · [記録の形式を読む](./docs/results.ja.md)
+
 ## Accessibility / アクセシビリティ
 
 - Each drawing is an `img` with a `<title>` and a `<desc>` that say the teams, the score, the surface and the result, in English or Japanese.

@@ -123,6 +123,7 @@ export const NAV: { id: string; en: string; ja: string; pages: { slug: string; e
       { slug: "targets", ja: "ゴールマウス・ストライクゾーン・スタンプ" },
       { slug: "team-shape", ja: "チームの形" },
       { slug: "replay", ja: "リプレイ" },
+      { slug: "results", ja: "記録からレースを再生" },
       { slug: "example-games", ja: "サンプルの試合データ" },
       { slug: "sound", ja: "サウンド" },
       { slug: "sound-credits", ja: "サウンドのクレジット" },

@@ -665,6 +665,45 @@ const TABS: Record<string, string> = {
           <figure class="card"><kyogijo-field id="replay-element" data-testid="replay-element" sport="nhl" loop speed="2" language="en"></kyogijo-field><figcaption data-say="replayElement"></figcaption></figure>
         </div>
         <p><a href="#game" data-say="replayGame"></a></p>
+        <div id="lane-player">
+          <h3 data-say="laneTitle"></h3>
+          <div class="game-bar">
+            <div class="game-row" id="lane-samples">
+              <button type="button" class="fam-chip" data-race="track-100m" aria-pressed="false" data-say="laneTrack"></button>
+              <button type="button" class="fam-chip" data-race="pool-200m" aria-pressed="false" data-say="lanePool"></button>
+            </div>
+            <div class="game-row" id="lane-views" role="group" data-say-label="view">
+              <button type="button" class="fam-chip" data-view="2d" aria-pressed="true">2D</button>
+              <button type="button" class="fam-chip" data-view="3d" aria-pressed="false">3D</button>
+            </div>
+            <label id="lane-slow"><input type="checkbox" checked> <span data-say="laneSlow"></span></label>
+            <div id="lane-sound"></div>
+          </div>
+          <div class="game-bar">
+            <span class="game-score" id="lane-clock"></span>
+            <span id="lane-model"></span>
+          </div>
+          <div id="lane-stage" class="game-stage"></div>
+          <div class="lane-table" tabindex="0" role="region" data-say-label="laneResults">
+            <table>
+              <thead><tr>
+                <th scope="col" data-say="lanePlace"></th><th scope="col" data-say="laneNumber"></th>
+                <th scope="col" data-say="laneAthlete"></th><th scope="col" data-say="laneNation"></th>
+                <th scope="col" data-say="laneReaction"></th><th scope="col" data-say="laneSplits"></th>
+                <th scope="col" data-say="laneTime"></th>
+              </tr></thead>
+              <tbody id="lane-rows"></tbody>
+            </table>
+          </div>
+          <div class="feed-row">
+            <label class="feed-url"><span data-say="feedUrl"></span><input type="url" id="lane-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://"></label>
+            <button type="button" class="fam-button" id="lane-load" data-say="feedLoad"></button>
+            <button type="button" class="fam-button" id="lane-pick" data-say="feedFile"></button>
+            <input type="file" id="lane-file" accept="application/json,.json" hidden>
+          </div>
+          <p id="lane-status" role="status"></p>
+          <p><a href="examples/races/track-100m.json" data-say="laneTrackFile"></a> · <a href="examples/races/pool-200m.json" data-say="lanePoolFile"></a> · <a href="docs/results.html" data-say="laneDocs"></a></p>
+        </div>
       </section>
 
       <section class="more" id="live" aria-labelledby="live-title">

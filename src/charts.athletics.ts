@@ -443,6 +443,10 @@ function runnerAt(plan: AthleticsPlan, marks: RaceMarks, lane: number, d: number
  * ```
  */
 export function raceReplay(runners: readonly AthleticsRunner[], options: RaceReplayOptions = {}): RaceReplay {
+  return replayRunners(runners, options);
+}
+
+export function replayRunners(runners: readonly AthleticsRunner[], options: RaceReplayOptions, times?: readonly number[], distance = distanceRun): RaceReplay {
   checkEntries(runners, "runners");
   const race = raceOf(options);
   const info = raceById(race);
@@ -461,11 +465,12 @@ export function raceReplay(runners: readonly AthleticsRunner[], options: RaceRep
   const end = duration + 3.2;
   const frames: ReplayFrame[] = [];
   const finishX = plan.oval.straight / 2;
-  for (let k = 0; k * step <= end + 1e-9; k += 1) {
-    const t = Math.round(k * step * 1000) / 1000;
+  const ordered = [...runners].sort((a, b) => a.lane - b.lane);
+  for (let k = 0; times === undefined ? k * step <= end + 1e-9 : k < times.length; k += 1) {
+    const t = times === undefined ? Math.round(k * step * 1000) / 1000 : times[k];
     const objects: ReplayObject[] = [];
-    for (const r of [...runners].sort((a, b) => a.lane - b.lane)) {
-      const d = distanceRun(r, total, t);
+    for (const r of ordered) {
+      const d = distance(r, total, t);
       const run = Math.min(d, total + runOut);
       // The runner reaches the line at `total`; beyond it the run-out is straight along the finish straight.
       const [x, y] = d <= total ? runnerAt(plan, marks, r.lane, d) : (() => { const [fx, fy] = runnerAt(plan, marks, r.lane, total); return [Math.max(fx, finishX) + (run - total), fy] as [number, number]; })();

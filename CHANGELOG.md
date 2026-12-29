@@ -7,6 +7,11 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Play a 100, 200 or 400 m race on the track or a race in the pool from a results file or URL. The clock, reactions, splits and places follow the race. The demo has two made-up races.
+  <br>記録のファイルやURLから、陸上の100m、200m、400mや競泳のレースを再生できます。時計、反応時間、途中時間、順位がレースに合わせて変わります。デモには架空のレースが2つあります。
+
 ## [1.4.3] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。
