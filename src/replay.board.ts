@@ -121,20 +121,20 @@ export interface ServedPenalty {
 
 // A goal can cut the countdown short. Recover its starting time from the calls and goals
 // so a saved timeline only needs the time the player entered the box.
-const COUNTDOWNS = new WeakMap<ReplayTimeline, number[]>();
-function hockeyCountdown(timeline: ReplayTimeline, penalties: readonly ReplayPenalty[]): number[] {
+const COUNTDOWNS = new WeakMap<ReplayTimeline, { from: number; second?: number }[]>();
+function hockeyCountdown(timeline: ReplayTimeline, penalties: readonly ReplayPenalty[]): { from: number; second?: number }[] {
   const cached = COUNTDOWNS.get(timeline);
   if (cached !== undefined) return cached;
   const calls = penalties.map((p) => ({ team: p.team, kind: p.kind as HockeyPenaltyKind, at: Math.round(replayGameTime(timeline, p.start)) }));
   if (calls.some((c) => !Object.hasOwn(HOCKEY_PENALTY_MINUTES, c.kind))) {
-    const times = calls.map((c) => c.at);
+    const times = calls.map((c) => ({ from: c.at }));
     COUNTDOWNS.set(timeline, times);
     return times;
   }
   const goals = replayEvents(timeline).flatMap((e) =>
     e.kind === "goal" && e.team !== undefined ? [{ team: e.team, at: Math.round(replayGameTime(timeline, e.t)) }] : [],
   );
-  const times = hockeyPenaltySchedule(calls, goals).map((s) => (s.second === undefined ? s.from : s.second - 120));
+  const times = hockeyPenaltySchedule(calls, goals);
   COUNTDOWNS.set(timeline, times);
   return times;
 }
@@ -165,8 +165,10 @@ export function penaltiesAt(timeline: ReplayTimeline, t: number): { served: Serv
     if (p.start > t || (p.end !== undefined && p.end <= t)) continue;
     const full = p.minutes * 60;
     // Its time left: to its end on the game clock (a penalty that waited for a side two short begins its count later), or, with no end or one a power-play goal brought early, its minutes from the call.
-    const from = p.endedBy === "goal" && timeline.from === "nhl-api" ? hockeyCountdown(timeline, penalties)[i] : undefined;
-    const left = p.end !== undefined && p.endedBy !== "goal" ? Math.min(full, replayGameTime(timeline, p.end) - now) : full - Math.max(0, now - (from ?? replayGameTime(timeline, p.start)));
+    const count = timeline.from === "nhl-api" && (p.endedBy === "goal" || p.kind === "double-minor") ? hockeyCountdown(timeline, penalties)[i] : undefined;
+    // A double minor counts all four minutes until a goal ends its first two.
+    const cut = count?.second !== undefined && now >= count.second ? count.second - 120 : undefined;
+    const left = p.end !== undefined && p.endedBy !== "goal" && (count === undefined || cut !== undefined) ? Math.min(full, replayGameTime(timeline, p.end) - now) : full - Math.max(0, now - (cut ?? count?.from ?? replayGameTime(timeline, p.start)));
     if (left <= 0 && p.end === undefined) continue;
     served.push({ penalty: p, left: Math.max(0, left) });
     if (p.short !== false) short[p.team] += 1;

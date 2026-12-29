@@ -149,6 +149,21 @@ describe("an NHL play-by-play file as it comes", () => {
     expect(replayBoard(timeline, penalty.end).penalties).toEqual([]);
   });
 
+  it("counts all four minutes of a double minor before the only power-play goal", () => {
+    const call = raw.plays.find((p) => p.typeDescKey === "penalty");
+    const goal = raw.plays.find((p) => p.typeDescKey === "goal");
+    const plays = [
+      raw.plays[0],
+      { ...call, timeInPeriod: "00:00", details: { ...call.details, duration: 4 } },
+      { ...goal, timeInPeriod: "00:30" },
+      { ...raw.plays[1], timeInPeriod: "03:00", sortOrder: goal.sortOrder + 1 },
+    ];
+    const { timeline } = readFeedText(JSON.stringify({ ...raw, plays }));
+    const firstGoal = timeline.stoppages[1].start;
+    expect(replayBoard(timeline, firstGoal - 1).penalties[0].left).toBe("3:31");
+    expect(replayBoard(timeline, firstGoal).penalties[0].left).toBe("2:00");
+  });
+
   it("keeps a delayed call live and puts a shared whistle and its recorded face-off on opposite ends of one stop", () => {
     const [opening, faceoff] = raw.plays;
     const call = raw.plays.find((p) => p.typeDescKey === "penalty");
