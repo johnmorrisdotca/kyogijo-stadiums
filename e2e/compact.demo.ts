@@ -103,7 +103,9 @@ test("the sports narrow to a family, every count is in a polite live region, and
 });
 
 test("the pitches narrow to a kind", async ({ page }, testInfo) => {
-  await open(page, "?lang=en&help=off#pitches");
+  // By its tab, not by #pitches: WebKit holds a page at the place its address names until a finger scrolls it, and a test scrolls by script, so a chip could move from under the tap.
+  await open(page, "?lang=en&help=off");
+  await openTab(page, "samples");
   const count = page.locator(at("pitches-count"));
   await expect(count).toHaveAttribute("aria-live", "polite");
   for (const [group, n] of Object.entries(GROUPS)) {
