@@ -183,11 +183,12 @@ export function foldTime(flight: Flight, time: number): number {
 const BASE: Camera = { logSpan: 0, ax: 0, ay: 0, north: 0, map: 1, site: 0, arena: 0, yaw: 0, pitch: 0, logZoom: 0, logLens: Math.log(LENS), roof: 1, game: 0 };
 
 /** A flight over one district. Here ax and ay are the point on the ground to look at, in feet from the middle of the plan. */
-export function districtFlight(plan: Pick<DistrictPlan, "view" | "members">) {
+export function districtFlight(plan: Pick<DistrictPlan, "view" | "members">, openingZoom = 1) {
   const { view, members } = plan;
   const shortSide = Math.min(view.w, view.h);
   const longSide = Math.max(view.w, view.h);
-  const keys: Keyframe[] = [{ t: 0, camera: BASE }];
+  const opening = { ...BASE, logZoom: Math.log(openingZoom) };
+  const keys: Keyframe[] = [{ t: 0, camera: opening }];
   const stops: number[] = [];
   let t = 0;
   for (const { at, footprint } of members) {
@@ -209,7 +210,7 @@ export function districtFlight(plan: Pick<DistrictPlan, "view" | "members">) {
     t += 1.2;
   }
   const end = t + 1.6;
-  keys.push({ t: end, camera: BASE });
+  keys.push({ t: end, camera: opening });
   return { stops, end, at: (time: number) => cameraAlong(keys, time) };
 }
 

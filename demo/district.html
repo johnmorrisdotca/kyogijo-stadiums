@@ -151,7 +151,7 @@
       loadStrings(asked.get("lang") === "ja" ? "ja" : "en").catch(() => undefined);
     </script>
     <script type="module">
-      // A district: several real venues of one city on one plan, each at its real position and orientation (OpenStreetMap, ODbL 1.0), to look down on in 2D or turn around together in 3D. The page only asks the package to draw
+      // A district: several real venues of one city on one plan, each at its real position and orientation (OpenStreetMap, ODbL 1.0), to look down on in 2D or turn around together in 3D.
       // The venues, the mode and the turn are options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.
       // The lean district: it holds the records of the venues it is asked to show and no others (`loadVenueDataFor`), and lists the rest by name alone (`venueName`).
       import { areaKeysFor, buildDistrictTurn, CIRCUIT_INDEX, DISTRICT_IDS, KODOKAN_FLOORS, loadAreasFor, loadCircuits, loadOutside, loadStrings, loadVenueDataFor, mountDistrict, mountDistrictRace, OUTSIDE_LEVELS, OUTSIDE_VENUES, planDistrict, QUALITIES, STADIUMS, unknownVenues, venueName, VENUE_ATTRIBUTION } from "./dist/district-lean-entry.js";
@@ -616,6 +616,9 @@
                 // (A test sets how the frames are judged, so that it need not wait for the real defaults.)
                 ...(window.__kyogijoQualityTuning === undefined ? {} : { qualityTuning: window.__kyogijoQualityTuning }),
                 onQualityChange: () => paintQualityBar(),
+                onPlayChange: (playing) => {
+                  if (playing) flights.reset();
+                },
                 ...camera.settings(),
                 onChange: (view, preset) => {
                   // A viewpoint chosen on the view's own buttons is the page's too.

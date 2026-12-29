@@ -107,16 +107,34 @@ test("flies over Vancouver with the crowd, stops on request and leaves the plan 
   const box = (await plan.getAttribute("viewBox"))!;
   const url = page.url();
   await expect(button).toHaveText("Fly between venues");
+  await page.clock.install();
   await button.click();
   await expect(button).toHaveText("Stop flight");
+  await page.clock.fastForward(1_000);
   await expect(plan).not.toHaveAttribute("viewBox", box);
   await expect(crowd).toHaveCSS("transform", /matrix/);
+  const [x, y, w, h] = box.split(" ").map(Number);
+  const { dx, dy, tx, ty } = await crowd.evaluate((canvas, original) => {
+    const svg = canvas.parentElement.querySelector("svg.ky-district");
+    const [left, top, width, height] = svg.getAttribute("viewBox").split(" ").map(Number);
+    const style = getComputedStyle(canvas);
+    const matrix = new DOMMatrixReadOnly(style.transform);
+    return {
+      dx: ((original.x + original.w / 2 - left - width / 2) / width) * parseFloat(style.width),
+      dy: ((original.y + original.h / 2 - top - height / 2) / height) * parseFloat(style.height),
+      tx: matrix.e,
+      ty: matrix.f,
+    };
+  }, { x, y, w, h });
+  expect(Math.hypot(dx, dy)).toBeGreaterThan(1);
+  expect(tx).toBeCloseTo(dx, 1);
+  expect(ty).toBeCloseTo(dy, 1);
   await button.click();
   await expect(plan).toHaveAttribute("viewBox", box);
   await expect(crowd).toHaveCSS("transform", "none");
   expect(page.url()).toBe(url);
-  await page.clock.install();
   await button.click();
+  await expect(button).toHaveText("Stop flight");
   await page.clock.fastForward(30_000);
   await expect(button).toHaveText("Fly between venues");
   await expect(plan).toHaveAttribute("viewBox", box);
@@ -128,19 +146,39 @@ test("flies over Vancouver with the crowd, stops on request and leaves the plan 
   expect(outside).toEqual([]);
 });
 
+test("keeps the flat SoDo flight within the plan without context", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "?venues=t-mobile-park:mlb,lumen-field:nfl&context=0");
+  const plan = page.locator(`${STAGE} svg.ky-district`);
+  const [x, y, w, h] = (await plan.getAttribute("viewBox"))!.split(" ").map(Number);
+  for (const name of ["T-Mobile Park", "Lumen Field"]) {
+    await page.locator("#flight").click();
+    await expect(page.locator("#flight-status")).toHaveText(name);
+    const [left, top, width, height] = (await plan.getAttribute("viewBox"))!.split(" ").map(Number);
+    expect(left).toBeGreaterThanOrEqual(x - 0.001);
+    expect(top).toBeGreaterThanOrEqual(y - 0.001);
+    expect(left + width).toBeLessThanOrEqual(x + w + 0.001);
+    expect(top + height).toBeLessThanOrEqual(y + h + 0.001);
+  }
+});
+
 test("with reduced motion, steps through the three Seattle venues in 3D and returns to the opening view", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const { errors } = await open(page, "?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d&quality=high");
   const button = page.locator("#flight");
   const floor = page.locator(`${STAGE} .ky-turn-floor`);
   const opening = await floor.evaluate((el) => el.style.transform);
+  let previous = opening;
   const url = page.url();
   for (const name of ["T-Mobile Park", "Lumen Field", "Climate Pledge Arena"]) {
     await expect(button).toHaveText("Next venue");
     await button.click();
     await expect(page.locator("#flight-status")).toHaveText(name);
     await expect(floor).not.toHaveCSS("transform", "none");
-    expect(await floor.evaluate((el) => el.style.transform)).not.toBe(opening);
+    const current = await floor.evaluate((el) => el.style.transform);
+    expect(current).not.toBe(opening);
+    expect(current).not.toBe(previous);
+    previous = current;
   }
   await expect(button).toHaveText("Whole district");
   await button.click();
@@ -150,11 +188,40 @@ test("with reduced motion, steps through the three Seattle venues in 3D and retu
   await expect(button).toHaveText("次の会場");
   await button.click();
   await expect(page.locator("#flight-status")).toContainText("モバイル");
+  await page.locator('button[data-act="play"]').click();
+  await expect(page.locator("#flight-status")).toBeEmpty();
+  await expect(button).toHaveText("次の会場");
+  await button.click();
+  await expect(page.locator("#flight-status")).toContainText("モバイル");
   await page.locator("#view").selectOption("2d");
   await expect(page.locator("#flight-status")).toBeEmpty();
   await expect(button).toHaveText("次の会場");
   expect(errors).toEqual([]);
   await noSidewaysScroll(page);
+});
+
+test("the first Seattle stop has the same scale at either opening zoom", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const route = "?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d&quality=high";
+  await open(page, route);
+  const button = page.locator("#flight");
+  const floor = page.locator(`${STAGE} .ky-turn-floor`);
+  // The floor can use fewer pixels at the smaller opening zoom.
+  const scale = () => floor.evaluate((el) => {
+    const matrix = new DOMMatrixReadOnly(el.style.transform);
+    return Math.hypot(matrix.m11, matrix.m12, matrix.m13) * parseFloat(el.style.width);
+  });
+  await button.click();
+  const first = await scale();
+  await page.goto(`${demoOrigin}/district.html${route}&zoom=4`);
+  await page.waitForSelector('body[data-ready="true"]');
+  const opening = await scale();
+  await button.click();
+  expect(await scale()).toBeCloseTo(first, 1);
+  await button.click();
+  await button.click();
+  await button.click();
+  expect(await scale()).toBeCloseTo(opening, 1);
 });
 
 test("shows Seattle: the two SoDo stadiums as neighbours, then the three venues as a city at their real distances, with names", async ({ page }) => {

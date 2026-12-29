@@ -1,8 +1,9 @@
 import { districtFlight } from "./dist/flythrough.path.js";
 
 // The plan and the crowd share a frame. Keep the SVG's size while its viewBox moves.
-function flatCamera(svg, view) {
+function flatCamera(svg) {
   const box = svg.getAttribute("viewBox");
+  const [x, y, width, height] = box.split(" ").map(Number);
   const canvas = svg.parentElement.querySelector("canvas");
   return (camera) => {
     if (!camera) {
@@ -11,18 +12,23 @@ function flatCamera(svg, view) {
       if (canvas) canvas.style.transform = "";
       return;
     }
-    const { ax, ay, logZoom } = camera;
-    const zoom = Math.exp(logZoom);
-    const w = view.w / zoom;
-    const h = view.h / zoom;
-    svg.style.aspectRatio = `${view.w} / ${view.h}`;
-    svg.setAttribute("viewBox", `${view.x + (view.w - w) / 2 + ax} ${view.y + (view.h - h) / 2 + ay} ${w} ${h}`);
-    if (canvas) canvas.style.transform = `scale(${zoom}) translate(${-100 * ax / view.w}%, ${-100 * ay / view.h}%)`;
+    const zoom = Math.exp(camera.logZoom);
+    const w = width / zoom;
+    const h = height / zoom;
+    // Only the part cut off by the zoom is available to pan across.
+    const dx = (width - w) / 2;
+    const dy = (height - h) / 2;
+    const ax = Math.max(-dx, Math.min(dx, camera.ax));
+    const ay = Math.max(-dy, Math.min(dy, camera.ay));
+    svg.style.aspectRatio = `${width} / ${height}`;
+    svg.setAttribute("viewBox", `${x + dx + ax} ${y + dy + ay} ${w} ${h}`);
+    if (canvas) canvas.style.transform = `scale(${zoom}) translate(${-100 * ax / width}%, ${-100 * ay / height}%)`;
   };
 }
 
 export function districtFlights(button, status) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let startFlight;
   let flight;
   let frame;
   let stop = -1;
@@ -31,7 +37,7 @@ export function districtFlights(button, status) {
   let names;
 
   function label() {
-    if (!flight) return;
+    if (!startFlight) return;
     const still = stop === names.length - 1 ? words.overview : words.nextVenue;
     const moving = frame === undefined ? words.fly : words.stopFlight;
     button.textContent = reduced.matches ? still : moving;
@@ -48,11 +54,12 @@ export function districtFlights(button, status) {
   }
 
   button.addEventListener("click", () => {
-    if (!flight) return;
+    if (!startFlight) return;
     if (frame !== undefined || (reduced.matches && stop === names.length - 1)) {
       reset();
       return;
     }
+    if (stop === -1) flight = startFlight();
     if (reduced.matches) {
       stop += 1;
       show(flight.at(flight.stops[stop]));
@@ -87,6 +94,7 @@ export function districtFlights(button, status) {
     reset,
     clear() {
       reset();
+      startFlight = undefined;
       flight = undefined;
       show = undefined;
       button.parentElement.hidden = true;
@@ -95,14 +103,18 @@ export function districtFlights(button, status) {
       if (plan.members.length < 2 || (!svg && !scene)) return;
       words = text;
       names = plan.members.map(({ member }) => member.name[language]);
-      flight = districtFlight(plan);
+      let openingZoom = 1;
+      startFlight = () => {
+        if (turn?.playing) turn.pause();
+        openingZoom = turn?.view().zoom ?? 1;
+        return districtFlight(plan, openingZoom);
+      };
       show = svg
-        ? flatCamera(svg, plan.view)
+        ? flatCamera(svg)
         : (camera) => {
             if (camera) {
-              if (turn.playing) turn.pause();
               const { scale } = scene.model();
-              scene.aim({ focus: [camera.ax * scale, camera.ay * scale], zoom: Math.exp(camera.logZoom) });
+              scene.aim({ focus: [camera.ax * scale, camera.ay * scale], zoom: Math.exp(camera.logZoom) / openingZoom });
             } else {
               scene.aim(undefined);
             }

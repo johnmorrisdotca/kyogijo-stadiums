@@ -133,7 +133,10 @@ describe("a flight between venues", () => {
         const camera = flight.at(stop);
         expect(camera.ax + x + w / 2).toBeCloseTo(plan.members[i].at[0]);
         expect(camera.ay + y + h / 2).toBeCloseTo(plan.members[i].at[1]);
-        expect(camera.logZoom).toBeGreaterThan(0);
+        const { at, footprint } = plan.members[i];
+        const radius = Math.max(...footprint.map(([px, py]) => Math.hypot(px - at[0], py - at[1])));
+        const zoom = Math.min(12, Math.max(1, Math.min(w, h) / (3 * radius)));
+        expect(camera.logZoom).toBeCloseTo(Math.log(zoom));
         const held = flight.at(stop + 0.5);
         expect(held.ax).toBeCloseTo(camera.ax);
         expect(held.ay).toBeCloseTo(camera.ay);
@@ -141,6 +144,14 @@ describe("a flight between venues", () => {
       }
       expect(flight.at(flight.end)).toEqual(flight.at(0));
     }
+  });
+
+  it("uses a zoom of one at T-Mobile Park in SoDo and returns to the opening zoom", () => {
+    const plan = planDistrict({ ...SODO, turn: "auto" });
+    const flight = districtFlight(plan, 4);
+    expect(flight.at(0).logZoom).toBe(Math.log(4));
+    expect(flight.at(flight.stops[0]).logZoom).toBe(0);
+    expect(flight.at(flight.end)).toEqual(flight.at(0));
   });
 
   it("pulls back over Seattle between Lumen Field and Climate Pledge Arena and comes to rest at each stop", () => {
