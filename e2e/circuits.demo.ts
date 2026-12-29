@@ -26,6 +26,11 @@ async function turning(page) {
 
 test("draws the circuit flat with all 17 turns, the facts and the code, in English and Japanese", async ({ page }) => {
   const errors = await open(page, "circuits.html");
+  const picker = page.locator("#circuit");
+  const track = picker.getByRole("radio", { name: "Las Vegas Strip Circuit" });
+  await expect(track).toBeChecked();
+  await expect(track.locator("svg polygon")).toBeVisible();
+  await expect(track.locator("svg polygon")).toHaveAttribute("points", /\S+,\S+ \S+,\S+ \S+,\S+/);
   const svg = page.locator(`${STAGE} svg.ky-circuit`);
   await expect(svg).toHaveAttribute("data-circuit", "las-vegas");
   await expect(svg.locator("g.ky-ci-turn")).toHaveCount(17);
@@ -40,6 +45,7 @@ test("draws the circuit flat with all 17 turns, the facts and the code, in Engli
     return seen;
   });
   await pickLanguage(page, "ja");
+  await expect(picker.getByRole("radio", { name: "ラスベガス・ストリップ・サーキット" })).toBeChecked();
   await expect(page.locator("#title")).toHaveText("サーキット");
   await expect(svg.locator("text.ky-ci-facts")).toHaveText("全長6.201 km・17コーナー");
   await expect(page.locator('[data-testid="code"]')).toContainText('language: "ja"');
@@ -53,6 +59,43 @@ test("draws the circuit flat with all 17 turns, the facts and the code, in Engli
   expect(new URL(page.url()).searchParams.has("lang")).toBe(false);
   expect(new URL(page.url()).searchParams.get("theme")).toBe("dark");
   expect(errors).toEqual([]);
+});
+
+test("the view buttons switch the drawing and its address by key and by click", async ({ page }) => {
+  await open(page, "circuits.html?lang=en");
+  const view = page.locator("#view").getByRole("radiogroup", { name: "View" });
+  const flat = view.getByRole("radio", { name: "2D" });
+  const three = view.getByRole("radio", { name: "3D" });
+  await expect(flat).toBeChecked();
+  await expect(three).toBeVisible();
+  await flat.press("ArrowRight");
+  await expect(three).toBeChecked();
+  await expect(three).toBeFocused();
+  await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-mode", "3d");
+  expect(new URL(page.url()).searchParams.get("view")).toBe("3d");
+  await flat.click();
+  await expect(flat).toBeChecked();
+  await expect(page.locator(`${STAGE} svg.ky-circuit`)).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("view")).toBeNull();
+});
+
+test("the track cards wrap on a phone and keep the chosen track marked", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "circuits.html");
+  const picker = page.locator("#circuit");
+  // The catalogue has one track. Repeat its picture to fill a second row.
+  await picker.evaluate((el) => {
+    const group = el as HTMLElement & { options: { value: string; label: string; icon: string }[] };
+    const first = group.options[0];
+    group.options = [first, { ...first, value: "second", label: "Second" }, { ...first, value: "third", label: "Third" }];
+  });
+  const cards = picker.getByRole("radio");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toBeChecked();
+  const top = await cards.first().boundingBox();
+  const bottom = await cards.last().boundingBox();
+  expect(bottom.y).toBeGreaterThanOrEqual(top.y + top.height);
+  await noSidewaysScroll(page);
 });
 
 test("copies the code that draws what is shown", async ({ page }) => {

@@ -87,7 +87,7 @@ test("turns in 3D: the bowls stand on the floor, the walls and the cable roof on
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-preset", "overhead");
   expect(page.url()).toContain("open=1");
   expect(errors).toEqual([]);
-  await page.locator("#view").selectOption("2d");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
   await expect(page.locator(`${STAGE} svg.kyogijo`)).toHaveCount(1);
   await expect(page.locator("#viewpoint-row")).toBeHidden();
 });

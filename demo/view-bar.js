@@ -1,5 +1,5 @@
 // The bar of controls that sits on a 3D view, shared by every demo page that turns something: the venues page and the home page's featured arena (`real-view.js`) and the pages whose choices are controls of their
-// own (the stadiums, the district, the halls, the judging, the boards). A page that has its toggles and its few lists as `label` + `input` or `select` hands their ids to `moveToBar`, which puts the labels
+// own (the stadiums, the district, the halls, the judging, the boards). A page hands the ids of its controls to `moveToBar`, which puts the buttons and labels
 // themselves into the bar, over the view: the ids, the listeners, the state and the address stay the page's, a toggle is the pill of `check-pill.css`, and nothing is sent anywhere or stored.
 //
 // `fitView` then sizes the 3D view so that the bar, the view and the view's own buttons (viewpoints, turn, tilt, zoom, Play) are all in the first screen, on a desk and on a phone.
@@ -7,6 +7,9 @@
 /** The bar's styles, written once into the page by `installViewBar`: the page asks for `--line`, `--card`, `--ink`, `--tab`, `--tab-ink` and `--accent` (each with a plain fallback). */
 export const VIEW_BAR_CSS = `
 .rv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
+.rv-bar > kazoku-choice-buttons { width: auto; flex: none; --kazoku-control-height: 44px; }
+.rv-bar > kazoku-choice-buttons::part(group) { flex-wrap: nowrap; }
+.rv-bar > kazoku-choice-buttons::part(button) { flex: none; }
 .rv-bar > label.check { align-self: center; min-height: 48px; padding: 0 14px; font-size: .9rem; }
 .rv-bar > label:not(.check) { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-size: .9rem; font-weight: 700; color: var(--ink, #10151b); }
 .rv-bar > label:not(.check) > select { width: auto; max-width: 13rem; height: 48px; box-sizing: border-box; padding: 0 10px; border: 2px solid var(--line, #b9b3a3); border-radius: 999px; background: var(--card, #fff); color: var(--ink, #10151b); font-weight: 600; }
@@ -39,25 +42,31 @@ export function installViewBar() {
 }
 
 /**
- * Put the labels of these controls into `bar`, in this order, as they are: a toggle keeps its `check` pill, a list is a pill with its label in front of it (or only for a screen reader, with `quiet`, where the list says
+ * Put these controls into `bar`, in this order, as they are: a toggle keeps its `check` pill, a list is a pill with its label in front of it (or only for a screen reader, with `quiet`, where the list says
  * what it is by itself, as "Lighting: off" does). Each is an id, or `[id, { quiet: true }]`; one that the page does not have is skipped. The page's own code goes on reading and hiding the controls by their ids.
  */
 export function moveToBar(bar, controls) {
   installViewBar();
   bar.classList.add("rv-bar");
   bar.closest("main")?.classList.add("rv-page");
-  const labels = [];
+  const rows = [];
   for (const entry of controls) {
     const [id, { quiet = false } = {}] = Array.isArray(entry) ? entry : [entry];
     const control = document.getElementById(id);
-    // The label of a row (`id="roof-row"` on the label itself) is the control's own label, or the control is inside it.
-    const label = control?.closest("label") ?? document.getElementById(`${id}-row`);
-    if (label === null || label === undefined) continue;
-    if (quiet) label.classList.add("rv-quiet");
-    labels.push(label);
+    const row = control?.closest("kazoku-choice-buttons, label") ?? document.getElementById(`${id}-row`);
+    if (row === null || row === undefined) continue;
+    if (quiet) row.classList.add("rv-quiet");
+    rows.push(row);
   }
-  bar.append(...labels);
+  bar.append(...rows);
   return bar;
+}
+
+// Moving the buttons into the bar also sends a change as they reconnect.
+export function onChoice(control, draw) {
+  control.addEventListener("kazoku-choicechange", (event) => {
+    if (event.detail.reason === "user") draw();
+  });
 }
 
 /**

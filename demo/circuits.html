@@ -13,6 +13,8 @@
       p.lede { margin: 0 0 12px; color: var(--muted); }
       .back { margin: 0 0 6px; }
       [hidden] { display: none !important; }
+      #circuit { margin-bottom: 8px; }
+      #circuit::part(button) { flex: 1 1 10rem; max-width: 13rem; }
       #stage > svg.kyogijo, #stage .ky-race-view > svg.kyogijo { display: block; width: 100%; height: auto; max-height: calc(100vh - 150px); }
       label { display: grid; gap: 4px; min-width: 0; font-size: .9rem; color: var(--muted); }
       select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 44px; }
@@ -46,6 +48,7 @@
       <h2 id="title" data-first></h2>
       <p class="lede" id="lede"></p>
       <p id="error" role="alert" hidden data-first></p>
+      <kazoku-choice-buttons id="circuit" layout="tiles" no-label data-first></kazoku-choice-buttons>
       <div id="bar" data-testid="bar" role="group" data-first></div>
       <div id="stage" class="fam-felt" data-testid="stage" data-first></div>
       <section id="feed-box" data-testid="feed-box" hidden>
@@ -66,8 +69,7 @@
         <p class="note"><span id="feed-terms"></span> <a href="./docs/race-feed.html" id="feed-docs"></a> · <a href="./docs/where-to-find-a-feed.html" id="feed-where"></a></p>
       </section>
       <div hidden>
-        <label><span id="l-view"></span><select id="view"><option value="flat">2D</option><option value="3d">3D</option></select></label>
-        <label><span id="l-circuit"></span><select id="circuit"></select></label>
+        <kazoku-choice-buttons id="view" no-label><option value="flat">2D</option><option value="3d">3D</option></kazoku-choice-buttons>
         <label class="check" id="race-row"><input id="race" type="checkbox" data-testid="race" /><span id="l-race"></span></label>
         <label class="check" id="markers-row"><input id="markers" type="checkbox" data-testid="markers" /><span id="l-markers"></span></label>
         <label class="check" id="overlay-row" hidden><input id="overlay" type="checkbox" data-testid="overlay" /><span id="l-overlay"></span></label>
@@ -93,12 +95,13 @@
     <script type="module">
       // A famous race track drawn from OpenStreetMap, in 2D and in 3D: choose the view, the language and the theme, read the facts and where each comes from, and copy the code that draws what is shown. Everything is
       // in this page and its address: nothing is sent anywhere and nothing is stored.
-      import { CIRCUITS, CIRCUIT_ATTRIBUTION, RACE_SPEEDS, circuitTable, drawCircuit, feedFromText, followRaceFeed, loadRaceFeed, mountCircuitRace, mountCircuitTurn, raceFromFeed } from "./dist/circuits-entry.js";
+      import { CIRCUITS, CIRCUIT_ATTRIBUTION, RACE_SPEEDS, circuitPlan, circuitTable, drawCircuit, feedFromText, followRaceFeed, loadRaceFeed, mountCircuitRace, mountCircuitTurn, raceFromFeed } from "./dist/circuits-entry.js";
       import { replaceAddress } from "./address.js";
       import { hoverOf, wayOf, writeWay } from "./turn-way.js";
       import { quietTitles } from "./quiet.js";
       import { panesToTabs } from "./tabs.js";
-      import { fitView, moveToBar } from "./view-bar.js";
+      import "./choice-buttons.js";
+      import { fitView, moveToBar, onChoice } from "./view-bar.js";
 
       const WORDS = {
         en: {
@@ -128,7 +131,15 @@
       };
       const $ = (id) => document.getElementById(id);
       const params = new URLSearchParams(location.search);
-      for (const c of CIRCUITS) $("circuit").append(new Option(c.names.en, c.id));
+      $("circuit").options = CIRCUITS.map((c) => {
+        const { lap, box } = circuitPlan(c);
+        const width = box.x1 - box.x0;
+        const height = box.y1 - box.y0;
+        const stroke = Math.max(width, height) / 30;
+        const viewBox = [box.x0 - stroke, box.y0 - stroke, width + 2 * stroke, height + 2 * stroke].join(" ");
+        const icon = `<svg viewBox="${viewBox}" style="width:84px;height:48px"><polygon points="${lap.join(" ")}" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linejoin="round"/></svg>`;
+        return { value: c.id, label: c.names.en, labelJa: c.names.ja, icon };
+      });
       if (CIRCUITS.some((c) => c.id === params.get("circuit"))) $("circuit").value = params.get("circuit");
       if (params.get("view") === "3d") $("view").value = "3d";
       if (params.get("lang") === "ja") $("language").value = "ja";
@@ -163,12 +174,14 @@
 
       function labelPage() {
         const w = words();
+        $("view").setAttribute("label", w.view);
+        $("circuit").setAttribute("label", w.circuit);
         const language = $("language").value;
         document.documentElement.lang = language;
         document.title = w.pageTitle;
         document.querySelector('meta[name="description"]').content = w.pageDescription;
         for (const key of ["title", "lede", "back", "docs", "credit", "city"]) $(key).textContent = w[key];
-        for (const key of ["view", "circuit", "code", "table", "race", "markers", "carlabels", "overlay", "feed"]) $(`l-${key}`).textContent = w[key];
+        for (const key of ["code", "table", "race", "markers", "carlabels", "overlay", "feed"]) $(`l-${key}`).textContent = w[key];
         $("l-feed-url").textContent = w.feedUrl;
         $("feed-load").textContent = w.load;
         $("l-feed-follow").textContent = w.follow;
@@ -180,7 +193,6 @@
         $("feed-where").textContent = w.where;
         drawPicks();
         $("copy").textContent = w.copy;
-        for (const option of $("circuit").options) option.textContent = CIRCUITS.find((c) => c.id === option.value).names[language];
       }
 
       function options() {
@@ -494,11 +506,13 @@
         setTimeout(() => { $("copied").textContent = ""; }, 2400);
       });
       $("language").addEventListener("change", () => { labelPage(); draw(); });
-      for (const id of ["view", "circuit", "theme", "race"]) $(id).addEventListener("change", draw);
+      onChoice($("view"), draw);
+      onChoice($("circuit"), draw);
+      for (const id of ["theme", "race"]) $(id).addEventListener("change", draw);
       $("markers").addEventListener("change", () => { markersParam = $("markers").checked ? "1" : "0"; draw(); });
       $("carlabels").addEventListener("change", () => { carLabels = $("carlabels").checked; draw(); });
       $("overlay").addEventListener("change", () => { overlayOn = $("overlay").checked; draw(); });
-      moveToBar($("bar"), ["view", ["circuit", { quiet: true }], "race", "markers", "carlabels", "overlay"]);
+      moveToBar($("bar"), ["view", "race", "markers", "carlabels", "overlay"]);
       labelPage();
       quietTitles();
       panesToTabs();

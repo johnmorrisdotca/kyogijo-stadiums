@@ -332,7 +332,7 @@ const TABS: Record<string, string> = {
               </div>
               ${seg("size", "size", "On the surface puts the names and the score on the field; compact puts a strip under it; a badge is the strip alone, for lists.", "「競技場に重ねる」は名前と得点を競技場の上に表示し、「コンパクト」は下に帯を付け、「バッジ」は帯だけにします。一覧向けです。")}
               ${seg("orientation", "orientation", "Wide is the usual way round. Tall turns the surface a quarter, with the words upright and the teams top and bottom. Fit the box chooses by the shape of the space.", "「横」は通常の向きです。「縦」は競技場を90度回し、文字は水平のまま、チームを上下に並べます。「枠に合わせる」は表示領域の形に合わせて自動で選びます。")}
-              ${seg("view", "view", "Flat is the drawing seen from above. 3D lets you turn it: drag it, swipe sideways, use the arrow keys or the four viewpoints under it, and see the net, the basket, the goal or the posts stand up on the floor.", "「平面」は真上から見た図です。「3D」では図を回して見られ、ネットやバスケットゴール、ゴール、ポストが床の上に立って見えます。向きの変更は、ドラッグ、横方向のスワイプ、矢印キー、図の下の4つの視点ボタンでできます。")}
+              ${seg("view", "view", "2D is the drawing seen from above. 3D lets you turn it: drag it, swipe sideways, use the arrow keys or the four viewpoints under it, and see the net, the basket, the goal or the posts stand up on the floor.", "「2D」は真上から見た図です。「3D」では図を回して見られ、ネットやバスケットゴール、ゴール、ポストが床の上に立って見えます。向きの変更は、ドラッグ、横方向のスワイプ、矢印キー、図の下の4つの視点ボタンでできます。")}
               <label class="setup fam-row" id="seat-row" hidden><span class="fam-label" data-say="seat"></span><select class="fam-field" id="seat" data-testid="seat" data-say-label="seat"></select></label>
               <div class="setup fam-row" ${help("A background behind the surface, for this page only: twenty-five drawn in code, in the page's light or dark. The surface the package draws is the same with or without one.", "競技場の後ろに表示する背景を選びます。このページだけの飾りで、コードで描いた25種類を用意しています。ページのライト／ダークに合わせて色合いが変わります。パッケージが描く競技場は、背景があってもなくても同じです。")}>
                 <span class="fam-label" data-say="background"></span>
@@ -826,8 +826,8 @@ for (const name of Object.keys(PAGE_HEADS)) {
 const only = (words: Record<string, unknown>) => Object.fromEntries(Object.entries(words).filter(([key]) => said.has(key)));
 writeFileSync("site/side-words.js", `export const WORDS = ${JSON.stringify({ en: only(WORDS.en), ja: only(WORDS.ja) })};\n`);
 writeFileSync("site/embed.html", readFileSync("site/embed.html", "utf8").replace("<!--frame:credits-->", () => embedCredits()));
-// kazoku-ui's two elements the pages use, each with its own registration.
-for (const [name, part] of [["page-frame", "page-frame"], ["embed-panel", "embed-panel"]]) {
+// The pages load each part's registration where they use it.
+for (const [name, part] of [["page-frame", "page-frame"], ["embed-panel", "embed-panel"], ["choice-buttons", "choice-buttons"]]) {
   await build({ stdin: { contents: `import "@johnmorrisdotca/kazoku-ui/${part}/define";`, resolveDir: process.cwd() }, bundle: true, format: "esm", minify: true, legalComments: "none", outfile: `site/${name}.js` });
 }
 

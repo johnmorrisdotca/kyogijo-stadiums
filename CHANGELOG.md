@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The demos show 2D and 3D side by side. The circuits page shows each track's shape and name, with the chosen track marked. / デモでは2Dと3Dのボタンを横に並べました。サーキットのページでは、各コースの形と名前を表示し、選んだコースに印を付けました。
+
 ### Added
 
 - `venueGates` now gives three gates each for Lumen Field and T-Mobile Park, with English and Japanese names, bearings and sources. The Seattle district shows them with `gates: true`. / `venueGates` でルーメン・フィールドとT-モバイル・パークのゲートをそれぞれ3か所、英語と日本語の名前、向き、出典とともに確認できます。シアトルの地図では `gates: true` で表示できます。

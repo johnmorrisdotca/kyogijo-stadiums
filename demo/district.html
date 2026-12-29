@@ -132,7 +132,7 @@
           <label class="check" id="kodokan-row"><input id="kodokan" type="checkbox" data-testid="kodokan" /><span id="l-kodokan"></span></label>
           <label id="floor-row"><span id="l-floor"></span><select id="floor" data-testid="floor"></select></label>
           <label id="building-row"><span id="l-building"></span><select id="building" data-testid="building"><option value="xray"></option><option value="solid"></option><option value="none"></option></select></label>
-          <label><span id="l-view"></span><select id="view"><option value="2d">2D</option><option value="3d">3D</option></select></label>
+          <kazoku-choice-buttons id="view" no-label><option value="2d">2D</option><option value="3d">3D</option></kazoku-choice-buttons>
           <label id="viewpoint-row"><span id="l-viewpoint"></span><select id="viewpoint"><option value="overhead"></option><option value="broadcast"></option><option value="end"></option><option value="corner"></option></select></label>
           <label class="check" id="walls-row"><input id="walls" type="checkbox" data-testid="walls" checked /><span id="l-walls"></span></label>
           <label class="check" id="roof-row"><input id="roof" type="checkbox" data-testid="roof" checked /><span id="l-roof"></span></label>
@@ -177,7 +177,8 @@
       import { lightPause, lightingFor, lightingOfAddress } from "./lighting.js";
       import { quietTitles } from "./quiet.js";
       import { panesToTabs } from "./tabs.js";
-      import { fitView, moveToBar } from "./view-bar.js";
+      import "./choice-buttons.js";
+      import { fitView, moveToBar, onChoice } from "./view-bar.js";
       quietTitles();
       panesToTabs();
 
@@ -331,7 +332,8 @@
 
       function labelPage() {
         const w = words();
-        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["stadiums", "stadiums"], ["l-facts", "factsTitle"], ["l-edit", "edit"], ["l-venues", "venues"], ["l-walls", "walls"], ["l-roofopen", "roofopen"], ["l-gates", "gates"], ["l-outside", "outside"], ["l-quality", "quality"], ["l-mode", "mode"], ["l-turn", "turn"], ["l-labels", "labels"], ["l-race", "race"], ["l-context", "context"], ["l-kodokan", "kodokan"], ["l-building", "building"], ["l-floor", "floor"], ["l-floors", "floors"], ["floors-note", "floorsNote"], ["l-view", "view"], ["l-viewpoint", "viewpoint"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["credit", "credit"]]) $(id).textContent = w[key];
+        $("view").setAttribute("label", w.view);
+        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["stadiums", "stadiums"], ["l-facts", "factsTitle"], ["l-edit", "edit"], ["l-venues", "venues"], ["l-walls", "walls"], ["l-roofopen", "roofopen"], ["l-gates", "gates"], ["l-outside", "outside"], ["l-quality", "quality"], ["l-mode", "mode"], ["l-turn", "turn"], ["l-labels", "labels"], ["l-race", "race"], ["l-context", "context"], ["l-kodokan", "kodokan"], ["l-building", "building"], ["l-floor", "floor"], ["l-floors", "floors"], ["floors-note", "floorsNote"], ["l-viewpoint", "viewpoint"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["credit", "credit"]]) $(id).textContent = w[key];
         for (const option of $("building").options) option.textContent = w[option.value];
         for (const option of $("floor").options) option.textContent = option.value === "all" ? w.floorAll : (() => { const f = KODOKAN_FLOORS.find((k) => k.floor === Number(option.value)); return `${f.label[$("language").value]}${$("language").value === "ja" ? "：" : ": "}${f.lists[$("language").value]}`; })();
         $("floors-list").replaceChildren(...[...KODOKAN_FLOORS].reverse().map((f) => {
@@ -757,7 +759,8 @@
         draw();
       });
       $("mode").addEventListener("input", () => { $("labels").checked = $("mode").value === "city"; labelPage(); draw(); });
-      for (const id of ["race", "turn", "labels", "context", "gates", "roofopen", "building", "floor", "view", "viewpoint", "walls", "roof", "boards", "lighting", "wash", "theme"]) $(id).addEventListener("input", draw);
+      onChoice($("view"), draw);
+      for (const id of ["race", "turn", "labels", "context", "gates", "roofopen", "building", "floor", "viewpoint", "walls", "roof", "boards", "lighting", "wash", "theme"]) $(id).addEventListener("input", draw);
       $("language").addEventListener("input", () => { labelPage(); draw(); });
       // The shape of the view is worked out where the page now stands (its text is in, its bars are drawn), before the view is first made in it.
       const fitStage = fitView($("stage"));

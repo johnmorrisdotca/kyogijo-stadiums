@@ -68,8 +68,8 @@
           <label class="check"><input id="seatnames" type="checkbox" /><span id="l-seatnames"></span></label>
           <label class="check" id="side-row"><input id="sidejudges" type="checkbox" /><span id="l-sidejudges"></span></label>
           <label><span id="l-mats"></span><input id="mats" type="number" min="1" max="6" inputmode="numeric" /></label>
-          <label><span id="l-view"></span><select id="view"><option value="flat">2D</option><option value="3d">3D</option><option value="broadcast"></option></select></label>
-          <label id="dim-row"><span id="l-dim"></span><select id="dim"><option value="3d">3D</option><option value="2d">2D</option></select></label>
+          <kazoku-choice-buttons id="view" no-label><option value="flat">2D</option><option value="3d">3D</option><option value="broadcast" data-label-ja="放送用">Broadcast</option></kazoku-choice-buttons>
+          <kazoku-choice-buttons id="dim" hidden><option value="3d">3D</option><option value="2d">2D</option></kazoku-choice-buttons>
           <label><span id="l-focus"></span><select id="focus"><option value="mat"></option><option value="bench"></option></select></label>
           <label id="chart-row"><span id="l-chart"></span><select id="chart"><option value="auto"></option><option value="always"></option><option value="never"></option></select></label>
           <label id="orientation-row"><span id="l-orientation"></span><select id="orientation"><option value="auto"></option><option value="landscape"></option><option value="portrait"></option></select></label>
@@ -107,7 +107,8 @@
       import { hoverOf, wayOf, writeWay } from "./turn-way.js";
       import { quietTitles } from "./quiet.js";
       import { panesToTabs } from "./tabs.js";
-      import { fitView, moveToBar } from "./view-bar.js";
+      import "./choice-buttons.js";
+      import { fitView, moveToBar, onChoice } from "./view-bar.js";
       quietTitles();
       panesToTabs();
       import { TURN_PRESET_NAMES } from "./dist/turn-entry.js";
@@ -116,7 +117,7 @@
         en: {
           title: "Judging assignments", pageTitle: "Kyogijo Stadiums: judging assignments", pageDescription: "Who judges where: the officials of each judo mat area by seat, with their names and IDs, as numbers on the seats and in a chart with names and IDs, in 2D and 3D, for a tablet.",
           lede: "Who sits where on each mat. The seats are numbers, and the chart of seat, name and ID is the key; names can go on the seats too. Everything stays in this page and its address.",
-          back: "Back to the Kyogijo Stadiums demo", docs: "The judging assignments page of the docs", edit: "Mats and officials", style: "Style", kata: "Kata (five judges)", shiai: "Shiai (referee and officials)", sidejudges: "Show the side judges' seats too", seatnames: "Names on the seats too (the chart has them anyway)", mats: "Mats", view: "View", broadcast: "Broadcast", dim: "Broadcast picture", line: "Line under the board (round, pool)", print: "Print", paper: "Paper", letter: "US letter", printNote: "One mat to a page, in the plan-and-chart layout, light, on the paper you choose.", printBtn: "Print or save as PDF", focus: "Shows", focusMat: "The whole mat", focusBench: "The judges' bench", chart: "Chart",
+          back: "Back to the Kyogijo Stadiums demo", docs: "The judging assignments page of the docs", edit: "Mats and officials", style: "Style", kata: "Kata (five judges)", shiai: "Shiai (referee and officials)", sidejudges: "Show the side judges' seats too", seatnames: "Names on the seats too (the chart has them anyway)", mats: "Mats", view: "View", dim: "Broadcast picture", line: "Line under the board (round, pool)", print: "Print", paper: "Paper", letter: "US letter", printNote: "One mat to a page, in the plan-and-chart layout, light, on the paper you choose.", printBtn: "Print or save as PDF", focus: "Shows", focusMat: "The whole mat", focusBench: "The judges' bench", chart: "Chart",
           auto: "Automatic", always: "Always", never: "Never", orientation: "Layout", landscape: "Beside (landscape)", portrait: "Under (portrait)", language: "Language", theme: "Theme", light: "Light", dark: "Dark", follow: "Follow the device",
           all: "All mats", label: "Mat name", name: "Name", id: "ID", reset: "Back to the sample names", table: "The same as a table", privacy: "The names here are invented. The page sends nothing and stores nothing: the address holds what you typed, so a copy of the address is a copy of the assignment.",
           formLabel: "Mats and officials",
@@ -124,7 +125,7 @@
         ja: {
           title: "審判員の配置", pageTitle: "競技場 Kyogijo Stadiums：審判員の配置", pageDescription: "どの試合場を誰が担当するか。柔道の各試合場の審判員を席ごとに、氏名とIDとともに表示します。席は番号で表し、一覧表にはすべての氏名とIDを載せます。2Dと3Dに対応し、タブレットでの閲覧を想定しています。",
           lede: "各試合場で誰がどの席に座るかを表示します。席は番号で表し、席・氏名・IDの一覧表がその見方になります。氏名を席にも表示できます。入力した内容は、このページとURLの中だけに保持されます。",
-          back: "競技場 Kyogijo Stadiums のデモに戻る", docs: "ドキュメントの「審判員の配置」ページ", edit: "試合場と審判員", style: "種目", kata: "形（5人制）", shiai: "試合（主審と各係）", sidejudges: "副審の席も表示する", seatnames: "席にも氏名を表示する（一覧表には常に載ります）", mats: "試合場の数", view: "表示", broadcast: "放送用", dim: "放送用の画面", line: "表示板の補足（ラウンド・プールなど）", print: "印刷", paper: "用紙", letter: "USレター", printNote: "1ページに試合場1面、配置図と一覧表の形式、ライト配色で、選んだ用紙に印刷します。", printBtn: "印刷またはPDFで保存", focus: "表示する範囲", focusMat: "試合場全体", focusBench: "審判員席", chart: "一覧表",
+          back: "競技場 Kyogijo Stadiums のデモに戻る", docs: "ドキュメントの「審判員の配置」ページ", edit: "試合場と審判員", style: "種目", kata: "形（5人制）", shiai: "試合（主審と各係）", sidejudges: "副審の席も表示する", seatnames: "席にも氏名を表示する（一覧表には常に載ります）", mats: "試合場の数", view: "表示", dim: "放送用の画面", line: "表示板の補足（ラウンド・プールなど）", print: "印刷", paper: "用紙", letter: "USレター", printNote: "1ページに試合場1面、配置図と一覧表の形式、ライト配色で、選んだ用紙に印刷します。", printBtn: "印刷またはPDFで保存", focus: "表示する範囲", focusMat: "試合場全体", focusBench: "審判員席", chart: "一覧表",
           auto: "自動", always: "常に表示", never: "表示しない", orientation: "並べ方", landscape: "横に並べる", portrait: "下に並べる", language: "言語", theme: "テーマ", light: "ライト", dark: "ダーク", follow: "端末に合わせる",
           all: "すべての試合場", label: "試合場の名前", name: "氏名", id: "ID", reset: "サンプルの氏名に戻す", table: "表で見る", privacy: "ここに載せている氏名は架空のものです。このページは何も送信せず、何も保存しません。入力した内容はURLに含まれるので、URLをコピーすると配置もコピーされます。",
           formLabel: "試合場と審判員",
@@ -176,9 +177,11 @@
 
       function labelPage() {
         const w = words();
+        $("view").setAttribute("label", w.view);
+        $("dim").setAttribute("label", w.dim);
         const language = $("language").value;
-        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["l-edit", "edit"], ["l-style", "style"], ["l-sidejudges", "sidejudges"], ["l-seatnames", "seatnames"], ["l-mats", "mats"], ["l-view", "view"], ["l-dim", "dim"], ["l-print", "print"], ["l-paper", "paper"], ["print-note", "printNote"], ["print-btn", "printBtn"], ["l-focus", "focus"], ["l-chart", "chart"], ["l-orientation", "orientation"], ["reset", "reset"], ["l-table", "table"], ["privacy", "privacy"]]) $(id).textContent = w[key];
-        const names = { view: { flat: "", "3d": "", broadcast: "broadcast" }, paper: { a4: "", letter: "letter" }, style: { kata: "kata", shiai: "shiai" }, focus: { mat: "focusMat", bench: "focusBench" }, chart: { auto: "auto", always: "always", never: "never" }, orientation: { auto: "follow", landscape: "landscape", portrait: "portrait" } };
+        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["l-edit", "edit"], ["l-style", "style"], ["l-sidejudges", "sidejudges"], ["l-seatnames", "seatnames"], ["l-mats", "mats"], ["l-print", "print"], ["l-paper", "paper"], ["print-note", "printNote"], ["print-btn", "printBtn"], ["l-focus", "focus"], ["l-chart", "chart"], ["l-orientation", "orientation"], ["reset", "reset"], ["l-table", "table"], ["privacy", "privacy"]]) $(id).textContent = w[key];
+        const names = { paper: { a4: "", letter: "letter" }, style: { kata: "kata", shiai: "shiai" }, focus: { mat: "focusMat", bench: "focusBench" }, chart: { auto: "auto", always: "always", never: "never" }, orientation: { auto: "follow", landscape: "landscape", portrait: "portrait" } };
         for (const [select, map] of Object.entries(names)) for (const option of $(select).options) if (map[option.value] !== "") option.textContent = w[map[option.value]];
         document.documentElement.lang = language;
         document.title = w.pageTitle;
@@ -325,7 +328,7 @@
         const broadcast = $("view").value === "broadcast";
         stage.toggleAttribute("data-broadcast", broadcast);
         document.body.dataset.view = $("view").value;
-        $("dim-row").hidden = !broadcast;
+        $("dim").hidden = !broadcast;
         $("chart-row").hidden = broadcast;
         $("orientation-row").hidden = broadcast;
         $("error").hidden = true;
@@ -395,7 +398,9 @@
       $("reset").addEventListener("click", () => { state.mats = samples(state.mats.length); buildTabs(); buildOfficials(); draw(); });
       $("language").addEventListener("change", () => { labelPage(); buildTabs(); buildOfficials(); draw(); });
       $("style").addEventListener("change", () => { $("side-row").hidden = $("style").value === "kata"; buildOfficials(); draw(); });
-      for (const id of ["view", "dim", "focus", "chart", "orientation", "theme", "sidejudges", "seatnames"]) $(id).addEventListener("change", draw);
+      onChoice($("view"), draw);
+      onChoice($("dim"), draw);
+      for (const id of ["focus", "chart", "orientation", "theme", "sidejudges", "seatnames"]) $(id).addEventListener("change", draw);
       $("paper").addEventListener("change", syncUrl);
       // Print: every mat, one to a page, in the plan-and-chart layout and the light colours, on the chosen paper; the page's own contents are hidden for print.
       $("print-btn").addEventListener("click", () => {
