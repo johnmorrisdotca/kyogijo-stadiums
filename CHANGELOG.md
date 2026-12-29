@@ -25,6 +25,8 @@ All notable changes to this project are written here. The format follows
 
 - In a race replay on the track, each runner's number is as wide as its lane, so the numbers no longer cover each other. / 陸上のレース再生で、各選手の番号の幅をレーンに合わせ、番号どうしが重ならないようにしました。
 - The 200 m starts are staggered on the bend. Every lane was drawn level, so the outer lanes ran more than 200 m and stopped short of the finish line in a replay. / 200mのスタート位置を、カーブ上でレーンごとにずらして描くように直しました。これまでは全レーンのスタートが横一列だったため、外側のレーンは200mより長くなり、再生では選手がゴールの手前で止まっていました。
+- Watch the crowd queue at BC Place and Rogers Arena in the district demo. Play, pause or move through the half hour before the game or after it. The address keeps the time and speed.
+  <br>地区のデモで、BCプレイスとロジャーズ・アリーナのゲートに並ぶ人たちを見られるようになりました。試合前と試合後の30分間を再生したり、一時停止したり、好きな時刻に移動したりできます。時刻と再生速度はアドレスに残ります。
 
 ## [1.4.3] - 2026-12-28
 

@@ -311,7 +311,8 @@ test("offers the crowd outside for Vancouver, in view before the plan, five leve
   const { errors } = await open(page);
   const bar = page.locator('[data-testid="outside"]');
   await expect(bar).toBeVisible();
-  await expect(bar.locator("button")).toHaveText(["0%", "25%", "50%", "75%", "100%"]);
+  await expect(bar.locator("button[data-level]")).toHaveText(["0%", "25%", "50%", "75%", "100%"]);
+  await expect(page.locator("#walk-toggle")).toHaveText("Walk in and out");
   await expect(bar.locator('button[aria-pressed="true"]')).toHaveText("0%");
   // In the first screen: the bar ends above the fold, the plan under it.
   const box = await bar.boundingBox();
@@ -360,6 +361,101 @@ test("puts the crowd outside on one canvas over the plan, a level at a time, kep
   await page.locator('[data-testid="outside"] button[data-level="0"]').click();
   expect(await page.locator(CANVAS).getAttribute("width")).toBe("1");
   expect(new URL(page.url()).searchParams.get("outside")).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test("plays, pauses and shares the walk, then returns to the chosen crowd level", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const { errors } = await open(page, "?outside=25");
+  const canvas = `${STAGE} canvas.ky-district-outside`;
+  const plan = page.locator(`${STAGE} svg.ky-district`);
+  const description = plan.locator("desc");
+  const play = page.locator("#walk-play");
+  const time = page.locator("#walk-time");
+  const address = () => new URL(page.url()).searchParams;
+  await page.locator("#walk-toggle").click();
+  await expect(page.locator("#outside-count")).toHaveText("73,371 people outside");
+  await expect(page.locator(canvas)).toHaveAttribute("data-outside", "100");
+  await time.press("End");
+  await expect(page.locator("#outside-count")).toHaveText("0 people outside");
+  await expect(plan).toHaveAttribute("aria-describedby", "outside-count");
+  await expect(description).not.toContainText("18,343");
+  await expect(description).toContainText("OpenStreetMap");
+  await expect(page.locator(canvas)).toBeHidden();
+  await page.locator("#walk-direction").selectOption("leave");
+  await expect(time).toHaveValue("0");
+  await page.locator("#walk-speed").selectOption("120");
+  await play.click();
+  await expect(play).toHaveText("Pause");
+  expect(address().get("walk-play")).toBe("1");
+  await expect.poll(() => Number(address().get("walk-time"))).toBeGreaterThan(0);
+  await play.click();
+  await expect(play).toHaveText("Play");
+  expect(address().has("walk-play")).toBe(false);
+  const paused = address().get("walk-time");
+  const people = await page.locator("#outside-count").innerText();
+  await page.reload();
+  await page.waitForSelector('body[data-ready="true"]');
+  await expect(time).toHaveValue(String(Math.floor(Number(paused))));
+  await expect(page.locator("#outside-count")).toHaveText(people);
+  await expect(page.locator("#walk-direction")).toHaveValue("leave");
+  await expect(page.locator("#walk-speed")).toHaveValue("120");
+  await expect(play).toHaveText("Play");
+  await page.locator("#walk-toggle").click();
+  await expect(page.locator(canvas)).toHaveAttribute("data-outside", "25");
+  await expect(plan).not.toHaveAttribute("aria-describedby", "outside-count");
+  await expect(description).toContainText("18,343 people");
+  expect(address().has("walk")).toBe(false);
+  expect(address().get("outside")).toBe("25");
+  expect(errors).toEqual([]);
+});
+
+test("keeps the same people outside when a paused walk is shared between ticks of the slider", async ({ page }) => {
+  const { errors } = await open(page, "?walk=leave&walk-time=0.5");
+  const count = page.locator("#outside-count");
+  const people = await count.innerText();
+  expect(people).not.toBe("0 people outside");
+  expect(new URL(page.url()).searchParams.get("walk-time")).toBe("0.5");
+  await page.reload();
+  await page.waitForSelector('body[data-ready="true"]');
+  await expect(page.locator("#walk-time")).toHaveValue("0");
+  await expect(count).toHaveText(people);
+  expect(errors).toEqual([]);
+});
+
+test("keeps the whole count when 3D quality hides or halves the crowd", async ({ page }) => {
+  const { errors } = await open(page, "?view=3d&quality=medium&walk=enter");
+  const canvas = page.locator(`${STAGE} canvas.ky-turn-outside`);
+  await expect(canvas).toBeVisible();
+  await expect(page.locator("#outside-bar")).toHaveAttribute("data-people", "36686");
+  await expect(page.locator("#outside-count")).toHaveText("73,371 people outside");
+  await expect(page.locator(`${STAGE} .ky-turn-view`)).toHaveAttribute("aria-describedby", /\boutside-count\b/);
+  await page.locator('#quality-levels button[data-quality="low"]').click();
+  await expect(canvas).toBeHidden();
+  await expect(page.locator("#outside-count")).toHaveText("73,371 people outside");
+  expect(errors).toEqual([]);
+});
+
+test("keeps a shared walk still under reduced motion and lets the reader scrub it in 3D and on the plan", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { errors } = await open(page, "?walk=leave&walk-time=900&walk-speed=120&walk-play=1&view=3d&quality=high&lang=ja");
+  const time = page.locator("#walk-time");
+  await expect(page.locator("#walk-play")).toBeDisabled();
+  await expect(page.locator("#walk-direction")).toHaveValue("leave");
+  await expect(page.locator("#walk-clock")).toHaveText("15:00 / 30:00");
+  expect(new URL(page.url()).searchParams.has("walk-play")).toBe(false);
+  expect(await inked(page, `${STAGE} canvas.ky-turn-outside`)).toBeGreaterThan(1000);
+  await time.press("End");
+  await expect(page.locator("#outside-count")).toHaveText("会場の外に73,371人");
+  await page.locator("#view").selectOption("2d");
+  await expect(page.locator(`${STAGE} canvas.ky-district-outside`)).toBeVisible();
+  await expect(time).toHaveValue("1800");
+  await time.press("Home");
+  await expect(page.locator("#outside-count")).toHaveText("会場の外に0人");
+  expect(new URL(page.url()).searchParams.get("walk-time")).toBe("0");
+  await page.locator('#tabs button[data-preset="sodo"]').click();
+  await expect(page.locator("#outside-bar")).toBeHidden();
+  await expect.poll(() => new URL(page.url()).searchParams.has("walk")).toBe(false);
   expect(errors).toEqual([]);
 });
 
