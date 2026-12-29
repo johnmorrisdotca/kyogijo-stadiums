@@ -10,6 +10,7 @@ import { heldGround } from "./grounds.core.ts";
 import { ARC_STEPS, clipAround, clipConvex, clipSegment, areaOf, pointList, raked, slopeOf, stripsOf, tidy, type Cut, type Strip } from "./venue.geom.ts";
 import { APRON_RISE, apronPlanes, backEdges, backWall, concourseFloor, rimAt, suiteWall } from "./venue.fill.ts";
 import { firstHit, realBuilding } from "./venue.real.ts";
+import { arenaLabels, sectionText } from "./venue.sections.ts";
 import { beamSvg, edgeSvg, lightPool, lightWash, resolveLighting, teamColors } from "./venue.lighting.ts";
 import { centreBoard, fasciaRibbon, hangsOver, ledStrip, resolveBoards, ribbonHigh, ribbonShare, tierLinks } from "./venue.boards.ts";
 import { n, shy, wall, type Plane, type Upright } from "./turn.kit.ts";
@@ -85,14 +86,14 @@ export function standsVenue(o: SurfaceOptions, v: VenueBuild, lift: number): Ven
   const stands = crowdStands(o);
   const crowd = resolveCrowd(o.crowd);
   if (stands === undefined || crowd === undefined || stands.gallery === true) return NO_VENUE;
-  return standsVenueOf(stands, crowd, { sport: o.sport, detail: o.detail, ground: o.ground }, { ...v, team: v.team ?? teamColors(o, crowd) }, lift);
+  return standsVenueOf(stands, crowd, { sport: o.sport, detail: o.detail, ground: o.ground, language: o.language }, { ...v, team: v.team ?? teamColors(o, crowd) }, lift);
 }
 
 /**
  * The stands the model says (`crowdStands`, or the stands of a tournament layout's hall) as planes: what `standsVenue` makes of a surface's, for stands that were worked out some other way. `o` is the little of the
  * drawing's options it reads: the sport (whether a roof is a lid), the detail (`simple` is the plain crowd) and the ground (whose capacity sets the density).
  */
-export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<SurfaceOptions, "sport" | "detail" | "ground">, v: VenueBuild, lift: number): Venue {
+export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<SurfaceOptions, "sport" | "detail" | "ground" | "language">, v: VenueBuild, lift: number): Venue {
   const cut: Cut = v.detail ?? "auto";
   const fine = crowd.detail !== "plain" && o.detail !== "simple";
   const density = densityOf(crowd, stands.seats, heldGround(o.ground)?.capacity);
@@ -106,6 +107,8 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
 
   const filled = v.fill ?? stands.real !== undefined;
   const seatPlanes: Plane[] = [];
+  const labels = arenaLabels(stands, crowd, o.language);
+  const showAisles = fine || labels.length > 0;
   const wallSeats: Plane[] = [];
   let count = 0;
 
@@ -128,14 +131,14 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
     // The lights down: the front of each step is edged with light, and each stair aisle is a beam from above with the rails beside it (the aisle lines the stands' dark ones are, are left out).
     if (down && light !== undefined) {
       if (corners.length === 4) svg += edgeSvg(corners[0], corners[1], light.beam, "u-edge");
-      if (fine) {
+      if (showAisles) {
         ring.aisles.forEach(([a, b], i) => {
           const seg = clipSegment(a, b, piece);
           if (seg === undefined || Math.hypot(seg[1][0] - seg[0][0], seg[1][1] - seg[0][1]) < 0.5) return;
           svg += beamSvg(local(seg[0]), local(seg[1]), light.beam, "u-beam", i % 4 === 0);
         });
       }
-    } else if (fine) {
+    } else if (showAisles) {
       let plain = "";
       let vomitory = "";
       ring.aisles.forEach(([a, b], i) => {
@@ -240,6 +243,14 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
         if (real !== undefined && ring.region.kind !== "poly" && k === 0) seatPlanes.push(...concourseFloor(`floor-${ring.id}`, ring.region, middle, rimAt(real.hall, real.footprint, middle), (a) => firstHit(real.footprint, middle, a), ARC_STEPS[cut].oval, lift));
       });
     }
+  }
+
+  for (const label of labels) {
+    const [x, y] = label.at;
+    const half = label.width / 2;
+    const z = lift + label.height + 2;
+    const card = wall(`section-${label.number ?? "note"}`, "seats", x - half, y, x + half, y, z - 5, z + 5, sectionText(label, half, 5));
+    seatPlanes.push({ ...card, billboard: true, lean: true, shy: label.outward });
   }
 
   // The surface is lit: a pool of light on the floor round it, under the seats.

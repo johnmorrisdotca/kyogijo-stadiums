@@ -552,7 +552,7 @@ function buildCrowded(o: SurfaceOptions, portrait: boolean, id: string, score: b
   const bg = /class="([^"]*)"/.exec(first)?.[1] ?? "ky-apron";
   // A gallery is empty unless the options say how full: its seats are the detail.
   const taken = stands.gallery === true && crowd.density === undefined && crowd.attendance === undefined ? 0 : densityOf(crowd, seats, ground);
-  const drawn = drawCrowd(stands, { id, crowd, density: taken, fine, ground: bg, team: teamColors(o) });
+  const drawn = drawCrowd(stands, { id, crowd, density: taken, fine, ground: bg, team: teamColors(o), language: o.language, portrait: surface.turned });
   if (stands.shift !== undefined) {
     // A stadium of more than one configuration: the ground, the building, the stands and the crowd are laid in the venue's own frame (the middle of the field at the origin), under a surface that is shifted to lie in it, and the view is the
     // building's with a little ground round it: the same frame, the same numbers, the same crowd whichever field is drawn. What stands over the field comes back to the surface's frame.
@@ -827,11 +827,12 @@ export function describe(o: SurfaceOptions | ScoreOptions): { title: string; des
   const realCrowd = o.crowd === undefined || o.crowd === false ? undefined : resolveCrowd(o.crowd);
   const venue = sport === "nhl" && league === undefined && realCrowd?.real === true ? venueById(o.arena) : undefined;
   const realLine = venue === undefined || arenaName === undefined ? "" : `${gap}${fill(words.said.real, { arena: arenaName, seats: String(venue.seats.hockey), tiers: String(venue.tiers.count) })}${gap}${words.said[venue.osm.axis.basis === "mapped" ? "realMapped" : venue.osm.axis.basis === "building" ? "realBuilding" : "realNone"]}`;
+  const sectionsLine = venue !== undefined && realCrowd?.stands && realCrowd.sections ? `${gap}${sentence(words.sampleSections)}` : "";
   const real = realStadiumOf(o, sport, realCrowd?.real === true);
   const stadiumKey = (basis: string, kind: "stadium" | "park" | "hall", config?: string): "stadiumCourtBuilding" | "stadiumOpening" | "stadiumPitch" | "stadiumInfield" | "stadiumStreets" | "stadiumBuilding" | "stadiumNone" | "stadiumRingBuilding" | "stadiumPitchPark" | "stadiumNonePark" =>
     basis === "opening" ? "stadiumOpening" : basis === "pitch" ? (kind === "park" ? "stadiumPitchPark" : "stadiumPitch") : basis === "infield" ? "stadiumInfield" : basis === "streets" ? "stadiumStreets" : basis === "building" ? (kind === "hall" ? (config === "nba" ? "stadiumCourtBuilding" : "stadiumRingBuilding") : "stadiumBuilding") : kind === "park" ? "stadiumNonePark" : "stadiumNone";
   const stadiumLine = real === undefined ? "" : `${gap}${fill(real.config === "mlb" ? words.said.stadiumPark : stadiumKind(real.stadium) === "hall" ? words.said.stadiumHall : words.said.stadium, { stadium: stadiumNames(real.stadium)[language === "ja" ? "ja" : "en"], seats: String(stadiumSeats(real.stadium, real.config)), tiers: String(real.stadium.tiers.count) })}${gap}${words.said[stadiumKey(real.stadium.osm.axis.basis, stadiumKind(real.stadium), real.config)]}`;
-  const parkLine = (parkName === undefined ? `${groundLine}${halfLine}${arenaLine}${realLine}${stadiumLine}` : `${gap}${fill(words.said.park, { park: parkName })}${officially(parkOfficial)}${ballpark === undefined ? "" : ballparkSentences(ballpark).map((line) => `${gap}${line}`).join("")}${stadiumLine}`) + (special === undefined ? "" : `${gap}${special.text}`);
+  const parkLine = (parkName === undefined ? `${groundLine}${halfLine}${arenaLine}${realLine}${sectionsLine}${stadiumLine}` : `${gap}${fill(words.said.park, { park: parkName })}${officially(parkOfficial)}${ballpark === undefined ? "" : ballparkSentences(ballpark).map((line) => `${gap}${line}`).join("")}${stadiumLine}`) + (special === undefined ? "" : `${gap}${special.text}`);
   // A drawing of a past season says which: the markings are those of that season.
   const dated = typeof o.year === "number" && Number.isFinite(o.year);
   const eraLine =

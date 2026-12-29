@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Show sample seating section numbers in NHL arenas with `crowd: { real: true, sections: true }` or the Sample sections button on the venues page. / NHL アリーナの客席に区画番号の例を表示できます。`crowd: { real: true, sections: true }` を指定するか、会場ページの「区画番号（例）」を押してください。
+
 ## [1.4.3] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。

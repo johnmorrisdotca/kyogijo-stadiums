@@ -20,7 +20,7 @@ const ARROW = {
   "lenovo-center": false, "nationwide-arena": true, "prudential-center": true, "ubs-arena": true, "madison-square-garden": false, "xfinity-mobile-arena": true, "ppg-paints-arena": true, "capital-one-arena": false,
 };
 
-/** The bar's button for a part (`stands`, `walls`, `roof`, `boards`, `building`, `markings`, `labels`) or a view (`view-3d`). */
+/** The bar's button for a part (`stands`, `walls`, `roof`, `boards`, `building`, `markings`, `labels`, `sections`) or a view (`view-3d`). */
 const chip = (page, name) => page.locator(`#bar [data-testid="${name.startsWith("view-") ? name : `part-${name}`}"]`);
 
 async function open(page, query = "", motion = "reduce") {
@@ -52,6 +52,31 @@ test("opens on the Honda Center in the outline of its building, with the Pacific
   expect(errors).toEqual([]);
   expect(outside).toEqual([]);
   await noSidewaysScroll(page);
+});
+
+test("shows sample section numbers on request and keeps the choice across views and a reload", async ({ page }) => {
+  await open(page);
+  const sections = chip(page, "sections");
+  const numbers = page.locator(`${STAGE} .ky-cr-section`);
+  await expect(sections).toHaveText("Sample sections");
+  await expect(sections).toHaveAttribute("aria-pressed", "false");
+  await expect(numbers).toHaveCount(0);
+  await sections.click();
+  await expect(numbers.first()).toHaveText("101");
+  await expect(page.locator(`${STAGE} .ky-cr-section-note`)).toHaveText("Sample section numbers");
+  expect(page.url()).toContain("sections=1");
+  await chip(page, "stands").click();
+  await expect(numbers).toHaveCount(0);
+  await chip(page, "stands").click();
+  await expect(numbers.first()).toHaveText("101");
+  await chip(page, "view-3d").click();
+  await expect(page.locator(`${STAGE} .ky-up-seats .ky-cr-section`).first()).toHaveText("101");
+  await page.reload();
+  await expect(sections).toHaveAttribute("aria-pressed", "true");
+  await expect(numbers.first()).toHaveText("101");
+  await sections.click();
+  await expect(numbers).toHaveCount(0);
+  expect(page.url()).not.toContain("sections=");
 });
 
 test("lists what the drawing is made from under it: the seats, the tiers, the roof, how the rink lies, the outline and the credit", async ({ page }) => {
@@ -417,5 +442,8 @@ test("is in Japanese on request, the title, the facts and the drawing's own desc
   await expect(page.locator("#title")).toContainText("実在のアリーナ");
   await expect(page.locator('[data-testid="facts"]')).toContainText("17,151席");
   await expect(page.locator(`${STAGE} svg.kyogijo desc`)).toContainText("OpenStreetMap");
+  await expect(chip(page, "sections")).toHaveText("区画番号（例）");
+  await chip(page, "sections").click();
+  await expect(page.locator(`${STAGE} .ky-cr-section-note`)).toHaveText("区画番号は一例です");
   await noSidewaysScroll(page);
 });

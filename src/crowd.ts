@@ -179,6 +179,7 @@ export interface Crowd {
   wallSeats: boolean | undefined;
   /** The stands of the arena's real venue, where the package has one for the `arena` asked for. */
   real: boolean;
+  sections?: boolean;
   /** Whether the seats are drawn (a real venue's building is, without them, when this is false). */
   stands: boolean;
   detail: "auto" | "fine" | "plain";
@@ -214,6 +215,7 @@ export function resolveCrowd(value: SurfaceOptions["crowd"]): Crowd | undefined 
     roof: o.roof !== false,
     wallSeats: typeof o.wallSeats === "boolean" ? o.wallSeats : undefined,
     real: o.real === true,
+    ...(o.sections === true ? { sections: true } : {}),
     stands: o.stands !== false,
     detail: o.detail === "fine" || o.detail === "plain" ? o.detail : "auto",
     boards: o.boards === true || (typeof o.boards === "object" && o.boards !== null) ? o.boards : undefined,

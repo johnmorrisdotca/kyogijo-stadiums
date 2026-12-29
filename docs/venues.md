@@ -6,17 +6,23 @@ Which venues are drawn in their buildings, which as a field only and which are w
 
 It is a plausible bowl, never a seat map. Nothing here is read or copied from a team's, a ticket seller's or a venue's own seating chart: no section, row or seat of a real plan is drawn, and no mark of a team or a league. The bowl has the right number of seats in the right number of tiers inside the right outline, and says so where it only looks right.
 
-![The Honda Center's hockey rink in the outline of its building seen from above: a grey building outline with a small arrow marked N at its top right, a bowl of two tiers of seats round the ice with a walk between them, and the rink's boards, lines and face-off circles in the middle](./pictures/venues-honda-desk-light.webp)
+![The Honda Center's hockey rink in the outline of its building seen from above: a grey building outline with a small arrow marked N at its top right, two tiers of seats with sample section numbers and a walk between them, and the rink's boards, lines and face-off circles in the middle](./pictures/venues-honda-desk-light.webp)
 
 ```ts
 import { drawKyogijo } from "@johnmorrisdotca/kyogijo-stadiums";
 
-const svg = drawKyogijo({ sport: "nhl", arena: "honda-center", crowd: { real: true } });
+const svg = drawKyogijo({ sport: "nhl", arena: "honda-center", crowd: { real: true, sections: true } });
 console.log(svg.includes("ky-cr-shell"), svg.includes("ky-cr-north"));
 // true true
 ```
 
 The venue is the arena's key in [`ARENAS`](./arenas.md): `arena` names it, and an arena with no venue (every arena but these thirty-two) is drawn with the usual stands. A `league` of your own, another sport and `crowd: { real: false }` leave the stands as they were. The demo's [venues page](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html) draws each of the thirty-two in 2D and in 3D, in English and Japanese, grouped by conference and division, and the [gallery](https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery-venues.html) shows all thirty-two with the code for each.
+
+## Sample section numbers
+
+Turn on **Sample sections** in the demo or set `crowd: { real: true, sections: true }` for a plan or a 3D view. Each space between two aisles gets a number. The drawing labels the numbers as examples. The aisles and the numbers come from the model of the bowl.
+
+In the wide plan, each tier starts at the left end of the top straight and runs clockwise. The lower tier starts at 101, the middle at 201 and the upper at 301. A two-tier bowl uses the 100s and 300s. The numbers are off by default and disappear with `stands: false`.
 
 ## Divisions and conferences
 
@@ -35,7 +41,7 @@ Each venue has a `division` (`pacific`, `central`, `atlantic`, `metropolitan`) a
 - The roof (3D, with `venue: { roof: true }`) stands over the building's hall at least 22 feet over the last row, or at the height OpenStreetMap maps for the building where that is more. A `fixed` roof is a lid that rises 22 feet towards the middle; the `saddle` roof of the Scotiabank Saddledome is its own drawing, [below](#the-scotiabank-saddledome); the `barrel` roof of the American Airlines Center, which the article says looks like a Quonset hut, is a round arch over the rink's short axis, 34 feet from its springing at the long sides to the crown over the rink's middle line (the article says the look; the 34 feet are ours). Every other arena's lid is ours, plausible: no source gives its shape, and OpenStreetMap maps `roof:shape` for none of them (KeyBank Center's is `many`, which is not a shape). The sources say the roof's kind, not its height. A venue may have a skylight (`roof.skylight`, Rogers Arena's, ours): the roof is closed in the middle by a flat cap a few feet over the band, and over the cap along the rink lies a long bar of glass; and a podium (`facade.podium`, Rogers Arena's 38 feet, ours): the walls are drawn in two bands, the lower a shade darker, a ledge, and a band of glazing over it. [The gates](./gates.md) of Rogers Arena are on the Pat Quinn Way side. The walls and the roof can be raised apart: `venue: { walls: true }` is the walls alone, `venue: { roof: true, walls: false }` the roof alone, and `roof: true` as it always was both; `turn.update(options, { venue })` changes them on a view that is turning.
 - **Nothing is left as a bare gray sheet in 3D.** The walk between two tiers is the suite level, a facing wall with a band of windows (a pane to every 7 feet) and a ledge; the apron between the boards and the first row is a thin dark floor, with, on the bench side, the players' benches, the penalty boxes and the timekeeper's table at the usual places along the boards; the back of the upper tier is a wall with a coping, closing the bowl, and between it and the walls of the hall lies a darker concourse floor with its lanes and joints, going on to the building's outline where the building has annexes beyond the hall. The back wall gives way to the eye as the walls of the building do. All of it is ours, plausible and no plan of the building (`src/venue.fill.ts`); the benches' places and sizes are the usual ones for a rink, and none of it is a source's.
 
-![The Scotiabank Saddledome's bowl in 3D from the main camera: two tiers of seats round the rink, a roof that sags at the sides and rises at the two ends over them, and walls round the building](./images/venues-saddledome-3d-desk-light.webp)
+![The Scotiabank Saddledome's bowl in 3D from the main camera: two tiers of seats with sample section numbers round the rink, a roof that sags at the sides and rises at the two ends over them, and walls round the building](./images/venues-saddledome-3d-desk-light.webp)
 
 ## The thirty-two venues
 
@@ -129,7 +135,7 @@ The result: **no arena changed its basis.** Twenty-nine stay inferred or not kno
 
 ## The Scotiabank Saddledome
 
-![The Scotiabank Saddledome in 3D from the southeast, its near walls cut away: a saddle roof that sags between its two high points over a round bowl of two tiers, leaning walls and a stair tower at each of the two ends](./images/venues-saddledome-3d-desk-light.webp)
+![The Scotiabank Saddledome in 3D from the southeast, its near walls cut away: a saddle roof that sags between its two high points over a round bowl of two tiers with sample section numbers, leaning walls and a stair tower at each of the two ends](./images/venues-saddledome-3d-desk-light.webp)
 
 The Saddledome is drawn as what it is: a round building under one roof that is a reverse hyperbolic paraboloid (the article's words), high at two opposite points of its rim and low at the two between them (`src/venue.saddle.ts`).
 
