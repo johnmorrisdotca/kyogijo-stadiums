@@ -18,6 +18,10 @@ All notable changes to this project are written here. The format follows
   <br>記録のファイルには小数点以下3桁までのタイムを書けます。ゴールの案内でも、結果表と同じく1000分の1秒まで伝えます。スロー再生中に選んだ速さはゴール後も続きます。
 - `drawBowlingLane` draws one ten-pin lane in 2D or 3D, with a close-up of the pin deck and pit. / `drawBowlingLane` でテンピンボウリングのレーンを1本、2Dまたは3Dで描けます。ピンデッキとピットの拡大図もあります。
 
+### Fixed
+
+- In a race replay on the track, each runner's number is as wide as its lane, so the numbers no longer cover each other. / 陸上のレースの再生で、走る人の番号をレーンの幅に合わせ、重ならないようにしました。
+
 ## [1.4.3] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。

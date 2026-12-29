@@ -151,6 +151,8 @@ export interface LineStyle {
 export interface TextStyle {
   /** The height of the letters in the layer's units. A default that follows the size of the surface. */
   size?: number;
+  /** A multiple of the default height, when `size` is left out. 1 by default. */
+  scale?: number;
   color?: Paint;
   weight?: number;
   anchor?: "start" | "middle" | "end";

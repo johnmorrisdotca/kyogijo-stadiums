@@ -348,7 +348,7 @@ export interface RaceReplay {
   timeline: ReplayTimeline;
   /** The drawing's options: the stadium with the race marked. Pass them with the timeline to `drawFrame`, `createReplay` or `replayElement`. */
   options: SurfaceOptions;
-  /** A look for the frames: the runners drawn larger, no trails, the lane numbers on them. */
+  /** A look for the frames: each runner as wide as a lane, no trails, the lane numbers on them. */
   look: ReplayLook;
   title: string;
   summary: string;
@@ -486,7 +486,7 @@ export function replayRunners(runners: readonly AthleticsRunner[], options: Race
   events.sort((a, b) => a.t - b.t);
   const timeline: ReplayTimeline = { frames, events, from: "athletics", units: "m" };
   const summary = fill(w.data.summaryReplay, { n: runners.length, race: raceName });
-  return { timeline, options: { ...o, title }, look: { trail: 0, scale: 0.5, numbers: true, hold: 2 }, title, summary, duration };
+  return { timeline, options: { ...o, title }, look: { trail: 0, scale: 0.21, numbers: true, hold: 2 }, title, summary, duration };
 }
 
 // ----- field events

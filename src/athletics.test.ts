@@ -13,6 +13,7 @@ import { breaklineStagger, distanceOn, involutePoint, laneEdge, laneRadius, lap,
 import { WA_SHORT_STAGGER_TABLE, WA_SHORT_TRACK, WA_STAGGER_TABLE, WA_STANDARD_TRACK } from "./leagues/athletics.ts";
 import { RANGES } from "./ranges.names.ts";
 import type { SurfaceOptions } from "./types.ts";
+import { drawFrame } from "./replay.ts";
 import { parseXml, walk } from "./xml.fixture.ts";
 
 const oval = (lanes = 8): Oval => ({ straight: 84.39, radius: 36.5, lane: 1.22, lanes, line: 0.05, inner: 0.3, outer: 0.2 });
@@ -459,6 +460,16 @@ describe("the data", () => {
     expect(replay.summary).toBe("8 athletes run the 400 m.");
     expect(() => raceReplay([{ lane: 1, name: "a", time: 0 }])).toThrow(RangeError);
     expect(() => raceReplay([{ lane: 1, name: "a", time: 10 }], { race: "4x100m" })).toThrow(/relay/);
+  });
+
+  it("draws each runner and number no wider than a lane, so that no two cover each other", () => {
+    const eight = Array.from({ length: 8 }, (_, i) => ({ lane: i + 1, name: `Runner ${i + 1}`, time: 10 }));
+    const replay = raceReplay(eight);
+    const svg = drawFrame(replay.options, replay.timeline, 5, replay.look);
+    const lane = 1.22 / 0.3048;
+    const marks = /replay-players"[^>]*--w:([\d.]+)[\s\S]*?\sr="([\d.]+)"/.exec(svg)!;
+    expect(2 * Number(marks[2]) + Number(marks[1])).toBeLessThanOrEqual(lane * 1.05);
+    expect(Number(/replay-numbers"[^>]*font-size:([\d.]+)px/.exec(svg)![1])).toBeLessThan(lane);
   });
 
   it("keeps a runner at rest until the reaction time, then runs the splits and the finish", () => {
