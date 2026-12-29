@@ -69,8 +69,11 @@ test("the notes are in Japanese in Japanese, and the code to copy carries the ye
 
 test("every sport with a history draws at both ends of its range without a complaint", async ({ page }) => {
   for (const [sport, year] of [["nfl", 1920], ["cfl", 1958], ["nhl", 1917], ["nba", 1946], ["mlb", 1871], ["mlb", 1893]]) {
-    const errors = await open(page, `?sport=${sport}&lang=en&help=off&year=${year}`);
+    // A page of its own for each address: leaving a page cuts off the modules it is still fetching, and WebKit reports that as an error.
+    const view = await page.context().newPage();
+    const errors = await open(view, `?sport=${sport}&lang=en&help=off&year=${year}`);
     expect(errors).toEqual([]);
-    expect(await page.locator(`${at("stage")} svg *`).count()).toBeGreaterThan(40);
+    expect(await view.locator(`${at("stage")} svg *`).count()).toBeGreaterThan(40);
+    await view.close();
   }
 });
