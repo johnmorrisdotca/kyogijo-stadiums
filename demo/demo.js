@@ -626,6 +626,8 @@ import("./dist/multi-entry.js").then(({ MULTI_PRESETS }) => {
   hallPresets = new Map();
   for (const preset of MULTI_PRESETS) if (!hallPresets.has(preset.sport)) hallPresets.set(preset.sport, preset.id);
   updateHallLink();
+}).catch(() => {
+  // Without the layouts (the reader left the page, or is offline) there is no link to them.
 });
 
 /** Under the surface of a sport that has tournament layouts: a link to the layouts page, with that sport's first preset chosen and the page's language and theme. */

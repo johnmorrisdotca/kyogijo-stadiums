@@ -41,6 +41,7 @@ export const REAL_VIEW_CSS = `
  * @param {object} options
  * @param {HTMLElement} options.stage where the drawing or the 3D view goes
  * @param {HTMLElement} options.bar where the buttons go
+ * @param {HTMLElement} [options.seatBar] where the list of seats goes: `bar` by default, or a place of its own beside it when the bar's row is full
  * @param {string} options.venue the venue (a key of `VENUES`) when the address names none
  * @param {() => { lang: string, words: Record<string, string>, theme: "light" | "dark" | undefined }} options.page the page's language, the words of the buttons (`p_stands`, `p_sections`, `p_walls`, `p_roof`, `p_boards`, `p_lighting`, `lighting_off`, `lighting_night`, `lighting_game`, `lighting_lightsDown`, `lighting_intro`, `lighting_concert`, `p_wash`, `wash_none`, `wash_purple`, `wash_magenta`, `wash_blue`, `wash_white`, `p_building`, `p_markings`, `p_labels`, `view2d`, `view3d`, `group`) and the theme it forces
  * @param {string} [options.prefix] the prefix of this view's parameters in the address
@@ -52,7 +53,7 @@ export const REAL_VIEW_CSS = `
  * @param {false | { button?: HTMLButtonElement, note?: HTMLElement, say: (key: string) => string, onReplay?: (replay: object | undefined, game: object | undefined) => void }} [options.game] Play a game (`play-game.js`): its button (one of the bar's own after Labels when
  *   none is given), the note under the view, and the page's words; on in the address as `game=1` under the prefix. It plays in 3D only: the flat drawing hides it.
  */
-export function mountRealView({ stage, bar, venue, page, prefix = "", flat = true, spin = true, chipClass = "fam-chip", fit = true, game: gameSettings = false, onChange = () => undefined }) {
+export function mountRealView({ stage, bar, seatBar = bar, venue, page, prefix = "", flat = true, spin = true, chipClass = "fam-chip", fit = true, game: gameSettings = false, onChange = () => undefined }) {
   const parts = flat ? [PARTS[0], "sections", ...PARTS.slice(1)] : PARTS;
   const key = (name) => `${prefix}${name}`;
   const params = new URLSearchParams(location.search);
@@ -159,7 +160,8 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     seat.dataset.seat = "";
     seat.hidden = !three;
     writeSeats(seat, levels(), state.seat, page().lang);
-    buttons.push(seat);
+    if (seatBar === bar) buttons.push(seat);
+    else seatBar.replaceChildren(seat);
     bar.replaceChildren(...buttons);
     lightPause(bar.querySelector("[data-lighting]"), stage, words.pause_lights);
     bar.setAttribute("role", "group");
@@ -181,7 +183,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   function draw() {
     stage.dataset.hide = hidden();
     state.seat = state.view === "3d" && state.stands ? seatOf(state.seat, levels()) : null;
-    bar.querySelector("[data-seat]").value = state.seat ?? "";
+    seatBar.querySelector("[data-seat]").value = state.seat ?? "";
     if (state.view === "2d") {
       if (mountedSeat === null) camera.carry(turn);
       if (turn !== undefined) { turn.destroy(); turn = undefined; hover?.release?.(); hover = undefined; }
@@ -201,7 +203,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
         onChange: (view, preset) => {
           if (preset !== undefined) state.viewpoint = preset;
           state.seat = stage.querySelector('.ky-turn[data-preset="seat"]') === null ? null : mountedSeat;
-          bar.querySelector("[data-seat]").value = state.seat ?? "";
+          seatBar.querySelector("[data-seat]").value = state.seat ?? "";
           if (state.seat === null) camera.changed(view, preset, sync);
           else camera.chose(sync);
         },
@@ -249,7 +251,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     apply();
   });
 
-  bar.addEventListener("change", (event) => {
+  const choose = (event) => {
     if (event.target.dataset?.seat !== undefined) {
       // The last seat can still be the reset view after a switch to overhead.
       mountedSeat = undefined;
@@ -262,7 +264,9 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
       }
     } else return;
     apply();
-  });
+  };
+  bar.addEventListener("change", choose);
+  if (seatBar !== bar) seatBar.addEventListener("change", choose);
 
   /** Play a game: the page's own button, or one of the bar's. */
   let gameButton;
