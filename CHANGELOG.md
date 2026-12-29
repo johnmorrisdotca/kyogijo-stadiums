@@ -41,8 +41,8 @@ All notable changes to this project are written here. The format follows
 - The 200 m starts are staggered on the bend. Every lane was drawn level, so the outer lanes ran more than 200 m and stopped short of the finish line in a replay. / 200mのスタート位置を、カーブ上でレーンごとにずらして描くように直しました。これまでは全レーンのスタートが横一列だったため、外側のレーンは200mより長くなり、再生では選手がゴールの手前で止まっていました。
 ### Fixed
 
-- Replays from NHL play-by-play files now stop the game clock at whistles and goals. The scoreboard shows penalties, time left and how many skaters each side has.
-  <br>NHLのプレーバイプレーをリプレイすると、笛が鳴ったときやゴールが決まったときに試合の時計が止まるようになりました。スコアボードにペナルティとその残り時間、両チームのスケーターの人数が表示されます。
+- Replays from NHL play-by-play files now stop the game clock at whistles and goals. The scoreboard shows penalties with the time left on each, and how many skaters each side has.
+  <br>NHLのプレーバイプレーのファイルをリプレイすると、笛が鳴ったときやゴールが決まったときにゲームクロックが止まるようになりました。スコアボードには、ペナルティとその残り時間、両チームのスケーターの人数が表示されます。
 
 ## [1.4.3] - 2026-12-28
 
