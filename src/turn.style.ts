@@ -146,12 +146,17 @@ export const KYOGIJO_TURN_STYLE = `
 .ky-turn .u-veil{fill:#04060a;fill-opacity:.62}
 .ky-turn .u-veil-down{fill-opacity:.8}
 .ky-turn .u-veil-half{fill-opacity:.3}
-.ky-turn:is([data-lighting=lightsDown],[data-lighting=intro],[data-lighting=concert]){--ky-cr-bed:#0a0d11;--ky-cr-conc:#101419;--ky-up-fascia:#1b1f1d;--ky-up-ground:#15181a}
+.ky-turn:is([data-lighting=lightsDown],[data-lighting=intro],[data-lighting=concert],[data-lighting=celebration]){--ky-cr-bed:#0a0d11;--ky-cr-conc:#101419;--ky-up-fascia:#1b1f1d;--ky-up-ground:#15181a}
+@media (prefers-reduced-motion:no-preference){
+@keyframes ky-seat-light{0%,100%{fill:var(--ky-first)}50%{fill:var(--ky-second)}}
+.ky-turn .u-chase{animation:ky-seat-light 16s linear infinite;animation-delay:var(--ky-delay)}
+[data-lights-paused] .u-chase{animation-play-state:paused}
+}
 .ky-turn[data-lighting=game]{--ky-cr-bed:#2a3039;--ky-cr-empty:#4a535f;--ky-cr-gap:#0a0c0f;--ky-cr-conc:#2a3038;--ky-up-fascia:#3b403c;--ky-up-ground:#242823}
 .ky-turn[data-lighting=night] .ky-cr-aisle{stroke:var(--ky-night-aisle);stroke-opacity:.95;stroke-dasharray:1.1 3.4;stroke-linecap:round}
 .ky-turn[data-lighting=night] .ky-cr-vom{stroke:var(--ky-night-exit);stroke-opacity:.6;stroke-dasharray:none}
 .ky-turn[data-lighting] .u-suite-win{fill:color-mix(in srgb,var(--ky-night-aisle) 50%,#2a2218)}
-.ky-turn:is([data-lighting=lightsDown],[data-lighting=intro],[data-lighting=concert]) .u-suite-win{fill:color-mix(in srgb,var(--ky-night-aisle) 10%,#0d1116)}
+.ky-turn:is([data-lighting=lightsDown],[data-lighting=intro],[data-lighting=concert],[data-lighting=celebration]) .u-suite-win{fill:color-mix(in srgb,var(--ky-night-aisle) 10%,#0d1116)}
 .ky-turn[data-lighting] .u-coping{fill:color-mix(in srgb,var(--ky-night-rim) 55%,var(--ky-up-fascia))}
 .ky-turn[data-lighting] .u-suite-ledge{fill:color-mix(in srgb,var(--ky-night-rim) 45%,var(--ky-up-fascia))}
 .ky-turn[data-lighting] .u-clane{stroke:var(--ky-night-rim);stroke-opacity:.4}

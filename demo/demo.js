@@ -31,7 +31,7 @@ import { raceTimeline } from "./dist/replay-entry.js";
 import { nation } from "./nations.js";
 import { mlbSprayChart, nbaShotChart, nflPassChart, nhlShotMap, soccerShotMap } from "./dist/charts-entry.js";
 import { fenceAt } from "./dist/geometry-entry.js";
-import { FIELDS, MAX_SHOTS, SEGS, applyParams, budoFromSurface, chosenLeague, hasSeasons, hiddenRows, hiddenStatus, labelOf as labelsFor, loadGame as loadGameInto, makeState, optionsFor as optionsOf, seasonRange, seatLevels, urlPairs, usesEmblems, usesFlags, flagCodes } from "./model.js";
+import { FIELDS, MAX_SHOTS, SEGS, applyParams, budoFromSurface, chosenLeague, hasSeasons, hiddenRows, hiddenStatus, isPool, labelOf as labelsFor, loadGame as loadGameInto, makeState, optionsFor as optionsOf, seasonRange, seatLevels, urlPairs, usesEmblems, usesFlags, flagCodes } from "./model.js";
 import { WORDS } from "./words.js";
 import { seatOf, seatSettings, writeSeats } from "./seat.js";
 import { replaceAddress } from "./address.js";
@@ -405,11 +405,27 @@ let tryGame;
 let gameSides;
 /** Whether `render` is running: the game's changes then wait for it, and the drawing is made once. */
 let rendering = false;
+let decorated = false;
+let cutaway = false;
+const canDecorate = () => isPool(state.sport) || ["soccer", "nfl", "cfl", "ifaf", "rugby", "fieldhockey", "lacrosse", "athletics", "cricket", "gaelic", "afl", "tennis", "volleyball", "nba", "nhl", "curling", "badminton", "handball", "tabletennis", "pickleball", "squash", "racquetball", "netball", "padel"].includes(state.sport);
+// The view merges venue updates, so reset the previous choice when switching modes.
+const venueNow = () => decorated && canDecorate()
+  ? { fittings: true, boards: true, roof: undefined }
+  : { fittings: false, boards: undefined, roof: state.venueRoof };
+
+function turnOptions(o) {
+  if (decorated && canDecorate()) {
+    o.crowd = { ...o.crowd, home: state.home.color, away: state.away.color };
+  }
+  if (cutaway && isPool(state.sport)) o.pool = { ...o.pool, section: true };
+  return o;
+}
+
 const withGame = (o) => (gameSides === undefined ? o : { ...o, ...gameSides });
 /** The drawing again with the game's score, and nothing else of the page: a goal or a new period. */
 function drawGameSides() {
   const o = withGame({ ...optionsFor(state), style: "none" });
-  if (turn !== undefined) turn.update(o, { venue: { roof: state.venueRoof } });
+  if (turn !== undefined) turn.update(turnOptions(o), { venue: venueNow() });
   else mount?.update(o);
 }
 function render() {
@@ -429,11 +445,11 @@ function render() {
       stage.replaceChildren();
       // The page's own light or dark is the stylesheet's to follow; the turn's own rules are written once into the page, like the drawing's.
       mountedSeat = state.seat;
-      turn = mountKyogijoTurn(stage, o, {
+      turn = mountKyogijoTurn(stage, turnOptions(o), {
         preset: state.viewpoint,
         seat: seatSettings(mountedSeat),
         ...wayOf(syncUrl),
-        venue: { roof: state.venueRoof },
+        venue: venueNow(),
         onChange: (_, preset) => {
           if (preset !== undefined) state.viewpoint = preset;
           const seat = stage.querySelector('.ky-turn[data-preset="seat"]') === null ? null : mountedSeat;
@@ -447,12 +463,12 @@ function render() {
       });
       stageHover = hoverOf(stage, turn);
     } else {
-      const change = { venue: { roof: state.venueRoof } };
+      const change = { venue: venueNow() };
       if (mountedSeat === undefined || (mountedSeat !== null && (!state.crowd || seatOf(mountedSeat, seatLevels(state)) === null))) {
         mountedSeat = state.seat;
         change.seat = seatSettings(mountedSeat) ?? false;
       }
-      turn.update(o, change);
+      turn.update(turnOptions(o), change);
     }
     stage.dataset.orientation = "landscape";
     stage.dataset.sport = state.sport;
@@ -511,7 +527,12 @@ const STAGE_BAR = [
   { id: "bar-flat", label: () => say("view_flat"), on: () => state.view === "flat", press: () => $("view").querySelector('[data-value="flat"]').click() },
   { id: "bar-3d", label: () => say("view_3d"), on: () => state.view === "3d", press: () => $("view").querySelector('[data-value="3d"]').click() },
   { id: "bar-crowd", label: () => say("crowd"), on: () => state.crowd, press: () => $("crowd").click() },
-  { id: "bar-roof", label: () => say("venueRoof"), on: () => state.venueRoof, shown: () => state.view === "3d" && state.crowd, press: () => $("venue-roof").click() },
+  { id: "bar-venue", label: () => say("venueDetails"), on: () => decorated, shown: () => state.view === "3d" && state.size !== "badge" && canDecorate(), press: () => { decorated = !decorated; render(); } },
+  { id: "bar-cutaway", label: () => say("cutaway"), on: () => cutaway || (state.sport === "swimming" && state.poolSection), shown: () => state.view === "3d" && state.size !== "badge" && isPool(state.sport) && (state.sport !== "swimming" || state.poolRace !== "pace"), press: () => {
+    if (state.sport === "swimming" && state.poolSection) { cutaway = false; $("pool-section").click(); }
+    else { cutaway = !cutaway; render(); }
+  } },
+  { id: "bar-roof", label: () => say("venueRoof"), on: () => state.venueRoof, shown: () => state.view === "3d" && state.crowd && !(decorated && canDecorate()), press: () => $("venue-roof").click() },
   { id: "bar-dark", label: () => say("theme_dark"), on: () => state.theme === "dark", press: () => $("theme").querySelector(`[data-value="${state.theme === "dark" ? "light" : "dark"}"]`).click() },
   // Play a game: its button is `play-game.js`'s to write and to answer.
   { id: "bar-game", own: true },

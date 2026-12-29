@@ -144,7 +144,7 @@ export interface PoolStyle {
   flags?: boolean;
   /** Swimming: the false start rope at 15 m from the starting end. On in a competition pool. */
   falseStart?: boolean;
-  /** Swimming: a side section under the plan, with the depth. */
+  /** Swimming: a side section under the plan, or a cutaway in 3D. The depth applies to both. */
   section?: boolean | PoolSection;
   /** Swimming: the lanes of a race, with the names, the flags, the results and the splits. */
   race?: PoolRace;

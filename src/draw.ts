@@ -292,6 +292,7 @@ function buildBudo(o: SurfaceOptions, common: BuildOptions): Surface {
 
 /** What a drawing adds to what the builders are given: the features with a colour of their own, and a margin the annotations ask for. */
 interface Extra {
+  basin?: BuildOptions["basin"];
   features: ReadonlySet<string> | undefined;
   margin?: number;
   /** The ground the annotations need beyond the cut of a range, which is not the surface's own margin. */
@@ -309,6 +310,7 @@ function buildWhole(o: SurfaceOptions, portrait: boolean, id: string, score: boo
   const baselineText: [string, string] | undefined = pair(court?.baselineText);
   const unit: Unit = lengthUnit(o);
   const common: BuildOptions = {
+    basin: extra.basin,
     portrait,
     margin: typeof o.margin === "number" && Number.isFinite(o.margin) && o.margin >= 0 ? convertLength(o.margin, unit, "ft") : extra.margin,
     exact: o.exactLines === true,
@@ -950,7 +952,11 @@ export function drawKyogijo(o: SurfaceOptions | ScoreOptions): string {
   return withEmblems(o.emblems, () => withFlags(o.flags, () => drawnKyogijo(o)));
 }
 
-function drawnKyogijo(o: SurfaceOptions | ScoreOptions): string {
+export function drawPoolTurn(o: SurfaceOptions, basin: NonNullable<BuildOptions["basin"]>): string {
+  return withEmblems(o.emblems, () => withFlags(o.flags, () => drawnKyogijo(o, basin)));
+}
+
+function drawnKyogijo(o: SurfaceOptions | ScoreOptions, basin?: BuildOptions["basin"]): string {
   if (o.host !== undefined && o.range !== undefined) return drawKyogijo({ ...o, range: undefined });
   // A special game is a surface set inside another, drawn to scale with no stands.
   if (o.host !== undefined && o.crowd !== undefined) return drawKyogijo({ ...o, crowd: undefined });
@@ -1006,6 +1012,10 @@ function drawnKyogijo(o: SurfaceOptions | ScoreOptions): string {
   const descId = `${id}-d`;
   // The features that have a colour of their own, for the sport as drawn (a `league` of another sport is that sport's).
   const featured = featureColours(sport, o.featureColors);
+  if (basin !== undefined) {
+    basin.stroke = featured.find(([name]) => name === (sport === "artisticswimming" ? "floor-lines" : "lane-lines"))?.[1];
+    basin.pad = featured.find(([name]) => name === "touch-pads")?.[1];
+  }
   const features = featured.length === 0 ? undefined : new Set(featured.map(([name]) => name));
   const walled = sport === "mlb" && ballparkDrawn(ballparkFor(o));
   const hardwood = sport === "nba" && o.court?.hardwood !== undefined && o.court.hardwood !== false;
@@ -1034,6 +1044,7 @@ function drawnKyogijo(o: SurfaceOptions | ScoreOptions): string {
   } else {
     // A special game: the drawing's own surface is built with no ground round it and set inside the host.
     const make = (more: Extra): Surface => {
+      if (basin !== undefined) more = { ...more, basin };
       if (o.host === undefined) return buildSurface(o, portrait, id, isScore(o) && sized === "full", isScore(o), more);
       const guest = buildSurface({ ...o, margin: 0 }, false, id, isScore(o) && sized === "full", isScore(o), more);
       return composeSpecial(o, guest, (host, hostId) => buildSurface(host, false, hostId, false, false, { features: undefined }), id);

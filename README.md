@@ -314,6 +314,10 @@ A drag, a swipe, the keys or four viewpoints turn it: [the 3D view](./docs/turn.
 
 ドラッグ、スワイプ、キー、4つの視点で回せます。[3D 表示](./docs/turn.md)をご覧ください。
 
+In 3D, open the [pool cutaway](./docs/pools.md#pools-in-3d) to see the lane lines below the water. Add [stands and lights](./docs/turn.md#a-generic-venue) or try [celebration lighting](./docs/venues.md#celebration) in an arena.
+
+3Dの[プールの断面表示](./docs/pools.md#pools-in-3d)で、水中のコースの線が見えます。[観客席と照明](./docs/turn.md#a-generic-venue)を加えたり、アリーナで[お祝いの照明](./docs/venues.md#celebration)を試したりできます。
+
 ### From the stands / 観客席から
 
 Choose a level and side in 3D. The address keeps your choice. [See the rink from the second level](https://johnmorrisdotca.github.io/kyogijo-stadiums/?sport=nhl&view=3d&seat=2-top#try) or [look down the court from behind the basket](https://johnmorrisdotca.github.io/kyogijo-stadiums/?sport=nba&view=3d&seat=2-left#try).

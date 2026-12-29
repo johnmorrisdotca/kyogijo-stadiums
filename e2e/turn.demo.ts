@@ -27,6 +27,32 @@ test("opens in 3D from the address, with the flat drawing for a floor and the ne
   await noSidewaysScroll(page);
 });
 
+test("opens a pool wall and adds a venue in 3D", async ({ page }) => {
+  await open(page, "?sport=swimming&size=surface&view=3d&viewpoint=broadcast&lang=en&help=off");
+  const part = (id: string) => page.locator(`${STAGE} [data-part="${id}"]`);
+  await expect(part("basin-floor")).toHaveCount(1);
+  await expect(part("venue-0-0-roof-light")).toHaveCount(0);
+  await expect(part("basin-south")).toHaveCSS("opacity", "0.12");
+  await page.getByTestId("bar-cutaway").click();
+  await expect(page.getByTestId("bar-cutaway")).toHaveAttribute("aria-pressed", "true");
+  await expect(part("basin-south")).toHaveCSS("opacity", "0");
+  await page.getByTestId("bar-venue").click();
+  await expect(part("venue-0-0-roof-light")).toHaveCount(1);
+  await expect(part("venue-flag-0-0")).toHaveCount(1);
+  await page.getByTestId("bar-venue").click();
+  await expect(part("venue-0-0-roof-light")).toHaveCount(0);
+});
+
+test("swimming settings leave the diving cutaway available and closed", async ({ page }) => {
+  await open(page, "?sport=diving&size=surface&view=3d&viewpoint=broadcast&poolsection=1&poolrace=pace&lang=en&help=off");
+  const button = page.getByTestId("bar-cutaway");
+  await expect(button).toBeVisible();
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await button.click();
+  await expect(page.locator(`${STAGE} [data-part="basin-south"]`)).toHaveCSS("opacity", "0");
+  expect(new URL(page.url()).searchParams.get("poolsection")).toBe("1");
+});
+
 test("the view switch goes to 3D and back, and the address follows", async ({ page }, testInfo) => {
   await open(page, "?sport=nhl&lang=en&help=off");
   await expect(turn(page)).toHaveCount(0);

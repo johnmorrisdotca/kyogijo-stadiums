@@ -8,7 +8,7 @@ import { VENUES, drawKyogijo } from "./dist/index.js";
 import { seatOf, seatSettings, writeSeats } from "./seat.js";
 import { mountKyogijoTurn } from "./dist/turn-entry.js";
 import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
-import { LIGHTINGS, WASHES, lightingFor, lightingOfAddress } from "./lighting.js";
+import { LIGHTINGS, WASHES, lightPause, lightingFor, lightingOfAddress } from "./lighting.js";
 import { replaceAddress } from "./address.js";
 import { fitView, installViewBar } from "./view-bar.js";
 import { gameColours } from "./game.js";
@@ -160,6 +160,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     writeSeats(seat, levels(), state.seat, page().lang);
     buttons.push(seat);
     bar.replaceChildren(...buttons);
+    lightPause(lighting, stage, words.pause_lights);
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", words.group);
   }
@@ -217,6 +218,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   }
 
   function apply() {
+    lightPause(bar.querySelector("[data-lighting]"), stage, page().words.pause_lights);
     // A flat drawing cannot play the game: it stops before the 3D view goes.
     game?.refresh();
     draw();

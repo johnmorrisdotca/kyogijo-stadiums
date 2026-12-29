@@ -249,8 +249,9 @@ A preset is a name on the same `lighting` option, and a table of constants (`LIG
 | `lightsDown` | dark | a white beam down each | as it is |
 | `intro` | dark | a beam in the visitors' colour (the second colour) | a wash in the home team's colour |
 | `concert` | dark | warm amber beams | a purple wash |
+| `celebration` | dark | the two colours travel around the stands | a wash in the home colour |
 
-The `intro`'s colours are the teams' where the package has them: the crowd's `home` and `away`, else the colours of a score's two teams (`home.color`, `away.color`), else blue for the surface and amber for the beams. They can be passed: `lighting: { preset: "intro", colors: ["#c8102e", "#ffffff"] }` stands for the home team's colour and the visitors' (a colour that is not a colour is ignored), and `wash` and `aisles` win over everything, for any preset. The order is `wash`/`aisles`, then `colors`, then the teams, then the preset's own. `resolveLighting(option, team)` gives the answer, `{ preset, house, aisles, pool, beam, wash }`. (A `celebration`, colours chasing round the bowl, is to come.)
+The `intro`'s colours are the teams' where the package has them: the crowd's `home` and `away`, else the colours of a score's two teams (`home.color`, `away.color`), else blue for the surface and amber for the beams. They can be passed: `lighting: { preset: "intro", colors: ["#c8102e", "#ffffff"] }` stands for the home team's colour and the visitors' (a colour that is not a colour is ignored), and `wash` and `aisles` win over everything, for any preset. The order is `wash`/`aisles`, then `colors`, then the teams, then the preset's own. `resolveLighting(option, team)` gives the answer, `{ preset, house, aisles, pool, beam, wash }`.
 
 ![The TD Garden's intro: the house dark, the ice washed in the home team's red and the aisle beams in the visitors' blue (sample colours, nobody's)](./pictures/presets-intro-3d-desk-dark.webp)
 
@@ -258,7 +259,7 @@ The `intro`'s colours are the teams' where the package has them: the crowd's `ho
 import { LIGHT_PRESETS, resolveLighting } from "@johnmorrisdotca/kyogijo-stadiums";
 
 console.log(Object.keys(LIGHT_PRESETS).join(" "));
-// night game lightsDown intro concert
+// night game lightsDown intro concert celebration
 const intro = resolveLighting({ preset: "intro", colors: ["#c8102e", "#ffffff"] });
 console.log(intro?.wash, intro?.beam, intro?.house);
 // #c8102e #ffffff dark
@@ -267,6 +268,14 @@ console.log(intro?.wash, intro?.beam, intro?.house);
 ![The TD Garden's concert lighting: the house dark, warm amber beams down the aisles and a purple wash over the ice](./pictures/presets-concert-3d-desk-dark.webp)
 
 ![The TD Garden's game lighting: white light, the house half lit, a pool of white light round the ice and the boards glowing](./pictures/presets-game-3d-desk-light.webp)
+
+### Celebration
+
+Set `lighting: "celebration"` to send the two team colours around the bowl once every 16 seconds. The defaults are blue and cyan. Each section has a delay based on its angle around the centre. Only the colours change. In the plan the aisle beams carry the light. In 3D the light runs across the seats. Lit ribbon boards and the scoreboard also cast a faint glow on the nearest rows.
+
+Use **Pause lights** in the demo or set the `data-lights-paused` attribute on the element holding the view. Remove it to resume. With reduced motion the colours stay still.
+
+![Celebration lighting with the boards on](./pictures/presets-celebration-3d-desk-dark.webp)
 
 ## How the rink's orientation is found
 

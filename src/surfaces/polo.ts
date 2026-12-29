@@ -1,7 +1,7 @@
 import { el, num } from "../format.ts";
 import { feet } from "../pool.ts";
 import type { PoloPlan } from "../pool.ts";
-import { box, deckMarkup, leastWidth, paintDefs, poolIds, ropeMarkup, waterMarkup, type PoolCtx } from "../pool.kit.ts";
+import { box, deckMarkup, leastWidth, paintDefs, poolBase, poolIds, ropeMarkup, waterMarkup, type PoolCtx } from "../pool.kit.ts";
 import { WATER_POLO } from "../pool.figures.ts";
 import { GUTTER } from "./pool.ts";
 import { atEnds, edges, ft, quarterTurn, type BuildOptions, type Mark, type Surface } from "./surface.ts";
@@ -139,7 +139,7 @@ export function waterPolo(o: BuildOptions, plan: PoloPlan, ctx: PoolCtx = {}): S
   }
   const view0 = { x: -m, y: -feet(deckTop) - m, w: feet(Lp) + 2 * m, h: feet(W) + feet(deckTop + deckBottom) + 2 * m };
   // The deck is under everything.
-  if (ctx.bare !== true) base = deckMarkup(o, ids, plan.deck, view0.x, view0.y, view0.w, view0.h) + base;
+  if (ctx.bare !== true) base = poolBase(o, ids, plan, deckMarkup(o, ids, plan.deck, view0.x, view0.y, view0.w, view0.h), base);
   const L = feet(Lp);
   const Wf = feet(W);
   const cy = Wf / 2;
