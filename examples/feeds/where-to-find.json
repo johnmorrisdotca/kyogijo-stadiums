@@ -10,9 +10,9 @@
       {
         "id": "track-100m",
         "name": { "en": "Sample feed (made up)", "ja": "サンプルフィード（架空）" },
-        "url": "examples/races/track-100m.json",
-        "gives": { "en": "A 100 m final with four runners, one split and a tie.", "ja": "4人が走る100m決勝です。1人の途中時間があり、2人が同着です。" },
-        "id_help": { "en": "One race per file.", "ja": "ファイルごとに1レースです。" },
+        "url": "examples/races/track-100m-meeting.json",
+        "gives": { "en": "A 100 m sprint with 48 heats, two semifinals and a final.", "ja": "陸上100mの予選48組、準決勝2組、決勝です。" },
+        "id_help": { "en": "Choose a race in the player.", "ja": "再生画面でレースを選びます。" },
         "docs": "docs/results.md",
         "terms": null,
         "licence": { "en": "MIT, with the package", "ja": "パッケージと同じMITライセンス" }
@@ -32,9 +32,9 @@
       {
         "id": "pool-200m",
         "name": { "en": "Sample feed (made up)", "ja": "サンプルフィード（架空）" },
-        "url": "examples/races/pool-200m.json",
-        "gives": { "en": "A 200 m swim with three swimmers and times at every wall.", "ja": "3人が泳ぐ200mのレースです。壁にタッチするたびにタイムを記録しています。" },
-        "id_help": { "en": "One race per file.", "ja": "ファイルごとに1レースです。" },
+        "url": "examples/races/pool-200m-meeting.json",
+        "gives": { "en": "A 200 m swim with three heats, two semifinals and a final.", "ja": "競泳200mの予選3組、準決勝2組、決勝です。" },
+        "id_help": { "en": "Choose a race in the player.", "ja": "再生画面でレースを選びます。" },
         "docs": "docs/results.md",
         "terms": null,
         "licence": { "en": "MIT, with the package", "ja": "パッケージと同じMITライセンス" }

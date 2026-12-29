@@ -2,9 +2,19 @@
 
 [日本語](results.ja.md) · English
 
-[Try the player](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=en#lane-player) with a made-up [100 m sprint](../examples/races/track-100m.json) or [200 m swim](../examples/races/pool-200m.json). Choose 2D or 3D, pick a JSON file or give its address. The track player can slow the last 20 m to quarter speed.
+[Try the player](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=en#lane-player) with a made-up [100 m sprint](../examples/races/track-100m-meeting.json) or [200 m swim](../examples/races/pool-200m-meeting.json). Choose 2D or 3D, pick a JSON file or give its address. The track player can slow the last 20 m to quarter speed.
+
+## From the heats to the final
+
+Press Play to watch the races in order. Each race shows its finish board for three seconds before the next one starts. Choose a race from the list to skip ahead or go back. The slider moves within that race. Loop repeats the current race. With reduced motion, choose each race and step through it.
+
+The sprint has 48 heats and the swim has three. Both have two semifinals and a final. Each gives over ten minutes of racing at normal speed. In each round the fastest times across all races decide who goes through.
+
+The demo reads a whole meeting from a file or URL. Set `kind` to `kyogijo-meeting`, `version` to 1 and give the shared `sport` and `distance`. Put the lane lists in `heats` and `semifinals` in the order to play them. Give one lane list for `final`. The player checks every list before showing the first heat.
 
 ## One race per file
+
+For a single race, try the [sprint final](../examples/races/track-100m.json) or the [swim final](../examples/races/pool-200m.json).
 
 ```ts
 import { readResults } from "@johnmorrisdotca/kyogijo-stadiums/feeds";

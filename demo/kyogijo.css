@@ -83,6 +83,8 @@ kyogijo-field::part(plate) { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); 
 .game-row .fam-chip { min-height: 44px; }
 .game-score { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 #lane-player { min-width: 0; }
+#lane-round { min-width: 0; max-width: 100%; }
+#lane-round[hidden] { display: none; }
 #lane-slow { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
 #lane-slow[hidden] { display: none; }
 .lane-table { overflow-x: auto; margin: 12px 0; }

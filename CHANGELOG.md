@@ -9,8 +9,8 @@ All notable changes to this project are written here. The format follows
 
 ### Added
 
-- Play a 100, 200 or 400 m race on the track or a race in the pool from a results file or URL. The clock, reactions, splits and places follow the race. The demo has two made-up races.
-  <br>記録のファイルやURLから、陸上の100m、200m、400mや競泳のレースを再生できます。時計、反応時間、途中時間、順位がレースに合わせて変わります。デモには架空のレースが2つあります。
+- Play a 100, 200 or 400 m race on the track or a race in the pool from a results file or URL. The clock, reactions, splits and places follow the race. The demo plays the heats, semifinals and final of two made-up meetings in order. You can also pick a race.
+  <br>記録のファイルやURLから、陸上の100m、200m、400mや競泳のレースを再生できます。時計、反応時間、途中時間、順位がレースに合わせて変わります。デモでは架空の2つの大会の予選、準決勝、決勝を順番に再生できます。レースを選ぶこともできます。
 
 ## [1.4.3] - 2026-12-28
 

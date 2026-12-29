@@ -8,11 +8,11 @@ The list is one data file, [`examples/feeds/where-to-find.json`](../examples/fee
 
 ## Athletics
 
-**Sample feed (made up)**. A 100 m final with four runners, one split and a tie. See [the file](../examples/races/track-100m.json) and the [results format](./results.md).
+**Sample feed (made up)**. A 100 m sprint with 48 heats, two semifinals and a final. See [the file](../examples/races/track-100m-meeting.json) and the [results format](./results.md).
 
 ## Swimming
 
-**Sample feed (made up)**. A 200 m swim with three swimmers and times at every wall. See [the file](../examples/races/pool-200m.json) and the [results format](./results.md).
+**Sample feed (made up)**. A 200 m swim with three heats, two semifinals and a final. See [the file](../examples/races/pool-200m-meeting.json) and the [results format](./results.md).
 
 [SPX Stats](https://spxn.com/). Planned source for Olympic track results. Planned source for Olympic swimming results. Use the address of a race file when available. Check its credit and licence.
 

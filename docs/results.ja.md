@@ -2,9 +2,19 @@
 
 日本語 · [English](results.md)
 
-[再生画面](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja#lane-player)で、架空の[陸上100m](../examples/races/track-100m.json)と[競泳200m](../examples/races/pool-200m.json)を試せます。2Dと3Dを切り替えたり、JSONファイルを選んだり、ファイルのアドレスを指定したりできます。陸上では最後の20mを4分の1の速さで再生できます。
+[再生画面](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja#lane-player)で、架空の[陸上100m](../examples/races/track-100m-meeting.json)と[競泳200m](../examples/races/pool-200m-meeting.json)を試せます。2Dと3Dを切り替えたり、JSONファイルを選んだり、ファイルのアドレスを指定したりできます。陸上では最後の20mを4分の1の速さで再生できます。
+
+## 予選から決勝まで
+
+再生ボタンを押すと、順番にレースを見られます。各レースの結果を3秒間表示してから、次のレースが始まります。一覧からレースを選んで、先に進んだり戻ったりできます。スライダーは選んだレースの中で動きます。繰り返しを選ぶと、そのレースを何度も再生します。動きを減らす設定では、レースを選んで一歩ずつ進めます。
+
+陸上は予選48組、競泳は予選3組です。どちらも準決勝は2組で、最後に決勝があります。普通の速さで、どちらも10分以上のレースを楽しめます。各ラウンドでは、全組のタイムを比べて速い順に次へ進みます。
+
+デモでは、ファイルやアドレスから大会全体を読み込めます。`kind`は`kyogijo-meeting`、`version`は1にして、共通の競技を`sport`、距離を`distance`に書きます。予選は`heats`、準決勝は`semifinals`に、再生する順に各組のレーン一覧を並べます。`final`には決勝のレーン一覧を1つ書きます。最初の予選を表示する前に、すべての一覧を確認します。
 
 ## 1ファイルに1レース
+
+1レースだけ試すには、[陸上の決勝](../examples/races/track-100m.json)か[競泳の決勝](../examples/races/pool-200m.json)を選びます。
 
 ```ts
 import { readResults } from "@johnmorrisdotca/kyogijo-stadiums/feeds";

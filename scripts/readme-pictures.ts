@@ -284,6 +284,7 @@ await takePictures({
           await page.locator('[data-race="pool-200m"]').click();
           await page.waitForSelector('[data-race="pool-200m"][aria-pressed="true"]');
         }
+        await page.locator("#lane-round").selectOption({ label: "Final" });
         await seekTo(page, "#lane-stage", sport === "track" ? 10.6 : 58);
         await page.mouse.move(0, 0);
         await settle(page);

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import { readMeeting } from "../demo/meeting.js";
 import { athleticsPlan } from "./athletics/plan.ts";
 import { FeedError, loadResults, readResults, readResultsText } from "./feeds-entry.ts";
 import { resolveBoard } from "./overlay.ts";
@@ -11,6 +12,37 @@ const file = (name) => readFileSync(`examples/races/${name}.json`, "utf8");
 const track = readResultsText(file("track-100m"));
 const pool = readResultsText(file("pool-200m"));
 const at = (race, lane, seconds) => interpolate(race.timeline, race.signal + seconds).find((mark) => mark.number === lane);
+
+describe("the demo's meetings", () => {
+  it("plays every round for over ten minutes of racing, even without the boards and the lead-in", () => {
+    for (const { name, heats, final } of [
+      { name: "track-100m", heats: 48, final: track },
+      { name: "pool-200m", heats: 3, final: pool },
+    ]) {
+      const races = readMeeting(file(`${name}-meeting`), readResults);
+      expect(races.map((race) => race.round)).toEqual([...Array.from({ length: heats }, () => "laneHeat"), "laneSemi", "laneSemi", "laneFinal"]);
+      expect(races[heats]).toMatchObject({ number: 1 });
+      expect(races[heats + 1]).toMatchObject({ number: 2 });
+      expect(races.at(-1).feed).toEqual(final);
+      const seconds = races.reduce((sum, { feed }) => sum + Math.max(...feed.lanes.map((row) => row.time)), 0);
+      expect(seconds).toBeGreaterThan(600);
+      const qualifiers = (fields, count) => fields.flatMap(({ feed }) => feed.lanes)
+        .sort((a, b) => a.time - b.time).slice(0, count).map((row) => row.athlete).sort();
+      const semis = races.slice(heats, -1);
+      const athletes = semis.flatMap(({ feed }) => feed.lanes.map((row) => row.athlete));
+      expect(qualifiers(races.slice(0, heats), athletes.length)).toEqual(athletes.sort());
+      expect(qualifiers(semis, final.lanes.length)).toEqual(final.lanes.map((row) => row.athlete).sort());
+    }
+  });
+
+  it("accepts one race and checks the whole meeting, including the last lane of the final", () => {
+    expect(readMeeting(file("track-100m"), readResults)).toEqual([{ feed: track }]);
+    const meeting = JSON.parse(file("track-100m-meeting"));
+    for (const bad of [{ version: 2 }, { heats: [] }, { semifinals: null }, { final: [...meeting.final, meeting.final[0]] }]) {
+      expect(() => readMeeting(JSON.stringify({ ...meeting, ...bad }), readResults)).toThrow();
+    }
+  });
+});
 
 describe("a file of results", () => {
   it("reads the same race from a file, an object or an address the reader gives", async () => {

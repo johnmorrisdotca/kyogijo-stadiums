@@ -672,6 +672,7 @@ const TABS: Record<string, string> = {
               <button type="button" class="fam-chip" data-race="track-100m" aria-pressed="false" data-say="laneTrack"></button>
               <button type="button" class="fam-chip" data-race="pool-200m" aria-pressed="false" data-say="lanePool"></button>
             </div>
+            <select class="fam-field" id="lane-round" data-say-label="laneRound" hidden></select>
             <div class="game-row" id="lane-views" role="group" data-say-label="view">
               <button type="button" class="fam-chip" data-view="2d" aria-pressed="true">2D</button>
               <button type="button" class="fam-chip" data-view="3d" aria-pressed="false">3D</button>
@@ -702,7 +703,7 @@ const TABS: Record<string, string> = {
             <input type="file" id="lane-file" accept="application/json,.json" hidden>
           </div>
           <p id="lane-status" role="status"></p>
-          <p><a href="examples/races/track-100m.json" data-say="laneTrackFile"></a> · <a href="examples/races/pool-200m.json" data-say="lanePoolFile"></a> · <a href="docs/results.html" data-say="laneDocs"></a></p>
+          <p><a href="examples/races/track-100m-meeting.json" data-say="laneTrackFile"></a> · <a href="examples/races/pool-200m-meeting.json" data-say="lanePoolFile"></a> · <a href="docs/results.html" data-say="laneDocs"></a></p>
         </div>
       </section>
 

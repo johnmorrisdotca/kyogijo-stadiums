@@ -1,6 +1,7 @@
 import { mountKyogijo } from "./dist/mount-entry.js";
 import { formatTime, resultTime, resultsAt, resultsBoard, resultsReplay } from "./dist/replay-entry.js";
 import { mountKyogijoTurn } from "./dist/turn-entry.js";
+import { readMeeting } from "./meeting.js";
 import { mountSoundBar } from "./sound-bar.js";
 
 const byId = (id) => document.getElementById(id);
@@ -19,8 +20,10 @@ function showRows(rows) {
 
 export function mountResults({ say, lang }) {
   const stage = byId("lane-stage");
+  const rounds = byId("lane-round");
   const slow = byId("lane-slow").querySelector("input");
-  let feed;
+  let races = [];
+  let current = 0;
   let view = "2d";
   let holder;
   let handle;
@@ -31,12 +34,25 @@ export function mountResults({ say, lang }) {
   let status = "";
   const sound = mountSoundBar({
     bar: byId("lane-sound"), host: stage, lang, id: "lane-sound", prefix: "r",
-    context: () => ({ sport: feed?.sport ?? "athletics", view }),
+    context: () => ({ sport: races[current]?.feed.sport ?? "athletics", view }),
   });
 
+  function showRounds() {
+    rounds.hidden = races.length < 2;
+    const options = document.createDocumentFragment();
+    if (!rounds.hidden) {
+      for (const [index, { round, number }] of races.entries()) {
+        const label = round === "laneFinal" ? say(round) : `${say(round)} ${number}`;
+        options.append(new Option(label, String(index)));
+      }
+    }
+    rounds.replaceChildren(options);
+  }
+
   function draw(at) {
-    if (!feed) return;
-    const race = resultsReplay(feed, lang());
+    if (!races.length) return;
+    rounds.value = String(current);
+    const race = resultsReplay(races[current].feed, lang());
     const options = { ...race.options, orientation: "landscape", style: "none", id: "lane-race" };
     stop?.();
     unfollow?.();
@@ -75,10 +91,18 @@ export function mountResults({ say, lang }) {
         handle.setSpeed(restore);
       }
     }
-    stop = handle.subscribe(({ state }) => paint(state));
+    stop = handle.subscribe(({ state, reason }) => {
+      paint(state);
+      if (reason === "tick" && state.ended && current + 1 < races.length) {
+        const focused = stage.contains(document.activeElement);
+        current += 1;
+        draw({ t: 0, speed: state.speed, playing: true });
+        if (focused) stage.querySelector(".ky-play")?.focus({ preventScroll: true });
+      }
+    });
     slow.onchange = () => paint(handle.state());
     paint(handle.state());
-    if (at?.playing) handle.play();
+    if (at?.playing && handle.state().motion === "smooth" && !document.hidden) handle.play();
   }
 
   function sayStatus(key) {
@@ -90,11 +114,13 @@ export function mountResults({ say, lang }) {
     const id = ++request;
     sayStatus("laneLoading");
     try {
-      const { loadResults, readResultsText, FEED_MOST } = await import("./dist/feeds-entry.js");
+      const { fetchFeedText, readResults, FEED_MOST } = await import("./dist/feeds-entry.js");
       if (typeof source !== "string" && source.size > FEED_MOST) throw new RangeError();
-      const next = typeof source === "string" ? await loadResults(source) : readResultsText(await source.text());
+      const text = typeof source === "string" ? await fetchFeedText(source) : await source.text();
       if (id !== request) return;
-      feed = next;
+      races = readMeeting(text, readResults);
+      current = 0;
+      showRounds();
       draw();
       for (const button of byId("lane-samples").children) button.setAttribute("aria-pressed", String(button.dataset.race === sample));
       sayStatus("");
@@ -103,7 +129,12 @@ export function mountResults({ say, lang }) {
     }
   }
 
-  const choose = (sample) => load(`examples/races/${sample}.json`, sample);
+  rounds.onchange = () => {
+    current = Number(rounds.value);
+    const at = handle.state();
+    draw({ ...at, t: 0 });
+  };
+  const choose = (sample) => load(`examples/races/${sample}-meeting.json`, sample);
   for (const button of byId("lane-samples").children) button.onclick = () => choose(button.dataset.race);
   for (const button of byId("lane-views").children) {
     button.onclick = () => {
@@ -128,6 +159,7 @@ export function mountResults({ say, lang }) {
     update() {
       sayStatus(status);
       sound.update();
+      showRounds();
       draw(handle?.state());
     },
   };
