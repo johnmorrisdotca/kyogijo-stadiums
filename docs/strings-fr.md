@@ -364,6 +364,7 @@ Made from `src/strings.en.ts`, `src/strings.fr.ts` and the word tables of the ci
 | `athletics.data.finish` | {name} finishes in {time} | {name} termine en {time} |
 | `athletics.data.seconds` | s | s |
 | `athletics.data.metres` | m | m |
+| `sampleSections` | Sample section numbers | Exemples de numéros de section |
 | `scoreTitle` | {away} {awayScore}, {home} {homeScore} | {away} {awayScore}, {home} {homeScore} |
 | `said.home` | home | domicile |
 | `said.away` | away | visiteur |

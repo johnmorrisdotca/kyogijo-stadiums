@@ -364,6 +364,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `athletics.data.finish` | {name} finishes in {time} | {name}が{time}でフィニッシュ |
 | `athletics.data.seconds` | s | 秒 |
 | `athletics.data.metres` | m | m |
+| `sampleSections` | Sample section numbers | 区画番号は一例です |
 | `scoreTitle` | {away} {awayScore}, {home} {homeScore} | {away} {awayScore}、{home} {homeScore} |
 | `said.home` | home | ホーム |
 | `said.away` | away | アウェイ |
@@ -1546,6 +1547,8 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `lighting_lightsDown` | Lights down | 場内暗転 |
 | `lighting_intro` | Intro | 選手紹介 |
 | `lighting_concert` | Concert | コンサート |
+| `lighting_celebration` | Celebration | お祝い |
+| `pause_lights` | Pause lights | 照明を一時停止 |
 | `p_wash` | Surface light colour | 競技面の照明の色 |
 | `wash_none` | Light colour: preset | 照明の色：プリセットのまま |
 | `wash_purple` | Purple light | 紫の照明 |
@@ -1688,6 +1691,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `teamPens` | Pens | PK |
 | `park` | Ballpark | 球場 |
 | `leagueLabel` | League | リーグ |
+| `leagueSearch` | Search leagues | リーグを検索 |
 | `parkGeneric` | A generic field | 標準的なグラウンド |
 | `parkGroupMlb` | MLB, today's home parks | MLB（現在の本拠地） |
 | `parkGroupMlbPast` | MLB, parks of the past | MLB（過去の球場） |
@@ -1720,10 +1724,11 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `seat_left` | Left end | 左ゴール裏 |
 | `seat_right` | Right end | 右ゴール裏 |
 | `theme` | Page theme | ページのテーマ |
-| `theme_auto` | Device | 端末に合わせる |
+| `theme_auto` | As the device | 端末に合わせる |
 | `theme_light` | Light | ライト |
 | `theme_dark` | Dark | ダーク |
 | `background` | Background | 背景 |
+| `backgroundSearch` | Search backgrounds | 背景を検索 |
 | `backgroundNone` | None | なし |
 | `away` | Away team | アウェイ |
 | `awayBaseball` | Away team | ビジター |
@@ -1906,6 +1911,8 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `poolrace_results` | Results | 結果 |
 | `poolrace_pace` | Pace | ペース |
 | `poolSection` | Side section | 断面図 |
+| `venueDetails` | Venue | 会場 |
+| `cutaway` | Cutaway | 断面表示 |
 | `poolsTitle` | Pools | プール |
 | `poolsText` | Swimming, water polo, diving and artistic swimming, drawn from World Aquatics' regulations. A made-up race (swimmers who do not exist, each for a real country with its national flag from Hata) shows the lanes with names, flags, places, times, reaction times and splits, the split pace bars, a tall race and a natatorium of several pools. | 競泳、水球、飛込、アーティスティックスイミングのプールを、ワールドアクアティクスの規則をもとに描きます。架空のレース（選手は実在せず、国は実在する国で、国旗はHataのものを使用）で、名前・国旗・順位・タイム・反応時間・途中時間を載せたレーン、途中時間のペースの棒、縦向きのレース、複数のプールを並べたプール施設を表示します。 |
 | `pools_results` | The results of a 200 m final: places (a medal for the first three), times, reaction times and splits, in the order of the lanes | 200m決勝の結果：順位（上位3人はメダル）、タイム、反応時間、途中時間を、レーンの順に表示 |
