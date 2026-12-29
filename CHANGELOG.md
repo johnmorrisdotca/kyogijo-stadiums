@@ -20,8 +20,8 @@ All notable changes to this project are written here. The format follows
 
 ### Fixed
 
-- In a race replay on the track, each runner's number is as wide as its lane, so the numbers no longer cover each other. / 陸上のレースの再生で、走る人の番号をレーンの幅に合わせ、重ならないようにしました。
-- The 200 m starts are staggered on the bend. Every lane was drawn level, so the outer lanes ran more than 200 m and stopped short of the finish line in a replay. / 200mのスタートの位置を、レーンごとにずらして描くように直しました。これまでは全レーンが横一列で、外側のレーンは200mより長くなり、再生ではゴールの手前で止まっていました。
+- In a race replay on the track, each runner's number is as wide as its lane, so the numbers no longer cover each other. / 陸上のレース再生で、各選手の番号の幅をレーンに合わせ、番号どうしが重ならないようにしました。
+- The 200 m starts are staggered on the bend. Every lane was drawn level, so the outer lanes ran more than 200 m and stopped short of the finish line in a replay. / 200mのスタート位置を、カーブ上でレーンごとにずらして描くように直しました。これまでは全レーンのスタートが横一列だったため、外側のレーンは200mより長くなり、再生では選手がゴールの手前で止まっていました。
 
 ## [1.4.3] - 2026-12-28
 
