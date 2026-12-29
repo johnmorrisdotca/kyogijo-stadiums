@@ -80,13 +80,25 @@ describe("the staggered starts against Table 2.2.1.6a", () => {
       expect(marks.starts).toHaveLength(8);
       marks.starts.slice(1).forEach((s, i) => {
         close(s.stagger, WA_STAGGER_TABLE[key][i], 0.0025);
-        close(s.s - marks.s1, s.stagger, 1e-9);
-        // The point is on the lane's running line.
         const o = oval();
+        // The 200 m starts half a lap round, past a bend that is longer in the outer lanes.
+        close(s.s - marks.s1, s.stagger + (race === "200m" ? stagger(o, s.lane, 1) : 0), 1e-9);
+        // The point is on the lane's running line.
         const p = pose(o, laneRadius(o, s.lane), s.s);
         close(p.x, s.x, 1e-9);
         close(p.y, s.y, 1e-9);
       });
+    }
+  });
+
+  it("leaves every lane the whole distance to the finish line in the 200 m and the 400 m", () => {
+    const o = oval();
+    for (const [race, distance] of [["200m", 200], ["400m", 400]] as const) {
+      for (const s of marksOf(race).starts) {
+        const end = pose(o, laneRadius(o, s.lane), s.s + distance);
+        close(end.x, o.straight / 2, 0.01);
+        close(end.y, laneRadius(o, s.lane), 0.01);
+      }
     }
   });
 
