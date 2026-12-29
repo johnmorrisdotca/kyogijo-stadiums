@@ -7,6 +7,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
 ### Added
 
 - Choose a level and side to see the rink or basketball court from the stands. The demo keeps your seat in the address. / 階と方角を選んで、観客席からリンクやバスケットボールコートを眺められます。デモでは選んだ席がアドレスに残ります。
