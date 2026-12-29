@@ -111,7 +111,7 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 
 See [a ten-pin lane in 2D and 3D](./docs/guides/bowling.md) with `drawBowlingLane`.
 
-`drawBowlingLane` で描いた[10本立てのボウリングレーンの2Dと3Dの図](./docs/guides/ja/bowling.md)もあります。
+`drawBowlingLane` で描いた[テンピンボウリングのレーンの2Dと3Dの図](./docs/guides/ja/bowling.md)もあります。
 
 More pictures, of halls and judging, circuits, districts and a game on the ice, are in [the showcase](./docs/showcase.md).
 
@@ -184,7 +184,7 @@ Seventeen guides, each with a Japanese twin in [`docs/guides/ja/`](./docs/guides
 
 [Getting started: a results page](./docs/guides/getting-started.md), [A score on a surface](./docs/guides/score-and-layout.md), [Looks, colours and dark mode](./docs/guides/looks-and-colours.md), [Embedding](./docs/guides/embed-in-a-page.md), [Plain HTML and CDNs](./docs/guides/html-and-cdn.md), [An iframe](./docs/guides/embed-in-an-iframe.md), [Vite and webpack](./docs/guides/bundlers.md), [TypeScript and Node](./docs/guides/typescript-and-node.md), [React, Vue, Svelte and Angular](./docs/guides/frameworks.md), [Ballparks, grounds, arenas and real venues](./docs/guides/real-venues.md), [Data on a surface](./docs/guides/data-on-a-surface.md), [The 3D view](./docs/guides/the-3d-view.md), [Draw a ten-pin bowling lane](./docs/guides/bowling.md), [Accessibility, English and Japanese](./docs/guides/accessibility-and-languages.md), [Architecture](./docs/guides/architecture.md), [Troubleshooting](./docs/guides/troubleshooting.md), [Upgrading](./docs/guides/upgrading.md).
 
-[はじめに：結果ページを作る](./docs/guides/ja/getting-started.md)、[競技面にスコアを載せる](./docs/guides/ja/score-and-layout.md)、[見た目・色・ダークモード](./docs/guides/ja/looks-and-colours.md)、[埋め込み](./docs/guides/ja/embed-in-a-page.md)、[素の HTML と CDN](./docs/guides/ja/html-and-cdn.md)、[iframe で埋め込む](./docs/guides/ja/embed-in-an-iframe.md)、[Vite と webpack](./docs/guides/ja/bundlers.md)、[TypeScript と Node](./docs/guides/ja/typescript-and-node.md)、[React、Vue、Svelte、Angular での使い方](./docs/guides/ja/frameworks.md)、[球場、スタジアム、アリーナ、実在の会場](./docs/guides/ja/real-venues.md)、[競技面の上のデータ](./docs/guides/ja/data-on-a-surface.md)、[3D 表示](./docs/guides/ja/the-3d-view.md)、[10本立てのボウリングレーンを描く](./docs/guides/ja/bowling.md)、[アクセシビリティ、英語と日本語](./docs/guides/ja/accessibility-and-languages.md)、[設計](./docs/guides/ja/architecture.md)、[困ったとき](./docs/guides/ja/troubleshooting.md)、[アップグレード](./docs/guides/ja/upgrading.md)。
+[はじめに：結果ページを作る](./docs/guides/ja/getting-started.md)、[競技面にスコアを載せる](./docs/guides/ja/score-and-layout.md)、[見た目・色・ダークモード](./docs/guides/ja/looks-and-colours.md)、[埋め込み](./docs/guides/ja/embed-in-a-page.md)、[素の HTML と CDN](./docs/guides/ja/html-and-cdn.md)、[iframe で埋め込む](./docs/guides/ja/embed-in-an-iframe.md)、[Vite と webpack](./docs/guides/ja/bundlers.md)、[TypeScript と Node](./docs/guides/ja/typescript-and-node.md)、[React、Vue、Svelte、Angular での使い方](./docs/guides/ja/frameworks.md)、[球場、スタジアム、アリーナ、実在の会場](./docs/guides/ja/real-venues.md)、[競技面の上のデータ](./docs/guides/ja/data-on-a-surface.md)、[3D 表示](./docs/guides/ja/the-3d-view.md)、[テンピンボウリングのレーンを描く](./docs/guides/ja/bowling.md)、[アクセシビリティ、英語と日本語](./docs/guides/ja/accessibility-and-languages.md)、[設計](./docs/guides/ja/architecture.md)、[困ったとき](./docs/guides/ja/troubleshooting.md)、[アップグレード](./docs/guides/ja/upgrading.md)。
 
 What each guide is for is in [features and parts](./docs/features.md#the-guides).
 
@@ -314,7 +314,7 @@ A drag, a swipe, the keys or four viewpoints turn it: [the 3D view](./docs/turn.
 
 Choose a level and side in 3D. The address keeps your choice. [See the rink from the second level](https://johnmorrisdotca.github.io/kyogijo-stadiums/?sport=nhl&view=3d&seat=2-top#try) or [look down the court from behind the basket](https://johnmorrisdotca.github.io/kyogijo-stadiums/?sport=nba&view=3d&seat=2-left#try).
 
-3D 表示で階と方角を選ぶと、選んだ席がアドレスに残ります。[2階席からリンクを見る](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja&sport=nhl&view=3d&seat=2-top#try)・[ゴールの後ろからコートを見る](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja&sport=nba&view=3d&seat=2-left#try)
+3D 表示で階と位置を選ぶと、選んだ席がアドレスに残ります。[2階席からリンクを見る](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja&sport=nhl&view=3d&seat=2-top#try)・[ゴールの後ろからコートを見る](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja&sport=nba&view=3d&seat=2-left#try)
 
 ### The element in a page / ページに要素を置く
 
@@ -537,7 +537,7 @@ Play a 100, 200 or 400 m run or a swim in a 50 m pool. Give each athlete a lane 
 
 The 100 m sprint and the 200 m swim each play for over ten minutes. Watch the heats, semifinals and final in order or choose a race. Switch between 2D and 3D and slow the last 20 m on the track.
 
-陸上100mと競泳200mは、どちらも10分以上再生できます。予選、準決勝、決勝を順番に見ることも、レースを選ぶこともできます。2Dと3Dを切り替えられます。陸上では最後の20mをスロー再生できます。
+陸上100mと競泳200mは、どちらも通して再生すると10分以上かかります。予選、準決勝、決勝を順番に見ることも、レースを選ぶこともできます。2Dと3Dを切り替えられます。陸上では最後の20mをスロー再生できます。
 
 ## Accessibility / アクセシビリティ
 

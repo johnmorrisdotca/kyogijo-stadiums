@@ -8,7 +8,7 @@ export const BOWLING_WORDS = {
     pins: "The head pin stands 60 feet from the foul line. Ten pins form a triangle in front of the pit.",
   },
   ja: {
-    lane: "10本立てのボウリングレーン",
+    lane: "テンピンボウリングのレーン",
     deck: "ボウリングのピンデッキ",
     plan: "真上から見た図です。",
     side: "アプローチ側から見た3Dの図です。",

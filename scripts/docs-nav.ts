@@ -22,7 +22,7 @@ export const GUIDES = [
   { name: "real-venues", ja: "球場、スタジアム、アリーナ、実在の会場" },
   { name: "data-on-a-surface", ja: "競技面の上のデータ：レイヤー、座標系、ゾーン" },
   { name: "the-3d-view", ja: "3D 表示" },
-  { name: "bowling", ja: "10本立てのボウリングレーンを描く" },
+  { name: "bowling", ja: "テンピンボウリングのレーンを描く" },
   { name: "accessibility-and-languages", ja: "アクセシビリティ、英語と日本語" },
   { name: "architecture", ja: "設計：図はどう作られるか" },
   { name: "troubleshooting", ja: "困ったとき・よくある質問" },

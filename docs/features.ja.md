@@ -81,7 +81,7 @@
 | [球場、スタジアム、アリーナ、実在の会場](guides/ja/real-venues.md) | 球場のフェンスから1枚の地区の建物まで、そして会場のカタログ。 |
 | [競技面の上のデータ](guides/ja/data-on-a-surface.md) | レイヤー、座標系、ルールによるゾーン、クリックした位置、図表。 |
 | [3D 表示](guides/ja/the-3d-view.md) | 回る床、その上に立つもの、スタンドと屋根、スマートフォンの画質。 |
-| [10本立てのボウリングレーンを描く](guides/ja/bowling.md) | レーン全体と、ピンとピットの拡大図を2Dと3Dで描く方法。 |
+| [テンピンボウリングのレーンを描く](guides/ja/bowling.md) | レーン全体と、ピンとピットの拡大図を2Dと3Dで描く方法。 |
 | [アクセシビリティ、英語と日本語](guides/ja/accessibility-and-languages.md) | 図が自分で伝えることと、ページ側で伝える必要があること。 |
 | [設計](guides/ja/architecture.md) | 図を作る決まりと、それを保つための確認。 |
 | [困ったとき](guides/ja/troubleshooting.md) | 何も出ない、色が違う、アップグレード後にスナップショットが失敗する。 |

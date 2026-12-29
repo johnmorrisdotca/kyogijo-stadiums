@@ -357,7 +357,7 @@ export const WORDS = {
     orientation_landscape: "横", orientation_portrait: "縦", orientation_auto: "枠に合わせる",
     view: "表示", view_flat: "平面", view_3d: "3D",
     seat: "観客席からの眺め", seatNone: "席を選ぶ", seatPlace: "{level}階・{side}",
-    seat_top: "上側", seat_bottom: "下側", seat_left: "左端", seat_right: "右端",
+    seat_top: "上側", seat_bottom: "下側", seat_left: "左ゴール裏", seat_right: "右ゴール裏",
     theme: "ページのテーマ",
     theme_auto: "端末に合わせる", theme_light: "ライト", theme_dark: "ダーク",
     background: "背景", backgroundNone: "なし",
