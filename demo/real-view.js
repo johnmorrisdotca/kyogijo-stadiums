@@ -51,7 +51,7 @@ export const REAL_VIEW_CSS = `
  *   none is given), the note under the view, and the page's words; on in the address as `game=1` under the prefix. It plays in 3D only: the flat drawing hides it.
  */
 export function mountRealView({ stage, bar, venue, page, prefix = "", flat = true, spin = true, chipClass = "fam-chip", fit = true, game: gameSettings = false, onChange = () => undefined }) {
-  const parts = flat ? [...PARTS, "sections"] : PARTS;
+  const parts = flat ? [PARTS[0], "sections", ...PARTS.slice(1)] : PARTS;
   const key = (name) => `${prefix}${name}`;
   const params = new URLSearchParams(location.search);
   const flag = (name, normal) => (params.has(key(name)) ? params.get(key(name)) === "1" : normal);

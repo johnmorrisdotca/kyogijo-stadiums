@@ -827,7 +827,7 @@ export function describe(o: SurfaceOptions | ScoreOptions): { title: string; des
   const realCrowd = o.crowd === undefined || o.crowd === false ? undefined : resolveCrowd(o.crowd);
   const venue = sport === "nhl" && league === undefined && realCrowd?.real === true ? venueById(o.arena) : undefined;
   const realLine = venue === undefined || arenaName === undefined ? "" : `${gap}${fill(words.said.real, { arena: arenaName, seats: String(venue.seats.hockey), tiers: String(venue.tiers.count) })}${gap}${words.said[venue.osm.axis.basis === "mapped" ? "realMapped" : venue.osm.axis.basis === "building" ? "realBuilding" : "realNone"]}`;
-  const sectionsLine = venue !== undefined && realCrowd?.stands && realCrowd.sections ? `${gap}${sentence(words.sampleSections)}` : "";
+  const sectionsLine = venue !== undefined && realCrowd?.stands && realCrowd.sections && !(isScore(o) && o.size === "badge") ? `${gap}${sentence(words.sampleSections)}` : "";
   const real = realStadiumOf(o, sport, realCrowd?.real === true);
   const stadiumKey = (basis: string, kind: "stadium" | "park" | "hall", config?: string): "stadiumCourtBuilding" | "stadiumOpening" | "stadiumPitch" | "stadiumInfield" | "stadiumStreets" | "stadiumBuilding" | "stadiumNone" | "stadiumRingBuilding" | "stadiumPitchPark" | "stadiumNonePark" =>
     basis === "opening" ? "stadiumOpening" : basis === "pitch" ? (kind === "park" ? "stadiumPitchPark" : "stadiumPitch") : basis === "infield" ? "stadiumInfield" : basis === "streets" ? "stadiumStreets" : basis === "building" ? (kind === "hall" ? (config === "nba" ? "stadiumCourtBuilding" : "stadiumRingBuilding") : "stadiumBuilding") : kind === "park" ? "stadiumNonePark" : "stadiumNone";

@@ -39,7 +39,8 @@ export function arenaLabels(stands: CrowdStands, crowd: Crowd, language?: Langua
     const b = rrectAt(walk.region, u);
     const at: Pt = [(a.p[0] + b.p[0]) / 2, (a.p[1] + b.p[1]) / 2];
     const words = KYOGIJO_STRINGS[language === "ja" || language === "fr" ? language : "en"];
-    labels.push({ text: words.sampleSections, at, height: stands.rings[0].height[1] + 4, outward: a.n, width: 120, size: 6 });
+    const height = (stands.rings[0].height[1] + stands.rings[1].height[0]) / 2;
+    labels.push({ text: words.sampleSections, at, height, outward: a.n, width: 120, size: 6 });
   }
   return labels;
 }

@@ -236,7 +236,8 @@ export function buildTurn(options: SurfaceOptions | ScoreOptions, settings: Turn
   // round the surface is not counted, so that the view is fitted to what is played on and the ground runs out of the picture.
   const area = uprights.whole === true || uprights.area === undefined ? { x0: vx, y0: vy, x1: vx + vw, y1: vy + vh } : uprights.area;
   const box = sceneBox(planes, area, uprights.lift, centre, scale);
-  const { title, description } = describe(venueOn && crowd?.sections ? asked : o);
+  const showSections = crowd?.sections && uprights.items.some((item) => item.kind === "stands");
+  const { title, description } = describe(showSections ? { ...o, crowd: crowdOpt } : o);
   const standing = describeUprights(o, uprights, language);
   return {
     id,

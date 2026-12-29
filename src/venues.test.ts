@@ -471,7 +471,7 @@ describe("a real venue drawn in 2D", () => {
       // The right, bottom and left sides follow the top, in that order.
       const [x, y] = [Number(labels[0][1]), Number(labels[0][2])];
       const lower = labels.slice(0, rings[0].aisles.length);
-      expect(Number(lower[1][1])).toBeGreaterThan(x);
+      for (let i = 1; i < 5; i += 1) expect(Number(lower[i][1])).toBeGreaterThan(Number(lower[i - 1][1]));
       expect(Number(lower.at(-1)![1])).toBeLessThan(x);
       expect(Number(lower.at(-1)![2])).toBeGreaterThan(y);
     }
@@ -483,6 +483,12 @@ describe("a real venue drawn in 2D", () => {
     expect(svg).toMatch(/class="ky-cr-section"[^>]*transform="rotate\(-90 /);
     expect(svg).toContain("区画番号は一例です");
     expect(describeDrawing({ sport: "nhl", arena: "honda-center", crowd, language: "fr" }).description).toContain("Exemples de numéros de section");
+  });
+
+  it("leaves the sample notice off a score badge", () => {
+    const game = { sport: "nhl", arena: "honda-center", crowd: { real: true, sections: true }, home: { name: "A" }, away: { name: "B" } } as const;
+    expect(drawKyogijo(game)).toContain("Sample section numbers");
+    expect(drawKyogijo({ ...game, size: "badge" })).not.toContain("Sample section numbers");
   });
 
   it("leaves the drawing alone unless a real arena's seats and sample numbers are both on", () => {
@@ -720,10 +726,22 @@ describe("a real venue in 3D", () => {
     expect(labels[rings[0].aisles.length].svg).toContain(">301</text>");
     expect(labels.every((p) => p.billboard && p.lean && p.shy !== undefined)).toBe(true);
     expect(seats.some((p) => p.svg.includes('class="ky-cr-aisle"'))).toBe(true);
-    expect(seats.some((p) => p.svg.includes('class="ky-cr-section-note"'))).toBe(true);
+    const note = model.planes.findIndex((p) => p.svg.includes('class="ky-cr-section-note"'));
+    const walk = model.planes.findIndex((p) => p.kind === "concourse" && p.shy?.[1] === -1);
+    expect(note).toBeGreaterThanOrEqual(0);
+    expect(walk).toBeGreaterThanOrEqual(0);
+    const { stack } = layoutOf(model, presetsFor("nhl").overhead, 960, 600);
+    expect(stack[note + 1]).toBeGreaterThan(stack[walk + 1]);
     expect(model.description).toContain("Sample section numbers");
     expect(model.floor).not.toContain("ky-cr-section");
     expect(buildTurn({ ...options, crowd: { ...options.crowd, stands: false } }).planes.some((p) => p.svg.includes("ky-cr-section"))).toBe(false);
+  });
+
+  it("leaves the sample notice out of the 3D description when the stands are filtered out", () => {
+    const model = buildTurn({ sport: "nhl", arena: "honda-center", crowd: { real: true, sections: true } }, { uprights: { only: [] } });
+    expect(model.planes).toEqual([]);
+    expect(model.floor).not.toContain("ky-cr-section");
+    expect(model.description).not.toContain("Sample section numbers");
   });
 
   it("carries the building on the floor, with the arrow, and no seats on it: the stands are the planes", () => {
