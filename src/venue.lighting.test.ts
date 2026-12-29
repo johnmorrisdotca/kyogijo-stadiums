@@ -365,7 +365,14 @@ describe("celebration and light from the boards", () => {
     expect(seats).toContain("--ky-first:#ff0000;--ky-second:#0000ff");
     expect(new Set(seats.match(/--ky-delay:-[\d.]+s/g)).size).toBeGreaterThan(3);
     expect(KYOGIJO_TURN_STYLE).toContain("prefers-reduced-motion:no-preference");
-    expect(drawKyogijo({ ...arena, crowd: { real: true, lighting: "celebration" } } as SurfaceOptions)).toContain("ky-cr-chase");
+    expect(drawKyogijo({ ...arena, crowd: { real: true, lighting: "celebration" } } as SurfaceOptions)).toContain('class="ky-cr-chase"');
+  });
+
+  it("leaves the seats unlit by boards when a score replaces the only board", () => {
+    const game = { ...arena, home: { name: "Home", score: 3 }, away: { name: "Away", score: 2 } };
+    const model = buildTurn(game, { venue: { boards: { ribbon: false }, lighting: "night" } });
+    expect(model.planes.some((p) => p.id === "scoreboard")).toBe(true);
+    expect(model.planes.some((p) => p.svg.includes('class="u-spill"'))).toBe(false);
   });
 
   it("tints the front rows only for lit boards, without adding planes", () => {

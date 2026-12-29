@@ -1012,6 +1012,10 @@ function drawnKyogijo(o: SurfaceOptions | ScoreOptions, basin?: BuildOptions["ba
   const descId = `${id}-d`;
   // The features that have a colour of their own, for the sport as drawn (a `league` of another sport is that sport's).
   const featured = featureColours(sport, o.featureColors);
+  if (basin !== undefined) {
+    basin.stroke = featured.find(([name]) => name === (sport === "artisticswimming" ? "floor-lines" : "lane-lines"))?.[1];
+    basin.pad = featured.find(([name]) => name === "touch-pads")?.[1];
+  }
   const features = featured.length === 0 ? undefined : new Set(featured.map(([name]) => name));
   const walled = sport === "mlb" && ballparkDrawn(ballparkFor(o));
   const hardwood = sport === "nba" && o.court?.hardwood !== undefined && o.court.hardwood !== false;

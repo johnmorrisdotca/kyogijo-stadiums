@@ -41,22 +41,43 @@ const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[
 const LOOK: Boards = { ribbon: true, scoreboard: true, colors: ["#ff0000", "#00ff00", "#0000ff"], pattern: "bands", score: [3, 2], glow: false };
 
 describe("fittings for a generic venue", () => {
-  const crowd = { boards: true, home: "#123456", away: "#789abc" };
+  const crowd = { home: "#123456", away: "#789abc" };
+  const venue = { boards: true, fittings: true };
+
+  it("gives the same boards for each shorthand without adding fittings", () => {
+    for (const model of [
+      buildTurn({ sport: "soccer", crowd: { boards: true } }),
+      buildTurn({ sport: "soccer", crowd: { boards: {} } }),
+      buildTurn({ sport: "soccer", crowd: true }, { venue: { boards: true } }),
+    ]) {
+      expect(itemsOf(model, "hung-board")).toHaveLength(1);
+      expect(model.planes.some((p) => p.id.startsWith("venue-"))).toBe(false);
+    }
+  });
+
+  it("keeps the lights and flags but leaves out the end screen and its posts for a scored field", () => {
+    const model = buildTurn({ sport: "soccer", crowd, home: { name: "Home", score: 3 }, away: { name: "Away", score: 2 } }, { venue });
+    expect(model.planes.some((p) => p.id === "scoreboard")).toBe(true);
+    expect(model.planes.some((p) => p.id.startsWith("venue-screen"))).toBe(false);
+    expect(model.planes.some((p) => p.id === "venue-flag-0-0")).toBe(true);
+    expect(model.planes.some((p) => p.kind === "mast")).toBe(true);
+  });
+
   it("adds the stands, flags, roof lights and board together on request", () => {
     const plain = buildTurn({ sport: "swimming" });
     expect(plain.planes.some((p) => p.id.startsWith("venue-"))).toBe(false);
-    const model = buildTurn({ sport: "swimming", crowd });
+    const model = buildTurn({ sport: "swimming", crowd }, { venue });
     expect(model.uprights.items.map((item) => item.kind)).toEqual(expect.arrayContaining(["stands", "roof", "hung-board"]));
     expect(model.planes.filter((p) => p.id.endsWith("-roof-light"))).toHaveLength(4);
     const flags = model.planes.filter((p) => p.id.startsWith("venue-flag-"));
     expect(flags).toHaveLength(12);
     expect(flags[0].svg).toContain("#123456");
     expect(flags[1].svg).toContain("#789abc");
-    expect(buildTurn({ sport: "volleyball", crowd }).planes.some((p) => p.id.endsWith("-roof-light"))).toBe(true);
+    expect(buildTurn({ sport: "volleyball", crowd }, { venue }).planes.some((p) => p.id.endsWith("-roof-light"))).toBe(true);
   });
 
   it("uses masts and a screen at the end of a field or an open pool", () => {
-    for (const model of [buildTurn({ sport: "soccer", crowd }), buildTurn({ sport: "swimming", crowd: { ...crowd, roof: false } })]) {
+    for (const model of [buildTurn({ sport: "soccer", crowd }, { venue }), buildTurn({ sport: "swimming", crowd: { ...crowd, roof: false } }, { venue })]) {
       expect(model.planes.filter((p) => p.id.endsWith("-floodlight"))).toHaveLength(4);
       expect(model.planes.some((p) => p.kind === "mast")).toBe(true);
       expect(model.planes.some((p) => p.id === "venue-screen")).toBe(true);

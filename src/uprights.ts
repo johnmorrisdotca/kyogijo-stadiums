@@ -158,11 +158,15 @@ export function uprightsFor(o: SurfaceOptions, settings: UprightOptions = {}): U
     items = items.map((item) => ({ ...item, at: [item.at[0] - dx, item.at[1] - dy] as const, planes: item.planes.map((p) => ({ ...p, o: [p.o[0] - dx, p.o[1] - dy, p.o[2]] as Plane["o"] })) }));
     if (area !== undefined) area = { x0: area.x0 - dx, y0: area.y0 - dy, x1: area.x1 - dx, y1: area.y1 - dy };
   }
+  const scored = (o as Partial<ScoreOptions>).home !== undefined && (o as Partial<ScoreOptions>).away !== undefined && (o as Partial<ScoreOptions>).size !== "badge";
+  const board = scored && settings.score !== "floor" && area !== undefined
+    ? scoreboard(drawKyogijo({ ...o, size: "badge", style: "none", id: `${drawingId(o)}-board` }), sport, area, thin)
+    : undefined;
   // The venue: the stands and the room, raised. A dojo's own walls are the room's, with their doors and windows.
   let defs = "";
   let reach = 0;
   if (settings.venue !== undefined) {
-    const stands = standsVenue(o, settings.venue, lift);
+    const stands = standsVenue(o, board === undefined ? settings.venue : { ...settings.venue, noCentre: true }, lift);
     const room = isBudoSport(sport) ? roomVenue({ ...o, sport } as SurfaceOptions, settings.venue, lift) : NO_VENUE;
     if (room.items.some((item) => item.kind === "walls")) items = items.filter((item) => item.kind !== "walls");
     items.push(...stands.items, ...room.items);
@@ -170,13 +174,7 @@ export function uprightsFor(o: SurfaceOptions, settings: UprightOptions = {}): U
     reach = Math.max(stands.reach, room.reach);
   }
   // The score, hung up: the badge on a board that turns to face the eye.
-  const scored = (o as Partial<ScoreOptions>).home !== undefined && (o as Partial<ScoreOptions>).away !== undefined && (o as Partial<ScoreOptions>).size !== "badge";
-  if (scored && settings.score !== "floor" && area !== undefined) {
-    // The score has a board of its own: the venue's hung scoreboard does not stand beside it.
-    items = items.filter((item) => item.kind !== "hung-board");
-    const board = scoreboard(drawKyogijo({ ...o, size: "badge", style: "none", id: `${drawingId(o)}-board` }), sport, area, thin);
-    if (board !== undefined) items.push(board);
-  }
+  if (board !== undefined) items.push(board);
   if (settings.only !== undefined) items = items.filter((item) => settings.only!.includes(item.kind));
   return { items, lift, thin, area, ...(whole ? { whole } : {}), ...(defs === "" ? {} : { defs }), ...(reach === 0 ? {} : { reach }) };
 }

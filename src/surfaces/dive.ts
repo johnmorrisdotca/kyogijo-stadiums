@@ -101,7 +101,7 @@ export function diving(o: BuildOptions, plan: DivePlan, ctx: PoolCtx = {}): Surf
     view: view0,
     base,
     lines,
-    defs: ctx.bare === true ? "" : paintDefs(ids, o.basin === undefined ? plan.look : "flat", plan.deck, plan.seed),
+    defs: ctx.bare === true ? "" : paintDefs(ids, plan.look, plan.deck, plan.seed),
     left: { cx: -feet(behind) - m / 2, cy, w: Wf, h: m, rot: -90 },
     right: { cx: Lf + m / 2, cy, w: Wf, h: m, rot: 90 },
     plate: turned ? { cx: Lf * 0.62, cy, w: Wf * 0.9, h: Lf * 0.3 } : { cx: Lf * 0.62, cy, w: Lf * 0.34, h: Wf * 0.5 },

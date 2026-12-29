@@ -133,6 +133,9 @@ export interface Basin {
   cut: boolean;
   line?: string;
   width?: number;
+  stroke?: string;
+  pad?: string;
+  tiles?: string;
 }
 
 export interface BuildOptions {

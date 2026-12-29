@@ -201,11 +201,12 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
   const night = light?.aisles === "dots";
   const down = light?.aisles === "beams";
   const boards = resolveBoards(v.boards !== undefined ? v.boards : crowd.boards, { home: crowd.home, away: crowd.away }, light !== undefined);
-  const decorated = stands.real === undefined && v.noCentre !== true && v.boards === undefined && crowd.boards === true;
+  const decorated = stands.real === undefined && "fittings" in v && v.fittings === true;
   const indoor = INDOOR.includes(String(o.sport)) && crowd.roof && v.roof !== false;
   const fittingsTop = decorated ? topRing(stands) : undefined;
-  const outdoorBoard = fittingsTop !== undefined && !indoor;
-  const hung = boards?.scoreboard === true && v.noCentre !== true && !outdoorBoard && hangsOver(String(o.sport));
+  const showBoard = boards?.scoreboard === true && v.noCentre !== true;
+  const outdoorBoard = showBoard && fittingsTop !== undefined && !indoor;
+  const hung = showBoard && !outdoorBoard && hangsOver(String(o.sport));
   const ribbons: Plane[] = [];
   /** How far along the ribbon of one level the next piece of it starts, in feet, so that its panels carry on. */
   let run = 0;
@@ -297,7 +298,7 @@ export function standsVenueOf(stands: CrowdStands, crowd: Crowd, o: Pick<Surface
   // The scoreboard hung over the middle of the surface (a ballpark has none, and a hall's own scoreboards stand in its place).
   if (fittingsTop !== undefined && boards !== undefined) {
     seatPlanes.push(...fittings(stands, fittingsTop, lift, indoor, boards.colors));
-    if (outdoorBoard && boards.scoreboard) {
+    if (outdoorBoard) {
       const x = stands.box.x + stands.box.w + stands.reach.right - 2;
       const z = lift + fittingsTop.height[1] + 4;
       const y = centre[1];

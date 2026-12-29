@@ -140,7 +140,9 @@ The venue is on when the drawing has a `crowd` or is a dojo, and `venue: false` 
 
 ### A generic venue
 
-Choose **Venue** in the 3D demo to add stands, flags, lighting and a scoreboard together. For a generic surface with stands, set `crowd: { boards: true }` and let the view choose the roof. Set `crowd.home` and `crowd.away` for the team colours. The indoor layout has roof lights and a hanging board. Outdoor fields have light towers and a screen at one end. Set `crowd.roof: false` for an open pool. The flags, lights and their positions are our own design.
+Choose **Venue** in the 3D demo to add stands, flags, lighting and a scoreboard together. The indoor layout has roof lights and a hanging board. Outdoor fields have light towers and a screen at one end. When a game has its own scoreboard, it takes the place of the venue's board. The flags, lights and their positions are our own design.
+
+For the usual stands with ribbon boards and a hanging board, set `crowd: { boards: true }`. Set `crowd.home` and `crowd.away` for the team colours.
 
 ![Pool stands with team flags, roof lights and a scoreboard](./pictures/turn-venue-desk-light.webp)
 

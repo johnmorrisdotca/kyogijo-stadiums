@@ -149,7 +149,7 @@ export function waterPolo(o: BuildOptions, plan: PoloPlan, ctx: PoolCtx = {}): S
     view: view0,
     base,
     lines,
-    defs: ctx.bare === true ? "" : paintDefs(ids, o.basin === undefined ? plan.look : "flat", plan.deck, plan.seed),
+    defs: ctx.bare === true ? "" : paintDefs(ids, plan.look, plan.deck, plan.seed),
     left: { cx: -m / 2, cy, w: Wf, h: m, rot: -90 },
     right: { cx: L + m / 2, cy, w: Wf, h: m, rot: 90 },
     plate: turned ? { cx: L / 2, cy, w: Wf * 0.9, h: L * 0.3 } : { cx: L / 2, cy, w: L * 0.3, h: Wf * 0.5 },

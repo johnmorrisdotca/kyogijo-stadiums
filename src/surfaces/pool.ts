@@ -168,7 +168,7 @@ export function swimming(o: BuildOptions, plan: SwimPlan, ctx: PoolCtx = {}): Su
   const right = m + art.reachRight;
   const topExtra = Math.max(0, art.reachTop, plan.race?.event === undefined ? 0 : feet(1.6));
   const view0 = { x: -left, y: -m - topExtra, w: L + left + right, h: W + 2 * m + topExtra + (section.height > 0 ? section.height + feet(0.6) : 0) };
-  const defs = ctx.bare === true ? "" : paintDefs(ids, o.basin === undefined ? plan.look : "flat", plan.deck, plan.seed) + section.defs;
+  const defs = ctx.bare === true ? "" : paintDefs(ids, plan.look, plan.deck, plan.seed) + section.defs;
   const basis = poolBase(o, ids, plan, ctx.bare === true ? "" : deckMarkup(o, ids, plan.deck, view0.x, view0.y, view0.w, view0.h), body.base);
   let lines = body.lines + art.pace + art.left + art.right + art.top;
   if (section.markup !== "") lines += section.markup;

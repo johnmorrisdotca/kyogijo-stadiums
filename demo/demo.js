@@ -398,11 +398,14 @@ let rendering = false;
 let decorated = false;
 let cutaway = false;
 const canDecorate = () => isPool(state.sport) || ["soccer", "nfl", "cfl", "ifaf", "rugby", "fieldhockey", "lacrosse", "athletics", "cricket", "gaelic", "afl", "tennis", "volleyball", "nba", "nhl", "curling", "badminton", "handball", "tabletennis", "pickleball", "squash", "racquetball", "netball", "padel"].includes(state.sport);
-const venueNow = () => decorated && canDecorate() ? {} : { roof: state.venueRoof };
+// The view merges venue updates, so reset the previous choice when switching modes.
+const venueNow = () => decorated && canDecorate()
+  ? { fittings: true, boards: true, roof: undefined }
+  : { fittings: false, boards: undefined, roof: state.venueRoof };
 
 function turnOptions(o) {
   if (decorated && canDecorate()) {
-    o.crowd = { ...o.crowd, boards: true, home: state.home.color, away: state.away.color };
+    o.crowd = { ...o.crowd, home: state.home.color, away: state.away.color };
   }
   if (cutaway && isPool(state.sport)) o.pool = { ...o.pool, section: true };
   return o;
@@ -490,8 +493,8 @@ const STAGE_BAR = [
   { id: "bar-3d", label: () => say("view_3d"), on: () => state.view === "3d", press: () => $("view").querySelector('[data-value="3d"]').click() },
   { id: "bar-crowd", label: () => say("crowd"), on: () => state.crowd, press: () => $("crowd").click() },
   { id: "bar-venue", label: () => say("venueDetails"), on: () => decorated, shown: () => state.view === "3d" && state.size !== "badge" && canDecorate(), press: () => { decorated = !decorated; render(); } },
-  { id: "bar-cutaway", label: () => say("cutaway"), on: () => cutaway || state.poolSection, shown: () => state.view === "3d" && state.size !== "badge" && isPool(state.sport) && state.poolRace !== "pace", press: () => {
-    if (state.poolSection) { cutaway = false; $("pool-section").click(); }
+  { id: "bar-cutaway", label: () => say("cutaway"), on: () => cutaway || (state.sport === "swimming" && state.poolSection), shown: () => state.view === "3d" && state.size !== "badge" && isPool(state.sport) && (state.sport !== "swimming" || state.poolRace !== "pace"), press: () => {
+    if (state.sport === "swimming" && state.poolSection) { cutaway = false; $("pool-section").click(); }
     else { cutaway = !cutaway; render(); }
   } },
   { id: "bar-roof", label: () => say("venueRoof"), on: () => state.venueRoof, shown: () => state.view === "3d" && state.crowd && !(decorated && canDecorate()), press: () => $("venue-roof").click() },

@@ -1,17 +1,18 @@
+import { esc } from "./format.ts";
 import { ARTISTIC, DIVING, SWIMMING, WATER_POLO } from "./pool.figures.ts";
 import { feet, type PoolPlan, type SwimPlan } from "./pool.ts";
 import type { Basin } from "./surfaces/surface.ts";
 import { n, plane, shy, wall, type Plane } from "./turn.kit.ts";
 
-function targets(plan: SwimPlan, depth: number): string {
+function targets(plan: SwimPlan, depth: number, basin: Basin): string {
   const { target, pad } = SWIMMING;
   const down = feet(Math.min(depth, target.maxDepth));
   const cross = feet(target.crossBelowSurface);
   return plan.lanes.map(({ y }) => {
     const x = feet(y);
-    const panel = plan.pads ? `<rect x="${n(x - feet(pad.width / 2))}" width="${n(feet(pad.width))}" height="${n(feet(pad.below))}" fill="#f4d86c"/>` : "";
+    const panel = plan.pads ? `<rect x="${n(x - feet(pad.width / 2))}" width="${n(feet(pad.width))}" height="${n(feet(Math.min(depth, pad.below)))}" fill="${basin.pad ?? "#f4d86c"}"/>` : "";
     const d = `M${n(x)} 0V${n(down)}M${n(x - feet(target.cross / 2))} ${n(cross)}h${n(feet(target.cross))}`;
-    return `${panel}<path d="${d}" fill="none" stroke="#10385a" stroke-width="${n(feet(target.width))}"/>`;
+    return `${panel}<path d="${d}" fill="none" stroke="${basin.stroke ?? "#10385a"}" stroke-width="${n(feet(target.width))}"/>`;
   }).join("");
 }
 
@@ -38,8 +39,10 @@ export function basinPlanes(plan: PoolPlan, basin: Basin): Plane[] {
 
   const floor = (name: string, x: number, y: number, width: number, height: number, start: number, end: number): void => {
     const scale = Math.hypot(width, end - start) / width;
-    const lines = basin.line === undefined ? "" : `<svg width="${n(width * scale)}" height="${n(height)}" overflow="hidden"><path d="${basin.line}" transform="scale(${scale} 1) translate(${n(-x)} ${n(-y)})" stroke="#10385a" stroke-width="${n(basin.width ?? 0)}" fill="none"/></svg>`;
-    const svg = `<rect width="${n(width * scale)}" height="${n(height)}" fill="#b9e6ee"/>${lines}`;
+    const rect = `<rect width="${n(width * scale)}" height="${n(height)}"`;
+    const tiles = basin.tiles === undefined ? "" : `${rect} class="ky-pl-tl" fill="url(#${esc(basin.tiles)})"/>`;
+    const lines = basin.line === undefined ? "" : `<svg width="${n(width * scale)}" height="${n(height)}" overflow="hidden"><path d="${basin.line}" transform="scale(${scale} 1) translate(${n(-x)} ${n(-y)})" stroke="${basin.stroke ?? "#10385a"}" stroke-width="${n(basin.width ?? 0)}" fill="none"/></svg>`;
+    const svg = `${rect} fill="#b9e6ee"/>${tiles}${lines}`;
     planes.push(plane(`basin-${name}`, "floor", [x, y, -start], [width, 0, start - end], [0, height, 0], svg));
   };
   const side = (name: string, x: number, y: number, dx: number, dy: number, start: number, end: number, marks = ""): void => {
@@ -67,7 +70,7 @@ export function basinPlanes(plan: PoolPlan, basin: Basin): Plane[] {
   }
   side("north", 0, 0, w, 0, a, b);
   side("south", 0, h, w, 0, a, b);
-  side("start", 0, 0, 0, h, a, a, plan.sport === "swimming" ? targets(plan, shallow) : "");
-  side("turn", w, 0, 0, h, b, b, plan.sport === "swimming" ? targets(plan, depth) : "");
+  side("start", 0, 0, 0, h, a, a, plan.sport === "swimming" ? targets(plan, shallow, basin) : "");
+  side("turn", w, 0, 0, h, b, b, plan.sport === "swimming" ? targets(plan, depth, basin) : "");
   return planes;
 }

@@ -376,6 +376,31 @@ describe("what stands on the pools", () => {
     expect(stack[model.planes.indexOf(part("block-1-start-top")) + 1]).toBeGreaterThan(stack[0]);
   });
 
+  it("paints the tiles and the chosen lane colour on the basin floor and the targets on the walls", () => {
+    const model = buildTurn({ id: "pool", sport: "swimming", pool: { look: "tiled" }, featureColors: { "lane-lines": "#ff0000" } });
+    expect(model.floor).toContain('id="pool-ft"');
+    expect(model.planes[0].svg).toContain('fill="url(#pool-ft)"');
+    expect(model.planes[0].svg).toContain('stroke="#ff0000"');
+    expect(model.planes.find((p) => p.id === "basin-start")!.svg).toContain('stroke="#ff0000"');
+    const unsafe = buildTurn({ sport: "swimming", featureColors: { "lane-lines": 'red" onload="bad' } });
+    expect(unsafe.planes[0].svg).not.toContain("onload");
+  });
+
+  it("limits the touch panels to the depth of a shallow pool", () => {
+    const model = buildTurn({ sport: "swimming", pool: { section: { depth: 0.5 } } });
+    for (const id of ["basin-start", "basin-turn"]) {
+      expect(model.planes.find((p) => p.id === id)!.svg).toContain('height="1.64" fill="#f4d86c"');
+    }
+  });
+
+  it("keeps the flat fixtures when only some uprights are raised", () => {
+    const model = buildTurn({ sport: "swimming" }, { uprights: { only: ["starting-blocks"] } });
+    expect(model.floor).toContain('class="ky-pl-fa"');
+    expect(model.floor).toContain('class="ky-pl-fs"');
+    expect(model.planes.some((p) => p.id.startsWith("basin-"))).toBe(false);
+    expect(buildTurn({ sport: "swimming" }, { uprights: { only: [] } }).planes).toEqual([]);
+  });
+
   it("uses the course depth or the requested depth, with a shallow end for warm-up", () => {
     const short = buildTurn({ sport: "swimming", pool: { course: "short" } });
     expect(short.planes[0].o[2]).toBeCloseTo(-2 * M);

@@ -230,7 +230,7 @@ export function buildTurn(options: SurfaceOptions | ScoreOptions, settings: Turn
   const base: SurfaceOptions | ScoreOptions = reach !== undefined && crowdOpt !== undefined && crowdOpt !== false ? { ...asked, crowd: keep, margin: Math.max(margin ?? 0, typeof own === "number" && Number.isFinite(own) ? own : 0) } : asked;
   const o: SurfaceOptions | ScoreOptions = boarded ? { ...base, plate: false, size: (asked as Partial<ScoreOptions>).size === "compact" ? "full" : (asked as Partial<ScoreOptions>).size } : base;
   const surface = o as SurfaceOptions;
-  const plan = !badge && wanted !== false && settings.floor === undefined && surface.host === undefined && surface.pool?.venue === undefined && isPoolSport(surface.sport) ? poolPlan(surface) : undefined;
+  const plan = !badge && wanted !== false && upOptions.only === undefined && settings.floor === undefined && surface.host === undefined && surface.pool?.venue === undefined && isPoolSport(surface.sport) ? poolPlan(surface) : undefined;
   const pace = plan?.sport === "swimming" ? plan.race?.pace : undefined;
   const basin: Basin | undefined = plan === undefined || (pace !== undefined && pace !== null) ? undefined : { cut: surface.pool?.section !== undefined && surface.pool.section !== false };
   const floor = basin !== undefined ? drawPoolTurn(surface, basin) : settings.floor === undefined ? drawKyogijo(o) : settings.floor(o);
