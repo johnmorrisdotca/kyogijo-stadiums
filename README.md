@@ -306,6 +306,12 @@ A drag, a swipe, the keys or four viewpoints turn it: [the 3D view](./docs/turn.
 
 ドラッグ、スワイプ、キー、4つの視点で回せます。[3D 表示](./docs/turn.md)をご覧ください。
 
+### From the stands / 観客席から
+
+Choose a level and side in 3D. The address keeps your choice. [See the rink from the second level](https://johnmorrisdotca.github.io/kyogijo-stadiums/?sport=nhl&view=3d&seat=2-top#try) or [look down the court from behind the basket](https://johnmorrisdotca.github.io/kyogijo-stadiums/?sport=nba&view=3d&seat=2-left#try).
+
+3D 表示で階と方角を選ぶと、選んだ席がアドレスに残ります。[2階席からリンクを見る](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja&sport=nhl&view=3d&seat=2-top#try)・[ゴールの後ろからコートを見る](https://johnmorrisdotca.github.io/kyogijo-stadiums/?lang=ja&sport=nba&view=3d&seat=2-left#try)
+
 ### The element in a page / ページに要素を置く
 
 ```html

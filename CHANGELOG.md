@@ -7,6 +7,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Choose a level and side to see the rink or basketball court from the stands. The demo keeps your seat in the address. / 階と方角を選んで、観客席からリンクやバスケットボールコートを眺められます。デモでは選んだ席がアドレスに残ります。
+
 ## [1.4.3] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。

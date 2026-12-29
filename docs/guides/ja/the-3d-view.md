@@ -60,6 +60,16 @@ console.log(html.includes("ky-up-roof"), html.includes("ky-crowd"));
 // true false
 ```
 
+## 観客席から
+
+リンクやバスケットボールコートに `crowd: true` を指定し、設定に `seat: { level: 2, side: "top" }` を渡すと、2階席から見下ろせます。階は床に近い方から数えます。方角は横長の図の上下左右です。デモでは階と方角が `seat=2-top` の形でアドレスに残ります。
+
+```ts no-run
+const rink = { sport: "nhl", crowd: true } as const;
+view.update(rink, { seat: { level: 2, side: "top" } });
+view.preset("overhead");
+```
+
 ## 会場、地区、フライスルー
 
 実在のアリーナやスタジアム、複数の会場の地区、サーキットには、それぞれ専用の 3D 表示があります。`mountDistrictTurn`、`mountCircuitTurn`、`mountJudgingTurn` です。`mountFlythrough` は、一つのカメラを地図からアリーナへ、すり鉢の中へ、氷の上のプレーへと飛ばします。カメラは共通なので、訪問者が一つの操作を覚えれば、すべてで同じように使えます。

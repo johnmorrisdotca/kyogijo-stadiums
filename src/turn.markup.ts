@@ -5,6 +5,7 @@
 import { TURN_PRESET_NAMES, cameraMatrix, depthOf, eyeDistance, fit, matrix3d, multiply, presetOf, turnDirection, type Placement, type TurnDirection, type TurnView } from "./turn.camera.ts";
 import { APART, cross, facing, fadeOf, n, size, unit, type Plane } from "./turn.kit.ts";
 import { buildTurn, turnWords, type TurnModel, type TurnSettings } from "./turn.model.ts";
+import { atSeat, seatPlacement } from "./turn.seat.ts";
 import { KYOGIJO_TURN_STYLE } from "./turn.style.ts";
 import { esc } from "./format.ts";
 import { turnBoardMarkup } from "./overlay.ts";
@@ -133,11 +134,21 @@ const turnedAway = (m: readonly number[], side: 1 | -1): boolean => side * (m[0]
  * picture is the same and the layers hold `raster` squared as many pixels.
  */
 export function layoutOf(model: TurnModel, view: TurnView, width: number, height: number, lens?: number, cull = false, raster: Raster = 1, focus?: readonly [number, number] | readonly [number, number, number]): Layout {
-  const distance = eyeDistance(width, height, lens ?? model.lens);
-  const at = fit(model.box, { ...view, zoom: 1 }, width, height, distance);
-  const camera = cameraMatrix(view, at, distance, focus);
   const s = model.scale;
   const centre = model.centre;
+  const seat = atSeat(model.seat, view) ? model.seat : undefined;
+  const distance = eyeDistance(width, height, lens ?? model.lens);
+  const at = seat === undefined ? fit(model.box, { ...view, zoom: 1 }, width, height, distance) : seatPlacement(seat, s, width, height);
+  const camera = seat === undefined
+    ? cameraMatrix(view, at, distance, focus)
+    : cameraMatrix(view, { k: at.k, tx: 0, ty: 0 }, seat.distance * s * at.k * view.zoom, [(seat.target[0] - centre[0]) * s, (seat.target[1] - centre[1]) * s]);
+  // Frame the picture after projection so the near edge of the rink stays in view.
+  if (seat !== undefined) {
+    for (let i = 0; i < 16; i += 4) {
+      camera[i] += at.tx * camera[i + 3];
+      camera[i + 1] += at.ty * camera[i + 3];
+    }
+  }
   const known = prepare(model);
   const floor: Plane = { id: "floor", kind: "ground", o: [model.viewBox.x, model.viewBox.y, model.uprights.lift], u: [model.viewBox.w, 0, 0], v: [0, model.viewBox.h, 0], svg: "" };
   const count = model.planes.length;
@@ -201,7 +212,7 @@ export function layoutOf(model: TurnModel, view: TurnView, width: number, height
   });
   const fade = new Array<number>(count + 1);
   fade[0] = 1;
-  for (let i = 0; i < count; i += 1) fade[i + 1] = fadeOf(model.planes[i], view.yaw, view.pitch);
+  for (let i = 0; i < count; i += 1) fade[i + 1] = seat !== undefined && model.planes[i].kind === "seats" ? 1 : fadeOf(model.planes[i], view.yaw, view.pitch);
   return { at, transforms, stack, fade, ...(culled === undefined ? {} : { culled }) };
 }
 
@@ -257,7 +268,7 @@ export function worldMarkup(model: TurnModel, layout: Layout, raster: Raster = 1
 /** The buttons under the view. */
 export function controlsMarkup(model: TurnModel, view: TurnView, playing = false, direction: TurnDirection = "counterclockwise"): string {
   const words = turnWords(model);
-  const here = presetOf(view, model.presets ?? (model.options as SurfaceOptions).sport);
+  const here = atSeat(model.seat, view) ? undefined : presetOf(view, model.presets ?? (model.options as SurfaceOptions).sport);
   const presets = TURN_PRESET_NAMES.map((name, i) => `<button type="button" data-preset="${name}" aria-pressed="${here === name}" aria-keyshortcuts="${i + 1}">${esc(words[name])}</button>`).join("");
   const tools: [string, string, string][] = [
     ["turn-left", "↺", words.turnLeft],
@@ -289,7 +300,7 @@ export function turnMarkupOf(model: TurnModel, settings: TurnSettings = {}, rast
   const theme = (model.options as SurfaceOptions).theme;
   const sport = (model.options as SurfaceOptions).sport;
   return (
-    `<div class="ky-turn" id="${esc(model.id)}" data-sport="${esc(String(sport))}" data-mode="3d" data-touch="${settings.touch === "turn" ? "turn" : "scroll"}" data-preset="${presetOf(view, model.presets ?? sport) ?? "custom"}"${model.lighting === undefined ? "" : ` data-lighting="${model.lighting}"`}${theme === "light" || theme === "dark" ? ` data-theme="${theme}"` : ""} lang="${model.language}">` +
+    `<div class="ky-turn" id="${esc(model.id)}" data-sport="${esc(String(sport))}" data-mode="3d" data-touch="${settings.touch === "turn" ? "turn" : "scroll"}" data-preset="${atSeat(model.seat, view) ? "seat" : presetOf(view, model.presets ?? sport) ?? "custom"}"${model.lighting === undefined ? "" : ` data-lighting="${model.lighting}"`}${theme === "light" || theme === "dark" ? ` data-theme="${theme}"` : ""} lang="${model.language}">` +
     sheet +
     `<div class="ky-turn-view" tabindex="0" role="group" aria-roledescription="${esc(words.region)}" aria-label="${esc(model.title)}" aria-describedby="${esc(model.id)}-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - 0 1 2 3 4 Home Space"><div ${worldAttributes(model)}>${worldMarkup(model, layout, raster)}</div>${model.board === undefined ? "" : turnBoardMarkup(model.board)}</div>` +
     `<p class="ky-turn-help" id="${esc(model.id)}-help">${esc(keys)}</p>` +

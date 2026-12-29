@@ -467,6 +467,32 @@ test("a dojo has its room in 3D: its walls and the edge of the mats", async ({ p
   await noSidewaysScroll(page);
 });
 
+test("chooses a seat with the turn off, keeps it on reload and leaves it for overhead", async ({ page }, testInfo) => {
+  await open(page, "?sport=nhl&view=3d&lang=en&help=off&seat=2-top");
+  await openGroups(page);
+  const seat = page.locator(at("seat"));
+  await expect(seat).toHaveValue("2-top");
+  await expect(turn(page)).toHaveAttribute("data-preset", "seat");
+  await expect(page.locator(`${STAGE} .ky-up-seats`).first()).toBeAttached();
+  const first = await floorMatrix(page);
+  await seat.selectOption("1-right");
+  expect(await floorMatrix(page)).not.toBe(first);
+  expect(new URL(page.url()).searchParams.get("seat")).toBe("1-right");
+  await expect(playButton(page)).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(turn(page)).toHaveAttribute("data-preset", "seat");
+  await openGroups(page);
+  await expect(seat).toHaveValue("1-right");
+  await tap(page, turn(page).locator('button[data-preset="overhead"]'), testInfo);
+  await expect(turn(page)).toHaveAttribute("data-preset", "overhead");
+  await expect(seat).toHaveValue("");
+  expect(new URL(page.url()).searchParams.has("seat")).toBe(false);
+  await seat.selectOption("1-right");
+  await expect(turn(page)).toHaveAttribute("data-preset", "seat");
+  await turn(page).locator(".ky-turn-view").dispatchEvent("pointerenter", { pointerType: "mouse" });
+  await expect(playButton(page)).toHaveAttribute("aria-pressed", "false");
+});
+
 test("the roof is a toggle of the 3D view over the stands, and is in the address and the code", async ({ page }, testInfo) => {
   await open(page, "?sport=nhl&crowd=1&view=3d&lang=en&help=off");
   await openGroups(page);

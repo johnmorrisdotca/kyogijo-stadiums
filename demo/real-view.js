@@ -2,9 +2,10 @@
 // turn, tilt, zoom, viewpoints and Play. Shared by the venues page and the home page's featured arena. Nothing here is sent anywhere or stored; what is chosen lives in the address, under a prefix
 // the page gives (`""` for the venues page, `"f"` for the home page's: `fstands=0`).
 //
-// The turn is never touched by a toggle: the stands, the walls and the roof are changed with `turn.update(options, { venue })`, which draws the scene again and goes on turning from where the view is, and the
+// Turning off the stands takes the eye back out of the bowl. The stands, the walls and the roof are changed with `turn.update(options, { venue })`, which draws the scene again, and the
 // building, the markings and the labels are only hidden by a style (a `data-hide` on the stage), so that a button pressed while the view turns neither stops it nor sends it back.
-import { drawKyogijo } from "./dist/index.js";
+import { VENUES, drawKyogijo } from "./dist/index.js";
+import { seatOf, seatSettings, writeSeats } from "./seat.js";
 import { mountKyogijoTurn } from "./dist/turn-entry.js";
 import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
 import { LIGHTINGS, WASHES, lightingFor, lightingOfAddress } from "./lighting.js";
@@ -67,10 +68,15 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   // An old address's `roof=1` was the walls and the roof together.
   if (params.get(key("roof")) === "1" && !params.has(key("walls"))) state.walls = true;
   if (!flat) state.view = "3d";
+  const levels = () => VENUES[state.venue].tiers.count;
+  state.seat = state.view === "3d" && state.stands ? seatOf(params.get(key("seat")), levels()) : null;
+  if (state.seat !== null) state.spin = false;
   stage.classList.add("rv-stage");
   let turn;
   /** The camera the reader chose: kept when the 3D view is mounted again after the flat one, and the turn made by hand is in the address under the prefix. */
   const camera = keepCamera(prefix);
+  if (state.seat !== null) camera.chose();
+  let mountedSeat;
   /** Whether the turn running now is the pointer's (so the address does not record it). */
   let hover;
   installViewBar();
@@ -105,6 +111,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     set("lights", null);
     set("wash", state.wash === "none" || state.lighting === "off" ? null : state.wash);
     set("viewpoint", state.viewpoint === "corner" ? null : state.viewpoint);
+    set("seat", state.seat);
     set("spin", spin && state.spin ? "on" : null);
     if (gameSettings !== false) set("game", state.game ? "1" : null);
     writeWay(next);
@@ -145,6 +152,13 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     for (const name of WASHES) wash.append(new Option(words[`wash_${name}`], name));
     wash.value = state.wash;
     buttons.push(wash);
+    const seat = document.createElement("select");
+    seat.className = "fam-field rv-pick";
+    seat.dataset.testid = "venue-seat";
+    seat.dataset.seat = "";
+    seat.hidden = !three;
+    writeSeats(seat, levels(), state.seat, page().lang);
+    buttons.push(seat);
     bar.replaceChildren(...buttons);
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", words.group);
@@ -164,15 +178,19 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   /** Draw the view as the state says: 2D draws again; 3D is mounted once and then only updated, so that it goes on turning. */
   function draw() {
     stage.dataset.hide = hidden();
+    state.seat = state.view === "3d" && state.stands ? seatOf(state.seat, levels()) : null;
+    bar.querySelector("[data-seat]").value = state.seat ?? "";
     if (state.view === "2d") {
-      camera.carry(turn);
+      if (mountedSeat === null) camera.carry(turn);
       if (turn !== undefined) { turn.destroy(); turn = undefined; hover?.release?.(); hover = undefined; }
       stage.innerHTML = drawKyogijo(optionsNow());
       return;
     }
     if (turn === undefined) {
       stage.innerHTML = '<div class="rv-three"></div>';
+      mountedSeat = state.seat;
       turn = mountKyogijoTurn(stage.firstElementChild, optionsNow(), {
+        seat: seatSettings(mountedSeat),
         preset: state.viewpoint,
         venue: venueNow(),
         ...wayOf(sync),
@@ -180,13 +198,21 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
         ...camera.settings(),
         onChange: (view, preset) => {
           if (preset !== undefined) state.viewpoint = preset;
-          camera.changed(view, preset, sync);
+          state.seat = stage.querySelector('.ky-turn[data-preset="seat"]') === null ? null : mountedSeat;
+          bar.querySelector("[data-seat]").value = state.seat ?? "";
+          if (state.seat === null) camera.changed(view, preset, sync);
+          else camera.chose(sync);
         },
         onPlayChange: (playing) => { if (spin && hover?.on !== true && playing !== state.spin) { state.spin = playing; sync(); } },
       });
       hover = hoverOf(stage, turn);
     } else {
-      turn.update(optionsNow(), { venue: venueNow() });
+      const change = { venue: venueNow() };
+      if (mountedSeat !== state.seat) {
+        mountedSeat = state.seat;
+        change.seat = seatSettings(mountedSeat) ?? false;
+      }
+      turn.update(optionsNow(), change);
     }
   }
 
@@ -219,7 +245,17 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   });
 
   bar.addEventListener("change", (event) => {
-    if (event.target.dataset?.wash !== undefined) state.wash = WASHES.includes(event.target.value) ? event.target.value : "none";
+    if (event.target.dataset?.seat !== undefined) {
+      // The last seat can still be the reset view after a switch to overhead.
+      mountedSeat = undefined;
+      state.seat = seatOf(event.target.value, levels());
+      camera.chose();
+      if (state.seat !== null) {
+        state.spin = false;
+        state.stands = true;
+        bar.querySelector('[data-part="stands"]').setAttribute("aria-pressed", "true");
+      }
+    } else if (event.target.dataset?.wash !== undefined) state.wash = WASHES.includes(event.target.value) ? event.target.value : "none";
     else if (event.target.dataset?.lighting !== undefined) state.lighting = LIGHTINGS.includes(event.target.value) ? event.target.value : "off";
     else return;
     apply();
@@ -270,6 +306,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     /** Show another venue: the 3D view is kept and goes on turning. */
     setVenue(id) {
       state.venue = id;
+      renderBar();
       apply();
     },
     /** Play a game, when the page asked for it: its controller (`play-game.js`). */

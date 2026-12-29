@@ -129,6 +129,22 @@ test("lists the Eastern Conference's venues too: a venue whose ice OpenStreetMap
   expect(errors).toEqual([]);
 });
 
+test("the seat picker follows the arena's tiers and clears when the stands go", async ({ page }) => {
+  const { errors } = await open(page, "?view=3d&venue=grand-casino-arena&seat=3-top");
+  const seat = page.getByTestId("venue-seat");
+  const view = page.locator(`${STAGE} .ky-turn`);
+  await expect(seat).toHaveValue("3-top");
+  await expect(view).toHaveAttribute("data-preset", "seat");
+  await expect(seat.locator("option")).toHaveCount(13);
+  await seat.selectOption("2-bottom");
+  expect(new URL(page.url()).searchParams.get("seat")).toBe("2-bottom");
+  await chip(page, "stands").click();
+  await expect(seat).toHaveValue("");
+  await expect(view).toHaveAttribute("data-preset", "corner");
+  expect(new URL(page.url()).searchParams.has("seat")).toBe(false);
+  expect(errors).toEqual([]);
+});
+
 test("turns in 3D: the tiers stand on the floor, the walls and the roof stand apart and only when asked, and the viewpoint is the view's own button", async ({ page }) => {
   const { errors } = await open(page, "?view=3d&venue=scotiabank-saddledome");
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveCount(1);

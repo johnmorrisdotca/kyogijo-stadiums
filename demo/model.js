@@ -6,6 +6,7 @@ import { EMBLEM_GROUPS } from "./emblems.js";
 import { EMBLEMS, FAMILIES, GAMES, TEAMS, TEAMS_JA } from "./examples.js";
 import { LINEUP_SPORTS, sampleLayers } from "./lineup-data.js";
 import { poolRace, shortRace } from "./pool-data.js";
+import { seatOf } from "./seat.js";
 
 export const SIZES = ["full", "compact", "badge", "surface"];
 export const ORIENTATIONS = ["landscape", "portrait", "auto"];
@@ -79,9 +80,14 @@ export const isPool = (sport) => sport === "swimming" || sport === "waterpolo" |
 
 const pick = (value, list, fallback) => (list.includes(value) ? value : fallback);
 
+export function seatLevels(s) {
+  if (s.view !== "3d" || s.size === "badge") return 0;
+  return s.sport === "nhl" ? 2 : s.sport === "nba" ? 3 : 0;
+}
+
 /** The state a web address asks for (`params`), with the page theme the reader kept (`kept`) when the address names none. */
 export function makeState(params, kept = null) {
-  return {
+  const state = {
     sport: pick(params.get("sport"), SPORTS, "nhl"),
     // The league whose rulebook marks the surface: the sport's own (its first) unless the address names another.
     league: params.get("league") || null,
@@ -170,6 +176,9 @@ export function makeState(params, kept = null) {
     touched: new Set(),
     embed: pick(params.get("code"), EMBEDS, "module"),
   };
+  state.seat = seatOf(params.get("seat"), seatLevels(state));
+  if (state.seat !== null) state.crowd = true;
+  return state;
 }
 
 /** Whether the options this state draws hold the id of a ready-made emblem, so that the code the page shows must plug Dougu Sports in. */
@@ -603,6 +612,7 @@ export function hiddenRows(s) {
     "pageant-emblem-row": s.pageant === "off" || s.size === "surface" || !s.pageantEmblem,
     // The roof is a setting of the 3D view, over the stands of a crowd.
     "venue-row": !(s.view === "3d" && s.crowd),
+    "seat-row": seatLevels(s) === 0,
     "emblem-line-row": !(s.away.logo === "ready" || s.home.logo === "ready" || (s.pageant !== "off" && s.size !== "surface" && s.pageantEmblem)),
     "away-logo-url": s.away.logo !== "url",
     "home-logo-url": s.home.logo !== "url",
@@ -651,6 +661,7 @@ export function urlPairs(s, lang) {
   loadGame(base, s.sport, lang);
   const out = [["sport", s.sport]];
   out.push(["background", s.background === "" ? null : s.background]);
+  out.push(["seat", s.crowd ? seatOf(s.seat, seatLevels(s)) : null]);
   const put = (key, value, start) => out.push([key, value === start ? null : String(value)]);
   out.push(["year", s.year !== null && hasSeasons(s) ? String(s.year) : null]);
   out.push(["league", s.league !== null && !isOwnLeague(s.sport, s.league) ? s.league : null]);

@@ -1,6 +1,6 @@
 // The 3D view as data: the flat drawing that is its floor, what stands on it, and the sizes that put them in one scene. `buildTurn` works it all out from the
 // drawing's own options, in Node or in a page; `turn.markup.ts` writes it as markup and `turn.dom.ts` makes it turn.
-import { describe, drawKyogijo } from "./draw.ts";
+import { crowdStands, describe, drawKyogijo } from "./draw.ts";
 import { hash } from "./format.ts";
 import { lengthUnit } from "./common.ts";
 import { convertLength } from "./units.ts";
@@ -8,6 +8,7 @@ import { KYOGIJO_STRINGS } from "./strings.core.ts";
 import { TURN_DEFAULT, clampView, presetView, type PresetTable, type TurnDirection, type TurnPreset, type TurnView } from "./turn.camera.ts";
 import type { Plane } from "./turn.kit.ts";
 import { describeUprights, planesOf, uprightsFor, type UprightOptions, type Uprights } from "./uprights.ts";
+import { seatCamera, type ArenaSeat, type SeatCamera } from "./turn.seat.ts";
 import { resolveCrowd } from "./crowd.ts";
 import { resolveBoard, type ResolvedBoard } from "./overlay.ts";
 import type { VenueBuild, VenueSettings } from "./venue.ts";
@@ -22,6 +23,8 @@ import type { Language, LightingOptions, LightingPreset, ScoreOptions, SurfaceOp
 export interface TurnSettings {
   /** The viewpoint it opens on: `overhead`, `broadcast`, `end` or `corner` (the default). */
   preset?: TurnPreset;
+  /** Open in the stands of a rink or a basketball court. The drawing needs a crowd and the chosen level. */
+  seat?: ArenaSeat;
   /** An exact opening view, laid over the preset's. */
   view?: Partial<TurnView>;
   /** Whether the buttons under the view are drawn (a row of viewpoints, turn, raise, zoom and reset). True when left out; the keys and the pointer work either way. */
@@ -111,6 +114,7 @@ export interface TurnModel {
   /** The middle of the floor, in feet. */
   centre: [number, number];
   view: TurnView;
+  seat?: SeatCamera;
   /** False when there is nothing to turn: a badge is a strip, not a surface. */
   turnable: boolean;
   /** The four viewpoints, when the model has its own (a tournament layout's); the sport's when missing. */
@@ -237,6 +241,9 @@ export function buildTurn(options: SurfaceOptions | ScoreOptions, settings: Turn
   const box = sceneBox(planes, area, uprights.lift, centre, scale);
   const { title, description } = describe(o);
   const standing = describeUprights(o, uprights, language);
+  const sport = asked.sport;
+  const stands = settings.seat !== undefined && (sport === "nhl" || sport === "nba") && resolveCrowd(crowdOpt)?.stands && uprights.items.some((item) => item.kind === "stands") ? crowdStands(asked) : undefined;
+  const seat = stands === undefined || settings.seat === undefined ? undefined : seatCamera(stands, settings.seat);
   return {
     id,
     language,
@@ -257,7 +264,8 @@ export function buildTurn(options: SurfaceOptions | ScoreOptions, settings: Turn
     planes,
     box,
     centre,
-    view: openingView(settings, (o as SurfaceOptions).sport),
+    ...(seat === undefined ? {} : { seat }),
+    view: seat?.view ?? openingView(settings, sport),
     turnable: !badge,
     board: badge ? undefined : resolveBoard((options as SurfaceOptions).board),
   };
