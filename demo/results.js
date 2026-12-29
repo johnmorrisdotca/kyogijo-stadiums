@@ -159,7 +159,12 @@ export function mountResults({ say, lang }) {
     if (file.files.length) load(file.files[0]);
     file.value = "";
   };
-  choose("track-100m");
+  // The first race is loaded once, when the player first comes near the screen, unless the reader has chosen one by then.
+  new IntersectionObserver((entries, observer) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    if (request === 0) choose("track-100m");
+  }, { rootMargin: "400px 0px" }).observe(byId("lane-player"));
   return {
     update() {
       sayStatus(status);

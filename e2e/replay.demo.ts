@@ -21,6 +21,12 @@ const seek = (page, seconds, host = RINK) =>
     el.value = String(value);
     el.dispatchEvent(new Event("input", { bubbles: true }));
   }, seconds);
+/** The race player loads its first race when it comes near the screen. */
+async function openRaces(page, query?: string) {
+  const errors = await openReplay(page, query);
+  await page.locator("#lane-player").scrollIntoViewIfNeeded();
+  return errors;
+}
 /** Where the puck is on the page: the middle of its mark. */
 const puck = (page, host = RINK) =>
   page.locator(marks(host, "ball")).first().evaluate((el) => {
@@ -459,7 +465,7 @@ test("the docs have a Replay page in the contents, and the gallery draws a frame
 
 test("the race clock, places and board follow the track and pool replays", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const errors = await openReplay(page);
+  const errors = await openRaces(page);
   const host = "#lane-stage";
   const rows = page.locator("#lane-rows tr");
   const board = page.locator(`${host} .ky-board`);
@@ -499,7 +505,7 @@ test("the race clock, places and board follow the track and pool replays", async
 
 test("a meeting plays on after the board, but a seek stays in the chosen race", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const errors = await openReplay(page);
+  const errors = await openRaces(page);
   const host = "#lane-stage";
   const rounds = page.locator("#lane-round");
   const player = page.locator(`${host} .ky-replay`);
@@ -519,13 +525,17 @@ test("a meeting plays on after the board, but a seek stays in the chosen race", 
   await rounds.selectOption({ label: "Semifinal 2" });
   await expect(player).toHaveAttribute("data-state", "playing");
   await seek(page, 13, host);
+  // The semifinal plays out and the final starts; past the finish of the final there is no race left.
+  await expect(rounds).toHaveValue("50");
+  await expect(player).toHaveAttribute("data-state", "playing");
+  await seek(page, 13, host);
   await expect(player).toHaveAttribute("data-state", "ended");
   await expect(rounds).toHaveValue("50");
   expect(errors).toEqual([]);
 });
 
 test("with reduced motion the reader chooses the next race", async ({ page }) => {
-  const errors = await openReplay(page, "?lang=ja&help=off#replay");
+  const errors = await openRaces(page, "?lang=ja&help=off#replay");
   const rounds = page.locator("#lane-round");
   await expect(rounds.locator("option:checked")).toHaveText("予選 1");
   await rounds.selectOption({ label: "準決勝 1" });
@@ -539,7 +549,7 @@ test("with reduced motion the reader chooses the next race", async ({ page }) =>
 });
 
 test("a bad results file leaves the current race on screen", async ({ page }) => {
-  await openReplay(page);
+  await openRaces(page);
   await expect(page.locator("#lane-rows tr")).toHaveCount(4);
   const file = page.locator("#lane-file");
   await file.setInputFiles({ name: "race.json", mimeType: "application/json", buffer: Buffer.from("{}") });
@@ -551,4 +561,15 @@ test("a bad results file leaves the current race on screen", async ({ page }) =>
   await expect(page.locator("#lane-round")).toBeHidden();
   await expect(page.locator("#lane-clock")).toHaveText("200 m · 0.00");
   await expect(page.locator("#lane-status")).toBeEmpty();
+});
+
+test("the race player asks for nothing until it comes near the screen", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => { if (request.url().includes("/examples/races/")) asked.push(request.url()); });
+  await open(page, "?lang=en&help=off");
+  await expect(page.locator("#lane-stage")).toBeEmpty();
+  expect(asked).toEqual([]);
+  await page.locator('#lane-player').scrollIntoViewIfNeeded();
+  await expect(page.locator("#lane-rows tr")).not.toHaveCount(0);
+  expect(asked).toHaveLength(1);
 });

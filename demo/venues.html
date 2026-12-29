@@ -56,6 +56,7 @@
       <div id="tabs" class="fam-seg" role="tablist" data-testid="tabs"></div>
       <div id="tools">
         <div class="rv-bar" id="bar" data-testid="bar"></div>
+        <div class="rv-bar" id="seat-bar"></div>
         <div class="rv-bar" id="sound-bar" data-testid="sound-bar"></div>
         <div class="rv-bar" id="page-bar">
           <select id="theme" aria-label="Theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select>
@@ -258,6 +259,7 @@
       view = mountRealView({
         stage: $("stage"),
         bar: $("bar"),
+        seatBar: $("seat-bar"),
         venue: state.venue,
         page: () => ({ lang: $("language").value, words: words(), theme: $("theme").value === "auto" ? undefined : $("theme").value }),
         // Play a game, in 3D: the examples' game of the rink on this arena's ice (the index of the games says the rink has one), its button after Labels.
