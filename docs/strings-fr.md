@@ -360,6 +360,7 @@ Made from `src/strings.en.ts`, `src/strings.fr.ts` and the word tables of the ci
 | `athletics.data.layers.attempts` | Attempts | Essais |
 | `athletics.data.layers.best` | Best mark | Meilleure marque |
 | `athletics.data.gun` | Gun | Coup de pistolet |
+| `athletics.data.model` | modelled between the known times | mouvement estimé entre les temps connus |
 | `athletics.data.finish` | {name} finishes in {time} | {name} termine en {time} |
 | `athletics.data.seconds` | s | s |
 | `athletics.data.metres` | m | m |

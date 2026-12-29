@@ -360,6 +360,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `athletics.data.layers.attempts` | Attempts | 試技 |
 | `athletics.data.layers.best` | Best mark | 最高記録 |
 | `athletics.data.gun` | Gun | 号砲 |
+| `athletics.data.model` | modelled between the known times | 記録と記録の間の動きは推定です |
 | `athletics.data.finish` | {name} finishes in {time} | {name}が{time}でフィニッシュ |
 | `athletics.data.seconds` | s | 秒 |
 | `athletics.data.metres` | m | m |
@@ -1711,6 +1712,13 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `view` | View | 表示 |
 | `view_flat` | Flat | 平面 |
 | `view_3d` | 3D | 3D |
+| `seat` | View from the stands | 観客席からの眺め |
+| `seatNone` | Choose a seat | 席を選ぶ |
+| `seatPlace` | Level {level} · {side} | {level}階・{side} |
+| `seat_top` | Top side | 上側 |
+| `seat_bottom` | Bottom side | 下側 |
+| `seat_left` | Left end | 左ゴール裏 |
+| `seat_right` | Right end | 右ゴール裏 |
 | `theme` | Page theme | ページのテーマ |
 | `theme_auto` | Device | 端末に合わせる |
 | `theme_light` | Light | ライト |
@@ -2076,6 +2084,27 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `replayPitch` | A play on the pitch, in Opta's frame: 0 to 100 each way | ピッチ上のプレー（Optaの座標系：縦横とも0〜100） |
 | `replayElement` | The same play as an element: loop and speed are attributes | 同じプレーを要素として表示（繰り返しと速度は属性で指定） |
 | `replayGame` | A whole game, in 3D too, is in the next section. | 1試合まるごとの再生は、3D表示も含めて次のセクションで紹介しています。 |
+| `laneTitle` | Race replays from results | 記録からレースを再生 |
+| `laneTrack` | 100 m sprint | 陸上100m |
+| `lanePool` | 200 m swim | 競泳200m |
+| `laneRound` | Race | レース |
+| `laneHeat` | Heat | 予選 |
+| `laneSemi` | Semifinal | 準決勝 |
+| `laneFinal` | Final | 決勝 |
+| `laneSlow` | Slow motion for the last 20 m | 最後の20mをスロー再生 |
+| `laneResults` | Race results | レースの結果 |
+| `lanePlace` | Place | 順位 |
+| `laneNumber` | Lane | レーン |
+| `laneAthlete` | Athlete | 選手 |
+| `laneNation` | Nation | 国 |
+| `laneReaction` | Reaction (s) | 反応時間（秒） |
+| `laneSplits` | Splits | 途中時間 |
+| `laneTime` | Finish | タイム |
+| `laneLoading` | Reading the results… | 記録を読み込んでいます… |
+| `laneFailed` | Could not read the race. Check the address or the results file. | レースを読み込めませんでした。アドレスまたは記録のファイルを確認してください。 |
+| `laneTrackFile` | Made-up track meeting (JSON) | 架空の陸上大会（JSON） |
+| `lanePoolFile` | Made-up swim meet (JSON) | 架空の競泳大会（JSON） |
+| `laneDocs` | How to play a race | レースの再生方法 |
 | `gameTitle` | A game on the ice, in 3D | 氷上の試合を3Dで |
 | `gameText` | A whole made-up game of hockey, all three periods, played on the rink in 3D: the players stand up as discs that face you, the puck runs on the ice with its trail, and the passes, the shots and the goals are drawn as they happen. Turn, tip and zoom the rink while it plays. Space plays and pauses, comma and full stop step a frame, and the arrow keys still turn the view. The flat view plays the same game. | 架空のアイスホッケーの試合を、第1ピリオドから第3ピリオドまで丸ごと、3Dのリンク上で再生します。選手はこちらを向いて立つ円盤で表され、パックは軌跡を残しながら氷上を動き、パス、シュート、ゴールはプレーの進行に合わせて描かれます。再生中もリンクを回したり、傾けたり、拡大縮小したりできます。スペースキーで再生と一時停止、カンマキーで1コマ戻り、ピリオドキーで1コマ進みます。矢印キーではこれまでどおりビューを回せます。平面表示でも同じ試合を再生できます。 |
 | `gameNote` | A made-up game, shaped from a public NHL play-by-play; teams and players are invented. | 公開されているNHLのプレーバイプレーをもとに作った架空の試合です。チームも選手も架空のものです。 |
@@ -2147,7 +2176,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 
 | Key | English | 日本語 |
 | --- | --- | --- |
-| `lane` | Ten-pin bowling lane | 10本立てのボウリングレーン |
+| `lane` | Ten-pin bowling lane | テンピンボウリングのレーン |
 | `deck` | Ten-pin bowling pin deck | ボウリングのピンデッキ |
 | `plan` | View from above. | 真上から見た図です。 |
 | `side` | 3D view from the approach side. | アプローチ側から見た3Dの図です。 |
@@ -2210,7 +2239,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | page `guides/real-venues` | Ballparks, grounds, arenas and real venues | 球場、スタジアム、アリーナ、実在の会場 |
 | page `guides/data-on-a-surface` | Data on a surface: layers, frames and zones | 競技面の上のデータ：レイヤー、座標系、ゾーン |
 | page `guides/the-3d-view` | The 3D view | 3D 表示 |
-| page `guides/bowling` | Draw a ten-pin bowling lane | 10本立てのボウリングレーンを描く |
+| page `guides/bowling` | Draw a ten-pin bowling lane | テンピンボウリングのレーンを描く |
 | page `guides/accessibility-and-languages` | Accessibility, English and Japanese | アクセシビリティ、英語と日本語 |
 | page `guides/architecture` | Architecture: how a drawing is made | 設計：図はどう作られるか |
 | page `guides/troubleshooting` | Troubleshooting and questions | 困ったとき・よくある質問 |
@@ -2280,6 +2309,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | page `targets` | Goal mouths, the strike zone and the stumps | ゴールマウス・ストライクゾーン・スタンプ |
 | page `team-shape` | Team shape | チームの形 |
 | page `replay` | Replay | リプレイ |
+| page `results` | Race replays from results | 記録からレースを再生 |
 | page `example-games` | Example games | サンプルの試合データ |
 | page `sound` | Sound | サウンド |
 | page `sound-credits` | Sound credits | サウンドのクレジット |
