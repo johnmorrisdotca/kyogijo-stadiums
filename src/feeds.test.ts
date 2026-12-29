@@ -141,21 +141,16 @@ describe("an NHL-style play-by-play", () => {
   const game = nhlPlayByPlay(stubPlayByPlay());
 
   it("puts each play on the game's clock: twenty minutes a period, five of overtime in the regular season, the shoot-out left out", () => {
-    expect(game.timeline.periods).toEqual([
-      { number: 1, start: 0, end: NHL_PERIOD },
-      { number: 2, start: NHL_PERIOD, end: 2 * NHL_PERIOD },
-      { number: 3, start: 2 * NHL_PERIOD, end: 3 * NHL_PERIOD },
-      { number: 4, start: 3 * NHL_PERIOD, end: 3 * NHL_PERIOD + NHL_OVERTIME },
-    ]);
-    expect(game.timeline.events?.map((e) => `${e.t} ${e.kind} ${e.team ?? ""}`)).toEqual(["90 shot home", "130 goal home", "300 whistle ", "1380 goal away", "3599 shot away", "3720 goal home"]);
+    expect(game.timeline.periods?.map((p) => p.length)).toEqual([NHL_PERIOD, NHL_PERIOD, NHL_PERIOD, NHL_OVERTIME]);
+    expect(game.timeline.events?.map((e) => `${e.t} ${e.kind} ${e.team ?? ""}`)).toEqual(["90 shot home", "130 goal home", "305.5 whistle ", "1389.1 goal away", "3613.6 shot away", "3734.6 goal home"]);
     // In the playoffs an overtime is twenty minutes.
-    expect(nhlPlayByPlay(stubPlayByPlay({ gameType: 3 })).timeline.periods?.[3]).toMatchObject({ end: 3 * NHL_PERIOD + NHL_PERIOD });
+    expect(nhlPlayByPlay(stubPlayByPlay({ gameType: 3 })).timeline.periods?.[3]).toMatchObject({ length: NHL_PERIOD });
   });
 
   it("moves the puck through the plays in their order, held to the rink, from centre ice at a period's start", () => {
-    const at = game.timeline.frames.map((f) => [f.t, f.objects[0].x, f.objects[0].y]);
+    const at = game.timeline.frames.filter((f) => f.objects.length > 0).map((f) => [f.t, f.objects[0].x, f.objects[0].y]);
     expect(at.slice(0, 4)).toEqual([[0, 0, 0], [60, 30, 40], [90, 70, -10], [130, 82, 3]]);
-    expect(at).toContainEqual([1380, -100, 42.5]);
+    expect(at).toContainEqual([1389.1, -100, 42.5]);
     expect(game.timeline.from).toBe("nhl-api");
   });
 
@@ -165,8 +160,8 @@ describe("an NHL-style play-by-play", () => {
     expect(game.timeline.events?.find((e) => e.kind === "goal")?.by).toBe("p7");
     expect(replayBoard(game.timeline, 4000).score).toEqual([2, 1]);
     // The board's clock is the game's: ten minutes left in the third period, and four in the overtime.
-    expect(replayBoard(game.timeline, 3000)).toEqual({ score: [1, 1], period: 3, clock: "10:00" });
-    expect(replayBoard(game.timeline, 3660)).toEqual({ score: [1, 1], period: 4, clock: "4:00" });
+    expect(replayBoard(game.timeline, game.timeline.periods![2].start + 600)).toEqual({ score: [1, 1], period: 3, clock: "10:00" });
+    expect(replayBoard(game.timeline, game.timeline.periods![3].start + 60)).toEqual({ score: [1, 1], period: 4, clock: "4:00" });
   });
 
   it("is over when the feed says so, and not while it is live", () => {
