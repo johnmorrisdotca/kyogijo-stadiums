@@ -4,6 +4,7 @@ import { CITYCTX_VENUES, contextFor } from "./cityctx.ts";
 import { CONTEXT_BLOCKS, contextFloor, contextUprights, decodeBuilding, placeContext, type ContextArea } from "./context.ts";
 import { describeDistrict, drawDistrict, planDistrict, type DistrictOptions } from "./district.ts";
 import { buildDistrictTurn } from "./district.turn.ts";
+import { districtFlight } from "./flythrough.path.ts";
 import { FEET_PER_METRE } from "./geometry.ts";
 import { VANCOUVER_CENTRE } from "./osm.context.data.ts";
 
@@ -117,6 +118,43 @@ describe("contextFor", () => {
     expect(contextFor(["tokyo-dome:mlb", "korakuen-hall:boxing"])).toEqual([]);
     expect(contextFor([])).toEqual([]);
     expect(Object.values(CITYCTX_VENUES).flat().sort()).toEqual(["bc-place", "climate-pledge-arena", "lumen-field", "rogers-arena", "t-mobile-park"]);
+  });
+});
+
+describe("a flight between venues", () => {
+  it("visits each field in order on the turned plan, holds there and returns to the whole district", () => {
+    for (const options of [VANCOUVER, SODO, CITY]) {
+      const plan = planDistrict({ ...options, turn: "auto" });
+      const { x, y, w, h } = plan.view;
+      const flight = districtFlight(plan);
+      expect(flight.stops).toHaveLength(plan.members.length);
+      expect(flight.at(0)).toMatchObject({ ax: 0, ay: 0, logZoom: 0 });
+      for (const [i, stop] of flight.stops.entries()) {
+        const camera = flight.at(stop);
+        expect(camera.ax + x + w / 2).toBeCloseTo(plan.members[i].at[0]);
+        expect(camera.ay + y + h / 2).toBeCloseTo(plan.members[i].at[1]);
+        expect(camera.logZoom).toBeGreaterThan(0);
+        const held = flight.at(stop + 0.5);
+        expect(held.ax).toBeCloseTo(camera.ax);
+        expect(held.ay).toBeCloseTo(camera.ay);
+        expect(held.logZoom).toBeCloseTo(camera.logZoom);
+      }
+      expect(flight.at(flight.end)).toEqual(flight.at(0));
+    }
+  });
+
+  it("pulls back over Seattle between Lumen Field and Climate Pledge Arena and comes to rest at each stop", () => {
+    const flight = districtFlight(planDistrict(CITY));
+    const [, lumen, arena] = flight.stops;
+    const middle = flight.at((lumen + 1.2 + arena) / 2);
+    expect(middle.logZoom).toBeLessThan(flight.at(lumen).logZoom);
+    expect(middle.logZoom).toBeLessThan(flight.at(arena).logZoom);
+    for (const stop of flight.stops) {
+      const before = flight.at(stop - 0.001);
+      const at = flight.at(stop);
+      expect(Math.hypot(before.ax - at.ax, before.ay - at.ay)).toBeLessThan(0.01);
+      expect(before.logZoom).toBeCloseTo(at.logZoom, 5);
+    }
   });
 });
 

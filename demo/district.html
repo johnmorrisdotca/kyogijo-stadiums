@@ -22,6 +22,8 @@
         #tabs button { flex: none; white-space: nowrap; }
       }
       #stage > .ky-district-view > svg.kyogijo, #stage .ky-race-view > svg.kyogijo { display: block; width: 100%; height: auto; max-height: calc(100vh - 190px); }
+      #stage > .ky-district-view { overflow: clip; }
+      #flight { min-height: 44px; }
       /* On a desk the presets and the crowd and quality bars are a column at the side of the view and the bar over it; on a phone they come in the order of orders below: the presets, the bar, the view, then the crowd and quality bars under its buttons. */
       .vb-layout { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); gap: 16px; align-items: start; }
       .vb-side #tabs { flex-direction: column; flex-wrap: nowrap; margin: 0 0 10px; }
@@ -86,7 +88,10 @@
       </div>
       <div class="vb-view">
       <p id="error" role="alert" hidden></p>
-      <div id="bar" data-testid="bar" role="group"></div>
+      <div id="bar" data-testid="bar" role="group">
+        <div class="fam-seg" hidden><button id="flight" type="button"></button></div>
+        <span id="flight-status" role="status"></span>
+      </div>
       <div id="stage" class="fam-felt" data-testid="stage"></div>
       <p class="note" id="outside-note" data-testid="outside-note" hidden></p>
       </div>
@@ -147,9 +152,11 @@
     </script>
     <script type="module">
       // A district: several real venues of one city on one plan, each at its real position and orientation (OpenStreetMap, ODbL 1.0), to look down on in 2D or turn around together in 3D. The page only asks the package to draw
-      // (`drawDistrict`, `mountDistrictTurn`): the venues, the mode and the turn are options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.
+      // The venues, the mode and the turn are options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.
       // The lean district: it holds the records of the venues it is asked to show and no others (`loadVenueDataFor`), and lists the rest by name alone (`venueName`).
-      import { areaKeysFor, CIRCUIT_INDEX, DISTRICT_IDS, KODOKAN_FLOORS, loadAreasFor, loadCircuits, loadOutside, loadStrings, loadVenueDataFor, mountDistrict, mountDistrictRace, mountDistrictTurn, OUTSIDE_LEVELS, OUTSIDE_VENUES, planDistrict, QUALITIES, STADIUMS, unknownVenues, venueName, VENUE_ATTRIBUTION } from "./dist/district-lean-entry.js";
+      import { areaKeysFor, buildDistrictTurn, CIRCUIT_INDEX, DISTRICT_IDS, KODOKAN_FLOORS, loadAreasFor, loadCircuits, loadOutside, loadStrings, loadVenueDataFor, mountDistrict, mountDistrictRace, OUTSIDE_LEVELS, OUTSIDE_VENUES, planDistrict, QUALITIES, STADIUMS, unknownVenues, venueName, VENUE_ATTRIBUTION } from "./dist/district-lean-entry.js";
+      import { mountTurn } from "./dist/turn.dom.js";
+      import { districtFlights } from "./district-flight.js";
       import { replaceAddress } from "./address.js";
       import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
       import { lightingFor, lightingOfAddress } from "./lighting.js";
@@ -177,6 +184,7 @@
           credit: "Building outlines, roofs and the ground a crowd outside may stand on (sidewalks, plazas, roads, buildings): (c) OpenStreetMap contributors, ODbL 1.0, openstreetmap.org/copyright. Seats, tiers and roofs: Wikidata (CC0) and the English Wikipedia article each venue cites, in our own words.",
           presets: { pair: "BC Place and Rogers Arena", soccer: "BC Place for soccer and Rogers Arena", alone: "Rogers Arena alone", sodo: "Seattle SoDo: T-Mobile Park and Lumen Field", seattlecenter: "Seattle Center", seattle: "Seattle city: all three venues", tokyo: "Tokyo Dome City: Tokyo Dome and Korakuen Hall", tokyokodokan: "Tokyo Dome City and the Kodokan", kodokan: "Tokyo Dome City and the Kodokan", midtown: "New York Midtown: Madison Square Garden", newyork: "New York: six venues at their real distances", montrealolympic: "Montreal: the Olympic Stadium and its tower", montreal: "Montreal: the Bell Centre and the Olympic Stadium", lasvegas: "Las Vegas: the Strip Circuit, T-Mobile Arena and the Sphere" },
           circuit: "Race circuit", circuitLap: "{km} km lap, {turns} turns", race: "Race",
+          fly: "Fly between venues", stopFlight: "Stop flight", nextVenue: "Next venue", overview: "Whole district",
         },
         ja: {
           title: "実在の会場の地区",
@@ -195,6 +203,7 @@
           credit: "建物の輪郭、屋根、および会場の外で人が立てる場所を判断するためのデータ（歩道、広場、道路、建物）：(c) OpenStreetMap contributors（ODbL 1.0、openstreetmap.org/copyright）。座席数、スタンドの層、屋根：Wikidata（CC0）と、各会場が出典としている英語版ウィキペディアの記事（内容は自分たちの言葉でまとめ直しています）。",
           presets: { pair: "BCプレイスとロジャース・アリーナ", soccer: "サッカー用のBCプレイスとロジャース・アリーナ", alone: "ロジャース・アリーナのみ", sodo: "シアトルのSoDo：T-モバイル・パークとルーメン・フィールド", seattlecenter: "シアトル・センター", seattle: "シアトル市内：3つの会場", tokyo: "東京ドームシティ：東京ドームと後楽園ホール", tokyokodokan: "東京ドームシティと講道館", midtown: "ニューヨーク・ミッドタウン：マディソン・スクエア・ガーデン", newyork: "ニューヨーク：6つの会場を実際の距離で", montrealolympic: "モントリオール：オリンピック・スタジアムとその塔", montreal: "モントリオール：ベル・センターとオリンピック・スタジアム", lasvegas: "ラスベガス：ストリップ・サーキット、T-モバイル・アリーナとスフィア" },
           circuit: "サーキット", circuitLap: "1周{km} km、{turns}コーナー", race: "レース",
+          fly: "会場の間を飛ぶ", stopFlight: "飛行を止める", nextVenue: "次の会場", overview: "地区全体",
         },
       };
       /** The choices a preset sets: the venues, and the fit (neighbours where the venues are close, a city where they are kilometres apart). */
@@ -227,6 +236,8 @@
       state.circuit = Object.hasOwn(CIRCUIT_INDEX, params.get("circuit") ?? "") ? params.get("circuit") : undefined;
       let turn;
       let flat;
+      let scene;
+      const flights = districtFlights($("flight"), $("flight-status"));
       // A race on the circuit (made-up cars, the circuits page's race): on or off, its speed and the moment it was left at, in the address (written when it is paused or moved, never while it plays).
       $("race").checked = params.get("race") === "1";
       let race;
@@ -481,6 +492,7 @@
       const held = new Map();
       async function draw() {
         const mine = ++drawing;
+        flights.clear();
         const theme = $("theme").value;
         if (theme === "auto") delete document.documentElement.dataset.theme;
         else document.documentElement.dataset.theme = theme;
@@ -597,7 +609,8 @@
               if (flat !== undefined) { flat.destroy(); flat = undefined; }
               stage.innerHTML = '<div id="three"></div>';
               turnKey = key;
-              turn = mountDistrictTurn($("three"), options, {
+              scene = undefined;
+              turn = mountTurn($("three"), options, {
                 ...settings,
                 quality: state.quality,
                 // (A test sets how the frames are judged, so that it need not wait for the real defaults.)
@@ -610,6 +623,9 @@
                   viewpointNow = $("viewpoint").value;
                   camera.changed(view, preset, syncUrl);
                 },
+              }, buildDistrictTurn, false, (inner) => {
+                scene = inner;
+                scene.onUser(flights.reset);
               });
               viewpointNow = $("viewpoint").value;
               hoverOf($("three"), turn);
@@ -630,6 +646,7 @@
             flat = mountDistrict(stage, options);
           }
           if (three && flat !== undefined) { flat.destroy(); flat = undefined; }
+          if (!racing()) flights.set(plan, $("language").value, words(), flat?.svg(), turn, turn && scene);
           listFacts(plan);
           for (const row of $("floors-list").children) row.setAttribute("aria-current", String(row.dataset.floor === $("floor").value));
           paintOutsideBar(plan);

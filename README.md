@@ -113,6 +113,10 @@ More pictures, of halls and judging, circuits, districts and a game on the ice, 
 
 大会の会場と審判、サーキット、地区、氷の上の試合の画像は、[見本](./docs/showcase.ja.md)にあります。
 
+Choose **Fly between venues** in [Seattle](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d) or [Vancouver](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=bc-place:cfl,rogers-arena&mode=city&view=3d).
+
+[シアトル](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d&lang=ja)や[バンクーバー](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=bc-place:cfl,rogers-arena&mode=city&view=3d&lang=ja)で「会場の間を飛ぶ」を選んでください。
+
 The documentation has [a gallery](https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery.html) of more than a thousand pictures, each drawn from the code beside it, with search, and the [demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/) shows every one live.
 
 ドキュメントには、1,000枚を超える図を検索できる[ギャラリー](https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery.html)があります。どの図も、横にあるコードから描いたものです。[デモ](https://johnmorrisdotca.github.io/kyogijo-stadiums/)では、すべての図を動く状態で見られます。
