@@ -42,7 +42,7 @@ console.log(plan.outsideCost(), turning.outsideCost?.());
 
 ## Walking in and out
 
-Choose **Walk in and out** on the district page. The whole crowd starts outside. Over 30 minutes, from doors opening to puck drop, people walk to a queue and enter one at a time. Choose **After the game** to see the same paths in reverse. **Crowd levels** brings back the chosen share of the seats.
+Choose **Walk in and out** on the district page. The whole crowd starts outside. Over 30 minutes, from doors opening to the start of the game, people walk to a queue and enter one at a time. Choose **After the game** to see the same paths in reverse. **Crowd levels** brings back the chosen share of the seats.
 
 The [walk at 15 minutes](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?walk=enter&walk-time=900&walk-speed=60) opens paused. The address keeps the direction (`walk=enter` or `walk=leave`), seconds since the start (`walk-time`) and speed (`walk-speed` at 1, 60 or 120 times). `walk-play=1` resumes playback. Moving the slider pauses the walk. With reduced motion, the view stays still and the slider works in both directions.
 
