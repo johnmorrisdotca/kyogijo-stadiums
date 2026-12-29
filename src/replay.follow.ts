@@ -1,7 +1,6 @@
 // Following the play: where the camera looks while a replay plays, as arithmetic on numbers. `followShot` is the shot the play asks for at a moment (the skaters near the puck, padded, or the
 // puck itself, or the faceoff dot in a stoppage); `followCamera` eases toward it with a critically damped spring, a dead zone and a leash that keeps the puck in the frame; `followRunner` is
 // what a page's replay calls on each change of its clock. Nothing here reads the page or a clock: the caller says how many seconds went by, and a test does it with numbers.
-import { stoppageAt } from "./replay.deadtime.ts";
 import { replayEvents } from "./replay.events.ts";
 import type { ReplayChange, ReplayObject, ReplayTimeline } from "./replay.types.ts";
 
@@ -279,7 +278,7 @@ const STOPS: readonly string[] = ["whistle", "goal"];
  */
 export function followStop(timeline: ReplayTimeline, t: number): [number, number] | undefined {
   if (timeline.stoppages?.length) {
-    const stop = stoppageAt(timeline, t);
+    const stop = timeline.stoppages.find((s) => s.start <= t && t < s.end);
     return isNum(stop?.x) && isNum(stop?.y) ? [stop.x, stop.y] : undefined;
   }
   const events = replayEvents(timeline);
