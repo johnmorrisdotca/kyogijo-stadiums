@@ -7,9 +7,23 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - On the [district page](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d), **Fly between venues** visits each venue in order in 2D or 3D. With reduced motion, **Next venue** shows one stop at a time. / [地区のページ](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d&lang=ja)で「会場の間を飛ぶ」を押すと、2Dでも3Dでも会場を順に見て回れます。動きを減らす設定では「次の会場」で一つずつ見られます。
+- Watch the crowd queue at BC Place and Rogers Arena in the district demo. Play, pause or move through the half hour before the game or after it. The address keeps the time and speed.
+  <br>地区のデモで、BCプレイスとロジャーズ・アリーナのゲートに並ぶ人たちを見られるようになりました。試合前と試合後の30分間を再生したり、一時停止したり、好きな時刻に移動したりできます。時刻と再生速度はアドレスに残ります。
+- Celebration lighting sends team colours around the stands. Pause the lights in the demo. Lit ribbon boards and scoreboards tint the front rows. / お祝いの照明ではチームの色が客席を一周します。デモで照明を一時停止できます。帯状の画面や得点板の光が前列の席を照らします。
+- Pools in 3D show the floor and walls through rippling water. Open the cutaway to see the lane lines below the ropes. / 3Dのプールでは、水面の波紋を通して底と壁が見えます。断面表示にすると、コースロープの下にある底の線が見えます。
+- Turn on Venue in the 3D demo for stands, flags, a scoreboard and lights on the roof or on towers. / 3Dデモで「会場」をオンにすると、観客席、旗、得点板、屋根や照明塔のライトが表示されます。
+- Show sample seating section numbers in NHL arenas with `crowd: { real: true, sections: true }` or the Sample sections button on the venues page. / NHL アリーナの客席に区画番号の例を表示できます。`crowd: { real: true, sections: true }` を指定するか、会場ページの「区画番号（例）」を押してください。
+
+### Changed
+
+- The demos now show language and theme buttons. The home and venues pages also have buttons for lighting and light colour. In Try it, you can search backgrounds and longer league lists, and see the game and look settings in a grid.
+  <br>デモで言語とテーマをボタンで選べるようにしました。ホームと会場のページでは照明と光の色もボタンで選べます。「試してみる」では背景や候補の多いリーグを検索でき、試合と見た目の設定を一覧で確認できます。
+
 ## [1.5.0] - 2026-12-28
 
 ### Added
@@ -25,16 +39,6 @@ All notable changes to this project are written here. The format follows
 
 - In a race replay on the track, each runner's number is as wide as its lane, so the numbers no longer cover each other. / 陸上のレース再生で、各選手の番号の幅をレーンに合わせ、番号どうしが重ならないようにしました。
 - The 200 m starts are staggered on the bend. Every lane was drawn level, so the outer lanes ran more than 200 m and stopped short of the finish line in a replay. / 200mのスタート位置を、カーブ上でレーンごとにずらして描くように直しました。これまでは全レーンのスタートが横一列だったため、外側のレーンは200mより長くなり、再生では選手がゴールの手前で止まっていました。
-- Watch the crowd queue at BC Place and Rogers Arena in the district demo. Play, pause or move through the half hour before the game or after it. The address keeps the time and speed.
-  <br>地区のデモで、BCプレイスとロジャーズ・アリーナのゲートに並ぶ人たちを見られるようになりました。試合前と試合後の30分間を再生したり、一時停止したり、好きな時刻に移動したりできます。時刻と再生速度はアドレスに残ります。
-- Celebration lighting sends team colours around the stands. Pause the lights in the demo. Lit ribbon boards and scoreboards tint the front rows. / お祝いの照明ではチームの色が客席を一周します。デモで照明を一時停止できます。帯状の画面や得点板の光が前列の席を照らします。
-- Pools in 3D show the floor and walls through rippling water. Open the cutaway to see the lane lines below the ropes. / 3Dのプールでは、水面の波紋を通して底と壁が見えます。断面表示にすると、コースロープの下にある底の線が見えます。
-- Turn on Venue in the 3D demo for stands, flags, a scoreboard and lights on the roof or on towers. / 3Dデモで「会場」をオンにすると、観客席、旗、得点板、屋根や照明塔のライトが表示されます。
-- Show sample seating section numbers in NHL arenas with `crowd: { real: true, sections: true }` or the Sample sections button on the venues page. / NHL アリーナの客席に区画番号の例を表示できます。`crowd: { real: true, sections: true }` を指定するか、会場ページの「区画番号（例）」を押してください。
-### Changed
-
-- The demos now show language and theme buttons. The home and venues pages also have buttons for lighting and light colour. In Try it, you can search backgrounds and longer league lists, and see the game and look settings in a grid.
-  <br>デモで言語とテーマをボタンで選べるようにしました。ホームと会場のページでは照明と光の色もボタンで選べます。「試してみる」では背景や候補の多いリーグを検索でき、試合と見た目の設定を一覧で確認できます。
 
 ## [1.4.3] - 2026-12-28
 
