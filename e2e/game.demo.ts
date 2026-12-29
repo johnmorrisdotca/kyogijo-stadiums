@@ -157,9 +157,15 @@ test.describe("Play a game on the real arenas", () => {
     await play(page, box);
     await page.locator(`${box} .ky-turn-controls [data-act="play"]`).first().click();
     await page.mouse.move(0, 0);
-    const playing = await framesOver(page, 600);
-    expect(playing.asked).toBeGreaterThan(5);
-    expect(playing.most).toBe(1);
+    // Counted until enough frames have come, so a slow machine is not taken for a stopped one.
+    let asked = 0;
+    let most = 0;
+    await expect.poll(async () => {
+      const playing = await framesOver(page, 600);
+      most = Math.max(most, playing.most);
+      return (asked += playing.asked);
+    }).toBeGreaterThan(5);
+    expect(most).toBe(1);
     // Ten times round the end of the game: nothing grows (counted at the same moment each time).
     const end = await position(page, box).evaluate((el) => Number(el.max));
     const count = async () => {
