@@ -496,7 +496,6 @@ test("a dojo has its room in 3D: its walls and the edge of the mats", async ({ p
 test("chooses a seat with the turn off, keeps it on reload and leaves it for overhead", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "?sport=nhl&view=3d&lang=en&help=off&seat=2-top");
-  await openGroups(page);
   const seat = page.locator(at("seat"));
   await expect(seat).toHaveValue("2-top");
   await expect(turn(page)).toHaveAttribute("data-preset", "seat");
@@ -508,7 +507,6 @@ test("chooses a seat with the turn off, keeps it on reload and leaves it for ove
   await expect(playButton(page)).toHaveAttribute("aria-pressed", "false");
   await page.reload();
   await expect(turn(page)).toHaveAttribute("data-preset", "seat");
-  await openGroups(page);
   await expect(seat).toHaveValue("1-right");
   await tap(page, turn(page).locator('button[data-preset="overhead"]'), testInfo);
   await expect(turn(page)).toHaveAttribute("data-preset", "overhead");
