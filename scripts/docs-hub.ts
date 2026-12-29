@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { GALLERY_GROUPS, NAV, PLACES, SPORTS } from "./docs-nav.ts";
-import { escapeHtml, pictureHtml } from "./docs-pages.ts";
+import { escapeHtml, fileSlug, pictureHtml } from "./docs-pages.ts";
 import { lazyArt } from "./docs-gallery.ts";
 
 const DEMO = "https://johnmorrisdotca.github.io/kyogijo-stadiums/";
@@ -73,10 +73,11 @@ export function homeBlock({ gallery, root }) {
     if (found === undefined) throw new Error(`docs-nav.ts: the picture "${sport.thumb}" of ${sport.id} is not in the gallery`);
     const guide = NAV.flatMap<{ slug: string }>((one) => one.pages).find((page) => page.slug === sport.guide);
     if (guide === undefined) throw new Error(`docs-nav.ts: the guide "${sport.guide}" of ${sport.id} is not a page`);
+    const guideUrl = `${fileSlug(sport.guide)}.html`;
     const pictures = `gallery.html#${sport.id}`;
     return `<li class="hub-tile" id="sport-${sport.id}" data-testid="sport-tile">
-  <a class="hub-main" href="${sport.guide}.html"><div class="hub-art">${lazyArt(found.entry)}</div><div class="hub-body"><h3 ${dataJa(sport.en, sport.ja)}>${escapeHtml(sport.en)}</h3><p>${escapeHtml(sport.blurb)}</p></div></a>
-  <div class="hub-links"><a href="${sport.guide}.html" data-say="navGuide">Guide</a><a href="${pictures}" data-say="navPictures">Pictures</a></div>
+  <a class="hub-main" href="${guideUrl}"><div class="hub-art">${lazyArt(found.entry)}</div><div class="hub-body"><h3 ${dataJa(sport.en, sport.ja)}>${escapeHtml(sport.en)}</h3><p>${escapeHtml(sport.blurb)}</p></div></a>
+  <div class="hub-links"><a href="${guideUrl}" data-say="navGuide">Guide</a><a href="${pictures}" data-say="navPictures">Pictures</a></div>
 </li>`;
   }).join("\n");
   const places = PLACES.map((place) => placeTile(place, root)).join("\n");
@@ -145,7 +146,7 @@ export function galleryIndexBlock({ gallery, root }) {
     const more = pages.map((page) => `<a href="${page.slug}.html">${escapeHtml(page.title.replace(/^Gallery: /, ""))} (${countOf(page)})</a>`).join("");
     return `<section class="hub-section" id="${group.id}" data-group="${group.id}" aria-labelledby="h-${group.id}">
 <h2 id="h-${group.id}"><span ${dataJa(group.en, group.ja)}>${escapeHtml(group.en)}</span><span class="g-count">${total} pictures</span></h2>
-<p>${escapeHtml(group.blurb)}${sport ? ` <a href="${sport.guide}.html">The guide</a>.` : ""}</p>
+<p>${escapeHtml(group.blurb)}${sport ? ` <a href="${fileSlug(sport.guide)}.html">The guide</a>.` : ""}</p>
 <ul class="hub-tiles">
 ${tiles.map((tile) => liveTile(tile)).join("\n")}
 </ul>

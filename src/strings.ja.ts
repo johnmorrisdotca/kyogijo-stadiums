@@ -219,6 +219,7 @@ export const WORDS_JA: KyogijoWords = {
       no: "いいえ",
       layers: { names: "選手名", flags: "国旗", medals: "順位", splits: "スプリット", reactions: "反応時間", attempts: "試技", best: "最高記録" },
       gun: "号砲",
+      model: "記録と記録の間の動きは推定です",
       finish: "{name}が{time}でフィニッシュ",
       seconds: "秒",
       metres: "m",

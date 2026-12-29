@@ -3,6 +3,7 @@
 // is shown, waits longer after an error, and stops when the game is over or the server says no (403, 429).
 import { FeedError, type FeedFormat, type FeedGame } from "./feeds.core.ts";
 import { readFeedText } from "./feeds.ts";
+import { readResultsText, type ResultsFeed } from "./results.feed.ts";
 
 /** What a fetch of a feed can be told. */
 export interface FeedFetchOptions {
@@ -73,6 +74,11 @@ export async function fetchFeedText(url: string, options: Omit<FeedFetchOptions,
  */
 export async function loadFeed(url: string, options: FeedFetchOptions = {}): Promise<FeedGame> {
   return readFeedText(await fetchFeedText(url, options), options.format);
+}
+
+/** Read a results feed at an address the reader gives. */
+export async function loadResults(url: string, options: Omit<FeedFetchOptions, "format"> = {}): Promise<ResultsFeed> {
+  return readResultsText(await fetchFeedText(url, options));
 }
 
 /** What a live follow can be told, beyond a fetch's options. */

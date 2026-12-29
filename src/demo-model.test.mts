@@ -27,6 +27,18 @@ const read = (address: string, lang: string) => {
 const written = (state, lang) => new URLSearchParams(urlPairs(state, lang).filter(([, value]) => value !== null) as [string, string][]).toString();
 
 describe("the playground's settings", () => {
+  it("keeps the seat and its crowd in the address only for a level the 3D view has", () => {
+    const state = read("sport=nba&view=3d&seat=3-left", "en");
+    expect(state.crowd).toBe(true);
+    expect(hiddenRows(state)["seat-row"]).toBe(false);
+    expect(read(written(state, "en"), "en").seat).toBe("3-left");
+    state.crowd = false;
+    expect(new URLSearchParams(written(state, "en")).has("seat")).toBe(false);
+    for (const address of ["sport=nhl&view=3d&seat=3-left", "sport=nhl&view=3d&seat=1-north", "sport=nhl&seat=1-top", "sport=nhl&size=badge&view=3d&seat=1-top", "sport=tennis&view=3d&seat=1-left"]) {
+      expect(read(address, "ja").seat, address).toBeNull();
+    }
+  });
+
   it.each(LANGUAGES)("draw the first view of every surface (%s)", (lang) => {
     for (const sport of SPORTS) expect(drawKyogijo(optionsFor(read(`sport=${sport}`, lang), lang)), sport).toMatch(/^<svg/);
   });

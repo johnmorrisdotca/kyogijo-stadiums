@@ -227,6 +227,8 @@ src/
 ├── replay.follow.ts    following the play, pure: the shot the play asks for (the action, the puck, a stoppage's faceoff dot), the camera that eases to it, and its runner on the replay's clock
 ├── replay.follow.dom.ts the follow camera's buttons in the replay's bar, and the flat replay's camera, which shows part of the drawing by its viewBox
 ├── replay.types.ts     the replay's types
+├── results.feed.ts     the results of one race on the track or in the pool, checked lane by lane
+├── results.ts          the race clock, the positions between known times, the places and the finish board
 ├── feeds.core.ts       a feed's shared parts: the formats, the game a feed is read into, the error that says why one could not be read, the limits
 ├── feeds.ts            a feed read into a replay: kyogijo's open timeline or a game file, checked, and the format told apart
 ├── feeds.nhl.ts        an adapter: an NHL-style play-by-play read into a replay (the puck between the plays, the shots, goals and whistles, the periods and the clock)

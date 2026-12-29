@@ -1,0 +1,316 @@
+{
+  "kind": "kyogijo-meeting",
+  "version": 1,
+  "sport": "athletics",
+  "distance": 100,
+  "heats": [
+    [
+      {"lane": 3, "athlete": "Maya Vale", "reaction": 0.187, "time": 10.32},
+      {"lane": 4, "athlete": "Bo Bay", "reaction": 0.149, "time": 12.15},
+      {"lane": 5, "athlete": "Cleo Bay", "reaction": 0.166, "time": 11.73},
+      {"lane": 6, "athlete": "Dae Bay", "reaction": 0.183, "time": 11.08}
+    ],
+    [
+      {"lane": 3, "athlete": "Emi Bay", "reaction": 0.139, "time": 11.08},
+      {"lane": 4, "athlete": "Rin Noma", "reaction": 0.143, "time": 10.38},
+      {"lane": 5, "athlete": "Gia Bay", "reaction": 0.173, "time": 12.22},
+      {"lane": 6, "athlete": "Hana Bay", "reaction": 0.19, "time": 11.25}
+    ],
+    [
+      {"lane": 3, "athlete": "Iva Bay", "reaction": 0.146, "time": 11.25},
+      {"lane": 4, "athlete": "Jo Bay", "reaction": 0.163, "time": 11.66},
+      {"lane": 5, "athlete": "Sara Linn", "reaction": 0.16, "time": 10.44},
+      {"lane": 6, "athlete": "Liv Bay", "reaction": 0.136, "time": 12.29}
+    ],
+    [
+      {"lane": 3, "athlete": "Mei Bay", "reaction": 0.153, "time": 12.36},
+      {"lane": 4, "athlete": "Nia Bay", "reaction": 0.17, "time": 11.83},
+      {"lane": 5, "athlete": "Ola Bay", "reaction": 0.187, "time": 11.18},
+      {"lane": 6, "athlete": "Lia Prado", "reaction": 0.177, "time": 10.5}
+    ],
+    [
+      {"lane": 3, "athlete": "Bea Woods", "reaction": 0.133, "time": 10.56},
+      {"lane": 4, "athlete": "Sol Bay", "reaction": 0.177, "time": 12.43},
+      {"lane": 5, "athlete": "Tia Bay", "reaction": 0.133, "time": 11.35},
+      {"lane": 6, "athlete": "Uma Bay", "reaction": 0.15, "time": 11.76}
+    ],
+    [
+      {"lane": 3, "athlete": "Val Bay", "reaction": 0.167, "time": 11.76},
+      {"lane": 4, "athlete": "Aya Cove", "reaction": 0.15, "time": 10.62},
+      {"lane": 5, "athlete": "Yui Bay", "reaction": 0.14, "time": 12.5},
+      {"lane": 6, "athlete": "Zoe Bay", "reaction": 0.157, "time": 11.93}
+    ],
+    [
+      {"lane": 3, "athlete": "Ari Elm", "reaction": 0.174, "time": 11.93},
+      {"lane": 4, "athlete": "Bo Elm", "reaction": 0.191, "time": 11.28},
+      {"lane": 5, "athlete": "Dara Lin", "reaction": 0.167, "time": 10.68},
+      {"lane": 6, "athlete": "Dae Elm", "reaction": 0.164, "time": 12.57}
+    ],
+    [
+      {"lane": 3, "athlete": "Emi Elm", "reaction": 0.181, "time": 12.2},
+      {"lane": 4, "athlete": "Fay Elm", "reaction": 0.137, "time": 11.45},
+      {"lane": 5, "athlete": "Gia Elm", "reaction": 0.154, "time": 11.86},
+      {"lane": 6, "athlete": "Nell Park", "reaction": 0.184, "time": 10.74}
+    ],
+    [
+      {"lane": 3, "athlete": "Iva Elm", "reaction": 0.188, "time": 11.21},
+      {"lane": 4, "athlete": "Jo Elm", "reaction": 0.144, "time": 12.27},
+      {"lane": 5, "athlete": "Kim Elm", "reaction": 0.161, "time": 10.97},
+      {"lane": 6, "athlete": "Liv Elm", "reaction": 0.178, "time": 11.38}
+    ],
+    [
+      {"lane": 3, "athlete": "Mei Elm", "reaction": 0.134, "time": 11.38},
+      {"lane": 4, "athlete": "Nia Elm", "reaction": 0.151, "time": 11.79},
+      {"lane": 5, "athlete": "Ola Elm", "reaction": 0.168, "time": 12.34},
+      {"lane": 6, "athlete": "Pia Elm", "reaction": 0.185, "time": 11.55}
+    ],
+    [
+      {"lane": 3, "athlete": "Rae Elm", "reaction": 0.141, "time": 11.55},
+      {"lane": 4, "athlete": "Sol Elm", "reaction": 0.158, "time": 11.96},
+      {"lane": 5, "athlete": "Tia Elm", "reaction": 0.175, "time": 11.31},
+      {"lane": 6, "athlete": "Uma Elm", "reaction": 0.192, "time": 12.41}
+    ],
+    [
+      {"lane": 3, "athlete": "Val Elm", "reaction": 0.148, "time": 12.48},
+      {"lane": 4, "athlete": "Wren Elm", "reaction": 0.165, "time": 11.07},
+      {"lane": 5, "athlete": "Yui Elm", "reaction": 0.182, "time": 11.48},
+      {"lane": 6, "athlete": "Zoe Elm", "reaction": 0.138, "time": 11.89}
+    ],
+    [
+      {"lane": 3, "athlete": "Ari Fox", "reaction": 0.155, "time": 11.89},
+      {"lane": 4, "athlete": "Bo Fox", "reaction": 0.172, "time": 12.55},
+      {"lane": 5, "athlete": "Cleo Fox", "reaction": 0.189, "time": 11.65},
+      {"lane": 6, "athlete": "Dae Fox", "reaction": 0.145, "time": 11.0}
+    ],
+    [
+      {"lane": 3, "athlete": "Emi Fox", "reaction": 0.162, "time": 11.0},
+      {"lane": 4, "athlete": "Fay Fox", "reaction": 0.179, "time": 11.41},
+      {"lane": 5, "athlete": "Gia Fox", "reaction": 0.135, "time": 12.18},
+      {"lane": 6, "athlete": "Hana Fox", "reaction": 0.152, "time": 11.17}
+    ],
+    [
+      {"lane": 3, "athlete": "Iva Fox", "reaction": 0.169, "time": 11.17},
+      {"lane": 4, "athlete": "Jo Fox", "reaction": 0.186, "time": 11.58},
+      {"lane": 5, "athlete": "Kim Fox", "reaction": 0.142, "time": 10.93},
+      {"lane": 6, "athlete": "Liv Fox", "reaction": 0.159, "time": 12.25}
+    ],
+    [
+      {"lane": 3, "athlete": "Mei Fox", "reaction": 0.176, "time": 12.32},
+      {"lane": 4, "athlete": "Nia Fox", "reaction": 0.132, "time": 11.75},
+      {"lane": 5, "athlete": "Ola Fox", "reaction": 0.149, "time": 11.1},
+      {"lane": 6, "athlete": "Pia Fox", "reaction": 0.166, "time": 11.51}
+    ],
+    [
+      {"lane": 3, "athlete": "Rae Fox", "reaction": 0.183, "time": 11.51},
+      {"lane": 4, "athlete": "Sol Fox", "reaction": 0.139, "time": 12.39},
+      {"lane": 5, "athlete": "Tia Fox", "reaction": 0.156, "time": 11.27},
+      {"lane": 6, "athlete": "Uma Fox", "reaction": 0.173, "time": 11.68}
+    ],
+    [
+      {"lane": 3, "athlete": "Val Fox", "reaction": 0.19, "time": 11.68},
+      {"lane": 4, "athlete": "Wren Fox", "reaction": 0.146, "time": 11.03},
+      {"lane": 5, "athlete": "Yui Fox", "reaction": 0.163, "time": 12.46},
+      {"lane": 6, "athlete": "Zoe Fox", "reaction": 0.18, "time": 11.85}
+    ],
+    [
+      {"lane": 3, "athlete": "Ari Hill", "reaction": 0.136, "time": 11.85},
+      {"lane": 4, "athlete": "Bo Hill", "reaction": 0.153, "time": 11.2},
+      {"lane": 5, "athlete": "Cleo Hill", "reaction": 0.17, "time": 11.61},
+      {"lane": 6, "athlete": "Dae Hill", "reaction": 0.187, "time": 12.53}
+    ],
+    [
+      {"lane": 3, "athlete": "Emi Hill", "reaction": 0.143, "time": 12.16},
+      {"lane": 4, "athlete": "Fay Hill", "reaction": 0.16, "time": 11.37},
+      {"lane": 5, "athlete": "Gia Hill", "reaction": 0.177, "time": 11.78},
+      {"lane": 6, "athlete": "Hana Hill", "reaction": 0.133, "time": 11.13}
+    ],
+    [
+      {"lane": 3, "athlete": "Iva Hill", "reaction": 0.15, "time": 11.13},
+      {"lane": 4, "athlete": "Jo Hill", "reaction": 0.167, "time": 12.23},
+      {"lane": 5, "athlete": "Kim Hill", "reaction": 0.184, "time": 11.95},
+      {"lane": 6, "athlete": "Liv Hill", "reaction": 0.14, "time": 11.3}
+    ],
+    [
+      {"lane": 3, "athlete": "Mei Hill", "reaction": 0.157, "time": 11.3},
+      {"lane": 4, "athlete": "Nia Hill", "reaction": 0.174, "time": 11.71},
+      {"lane": 5, "athlete": "Ola Hill", "reaction": 0.191, "time": 12.3},
+      {"lane": 6, "athlete": "Pia Hill", "reaction": 0.147, "time": 11.47}
+    ],
+    [
+      {"lane": 3, "athlete": "Rae Hill", "reaction": 0.164, "time": 11.47},
+      {"lane": 4, "athlete": "Sol Hill", "reaction": 0.181, "time": 11.88},
+      {"lane": 5, "athlete": "Tia Hill", "reaction": 0.137, "time": 11.23},
+      {"lane": 6, "athlete": "Uma Hill", "reaction": 0.154, "time": 12.37}
+    ],
+    [
+      {"lane": 3, "athlete": "Val Hill", "reaction": 0.171, "time": 12.44},
+      {"lane": 4, "athlete": "Wren Hill", "reaction": 0.188, "time": 10.99},
+      {"lane": 5, "athlete": "Yui Hill", "reaction": 0.144, "time": 11.4},
+      {"lane": 6, "athlete": "Zoe Hill", "reaction": 0.161, "time": 11.81}
+    ],
+    [
+      {"lane": 3, "athlete": "Ari Moss", "reaction": 0.178, "time": 11.81},
+      {"lane": 4, "athlete": "Bo Moss", "reaction": 0.134, "time": 12.51},
+      {"lane": 5, "athlete": "Cleo Moss", "reaction": 0.151, "time": 11.57},
+      {"lane": 6, "athlete": "Dae Moss", "reaction": 0.168, "time": 10.92}
+    ],
+    [
+      {"lane": 3, "athlete": "Emi Moss", "reaction": 0.185, "time": 10.92},
+      {"lane": 4, "athlete": "Fay Moss", "reaction": 0.141, "time": 11.33},
+      {"lane": 5, "athlete": "Gia Moss", "reaction": 0.158, "time": 12.58},
+      {"lane": 6, "athlete": "Hana Moss", "reaction": 0.175, "time": 11.09}
+    ],
+    [
+      {"lane": 3, "athlete": "Iva Moss", "reaction": 0.192, "time": 11.09},
+      {"lane": 4, "athlete": "Jo Moss", "reaction": 0.148, "time": 11.5},
+      {"lane": 5, "athlete": "Kim Moss", "reaction": 0.165, "time": 11.91},
+      {"lane": 6, "athlete": "Liv Moss", "reaction": 0.182, "time": 12.21}
+    ],
+    [
+      {"lane": 3, "athlete": "Mei Moss", "reaction": 0.138, "time": 12.28},
+      {"lane": 4, "athlete": "Nia Moss", "reaction": 0.155, "time": 11.67},
+      {"lane": 5, "athlete": "Ola Moss", "reaction": 0.172, "time": 11.02},
+      {"lane": 6, "athlete": "Pia Moss", "reaction": 0.189, "time": 11.43}
+    ],
+    [
+      {"lane": 3, "athlete": "Rae Moss", "reaction": 0.145, "time": 11.43},
+      {"lane": 4, "athlete": "Sol Moss", "reaction": 0.162, "time": 12.35},
+      {"lane": 5, "athlete": "Tia Moss", "reaction": 0.179, "time": 11.19},
+      {"lane": 6, "athlete": "Uma Moss", "reaction": 0.135, "time": 11.6}
+    ],
+    [
+      {"lane": 3, "athlete": "Val Moss", "reaction": 0.152, "time": 11.6},
+      {"lane": 4, "athlete": "Wren Moss", "reaction": 0.169, "time": 10.95},
+      {"lane": 5, "athlete": "Yui Moss", "reaction": 0.186, "time": 12.42},
+      {"lane": 6, "athlete": "Zoe Moss", "reaction": 0.142, "time": 11.77}
+    ],
+    [
+      {"lane": 3, "athlete": "Ari Reed", "reaction": 0.159, "time": 11.77},
+      {"lane": 4, "athlete": "Bo Reed", "reaction": 0.176, "time": 11.12},
+      {"lane": 5, "athlete": "Cleo Reed", "reaction": 0.132, "time": 11.53},
+      {"lane": 6, "athlete": "Dae Reed", "reaction": 0.149, "time": 12.49}
+    ],
+    [
+      {"lane": 3, "athlete": "Emi Reed", "reaction": 0.166, "time": 12.56},
+      {"lane": 4, "athlete": "Fay Reed", "reaction": 0.183, "time": 11.29},
+      {"lane": 5, "athlete": "Gia Reed", "reaction": 0.139, "time": 11.7},
+      {"lane": 6, "athlete": "Hana Reed", "reaction": 0.156, "time": 11.05}
+    ],
+    [
+      {"lane": 3, "athlete": "Iva Reed", "reaction": 0.173, "time": 11.05},
+      {"lane": 4, "athlete": "Jo Reed", "reaction": 0.19, "time": 12.19},
+      {"lane": 5, "athlete": "Kim Reed", "reaction": 0.146, "time": 11.87},
+      {"lane": 6, "athlete": "Liv Reed", "reaction": 0.163, "time": 11.22}
+    ],
+    [
+      {"lane": 3, "athlete": "Mei Reed", "reaction": 0.18, "time": 11.22},
+      {"lane": 4, "athlete": "Nia Reed", "reaction": 0.136, "time": 11.63},
+      {"lane": 5, "athlete": "Ola Reed", "reaction": 0.153, "time": 12.26},
+      {"lane": 6, "athlete": "Pia Reed", "reaction": 0.17, "time": 11.39}
+    ],
+    [
+      {"lane": 3, "athlete": "Rae Reed", "reaction": 0.187, "time": 11.39},
+      {"lane": 4, "athlete": "Sol Reed", "reaction": 0.143, "time": 11.8},
+      {"lane": 5, "athlete": "Tia Reed", "reaction": 0.16, "time": 11.15},
+      {"lane": 6, "athlete": "Uma Reed", "reaction": 0.177, "time": 12.33}
+    ],
+    [
+      {"lane": 3, "athlete": "Val Reed", "reaction": 0.133, "time": 12.4},
+      {"lane": 4, "athlete": "Wren Reed", "reaction": 0.15, "time": 10.91},
+      {"lane": 5, "athlete": "Yui Reed", "reaction": 0.167, "time": 11.32},
+      {"lane": 6, "athlete": "Zoe Reed", "reaction": 0.184, "time": 11.73}
+    ],
+    [
+      {"lane": 3, "athlete": "Ari Snow", "reaction": 0.14, "time": 11.73},
+      {"lane": 4, "athlete": "Bo Snow", "reaction": 0.157, "time": 12.47},
+      {"lane": 5, "athlete": "Cleo Snow", "reaction": 0.174, "time": 11.49},
+      {"lane": 6, "athlete": "Dae Snow", "reaction": 0.191, "time": 11.9}
+    ],
+    [
+      {"lane": 3, "athlete": "Emi Snow", "reaction": 0.147, "time": 11.9},
+      {"lane": 4, "athlete": "Fay Snow", "reaction": 0.164, "time": 11.25},
+      {"lane": 5, "athlete": "Gia Snow", "reaction": 0.181, "time": 12.54},
+      {"lane": 6, "athlete": "Hana Snow", "reaction": 0.137, "time": 11.01}
+    ],
+    [
+      {"lane": 3, "athlete": "Iva Snow", "reaction": 0.154, "time": 11.01},
+      {"lane": 4, "athlete": "Jo Snow", "reaction": 0.171, "time": 11.42},
+      {"lane": 5, "athlete": "Kim Snow", "reaction": 0.188, "time": 11.83},
+      {"lane": 6, "athlete": "Liv Snow", "reaction": 0.144, "time": 12.17}
+    ],
+    [
+      {"lane": 3, "athlete": "Mei Snow", "reaction": 0.161, "time": 12.24},
+      {"lane": 4, "athlete": "Nia Snow", "reaction": 0.178, "time": 11.59},
+      {"lane": 5, "athlete": "Ola Snow", "reaction": 0.134, "time": 10.94},
+      {"lane": 6, "athlete": "Pia Snow", "reaction": 0.151, "time": 11.35}
+    ],
+    [
+      {"lane": 3, "athlete": "Rae Snow", "reaction": 0.168, "time": 11.35},
+      {"lane": 4, "athlete": "Sol Snow", "reaction": 0.185, "time": 12.31},
+      {"lane": 5, "athlete": "Tia Snow", "reaction": 0.141, "time": 11.11},
+      {"lane": 6, "athlete": "Uma Snow", "reaction": 0.158, "time": 11.52}
+    ],
+    [
+      {"lane": 3, "athlete": "Val Snow", "reaction": 0.175, "time": 11.52},
+      {"lane": 4, "athlete": "Wren Snow", "reaction": 0.192, "time": 11.93},
+      {"lane": 5, "athlete": "Yui Snow", "reaction": 0.148, "time": 12.38},
+      {"lane": 6, "athlete": "Zoe Snow", "reaction": 0.165, "time": 11.69}
+    ],
+    [
+      {"lane": 3, "athlete": "Ari West", "reaction": 0.182, "time": 11.69},
+      {"lane": 4, "athlete": "Bo West", "reaction": 0.138, "time": 11.04},
+      {"lane": 5, "athlete": "Cleo West", "reaction": 0.155, "time": 11.45},
+      {"lane": 6, "athlete": "Dae West", "reaction": 0.172, "time": 12.45}
+    ],
+    [
+      {"lane": 3, "athlete": "Emi West", "reaction": 0.189, "time": 12.52},
+      {"lane": 4, "athlete": "Fay West", "reaction": 0.145, "time": 11.21},
+      {"lane": 5, "athlete": "Gia West", "reaction": 0.162, "time": 11.62},
+      {"lane": 6, "athlete": "Hana West", "reaction": 0.179, "time": 10.97}
+    ],
+    [
+      {"lane": 3, "athlete": "Iva West", "reaction": 0.135, "time": 10.97},
+      {"lane": 4, "athlete": "Jo West", "reaction": 0.152, "time": 12.15},
+      {"lane": 5, "athlete": "Kim West", "reaction": 0.169, "time": 11.79},
+      {"lane": 6, "athlete": "Liv West", "reaction": 0.186, "time": 11.14}
+    ],
+    [
+      {"lane": 3, "athlete": "Mei West", "reaction": 0.142, "time": 11.14},
+      {"lane": 4, "athlete": "Nia West", "reaction": 0.159, "time": 11.55},
+      {"lane": 5, "athlete": "Ola West", "reaction": 0.176, "time": 12.22},
+      {"lane": 6, "athlete": "Pia West", "reaction": 0.132, "time": 11.31}
+    ],
+    [
+      {"lane": 3, "athlete": "Rae West", "reaction": 0.149, "time": 11.31},
+      {"lane": 4, "athlete": "Sol West", "reaction": 0.166, "time": 11.72},
+      {"lane": 5, "athlete": "Tia West", "reaction": 0.183, "time": 11.07},
+      {"lane": 6, "athlete": "Uma West", "reaction": 0.139, "time": 12.29}
+    ],
+    [
+      {"lane": 3, "athlete": "Val West", "reaction": 0.156, "time": 12.36},
+      {"lane": 4, "athlete": "Wren West", "reaction": 0.173, "time": 11.89},
+      {"lane": 5, "athlete": "Yui West", "reaction": 0.19, "time": 11.24},
+      {"lane": 6, "athlete": "Zoe West", "reaction": 0.146, "time": 11.65}
+    ]
+  ],
+  "semifinals": [
+    [
+      {"lane": 3, "athlete": "Sara Linn", "reaction": 0.144, "time": 10.31},
+      {"lane": 4, "athlete": "Maya Vale", "reaction": 0.171, "time": 10.26},
+      {"lane": 5, "athlete": "Aya Cove", "reaction": 0.134, "time": 10.57},
+      {"lane": 6, "athlete": "Nell Park", "reaction": 0.168, "time": 10.77}
+    ],
+    [
+      {"lane": 3, "athlete": "Bea Woods", "reaction": 0.178, "time": 10.58},
+      {"lane": 4, "athlete": "Rin Noma", "reaction": 0.188, "time": 10.31},
+      {"lane": 5, "athlete": "Lia Prado", "reaction": 0.161, "time": 10.35},
+      {"lane": 6, "athlete": "Dara Lin", "reaction": 0.151, "time": 10.64}
+    ]
+  ],
+  "final": [
+    {"lane": 3, "athlete": "Rin Noma", "nation": "JPN", "reaction": 0.142, "time": 10.36},
+    {"lane": 4, "athlete": "Maya Vale", "nation": "CAN", "reaction": 0.168, "time": 10.21},
+    {"lane": 5, "athlete": "Sara Linn", "nation": "SWE", "reaction": 0.151, "splits": [{"distance": 50, "time": 5.71}], "time": 10.29},
+    {"lane": 6, "athlete": "Lia Prado", "nation": "BRA", "reaction": 0.139, "time": 10.36}
+  ]
+}

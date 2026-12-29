@@ -467,6 +467,78 @@ test("a dojo has its room in 3D: its walls and the edge of the mats", async ({ p
   await noSidewaysScroll(page);
 });
 
+test("chooses a seat with the turn off, keeps it on reload and leaves it for overhead", async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open(page, "?sport=nhl&view=3d&lang=en&help=off&seat=2-top");
+  await openGroups(page);
+  const seat = page.locator(at("seat"));
+  await expect(seat).toHaveValue("2-top");
+  await expect(turn(page)).toHaveAttribute("data-preset", "seat");
+  await expect(page.locator(`${STAGE} .ky-up-seats`).first()).toBeAttached();
+  const first = await floorMatrix(page);
+  await seat.selectOption("1-right");
+  expect(await floorMatrix(page)).not.toBe(first);
+  expect(new URL(page.url()).searchParams.get("seat")).toBe("1-right");
+  await expect(playButton(page)).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(turn(page)).toHaveAttribute("data-preset", "seat");
+  await openGroups(page);
+  await expect(seat).toHaveValue("1-right");
+  await tap(page, turn(page).locator('button[data-preset="overhead"]'), testInfo);
+  await expect(turn(page)).toHaveAttribute("data-preset", "overhead");
+  await expect(seat).toHaveValue("");
+  expect(new URL(page.url()).searchParams.has("seat")).toBe(false);
+  const view = turn(page).locator(".ky-turn-view");
+  await view.dispatchEvent("pointerenter", { pointerType: "mouse" });
+  await expect(playButton(page)).toHaveAttribute("aria-pressed", "true");
+  await view.dispatchEvent("pointerleave", { pointerType: "mouse" });
+  await expect(playButton(page)).toHaveAttribute("aria-pressed", "false");
+  await seat.selectOption("1-right");
+  await expect(turn(page)).toHaveAttribute("data-preset", "seat");
+  await view.dispatchEvent("pointerenter", { pointerType: "mouse" });
+  await expect(playButton(page)).toHaveAttribute("aria-pressed", "false");
+});
+
+test("a roof redraw keeps the turn going and Reset returns to the seat", async ({ page }, testInfo) => {
+  await open(page, "?sport=nhl&view=3d&lang=en&help=off&seat=2-top");
+  await tap(page, playButton(page), testInfo);
+  await expect(page.locator(at("seat"))).toHaveValue("");
+  await tap(page, at("bar-roof"), testInfo);
+  await expect(playButton(page)).toHaveAttribute("aria-pressed", "true");
+  await tap(page, turn(page).locator('button[data-act="reset"]'), testInfo);
+  await expect(turn(page)).toHaveAttribute("data-preset", "seat");
+  expect(new URL(page.url()).searchParams.get("seat")).toBe("2-top");
+});
+
+test("clearing a seat restores the opening viewpoint in 3D and in the flat fallback", async ({ page }) => {
+  await open(page, "?lang=en&help=off");
+  const views = await page.evaluate(async () => {
+    const { mountKyogijoTurn, presetView } = (await import("/dist/turn-entry.js" as string) as typeof import("../src/turn-entry.ts"));
+    const host = document.body.appendChild(document.createElement("div"));
+    const rink = { sport: "nhl", crowd: true } as const;
+    const seat = { level: 2, side: "top" } as const;
+    const view = mountKyogijoTurn(host, rink, { preset: "corner", seat });
+    view.preset("overhead");
+    view.update(rink, { seat: false });
+    const cleared = view.view();
+    view.destroy();
+    window.CSS.supports = () => false;
+    const flat = mountKyogijoTurn(host, rink, { preset: "corner", seat });
+    const seated = flat.view();
+    flat.update(rink, { seat: false });
+    const fallback = flat.view();
+    flat.update(rink, { seat });
+    const restored = flat.view();
+    flat.destroy();
+    host.remove();
+    return { cleared, fallback, seated, restored, corner: presetView("corner", "nhl") };
+  });
+  expect(views.cleared).toEqual(views.corner);
+  expect(views.fallback).toEqual(views.corner);
+  expect(views.seated).not.toEqual(views.corner);
+  expect(views.restored).toEqual(views.seated);
+});
+
 test("the roof is a toggle of the 3D view over the stands, and is in the address and the code", async ({ page }, testInfo) => {
   await open(page, "?sport=nhl&crowd=1&view=3d&lang=en&help=off");
   await openGroups(page);

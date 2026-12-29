@@ -10,6 +10,21 @@ All notable changes to this project are written here. The format follows
 ### Added
 
 - On the [district page](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d), **Fly between venues** visits each venue in order in 2D or 3D. With reduced motion, **Next venue** shows one stop at a time. / [地区のページ](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d&lang=ja)で「会場の間を飛ぶ」を押すと、2Dでも3Dでも会場を順に見て回れます。動きを減らす設定では「次の会場」で一つずつ見られます。
+## [1.5.0] - 2026-12-28
+
+### Added
+
+- Choose a level and side to see the rink or basketball court from the stands. The demo keeps your seat in the address. / 階と位置を選んで、観客席からリンクやバスケットボールコートを眺められます。デモでは選んだ席がアドレスに残ります。
+- Play a 100, 200 or 400 m race on the track or a race in the pool from a results file or URL. The clock, reactions, splits and places follow the race. The demo plays the heats, semifinals and final of two made-up meetings in order. You can also pick a race.
+  <br>記録のファイルやURLから、陸上の100m、200m、400mや競泳のレースを再生できます。時計、反応時間、途中時間、順位がレースに合わせて変わります。デモでは架空の2つの大会の予選、準決勝、決勝を順番に再生できます。レースを選ぶこともできます。
+- Results files take times to three decimal places. The finish announcements keep the thousandths shown on the board. A speed you choose during slow motion carries on after the finish.
+  <br>記録のファイルには小数点以下3桁までのタイムを書けます。ゴールの案内でも、結果表と同じく1000分の1秒まで伝えます。スロー再生中に選んだ速さはゴール後も続きます。
+- `drawBowlingLane` draws one ten-pin lane in 2D or 3D, with a close-up of the pin deck and pit. / `drawBowlingLane` でテンピンボウリングのレーンを1本、2Dまたは3Dで描けます。ピンデッキとピットの拡大図もあります。
+
+### Fixed
+
+- In a race replay on the track, each runner's number is as wide as its lane, so the numbers no longer cover each other. / 陸上のレース再生で、各選手の番号の幅をレーンに合わせ、番号どうしが重ならないようにしました。
+- The 200 m starts are staggered on the bend. Every lane was drawn level, so the outer lanes ran more than 200 m and stopped short of the finish line in a replay. / 200mのスタート位置を、カーブ上でレーンごとにずらして描くように直しました。これまでは全レーンのスタートが横一列だったため、外側のレーンは200mより長くなり、再生では選手がゴールの手前で止まっていました。
 
 ## [1.4.3] - 2026-12-28
 

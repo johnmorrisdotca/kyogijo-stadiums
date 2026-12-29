@@ -456,3 +456,99 @@ test("the docs have a Replay page in the contents, and the gallery draws a frame
   }
   await noSidewaysScroll(page);
 });
+
+test("the race clock, places and board follow the track and pool replays", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const errors = await openReplay(page);
+  const host = "#lane-stage";
+  const rows = page.locator("#lane-rows tr");
+  const board = page.locator(`${host} .ky-board`);
+  await expect(rows).toHaveCount(4);
+  await expect(page.locator("#lane-model")).toHaveText("modelled between the known times");
+  await page.locator("#lane-round").selectOption({ label: "Final" });
+  await seek(page, 10.6, host);
+  await expect(page.locator(`${host} .ky-speed[data-speed="0.25"]`)).toHaveAttribute("aria-pressed", "true");
+  const fast = page.locator(`${host} .ky-speed[data-speed="4"]`);
+  await fast.click();
+  await seek(page, 11, host);
+  await expect(fast).toHaveAttribute("aria-pressed", "true");
+  await seek(page, 12, host);
+  await expect(fast).toHaveAttribute("aria-pressed", "true");
+  await expect(rows.first()).toContainText("Maya Vale");
+  await expect(board).toHaveCount(1);
+  await seek(page, 0, host);
+  await expect(board).toHaveCount(0);
+  await expect(page.locator("#lane-clock")).toHaveText("100 m · 0.00");
+  await seek(page, 10.6, host);
+  await expect(page.locator(`${host} .ky-speed[data-speed="0.25"]`)).toHaveAttribute("aria-pressed", "true");
+  await seek(page, 12, host);
+  await expect(fast).toHaveAttribute("aria-pressed", "true");
+
+  const pool = page.locator('[data-race="pool-200m"]');
+  await pool.click();
+  await expect(pool).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#lane-slow")).toBeHidden();
+  await page.locator("#lane-round").selectOption({ label: "Final" });
+  await seek(page, 58, host);
+  await expect(rows.first()).toContainText("50 m · 26.51 / 100 m · 54.78");
+  await page.locator('#lane-views [data-view="3d"]').click();
+  await expect(page.locator(`${host} .ky-turn-replay`)).toBeAttached();
+  await expect(page.locator("#lane-clock")).toHaveText("200 m · 57.00");
+  expect(errors).toEqual([]);
+});
+
+test("a meeting plays on after the board, but a seek stays in the chosen race", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const errors = await openReplay(page);
+  const host = "#lane-stage";
+  const rounds = page.locator("#lane-round");
+  const player = page.locator(`${host} .ky-replay`);
+  await expect(rounds).toHaveValue("0");
+  await expect(player).toHaveAttribute("data-state", "paused");
+  await rounds.selectOption({ label: "Heat 48" });
+  await seek(page, 100, host);
+  await expect(rounds).toHaveValue("47");
+  await expect(page.locator(`${host} .ky-board`)).toHaveCount(1);
+  await page.locator(`${host} .ky-speed[data-speed="4"]`).click();
+  await seek(page, 13, host);
+  await page.locator(`${host} .ky-play`).click();
+  await expect(rounds).toHaveValue("48");
+  await expect(player).toHaveAttribute("data-state", "playing");
+  await expect(page.locator(`${host} .ky-board`)).toHaveCount(0);
+  await expect(page.locator(`${host} .ky-speed[data-speed="4"]`)).toHaveAttribute("aria-pressed", "true");
+  await rounds.selectOption({ label: "Semifinal 2" });
+  await expect(player).toHaveAttribute("data-state", "playing");
+  await seek(page, 13, host);
+  await expect(player).toHaveAttribute("data-state", "ended");
+  await expect(rounds).toHaveValue("50");
+  expect(errors).toEqual([]);
+});
+
+test("with reduced motion the reader chooses the next race", async ({ page }) => {
+  const errors = await openReplay(page, "?lang=ja&help=off#replay");
+  const rounds = page.locator("#lane-round");
+  await expect(rounds.locator("option:checked")).toHaveText("予選 1");
+  await rounds.selectOption({ label: "準決勝 1" });
+  await seek(page, 100, "#lane-stage");
+  await page.locator("#lane-stage .ky-forward").click();
+  await expect(rounds).toHaveValue("48");
+  await expect(page.locator("#lane-stage .ky-replay")).toHaveAttribute("data-state", "paused");
+  await rounds.selectOption({ label: "決勝" });
+  await expect(page.locator("#lane-stage .ky-board")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("a bad results file leaves the current race on screen", async ({ page }) => {
+  await openReplay(page);
+  await expect(page.locator("#lane-rows tr")).toHaveCount(4);
+  const file = page.locator("#lane-file");
+  await file.setInputFiles({ name: "race.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await expect(page.locator("#lane-status")).toContainText("Could not read the race");
+  await expect(page.locator("#lane-rows tr")).toHaveCount(4);
+  const race = { kind: "kyogijo-results", version: 1, sport: "athletics", distance: 200, lanes: [{ lane: 8, athlete: "Jo", time: 22 }] };
+  await file.setInputFiles({ name: "race.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(race)) });
+  await expect(page.locator("#lane-rows tr")).toHaveCount(1);
+  await expect(page.locator("#lane-round")).toBeHidden();
+  await expect(page.locator("#lane-clock")).toHaveText("200 m · 0.00");
+  await expect(page.locator("#lane-status")).toBeEmpty();
+});

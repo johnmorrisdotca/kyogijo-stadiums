@@ -60,6 +60,16 @@ console.log(html.includes("ky-up-roof"), html.includes("ky-crowd"));
 // true false
 ```
 
+## From the stands
+
+With `crowd: true` on a rink or basketball court, pass `seat: { level: 2, side: "top" }` in the settings to look down from the second tier. Count from the floor up. The four sides follow the wide drawing. The demo keeps the level and side in the address as `seat=2-top`.
+
+```ts no-run
+const rink = { sport: "nhl", crowd: true } as const;
+view.update(rink, { seat: { level: 2, side: "top" } });
+view.preset("overhead");
+```
+
 ## A venue, a district, a fly-through
 
 The real arenas and stadiums, a district of several venues and a circuit each have their own turn: `mountDistrictTurn`, `mountCircuitTurn`, `mountJudgingTurn`. `mountFlythrough` flies one camera from a map to an arena, into its bowl and to a play on the ice. They share the camera, so a visitor who learns one knows them all.

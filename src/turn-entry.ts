@@ -14,6 +14,7 @@ export type { FeedReplay, FeedReplayOptions, ReplayCall, ReplayFollow, ReplayFol
 export { buildTurn, floorOptions, openingView } from "./turn.model.ts";
 export { turnDirection } from "./turn.camera.ts";
 export type { TurnDirection } from "./turn.camera.ts";
+export type { ArenaSeat } from "./turn.seat.ts";
 export type { TurnModel, TurnSettings } from "./turn.model.ts";
 export { GOVERNOR_TUNING, QUALITIES, QUALITY_TIERS, TIER_PROFILES, createGovernor, handheld, isQuality, qualityOf, rasterOf, tierOf } from "./quality.ts";
 export type { Governor, GovernorTuning, Quality, QualityTier, TierProfile } from "./quality.ts";

@@ -1,0 +1,11 @@
+{
+  "kind": "kyogijo-results",
+  "version": 1,
+  "sport": "swimming",
+  "distance": 200,
+  "lanes": [
+    { "lane": 3, "athlete": "Kai Lake", "nation": "CAN", "reaction": 0.68, "splits": [{ "distance": 50, "time": 26.51 }, { "distance": 100, "time": 54.78 }, { "distance": 150, "time": 83.39 }], "time": 111.88 },
+    { "lane": 4, "athlete": "Leo Yun", "nation": "KOR", "reaction": 0.72, "splits": [{ "distance": 50, "time": 26.27 }, { "distance": 100, "time": 54.63 }, { "distance": 150, "time": 83.58 }], "time": 112.04 },
+    { "lane": 5, "athlete": "Tomo Ise", "nation": "JPN", "reaction": 0.65, "splits": [{ "distance": 50, "time": 26.93 }, { "distance": 100, "time": 55.11 }, { "distance": 150, "time": 83.81 }], "time": 112.57 }
+  ]
+}

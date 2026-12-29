@@ -100,6 +100,7 @@ await takePictures({
     // The 3D view: a volleyball court from behind an end line with the net standing on it, a rink from a low corner with its boards, glass and goals, a court from the main camera with its baskets.
     { subject: "turn-volleyball", views: ["desk"], url: address("sport=volleyball&view=3d&viewpoint=end"), ready: READY_TURN, target: stage, prepare: behind("spotlight") },
     { subject: "turn-rink", views: ["desk"], url: address("sport=nhl&view=3d&viewpoint=corner"), ready: READY_TURN, target: stage, prepare: behind("ice") },
+    { subject: "turn-seat", views: ["desk"], url: address("sport=nhl&view=3d&crowd=1&seat=2-top"), ready: READY_TURN, target: stage },
     { subject: "turn-court", views: ["desk"], url: address("sport=nba&view=3d&viewpoint=broadcast"), ready: READY_TURN, target: stage, prepare: behind("glow") },
     // Tournament layouts (0.12.0): several surfaces on one floor, to scale, as the demo's halls page draws them (its stage, cropped; the page follows the colour scheme).
     { subject: "multi-tabletennis", views: ["desk"], url: "/halls.html?preset=tabletennis-4", ready: READY_HALLS, target: "#stage" },
@@ -271,6 +272,26 @@ await takePictures({
     // A game on the ice (0.52.0): the examples' made-up game in the home page's game section, in 3D from the main camera and flat, a moment after a goal (the shot's arrow and the goal's star on the ice), and on the
     // hero's arena with Play a game on, in front of its crowd.
     { subject: "replay-game-3d", views: ["desk"], url: address(""), ready: READY, target: "#game-stage .ky-turn-view", prepare: game("3d", 393.1) },
+    ...["track", "pool"].map((sport) => ({
+      subject: `results-${sport}`,
+      views: ["desk"] as ["desk"],
+      url: address(""),
+      ready: READY,
+      target: "#lane-player",
+      prepare: async (page) => {
+        await page.locator("#tab-games").click();
+        await page.locator("#lane-player").scrollIntoViewIfNeeded();
+        await page.waitForSelector("#lane-stage .ky-replay");
+        if (sport === "pool") {
+          await page.locator('[data-race="pool-200m"]').click();
+          await page.waitForSelector('[data-race="pool-200m"][aria-pressed="true"]');
+        }
+        await page.locator("#lane-round").selectOption({ label: "Final" });
+        await seekTo(page, "#lane-stage", sport === "track" ? 10.6 : 58);
+        await page.mouse.move(0, 0);
+        await settle(page);
+      },
+    })),
     { subject: "replay-game-flat", views: ["desk"], url: address(""), ready: READY, target: "#game-stage .ky-stage", prepare: game("flat", 393.1) },
     {
       subject: "hero-game-3d",

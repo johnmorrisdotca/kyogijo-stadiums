@@ -25,13 +25,15 @@ import { followOfAddress, keepFollow } from "./follow.js";
 import { gameFromFeed, gameOptions, gameTimeline, loadGame as loadExampleGame, periodAt, scoreAt } from "./game.js";
 import { mountFeedControls } from "./feed.js";
 import { mountSoundBar, venueSound } from "./sound-bar.js";
+import { mountResults } from "./results.js";
 import { poolRace, shortRace } from "./pool-data.js";
 import { raceTimeline } from "./dist/replay-entry.js";
 import { nation } from "./nations.js";
 import { mlbSprayChart, nbaShotChart, nflPassChart, nhlShotMap, soccerShotMap } from "./dist/charts-entry.js";
 import { fenceAt } from "./dist/geometry-entry.js";
-import { FIELDS, MAX_SHOTS, SEGS, applyParams, budoFromSurface, chosenLeague, hasSeasons, hiddenRows, hiddenStatus, labelOf as labelsFor, loadGame as loadGameInto, makeState, optionsFor as optionsOf, seasonRange, urlPairs, usesEmblems, usesFlags, flagCodes } from "./model.js";
+import { FIELDS, MAX_SHOTS, SEGS, applyParams, budoFromSurface, chosenLeague, hasSeasons, hiddenRows, hiddenStatus, labelOf as labelsFor, loadGame as loadGameInto, makeState, optionsFor as optionsOf, seasonRange, seatLevels, urlPairs, usesEmblems, usesFlags, flagCodes } from "./model.js";
 import { WORDS } from "./words.js";
+import { seatOf, seatSettings, writeSeats } from "./seat.js";
 import { replaceAddress } from "./address.js";
 import { mountSurfacePicker } from "./surface-kinds.js";
 
@@ -147,6 +149,13 @@ makeSeg("era", (v) => { state.year = v === "today" ? null : (state.year ?? clamp
 makeSeg("size", (v) => { state.size = v; });
 makeSeg("orientation", (v) => { state.orientation = v; });
 makeSeg("view", (v) => { state.view = v; });
+$("seat").addEventListener("change", (event) => {
+  // The last seat can still be the reset view after a switch to overhead.
+  mountedSeat = undefined;
+  state.seat = seatOf(event.target.value, seatLevels(state));
+  if (state.seat !== null) state.crowd = true;
+  change();
+});
 makeSeg("theme", (v) => { state.theme = v; keep.set("kyogijo-stadiums.theme", v); applyTheme(); });
 makeSeg("status", (v) => { state.status = v; });
 makeSeg("winner", (v) => { state.winner = v; });
@@ -389,6 +398,7 @@ const stage = $("stage");
 let mount;
 /** The 3D view, while the playground is on it: it takes the stage over from the flat drawing, and gives it back. */
 let turn;
+let mountedSeat;
 let stageHover;
 /** Play a game on the Try it surface (`play-game.js`), and the game's sides laid over the reader's own while it plays: the reader's teams and score are never changed, so they come back when it stops. */
 let tryGame;
@@ -404,6 +414,7 @@ function drawGameSides() {
 }
 function render() {
   rendering = true;
+  state.seat = state.crowd ? seatOf(state.seat, seatLevels(state)) : null;
   // Another surface, or a badge, cannot play the game on show: it stops, and the reader's own sides are drawn.
   tryGame?.refresh();
   const o = withGame(optionsFor(state));
@@ -417,9 +428,32 @@ function render() {
       mount = undefined;
       stage.replaceChildren();
       // The page's own light or dark is the stylesheet's to follow; the turn's own rules are written once into the page, like the drawing's.
-      turn = mountKyogijoTurn(stage, o, { preset: state.viewpoint, ...wayOf(syncUrl), venue: { roof: state.venueRoof }, onChange: (_, preset) => { if (preset !== undefined) state.viewpoint = preset; syncUrl(); } });
+      mountedSeat = state.seat;
+      turn = mountKyogijoTurn(stage, o, {
+        preset: state.viewpoint,
+        seat: seatSettings(mountedSeat),
+        ...wayOf(syncUrl),
+        venue: { roof: state.venueRoof },
+        onChange: (_, preset) => {
+          if (preset !== undefined) state.viewpoint = preset;
+          const seat = stage.querySelector('.ky-turn[data-preset="seat"]') === null ? null : mountedSeat;
+          if (state.seat !== seat) {
+            state.seat = seat;
+            $("seat").value = seat ?? "";
+            updateEmbed();
+          }
+          syncUrl();
+        },
+      });
       stageHover = hoverOf(stage, turn);
-    } else turn.update(o, { venue: { roof: state.venueRoof } });
+    } else {
+      const change = { venue: { roof: state.venueRoof } };
+      if (mountedSeat === undefined || (mountedSeat !== null && (!state.crowd || seatOf(mountedSeat, seatLevels(state)) === null))) {
+        mountedSeat = state.seat;
+        change.seat = seatSettings(mountedSeat) ?? false;
+      }
+      turn.update(o, change);
+    }
     stage.dataset.orientation = "landscape";
     stage.dataset.sport = state.sport;
     stage.dataset.size = state.size;
@@ -454,6 +488,7 @@ function render() {
   }
   renderEra();
   applyRows();
+  writeSeats($("seat"), seatLevels(state), state.seat, language.lang);
   for (const toggleOf of [["flags", "flags"], ["stripes", "stripes"], ["exact", "exact"], ["baseline", "baseline"], ["centre-logo", "centreLogo"], ["hardwood", "hardwood"], ["crowd", "crowd"], ["crowd-tifo", "crowdTifo"], ["venue-roof", "venueRoof"], ["pageant-emblem", "pageantEmblem"], ["emblem-line", "emblemLine"], ["pageant-entrance", "pageantEntrance"], ["pool-section", "poolSection"], ["situation", "situation"], ["sit-drive", "sitDrive"], ["place", "place"], ["budo-hall", "budoHall"], ["budo-officials", "budoOfficials"], ["budo-tassels", "budoTassels"], ["dojo-shinzen", "budoShinzen"]]) $(toggleOf[0]).setAttribute("aria-pressed", String(state[toggleOf[1]]));
   for (const [i, id] of ["sit-b1", "sit-b2", "sit-b3"].entries()) $(id).setAttribute("aria-pressed", String(state.sitBases[i] === "1"));
   $("sit-ballon").value = String(state.sitBallOn);
@@ -619,17 +654,18 @@ const rest = (o) => Object.fromEntries(["court", "sheet", "crowd", "pageant", "p
 
 function code(kind, preview = false) {
   const o = optionsFor(state, true);
+  const seat = state.seat === null ? "" : `, seat: ${JSON.stringify(seatSettings(state.seat))}`;
   // While a game plays, the module's code is the game's: the file fetched, its sides (at 0 and 0, as it begins) in the options, and the replay on the mount or the 3D view. The other tabs stay the drawing's.
   const playing = kind === "module" && gameSides !== undefined ? tryGame.entry() : undefined;
   if (playing !== undefined) {
     const sides = { ...o, home: { ...gameSides.home, score: 0 }, away: { ...gameSides.away, score: 0 }, status: "live" };
     delete sides.homeSide;
     const fetchLine = `const game = await (await fetch("${CANON}examples/games/${playing.file}")).json();`;
-    if (state.view === "3d") return `import { mountKyogijoTurn } from "${CDN}/dist/turn-entry.js";\n// or, from npm: import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";\n\n${fetchLine}\nconst view = mountKyogijoTurn(document.querySelector("#game"), ${tidy(sides)}, { preset: "${state.viewpoint}"${state.venueRoof && state.crowd ? ", venue: { roof: true }" : ""} });\nconst replay = view.replay(game.timeline);\nreplay.play();`;
+    if (state.view === "3d") return `import { mountKyogijoTurn } from "${CDN}/dist/turn-entry.js";\n// or, from npm: import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";\n\n${fetchLine}\nconst view = mountKyogijoTurn(document.querySelector("#game"), ${tidy(sides)}, { preset: "${state.viewpoint}"${seat}${state.venueRoof && state.crowd ? ", venue: { roof: true }" : ""} });\nconst replay = view.replay(game.timeline);\nreplay.play();`;
     return `import { mountKyogijo } from "${CDN}/dist/mount-entry.js";\n// or, from npm: import { mountKyogijo } from "@johnmorrisdotca/kyogijo-stadiums/mount";\n\n${fetchLine}\nconst mount = mountKyogijo(document.querySelector("#game"), ${tidy(sides)});\nconst replay = mount.replay(game.timeline);\nreplay.play();`;
   }
   if (kind === "module" && state.view === "3d") {
-    return `import { mountKyogijoTurn } from "${CDN}/dist/turn-entry.js";\n// or, from npm: import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";\n\nmountKyogijoTurn(document.querySelector("#game"), ${tidy(o)}, { preset: "${state.viewpoint}"${state.venueRoof && state.crowd ? ", venue: { roof: true }" : ""} });`;
+    return `import { mountKyogijoTurn } from "${CDN}/dist/turn-entry.js";\n// or, from npm: import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";\n\nmountKyogijoTurn(document.querySelector("#game"), ${tidy(o)}, { preset: "${state.viewpoint}"${seat}${state.venueRoof && state.crowd ? ", venue: { roof: true }" : ""} });`;
   }
   if (kind === "module") {
     // An emblem's id is drawn by Dougu Sports, which the page plugs in once.
@@ -999,7 +1035,9 @@ $("live-play").addEventListener("click", () => {
 // ----- Replay: a made-up play on the rink and on the pitch, from seeded tracking data. Nothing plays by itself; the language changes the words and the clock goes on from where it was.
 const REPLAY_PLAYS = { hockey: replayPlay("hockey", { seconds: 14 }), soccer: replayPlay("soccer", { seconds: 24 }) };
 const replays = new Map();
+const lanePlayer = mountResults({ say, lang: () => language.lang });
 function drawReplays() {
+  lanePlayer.update();
   const lang = language.lang;
   // The race: the splits of a made-up 200 m final played as swimmers going down their lanes and back, with a wake behind each.
   const swum = { look: "water", race: { ...poolRace(lang), show: { results: false, seeds: false, medals: false } } };

@@ -360,6 +360,7 @@ Made from `src/strings.en.ts`, `src/strings.fr.ts` and the word tables of the ci
 | `athletics.data.layers.attempts` | Attempts | Essais |
 | `athletics.data.layers.best` | Best mark | Meilleure marque |
 | `athletics.data.gun` | Gun | Coup de pistolet |
+| `athletics.data.model` | modelled between the known times | mouvement estimé entre les temps connus |
 | `athletics.data.finish` | {name} finishes in {time} | {name} termine en {time} |
 | `athletics.data.seconds` | s | s |
 | `athletics.data.metres` | m | m |
@@ -1508,6 +1509,17 @@ Made from `src/strings.en.ts`, `src/strings.fr.ts` and the word tables of the ci
 | `target.pitches` | pitches | lancers |
 | `target.deliveries` | deliveries | livraisons |
 | `target.numbers` | pitch numbers | numéros de lancer |
+
+## The words of a ten-pin lane (`BOWLING_WORDS`)
+
+| Key | English | Français |
+| --- | --- | --- |
+| `lane` | Ten-pin bowling lane | Piste de bowling à dix quilles |
+| `deck` | Ten-pin bowling pin deck | Plateau des dix quilles |
+| `plan` | View from above. | Vue de dessus. |
+| `side` | 3D view from the approach side. | Vue en 3D du côté de l’approche. |
+| `approach` | The approach leads to the foul line. Dots and seven arrows mark the lane between the gutters. | La zone d’approche mène à la ligne de faute. Des points et sept flèches marquent la piste entre les rigoles. |
+| `pins` | The head pin stands 60 feet from the foul line. Ten pins form a triangle in front of the pit. | La première quille se trouve à 60 pieds de la ligne de faute. Les dix quilles forment un triangle devant la fosse. |
 
 ## The words of a circuit's drawing (`CIRCUIT_WORDS`)
 
