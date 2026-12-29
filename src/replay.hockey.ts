@@ -237,13 +237,16 @@ export interface HockeyServed {
  * ```
  */
 export function hockeyPenaltyEnds(calls: readonly HockeyCall[], goals: readonly { team: "home" | "away"; at: number }[]): HockeyServed[] {
-  const out: (HockeyServed & { left: number; part: number; kind: HockeyPenaltyKind; team: "home" | "away"; started: boolean })[] = calls.map((c) => ({
+  return hockeyPenaltySchedule(calls, goals).map(({ from, to, short, byGoal }) => ({ from, to, short, byGoal }));
+}
+
+export function hockeyPenaltySchedule(calls: readonly HockeyCall[], goals: readonly { team: "home" | "away"; at: number }[]): (HockeyServed & { second?: number })[] {
+  const out: (HockeyServed & { left: number; second?: number; kind: HockeyPenaltyKind; team: "home" | "away"; started: boolean })[] = calls.map((c) => ({
     from: c.at,
     to: c.at + HOCKEY_PENALTY_MINUTES[c.kind] * 60,
     short: c.kind !== "misconduct",
     byGoal: false,
     left: HOCKEY_PENALTY_MINUTES[c.kind] * 60,
-    part: c.kind === "double-minor" ? 2 : 1,
     kind: c.kind,
     team: c.team,
     started: false,
@@ -298,6 +301,7 @@ export function hockeyPenaltyEnds(calls: readonly HockeyCall[], goals: readonly 
       const ended = minors[0];
       if (ended === undefined) continue;
       if (ended.kind === "double-minor" && ended.left > 120) {
+        ended.second = m;
         ended.left = 120;
         ended.to = m + 120;
       } else {
@@ -307,5 +311,5 @@ export function hockeyPenaltyEnds(calls: readonly HockeyCall[], goals: readonly 
     start(m);
   }
   advance(Infinity);
-  return out.map(({ from, to, short, byGoal }) => ({ from, to, short, byGoal }));
+  return out;
 }

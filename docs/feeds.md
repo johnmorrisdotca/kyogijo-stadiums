@@ -69,7 +69,7 @@ An adapter is a pure function from a feed's own shape to the open timeline, test
 
 A play-by-play has events and no tracking, so `nhlPlayByPlay` moves the puck in a straight line between known places and marks each shot, goal and whistle. The board counts down twenty minutes a period, with five minutes of overtime in the regular season and twenty in the playoffs. The shoot-out and its goals are left out. The feed gives the sides' `abbrev` and the players' names. `ended` is true once `gameState` is `OFF` or `FINAL`.
 
-The replay adds time for each stoppage. The game clock and the penalties stand still until the drop. A delayed penalty leaves play running. When the feed gives a face-off at the same game time as the whistle, the puck returns there. Otherwise the replay uses the [hockey rules](./replay.md#stoppages-the-clock-stops-the-players-line-up) for the spot. A power-play goal can end a minor early.
+The replay adds time for each stoppage. The game clock and the penalties stand still until the drop. A delayed penalty leaves play running. When the feed gives a face-off at the same game time as the whistle, the puck returns there. Otherwise the replay uses the [hockey rules](./replay.md#stoppages-the-clock-stops-the-players-line-up) for the spot. A power-play goal can end a minor early. At `game-end` the replay holds the puck where play ended and the board shows the time left.
 
 
 ## From an address
