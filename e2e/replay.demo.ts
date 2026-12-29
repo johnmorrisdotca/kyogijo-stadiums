@@ -569,7 +569,8 @@ test("the race player asks for nothing until it comes near the screen", async ({
   await open(page, "?lang=en&help=off");
   await expect(page.locator("#lane-stage")).toBeEmpty();
   expect(asked).toEqual([]);
-  await page.locator('#lane-player').scrollIntoViewIfNeeded();
+  await page.evaluate(() => { location.hash = "replay"; });
+  await page.locator("#lane-player").scrollIntoViewIfNeeded();
   await expect(page.locator("#lane-rows tr")).not.toHaveCount(0);
   expect(asked).toHaveLength(1);
 });
