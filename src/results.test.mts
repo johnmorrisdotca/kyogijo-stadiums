@@ -24,7 +24,7 @@ describe("the demo's meetings", () => {
       expect(races[heats]).toMatchObject({ number: 1 });
       expect(races[heats + 1]).toMatchObject({ number: 2 });
       expect(races.at(-1).feed).toEqual(final);
-      const seconds = races.reduce((sum, { feed }) => sum + Math.max(...feed.lanes.map((row) => row.time)), 0);
+      const seconds = races.map(({ feed }) => Math.max(...feed.lanes.map((row) => row.time))).reduce((sum, longest) => sum + longest, 0);
       expect(seconds).toBeGreaterThan(600);
       const qualifiers = (fields, count) => fields.flatMap(({ feed }) => feed.lanes)
         .sort((a, b) => a.time - b.time).slice(0, count).map((row) => row.athlete).sort();
