@@ -230,7 +230,8 @@ export function buildTurn(options: SurfaceOptions | ScoreOptions, settings: Turn
   const margin = reach === undefined ? undefined : convertLength(reach, "ft", lengthUnit(asked as SurfaceOptions));
   const own = (asked as SurfaceOptions).margin;
   // (A real venue's building stays on the floor, with the arrow that says where north is: the crowd drawn without its seats.)
-  const keep = resolveCrowd(crowdOpt)?.real === true ? { real: true, stands: false } : undefined;
+  const crowd = resolveCrowd(crowdOpt);
+  const keep = crowd?.real === true ? { real: true, stands: false } : undefined;
   const base: SurfaceOptions | ScoreOptions = reach !== undefined && crowdOpt !== undefined && crowdOpt !== false ? { ...asked, crowd: keep, margin: Math.max(margin ?? 0, typeof own === "number" && Number.isFinite(own) ? own : 0) } : asked;
   const o: SurfaceOptions | ScoreOptions = boarded ? { ...base, plate: false, size: (asked as Partial<ScoreOptions>).size === "compact" ? "full" : (asked as Partial<ScoreOptions>).size } : base;
   const surface = o as SurfaceOptions;
@@ -249,7 +250,8 @@ export function buildTurn(options: SurfaceOptions | ScoreOptions, settings: Turn
   // round the surface is not counted, so that the view is fitted to what is played on and the ground runs out of the picture.
   const area = uprights.whole === true || uprights.area === undefined ? { x0: vx, y0: vy, x1: vx + vw, y1: vy + vh } : uprights.area;
   const box = sceneBox(planes, area, uprights.lift, centre, scale);
-  const { title, description } = describe(o);
+  const showSections = crowd?.sections && uprights.items.some((item) => item.kind === "stands");
+  const { title, description } = describe(showSections ? { ...o, crowd: crowdOpt } : o);
   const standing = describeUprights(o, uprights, language);
   const sport = asked.sport;
   const stands = settings.seat !== undefined && (sport === "nhl" || sport === "nba") && resolveCrowd(crowdOpt)?.stands && uprights.items.some((item) => item.kind === "stands") ? crowdStands(asked) : undefined;

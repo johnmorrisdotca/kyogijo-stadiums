@@ -51,6 +51,8 @@ console.log(svg.includes("ky-cr-shell"), typeof VENUE_ATTRIBUTION);
 // true string
 ```
 
+Add `sections: true` beside `real: true` to show [sample section numbers](../venues.md#sample-section-numbers) between the aisles.
+
 Keep the attribution in your page wherever the building outline shows. The facts of each building and where each came from are in [the real venues](../venues.md); stadiums and ballparks are in [the real stadiums](../stadiums.md).
 
 ## A district: several venues on one plan

@@ -334,6 +334,8 @@ export interface CrowdOptions {
    * `docs/stadiums.md`): the building, the field lying in it and a bowl of the configuration's seats.
    */
   real?: boolean;
+  /** Show sample section numbers between the aisles of a real NHL arena's bowl. Off by default. */
+  sections?: boolean;
   /** `false` draws no seats: of a real venue (`real`) only its building and the arrow that says where north is, which is what the floor of the 3D view needs under the stands it raises. On by default. */
   stands?: boolean;
   /** The end of a `horseshoe` that is open: `right` (the usual) or `left`. */

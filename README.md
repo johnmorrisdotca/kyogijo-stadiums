@@ -58,9 +58,9 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 <td align="center" valign="top">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/venues-saddledome-3d-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/venues-saddledome-3d-desk-light.webp" alt="The Scotiabank Saddledome in 3D: two tiers of seats under its saddle roof." width="250">
+<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/venues-saddledome-3d-desk-light.webp" alt="The Scotiabank Saddledome in 3D with sample section numbers on two tiers of seats under its saddle roof." width="250">
 </picture>
-<br><em>The Saddledome under its saddle roof</em><br><em lang="ja">サドル形の屋根の下の Saddledome</em>
+<br><em>Sample section numbers at the Saddledome</em><br><em lang="ja">Saddledome の区画番号の例</em>
 </td>
 <td align="center" valign="top">
 <picture>
@@ -78,6 +78,10 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 </td>
 </tr>
 </table>
+
+Use `crowd: { real: true, sections: true }` to show sample section numbers in an NHL arena. [Try it in 2D](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?venue=honda-center&sections=1).
+
+NHL アリーナの客席に区画番号の例を表示するには、`crowd: { real: true, sections: true }` を指定します。[平面図で試す](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?venue=honda-center&sections=1&lang=ja)
 
 **Surfaces** ([the surfaces](./docs/surfaces.md), [score and layout](./docs/score.md))
 

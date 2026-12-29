@@ -16,7 +16,7 @@ import { playGame } from "./play-game.js";
 
 /** The parts a reader can switch, in the order of the bar, with what each is by default: the stands on, the walls, the roof, the LED boards and the night lighting off (the bowl is seen), the building, the markings and the labels on. */
 export const PARTS = ["stands", "walls", "roof", "boards", "building", "markings", "labels"];
-const DEFAULTS = { stands: true, walls: false, roof: false, boards: false, building: true, markings: true, labels: true };
+const DEFAULTS = { stands: true, sections: false, walls: false, roof: false, boards: false, building: true, markings: true, labels: true };
 /** What the boards show when they are on: the package's own colours and a plain score (a demo's choice, not the library's default of 0 and 0). */
 const BOARDS = { score: [3, 2] };
 /** The viewpoints the 3D view has. */
@@ -41,7 +41,7 @@ export const REAL_VIEW_CSS = `
  * @param {HTMLElement} options.stage where the drawing or the 3D view goes
  * @param {HTMLElement} options.bar where the buttons go
  * @param {string} options.venue the venue (a key of `VENUES`) when the address names none
- * @param {() => { lang: string, words: Record<string, string>, theme: "light" | "dark" | undefined }} options.page the page's language, the words of the buttons (`p_stands`, `p_walls`, `p_roof`, `p_boards`, `p_lighting`, `lighting_off`, `lighting_night`, `lighting_game`, `lighting_lightsDown`, `lighting_intro`, `lighting_concert`, `p_wash`, `wash_none`, `wash_purple`, `wash_magenta`, `wash_blue`, `wash_white`, `p_building`, `p_markings`, `p_labels`, `view2d`, `view3d`, `group`) and the theme it forces
+ * @param {() => { lang: string, words: Record<string, string>, theme: "light" | "dark" | undefined }} options.page the page's language, the words of the buttons (`p_stands`, `p_sections`, `p_walls`, `p_roof`, `p_boards`, `p_lighting`, `lighting_off`, `lighting_night`, `lighting_game`, `lighting_lightsDown`, `lighting_intro`, `lighting_concert`, `p_wash`, `wash_none`, `wash_purple`, `wash_magenta`, `wash_blue`, `wash_white`, `p_building`, `p_markings`, `p_labels`, `view2d`, `view3d`, `group`) and the theme it forces
  * @param {string} [options.prefix] the prefix of this view's parameters in the address
  * @param {boolean} [options.flat] whether the view can be flat (a `view` button); a view that cannot is always 3D
  * @param {string} [options.chipClass] the class of the buttons
@@ -52,13 +52,14 @@ export const REAL_VIEW_CSS = `
  *   none is given), the note under the view, and the page's words; on in the address as `game=1` under the prefix. It plays in 3D only: the flat drawing hides it.
  */
 export function mountRealView({ stage, bar, venue, page, prefix = "", flat = true, spin = true, chipClass = "fam-chip", fit = true, game: gameSettings = false, onChange = () => undefined }) {
+  const parts = flat ? [PARTS[0], "sections", ...PARTS.slice(1)] : PARTS;
   const key = (name) => `${prefix}${name}`;
   const params = new URLSearchParams(location.search);
   const flag = (name, normal) => (params.has(key(name)) ? params.get(key(name)) === "1" : normal);
   const state = {
     venue,
     view: flat && params.get(key("view")) !== "3d" ? "2d" : "3d",
-    ...Object.fromEntries(PARTS.map((part) => [part, flag(part, DEFAULTS[part])])),
+    ...Object.fromEntries(parts.map((part) => [part, flag(part, DEFAULTS[part])])),
     viewpoint: VIEWPOINTS.includes(params.get(key("viewpoint"))) ? params.get(key("viewpoint")) : "corner",
     spin: spin && params.get(key("spin")) === "on",
     lighting: lightingOfAddress(params, prefix),
@@ -92,7 +93,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   let extra = {};
   const optionsNow = () => {
     const { lang, theme } = page();
-    return { ...extra, sport: "nhl", arena: state.venue, crowd: { real: true, stands: state.stands, ...(state.boards ? { boards: BOARDS } : {}), ...(lightingFor(state) === false ? {} : { lighting: lightingFor(state) }) }, language: lang, ...(theme === undefined ? {} : { theme }) };
+    return { ...extra, sport: "nhl", arena: state.venue, crowd: { real: true, stands: state.stands, ...(state.sections ? { sections: true } : {}), ...(state.boards ? { boards: BOARDS } : {}), ...(lightingFor(state) === false ? {} : { lighting: lightingFor(state) }) }, language: lang, ...(theme === undefined ? {} : { theme }) };
   };
   const venueNow = () => ({ roof: state.roof, walls: state.walls, boards: state.boards ? BOARDS : false, lighting: lightingFor(state) });
   const hidden = () => ["building", "markings", "labels"].filter((part) => !state[part]).join(" ");
@@ -102,7 +103,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     const next = new URLSearchParams(location.search);
     const set = (name, value) => (value === null ? next.delete(key(name)) : next.set(key(name), value));
     set("view", state.view === "3d" && flat ? "3d" : null);
-    for (const part of PARTS) set(part, state[part] === DEFAULTS[part] ? null : state[part] ? "1" : "0");
+    for (const part of parts) set(part, state[part] === DEFAULTS[part] ? null : state[part] ? "1" : "0");
     // A roof asked for on its own would read back as the old roof-and-walls without its `walls=0`.
     if (state.roof && !state.walls) next.set(key("walls"), "0");
     set("lighting", state.lighting === "off" ? null : state.lighting);
@@ -127,7 +128,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
       for (const [view, label] of [["2d", words.view2d], ["3d", words.view3d]]) buttons.push(chip(`view-${view}`, label, state.view === view, { "data-view": view }));
       buttons.push(Object.assign(document.createElement("span"), { className: "rv-sep" }));
     }
-    for (const part of PARTS) {
+    for (const part of parts) {
       const only3d = part === "walls" || part === "roof";
       const button = chip(`part-${part}`, words[`p_${part}`], state[part], { "data-part": part });
       button.hidden = only3d && !three;

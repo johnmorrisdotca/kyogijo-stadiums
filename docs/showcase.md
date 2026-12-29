@@ -16,9 +16,9 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 
 **Arenas and stadiums** ([real arenas](venues.md), [real stadiums](stadiums.md))
 
-![The Scotiabank Saddledome in 3D: two tiers of seats under its saddle roof.](images/venues-saddledome-3d-desk-light.webp)
+![The Scotiabank Saddledome in 3D with sample section numbers on two tiers of seats under its saddle roof.](images/venues-saddledome-3d-desk-light.webp)
 
-*The Saddledome under its saddle roof*
+*Sample section numbers at the Saddledome*
 
 ![A real arena turning once round in 3D, slowly: Climate Pledge Arena in the outline of its building, two tiers of seats with a suite level of windows between them, and a darker concourse floor round the bowl.](images/turning-venue-desk-light.webp)
 
