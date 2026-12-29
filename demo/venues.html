@@ -13,7 +13,9 @@
       p.lede { margin: 0 0 12px; color: var(--muted); }
       .back { margin: 0 0 6px; }
       [hidden] { display: none !important; }
-      #divisions { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 10px; }
+      #where { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 22px; margin: 0 0 10px; }
+      #where .rv-bar { margin: -4px 0; padding: 0; min-height: 44px; }
+      #divisions { display: flex; flex-wrap: wrap; gap: 6px 22px; }
       #divisions .conf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
       #divisions .conf-name { font-size: .85rem; font-weight: 700; color: var(--muted); margin-right: 2px; }
       #tabs { margin: 0 0 10px; }
@@ -25,17 +27,20 @@
         main { display: flex; flex-direction: column; }
         main > * { min-width: 0; }
         main > header { margin-bottom: 8px; }
-        #divisions, #tabs { margin-bottom: 0; }
+        #where, #tabs { margin-bottom: 0; }
         /* the language and theme buttons come under the view, so that the view is in the first screen */
         main > header { display: contents; }
         main > header .page-choices { order: 3; }
         #stage ~ * { order: 2; }
         p.lede { order: 1; font-size: .85rem; margin: 8px 0; }
         .back { margin: 0 0 2px; font-size: .9rem; }
-        #divisions, #tabs, #tools { flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 4px; scrollbar-width: thin; }
+        #divisions { flex: none; flex-wrap: nowrap; }
+        #where, #tabs, #tools { flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 4px; scrollbar-width: thin; }
         #divisions .conf { flex-wrap: nowrap; flex: none; }
         #divisions button, #tabs button { flex: none; white-space: nowrap; min-height: 44px; }
-        #tools .rv-bar { flex-wrap: nowrap; overflow: visible; padding: 0; margin: 0 0 4px; flex: none; }
+        #where { justify-content: flex-start; }
+        #tools .rv-bar, #where .rv-bar { flex-wrap: nowrap; overflow: visible; padding: 0; margin: 0 0 4px; flex: none; }
+        #where .rv-bar { margin: 0; }
       }
       /* the sound button sits at the end of the bar's last row */
       @media (min-width: 601px) {
@@ -44,10 +49,6 @@
         #tools > #bar { padding-right: 76px; }
         #tools > #sound-bar { justify-self: end; align-self: end; }
         #stage { --rv-least: 260px; }
-      }
-      /* at the page's full width the list of seats shares that row too */
-      @media (min-width: 1140px) {
-        #tools > #seat-bar { grid-area: 1 / 1; justify-self: end; align-self: end; margin-right: 76px; }
       }
       details { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
       summary { cursor: pointer; min-height: 36px; font-weight: 700; display: flex; align-items: center; }
@@ -67,11 +68,13 @@
       <p class="back"><a href="./" id="back" data-testid="back"></a></p>
       <h2 id="title"></h2>
       <p class="lede" id="lede"></p>
-      <div id="divisions" role="group" data-testid="divisions"></div>
+      <div id="where">
+        <div id="divisions" role="group" data-testid="divisions"></div>
+        <div class="rv-bar" id="seat-bar"></div>
+      </div>
       <div id="tabs" class="fam-seg" role="tablist" data-testid="tabs"></div>
       <div id="tools">
         <div class="rv-bar" id="bar" data-testid="bar"></div>
-        <div class="rv-bar" id="seat-bar"></div>
         <div class="rv-bar" id="sound-bar" data-testid="sound-bar"></div>
         <div class="rv-bar" id="page-bar">
           <input type="hidden" id="theme" value="auto" />
