@@ -2,7 +2,7 @@
 // surface and brings its kind and sport back; arrow keys move along each row; a surface with an example game is marked.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, chosenSurface, noSidewaysScroll, open, serve, svg, least } from "./demo.ts";
+import { demoOrigin, at, chosenSurface, noSidewaysScroll, open, serve, svg, least, pickLanguage } from "./demo.ts";
 
 const kinds = (page) => page.locator(at("surface-kinds"));
 const sports = (page) => page.locator(at("surface-sports"));
@@ -157,8 +157,7 @@ test("in Japanese the kinds and sports say their Japanese names, the sports in g
   expect(await names(sports(page))).toEqual(["アイスホッケー", "カーリング", "スケート"]);
   await expect(page.getByRole("radio", { name: "アイスホッケー 再生できる架空の試合あり" })).toBeVisible();
   // Back in English, the order is the English one again.
-  await page.locator("kazoku-language-picker .opener").click();
-  await page.locator('kazoku-language-picker button[data-v="en"]').click();
+  await pickLanguage(page, "en");
   await page.keyboard.press("Escape");
   expect(await names(sports(page))).toEqual(["Curling", "Ice hockey", "Ice skating"]);
 });

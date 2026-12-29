@@ -5,7 +5,9 @@
 import { el, num } from "./format.ts";
 import { hangsOver, planRibbons, planScoreboard, resolveBoards } from "./venue.boards.ts";
 import { NHL } from "./geometry.ts";
-import { POOL, WASH, beamSvg, resolveLighting } from "./venue.lighting.ts";
+import { POOL, WASH, beamSvg, chase, resolveLighting } from "./venue.lighting.ts";
+import { arenaLabels, sectionText } from "./venue.sections.ts";
+import type { Language } from "./types.ts";
 import { NORTH_AT, generator, outlinePath, type Crowd, type CrowdStands, type Pt, type RealShell, type StandRing, type StandSector } from "./crowd.ts";
 
 /** The width and the height of a tile of the crowd, in feet, and the seats' pitch. */
@@ -144,6 +146,8 @@ const poly = (points: readonly Pt[]): string => `M${points.map(([x, y]) => `${Ma
 /** How the crowd is drawn: the prefix of ids, the options read, the share of seats taken, the detail, and the class of the ground the stands stand on. */
 export interface DrawInput {
   id: string;
+  language?: Language;
+  portrait?: boolean;
   crowd: Crowd;
   density: number;
   fine: boolean;
@@ -214,14 +218,20 @@ export function drawCrowd(stands: CrowdStands, o: DrawInput): { defs: string; ma
   const night = light?.aisles === "dots";
   const down = light?.aisles === "beams";
   if (light !== undefined) for (const ring of stands.rings) body += el("path", { class: light.house === "dark" ? "ky-cr-veil ky-cr-veil-down" : light.house === "half" ? "ky-cr-veil ky-cr-veil-half" : "ky-cr-veil", d: path(ring) });
-  if (fine) {
+  const labels = arenaLabels(stands, crowd, o.language, o.portrait);
+  if (fine || labels.length > 0) {
     for (const ring of stands.rings) {
       if (stands.gallery === true) continue;
-      if (!down || light === undefined) body += rows(ring) + aisles(ring, night);
+      if (fine) body += rows(ring);
+      if (!down || light === undefined) body += aisles(ring, night);
       else {
         // The lights down: the front of each tier edged with light, each stair aisle a beam from above with its rails (a vomitory a broader one).
-        body += rows(ring) + (ring.hole === null ? "" : el("path", { class: "ky-cr-edge", d: outlinePath(ring.hole), fill: "none", stroke: light.beam, "stroke-opacity": 0.6, "stroke-width": 0.6 }));
-        ring.aisles.forEach(([[x0, y0], [x1, y1]], i) => (body += beamSvg([x0, y0], [x1, y1], light.beam, "ky-cr-beam", i % 4 === 0)));
+        body += ring.hole === null ? "" : el("path", { class: "ky-cr-edge", d: outlinePath(ring.hole), fill: "none", stroke: light.beam, "stroke-opacity": 0.6, "stroke-width": 0.6 });
+        ring.aisles.forEach(([[x0, y0], [x1, y1]], i) => {
+          const beam = beamSvg([x0, y0], [x1, y1], light.beam, "ky-cr-beam", i % 4 === 0);
+          const { x, y, w, h } = stands.box;
+          body += light.preset === "celebration" ? el("g", { class: "ky-cr-chase", style: chase(light, [x + w / 2, y + h / 2], x0, y0) }, beam) : beam;
+        });
       }
     }
   }
@@ -256,6 +266,7 @@ export function drawCrowd(stands: CrowdStands, o: DrawInput): { defs: string; ma
     const [x0, y0, x1, y1] = g.box;
     body += el("rect", { class: `ky-cr-${g.kind}`, x: n1(x0), y: n1(y0), width: n1(x1 - x0), height: n1(y1 - y0), rx: g.kind === "bench" ? 1 : undefined });
   }
+  for (const label of labels) body += sectionText(label, ...label.at, o.portrait);
   return { defs: (fine && (stands.gallery !== true || density > 0) ? patterns(id, crowd, density, tifo.home || tifo.away ? tifo : undefined, stands.gallery === true || stands.real !== undefined, false, stands.rings.some((r) => r.closed === true) || stands.sectors.some((s) => s.kind === "closed")) : "") + pool, markup: el("g", { class: light === undefined ? "ky-crowd" : light.house === "dark" ? "ky-crowd ky-night ky-down" : light.house === "half" ? "ky-crowd ky-night ky-half" : "ky-crowd ky-night" }, body) + lit, over };
 }
 
@@ -270,6 +281,15 @@ function sector(s: StandSector, id: string, fine: boolean, density: number): str
   const team = s.kind === "tifo-home" ? "th" : "ta";
   return fine ? el("path", { class: "ky-cr-tifo", d: poly(s.points), fill: `url(#${id}-cr-${team})` }) : el("path", { class: s.kind === "tifo-home" ? "ky-cr-th" : "ky-cr-ta", d: poly(s.points) });
 }
+
+/** The colours that run round the aisles in a celebration, written only into a drawing that has them. */
+export const KYOGIJO_CHASE_STYLE = `
+@media (prefers-reduced-motion:no-preference){
+@keyframes ky-aisle-light{0%,100%{stroke:var(--ky-first)}50%{stroke:var(--ky-second)}}
+.kyogijo .ky-cr-chase .ky-cr-beam{animation:ky-aisle-light 16s linear infinite;animation-delay:var(--ky-delay)}
+[data-lights-paused] .ky-cr-chase .ky-cr-beam{animation-play-state:paused}
+}
+`.trim();
 
 /** The rules of the stands and the crowd, written into a drawing that has one (and in `KYOGIJO_STYLE`, for a page that supplies the stylesheet), light and dark. */
 export const KYOGIJO_CROWD_STYLE = `
@@ -308,6 +328,7 @@ export const KYOGIJO_CROWD_STYLE = `
 .kyogijo .ky-cr-veil-down{fill-opacity:.8}
 .kyogijo .ky-cr-veil-half{fill-opacity:.3}
 .kyogijo .ky-half{--ky-cr-bed:#2a3039;--ky-cr-empty:#4a535f;--ky-cr-gap:#0a0c0f;--ky-cr-conc:#2a3038}
+${KYOGIJO_CHASE_STYLE}
 .kyogijo .ky-cr-beam,.kyogijo .ky-cr-edge{stroke-linecap:butt}
 .kyogijo .ky-night .ky-cr-aisle{stroke:#ffd9a3;stroke-opacity:.95;stroke-dasharray:1.1 3.4;stroke-linecap:round}
 .kyogijo .ky-night .ky-cr-vom{stroke:#7dffb0;stroke-opacity:.6;stroke-dasharray:none}

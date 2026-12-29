@@ -35,8 +35,7 @@ function swimmingUprights(plan: SwimPlan, thin: number): Upright[] {
     const planes: Plane[] = [];
     for (const lane of plan.lanes) {
       for (const end of [0, 1] as const) {
-        // 0.08 m of deck between the wall and the block, as the drawing has it (the drawing stands them 0.08 m behind the wall).
-        const x0 = end === 0 ? -0.08 - length : L + 0.08;
+        const x0 = end === 0 ? -length : L;
         const id = `block-${lane.number}-${end === 0 ? "start" : "turn"}`;
         const bx0 = feet(x0);
         const bx1 = feet(x0 + length);

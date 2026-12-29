@@ -64,8 +64,11 @@ export function registerWalk(table: Readonly<Record<string, WalkData>>): void {
 /** The data of a district, if it is held. */
 export const heldWalk = (id: string): WalkData | undefined => HELD.get(id);
 
+/** Older surveys cover the ground but have no entrance nodes. */
+export type WalkSurvey = WalkData & { entrances?: readonly LonLat[] };
+
 /** The data of a district, which a crowd outside is made from; throws, saying how to have it, where it is not held. */
-export function walkDataOf(id: string): WalkData {
+export function walkDataOf(id: string): WalkSurvey {
   const found = HELD.get(id);
   if (found !== undefined) return found;
   if (!Object.hasOwn(WALK_INDEX, id)) throw new Error(`no walkable mask ${id}: the masks are ${WALK_IDS.join(", ")}`);

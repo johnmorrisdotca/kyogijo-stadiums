@@ -1,6 +1,9 @@
 // The 3D view as data: the flat drawing that is its floor, what stands on it, and the sizes that put them in one scene. `buildTurn` works it all out from the
 // drawing's own options, in Node or in a page; `turn.markup.ts` writes it as markup and `turn.dom.ts` makes it turn.
-import { crowdStands, describe, drawKyogijo } from "./draw.ts";
+import { crowdStands, describe, drawKyogijo, drawPoolTurn } from "./draw.ts";
+import { isPoolSport, poolPlan } from "./pool.ts";
+import { basinPlanes } from "./turn.pool.ts";
+import type { Basin } from "./surfaces/surface.ts";
 import { hash } from "./format.ts";
 import { lengthUnit } from "./common.ts";
 import { convertLength } from "./units.ts";
@@ -177,11 +180,13 @@ export const openingView = (settings: Pick<TurnSettings, "preset" | "view">, spo
 export function sceneBox(planes: readonly Plane[], area: { x0: number; y0: number; x1: number; y1: number }, lift: number, centre: readonly [number, number], scale: number): Box3 {
   let [x0, y0, x1, y1] = [area.x0, area.y0, area.x1, area.y1];
   let top = lift;
+  let bottom = 0;
   for (const p of planes) {
     // A billboard turns about its middle: whichever way it faces, it lies within a circle as wide as it is.
     const reach = p.billboard === true ? (p.lean === true ? Math.hypot(...p.u, ...p.v) / 2 : Math.hypot(...p.u) / 2) : 0;
     for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
       const point = [p.o[0] + a * p.u[0] + b * p.v[0], p.o[1] + a * p.u[1] + b * p.v[1], p.o[2] + a * p.u[2] + b * p.v[2]];
+      if (p.id.startsWith("basin-")) bottom = Math.min(bottom, point[2]);
       if (reach > 0) {
         const middle = [p.o[0] + (p.u[0] + p.v[0]) / 2, p.o[1] + (p.u[1] + p.v[1]) / 2];
         x0 = Math.min(x0, middle[0] - reach);
@@ -200,7 +205,7 @@ export function sceneBox(planes: readonly Plane[], area: { x0: number; y0: numbe
       top = Math.max(top, point[2]);
     }
   }
-  return { x0: (x0 - centre[0]) * scale, x1: (x1 - centre[0]) * scale, y0: (y0 - centre[1]) * scale, y1: (y1 - centre[1]) * scale, z0: 0, z1: top * scale };
+  return { x0: (x0 - centre[0]) * scale, x1: (x1 - centre[0]) * scale, y0: (y0 - centre[1]) * scale, y1: (y1 - centre[1]) * scale, z0: bottom * scale, z1: top * scale };
 }
 
 /** Work out a 3D view from the options of a drawing. */
@@ -225,21 +230,28 @@ export function buildTurn(options: SurfaceOptions | ScoreOptions, settings: Turn
   const margin = reach === undefined ? undefined : convertLength(reach, "ft", lengthUnit(asked as SurfaceOptions));
   const own = (asked as SurfaceOptions).margin;
   // (A real venue's building stays on the floor, with the arrow that says where north is: the crowd drawn without its seats.)
-  const keep = resolveCrowd(crowdOpt)?.real === true ? { real: true, stands: false } : undefined;
+  const crowd = resolveCrowd(crowdOpt);
+  const keep = crowd?.real === true ? { real: true, stands: false } : undefined;
   const base: SurfaceOptions | ScoreOptions = reach !== undefined && crowdOpt !== undefined && crowdOpt !== false ? { ...asked, crowd: keep, margin: Math.max(margin ?? 0, typeof own === "number" && Number.isFinite(own) ? own : 0) } : asked;
   const o: SurfaceOptions | ScoreOptions = boarded ? { ...base, plate: false, size: (asked as Partial<ScoreOptions>).size === "compact" ? "full" : (asked as Partial<ScoreOptions>).size } : base;
-  const floor = settings.floor === undefined ? drawKyogijo(o) : settings.floor(o);
+  const surface = o as SurfaceOptions;
+  const plan = !badge && wanted !== false && upOptions.only === undefined && settings.floor === undefined && surface.host === undefined && surface.pool?.venue === undefined && isPoolSport(surface.sport) ? poolPlan(surface) : undefined;
+  const pace = plan?.sport === "swimming" ? plan.race?.pace : undefined;
+  const basin: Basin | undefined = plan === undefined || (pace !== undefined && pace !== null) ? undefined : { cut: surface.pool?.section !== undefined && surface.pool.section !== false };
+  const floor = basin !== undefined ? drawPoolTurn(surface, basin) : settings.floor === undefined ? drawKyogijo(o) : settings.floor(o);
   const found = VIEWBOX.exec(floor);
   if (found === null) throw new Error("the floor of a 3D view must be an SVG with a viewBox");
   const [vx, vy, vw, vh] = found.slice(1).map(Number);
   const planes = planesOf(uprights);
+  if (plan !== undefined && basin !== undefined) planes.unshift(...basinPlanes(plan, basin));
   const scale = WORLD_PX / Math.max(vw, vh);
   const centre: [number, number] = [vx + vw / 2, vy + vh / 2];
   // The scene's extent: the playing surface (the whole floor where it has no uprights), and whatever stands beyond it (a net behind a goal line). The ground
   // round the surface is not counted, so that the view is fitted to what is played on and the ground runs out of the picture.
   const area = uprights.whole === true || uprights.area === undefined ? { x0: vx, y0: vy, x1: vx + vw, y1: vy + vh } : uprights.area;
   const box = sceneBox(planes, area, uprights.lift, centre, scale);
-  const { title, description } = describe(o);
+  const showSections = crowd?.sections && uprights.items.some((item) => item.kind === "stands");
+  const { title, description } = describe(showSections ? { ...o, crowd: crowdOpt } : o);
   const standing = describeUprights(o, uprights, language);
   const sport = asked.sport;
   const stands = settings.seat !== undefined && (sport === "nhl" || sport === "nba") && resolveCrowd(crowdOpt)?.stands && uprights.items.some((item) => item.kind === "stands") ? crowdStands(asked) : undefined;

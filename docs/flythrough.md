@@ -8,6 +8,8 @@ The arena is one of the [real venues](./venues.md) (all thirty-two of the NHL's 
 
 The demo's [fly-through page](https://johnmorrisdotca.github.io/kyogijo-stadiums/flythrough.html) flies each of the thirty-two; `flythrough.html?arena=honda-center` opens it on one (`lang=ja`, `theme=dark`, `map=plain` and `stages=city,arena` are in the address too).
 
+For a flight between venues, open the [Seattle district](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d) and choose **Fly between venues**. The same camera moves across one [district plan](./district.md), stopping over each venue.
+
 ```ts no-run
 import { mountFlythrough } from "@johnmorrisdotca/kyogijo-stadiums/flythrough";
 import WORLD from "@johnmorrisdotca/chizu/world";

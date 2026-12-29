@@ -20,7 +20,7 @@ const ARROW = {
   "lenovo-center": false, "nationwide-arena": true, "prudential-center": true, "ubs-arena": true, "madison-square-garden": false, "xfinity-mobile-arena": true, "ppg-paints-arena": true, "capital-one-arena": false,
 };
 
-/** The bar's button for a part (`stands`, `walls`, `roof`, `boards`, `building`, `markings`, `labels`) or a view (`view-3d`). */
+/** The bar's button for a part (`stands`, `walls`, `roof`, `boards`, `building`, `markings`, `labels`, `sections`) or a view (`view-3d`). */
 const chip = (page, name) => page.locator(`#bar [data-testid="${name.startsWith("view-") ? name : `part-${name}`}"]`);
 
 async function open(page, query = "", motion = "reduce") {
@@ -52,6 +52,31 @@ test("opens on the Honda Center in the outline of its building, with the Pacific
   expect(errors).toEqual([]);
   expect(outside).toEqual([]);
   await noSidewaysScroll(page);
+});
+
+test("shows sample section numbers on request and keeps the choice across views and a reload", async ({ page }) => {
+  await open(page);
+  const sections = chip(page, "sections");
+  const numbers = page.locator(`${STAGE} .ky-cr-section`);
+  await expect(sections).toHaveText("Sample sections");
+  await expect(sections).toHaveAttribute("aria-pressed", "false");
+  await expect(numbers).toHaveCount(0);
+  await sections.click();
+  await expect(numbers.first()).toHaveText("101");
+  await expect(page.locator(`${STAGE} .ky-cr-section-note`)).toHaveText("Sample section numbers");
+  expect(page.url()).toContain("sections=1");
+  await chip(page, "stands").click();
+  await expect(numbers).toHaveCount(0);
+  await chip(page, "stands").click();
+  await expect(numbers.first()).toHaveText("101");
+  await chip(page, "view-3d").click();
+  await expect(page.locator(`${STAGE} .ky-up-seats .ky-cr-section`).first()).toHaveText("101");
+  await page.reload();
+  await expect(sections).toHaveAttribute("aria-pressed", "true");
+  await expect(numbers.first()).toHaveText("101");
+  await sections.click();
+  await expect(numbers).toHaveCount(0);
+  expect(page.url()).not.toContain("sections=");
 });
 
 test("lists what the drawing is made from under it: the seats, the tiers, the roof, how the rink lies, the outline and the credit", async ({ page }) => {
@@ -236,6 +261,8 @@ test("has the controls on the view, in sight without scrolling, and a button pre
   await page.locator('#divisions button[data-division="central"]').click();
   await pickTheme(page, "dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  // On a phone the theme buttons are under the view, and a view that is out of sight does not turn.
+  await stage.scrollIntoViewIfNeeded();
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-same", "yes");
   await expect(play).toHaveAttribute("aria-pressed", "true");
   const second = await sceneTurn();
@@ -293,48 +320,65 @@ const wash = (page) => page.locator('#bar [data-testid="wash"]');
 
 test("lights the venue with a preset on request, in the plan and in 3D, kept in the address, with a colour of light over the preset's own", async ({ page }) => {
   const { errors } = await open(page, "?venue=td-garden");
-  await expect(lighting(page)).toHaveValue("off");
-  await expect(lighting(page).locator("option")).toHaveText(["Lighting: off", "Night", "Game", "Lights down", "Intro", "Concert"]);
+  await expect(lighting(page).locator('button[aria-pressed="true"]')).toHaveAttribute("data-value", "off");
+  await expect(wash(page).locator("button")).toHaveCount(5);
+  await expect(lighting(page).locator("button")).toHaveText(["Lighting: off", "Night", "Game", "Lights down", "Intro", "Concert", "Celebration"]);
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-night`)).toHaveCount(0);
-  await lighting(page).selectOption("night");
+  await lighting(page).locator('button[data-value="night"]').click();
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-night`)).toHaveCount(1);
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-cr-pool`)).toHaveCount(1);
   expect(page.url()).toContain("lighting=night");
-  await lighting(page).selectOption("game");
+  await lighting(page).locator('button[data-value="game"]').click();
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-half`)).toHaveCount(1);
-  await lighting(page).selectOption("lightsDown");
+  await lighting(page).locator('button[data-value="lightsDown"]').click();
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-down`)).toHaveCount(1);
   expect(await page.locator(`${STAGE} svg.kyogijo .ky-cr-beam`).count()).toBeGreaterThan(10);
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-cr-wash`)).toHaveCount(0);
-  await wash(page).selectOption("purple");
+  await wash(page).locator('button[data-value="purple"]').click();
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-cr-wash`)).toHaveCount(1);
   expect(page.url()).toContain("lighting=lightsDown");
   expect(page.url()).toContain("wash=purple");
   // The intro and the concert wash by themselves.
-  await wash(page).selectOption("none");
-  await lighting(page).selectOption("intro");
+  await wash(page).locator('button[data-value="none"]').click();
+  await lighting(page).locator('button[data-value="intro"]').click();
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-cr-wash`)).toHaveCount(1);
-  await lighting(page).selectOption("concert");
+  await lighting(page).locator('button[data-value="concert"]').click();
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-cr-wash`)).toHaveCount(1);
-  await lighting(page).selectOption("off");
+  await lighting(page).locator('button[data-value="off"]').click();
   await expect(page.locator(`${STAGE} svg.kyogijo .ky-night`)).toHaveCount(0);
   expect(page.url()).not.toContain("lighting=");
   expect(page.url()).not.toContain("wash=");
   // The address brings a preset back, in 3D: the preset on the root and, for the concert, the wash a plane of its own; an old address's night=1 and lights=1 too.
   await page.goto(`${demoOrigin}/venues.html?venue=td-garden&view=3d&lighting=concert`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
-  await expect(lighting(page)).toHaveValue("concert");
+  await expect(lighting(page).locator('button[aria-pressed="true"]')).toHaveAttribute("data-value", "concert");
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-lighting", "concert");
   await expect(page.locator(`${STAGE} [data-part="light-wash"]`)).toHaveCount(1);
   await page.goto(`${demoOrigin}/venues.html?venue=td-garden&view=3d&lights=1&wash=blue`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
-  await expect(lighting(page)).toHaveValue("lightsDown");
-  await expect(wash(page)).toHaveValue("blue");
+  await expect(lighting(page).locator('button[aria-pressed="true"]')).toHaveAttribute("data-value", "lightsDown");
+  await expect(wash(page).locator('button[aria-pressed="true"]')).toHaveAttribute("data-value", "blue");
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-lighting", "lightsDown");
   await page.goto(`${demoOrigin}/venues.html?venue=td-garden&view=3d&night=1`);
   await page.waitForSelector(`${STAGE} .ky-turn`);
-  await expect(lighting(page)).toHaveValue("night");
+  await expect(lighting(page).locator('button[aria-pressed="true"]')).toHaveAttribute("data-value", "night");
   expect(errors).toEqual([]);
+});
+
+test("pauses the colours independently of the camera and respects reduced motion", async ({ page }) => {
+  await open(page, "?venue=td-garden&view=3d&boards=1", "no-preference");
+  await lighting(page).locator('button[data-value="celebration"]').click();
+  const seat = page.locator(`${STAGE} .u-chase`).first();
+  const pause = page.getByTestId("pause-lights");
+  await expect(seat).toHaveCSS("animation-duration", "16s");
+  await pause.click();
+  await expect(seat).toHaveCSS("animation-play-state", "paused");
+  await pause.click();
+  await expect(seat).toHaveCSS("animation-play-state", "running");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(seat).toHaveCSS("animation-name", "none");
+  await lighting(page).locator('button[data-value="night"]').click();
+  await expect(pause).toBeHidden();
 });
 
 test("changes the lighting while the view turns, the same scene afterwards and still turning, in the light theme and in the dark", async ({ page }) => {
@@ -346,17 +390,17 @@ test("changes the lighting while the view turns, the same scene afterwards and s
   for (const theme of ["light", "dark"] as const) {
     await pickTheme(page, theme);
     for (const preset of ["night", "game", "lightsDown", "intro", "concert"]) {
-      await lighting(page).selectOption(preset);
+      await lighting(page).locator(`button[data-value="${preset}"]`).click();
       await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-lighting", preset);
       await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-same", "yes");
       await expect(play).toHaveAttribute("aria-pressed", "true");
     }
-    await wash(page).selectOption("magenta");
+    await wash(page).locator('button[data-value="magenta"]').click();
     await expect(page.locator(`${STAGE} [data-part="light-wash"]`)).toHaveCount(1);
     const first = await sceneTurn();
     await expect.poll(sceneTurn).not.toBe(first);
-    await wash(page).selectOption("none");
-    await lighting(page).selectOption("off");
+    await wash(page).locator('button[data-value="none"]').click();
+    await lighting(page).locator('button[data-value="off"]').click();
     await expect(page.locator(`${STAGE} .ky-turn`)).not.toHaveAttribute("data-lighting", /.*/);
   }
   expect(errors).toEqual([]);
@@ -456,5 +500,8 @@ test("is in Japanese on request, the title, the facts and the drawing's own desc
   await expect(page.locator("#title")).toContainText("実在のアリーナ");
   await expect(page.locator('[data-testid="facts"]')).toContainText("17,151席");
   await expect(page.locator(`${STAGE} svg.kyogijo desc`)).toContainText("OpenStreetMap");
+  await expect(chip(page, "sections")).toHaveText("ブロック番号（例）");
+  await chip(page, "sections").click();
+  await expect(page.locator(`${STAGE} .ky-cr-section-note`)).toHaveText("ブロック番号は一例です");
   await noSidewaysScroll(page);
 });

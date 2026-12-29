@@ -98,6 +98,132 @@ test("is in Japanese on request, the title, the facts and the drawing's own desc
   await noSidewaysScroll(page);
 });
 
+test("flies over Vancouver with the crowd, stops on request and leaves the plan and address as they were", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const { errors, outside } = await open(page, "?outside=50");
+  const plan = page.locator(`${STAGE} svg.ky-district`);
+  const crowd = page.locator(`${STAGE} canvas.ky-district-outside`);
+  const button = page.locator("#flight");
+  const box = (await plan.getAttribute("viewBox"))!;
+  const url = page.url();
+  await expect(button).toHaveText("Fly between venues");
+  await page.clock.install();
+  await button.click();
+  await expect(button).toHaveText("Stop flight");
+  await page.clock.fastForward(1_000);
+  await expect(plan).not.toHaveAttribute("viewBox", box);
+  await expect(crowd).toHaveCSS("transform", /matrix/);
+  const [x, y, w, h] = box.split(" ").map(Number);
+  const { dx, dy, tx, ty } = await crowd.evaluate((canvas, original) => {
+    const svg = canvas.parentElement.querySelector("svg.ky-district");
+    const [left, top, width, height] = svg.getAttribute("viewBox").split(" ").map(Number);
+    const style = getComputedStyle(canvas);
+    const matrix = new DOMMatrixReadOnly(style.transform);
+    return {
+      dx: ((original.x + original.w / 2 - left - width / 2) / width) * parseFloat(style.width),
+      dy: ((original.y + original.h / 2 - top - height / 2) / height) * parseFloat(style.height),
+      tx: matrix.e,
+      ty: matrix.f,
+    };
+  }, { x, y, w, h });
+  expect(Math.hypot(dx, dy)).toBeGreaterThan(1);
+  expect(tx).toBeCloseTo(dx, 1);
+  expect(ty).toBeCloseTo(dy, 1);
+  await button.click();
+  await expect(plan).toHaveAttribute("viewBox", box);
+  await expect(crowd).toHaveCSS("transform", "none");
+  expect(page.url()).toBe(url);
+  await button.click();
+  await expect(button).toHaveText("Stop flight");
+  await page.clock.fastForward(30_000);
+  await expect(button).toHaveText("Fly between venues");
+  await expect(plan).toHaveAttribute("viewBox", box);
+  await button.click();
+  await page.locator('#tabs button[data-preset="alone"]').click();
+  await expect(button).toBeHidden();
+  await expect(plan.locator("[data-venue]")).toHaveCount(1);
+  expect(errors).toEqual([]);
+  expect(outside).toEqual([]);
+});
+
+test("keeps the flat SoDo flight within the plan without context", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "?venues=t-mobile-park:mlb,lumen-field:nfl&context=0");
+  const plan = page.locator(`${STAGE} svg.ky-district`);
+  const [x, y, w, h] = (await plan.getAttribute("viewBox"))!.split(" ").map(Number);
+  for (const name of ["T-Mobile Park", "Lumen Field"]) {
+    await page.locator("#flight").click();
+    await expect(page.locator("#flight-status")).toHaveText(name);
+    const [left, top, width, height] = (await plan.getAttribute("viewBox"))!.split(" ").map(Number);
+    expect(left).toBeGreaterThanOrEqual(x - 0.001);
+    expect(top).toBeGreaterThanOrEqual(y - 0.001);
+    expect(left + width).toBeLessThanOrEqual(x + w + 0.001);
+    expect(top + height).toBeLessThanOrEqual(y + h + 0.001);
+  }
+});
+
+test("with reduced motion, steps through the three Seattle venues in 3D and returns to the opening view", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { errors } = await open(page, "?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d&quality=high");
+  const button = page.locator("#flight");
+  const floor = page.locator(`${STAGE} .ky-turn-floor`);
+  const opening = await floor.evaluate((el) => el.style.transform);
+  let previous = opening;
+  const url = page.url();
+  for (const name of ["T-Mobile Park", "Lumen Field", "Climate Pledge Arena"]) {
+    await expect(button).toHaveText("Next venue");
+    await button.click();
+    await expect(page.locator("#flight-status")).toHaveText(name);
+    await expect(floor).not.toHaveCSS("transform", "none");
+    const current = await floor.evaluate((el) => el.style.transform);
+    expect(current).not.toBe(opening);
+    expect(current).not.toBe(previous);
+    previous = current;
+  }
+  await expect(button).toHaveText("Whole district");
+  await button.click();
+  expect(await floor.evaluate((el) => el.style.transform)).toBe(opening);
+  expect(page.url()).toBe(url);
+  await pickLanguage(page, "ja");
+  await expect(button).toHaveText("次の会場");
+  await button.click();
+  await expect(page.locator("#flight-status")).toContainText("モバイル");
+  await page.locator('button[data-act="play"]').click();
+  await expect(page.locator("#flight-status")).toBeEmpty();
+  await expect(button).toHaveText("次の会場");
+  await button.click();
+  await expect(page.locator("#flight-status")).toContainText("モバイル");
+  await page.locator("#view").selectOption("2d");
+  await expect(page.locator("#flight-status")).toBeEmpty();
+  await expect(button).toHaveText("次の会場");
+  expect(errors).toEqual([]);
+  await noSidewaysScroll(page);
+});
+
+test("the first Seattle stop has the same scale at either opening zoom", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const route = "?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d&quality=high";
+  await open(page, route);
+  const button = page.locator("#flight");
+  const floor = page.locator(`${STAGE} .ky-turn-floor`);
+  // The floor can use fewer pixels at the smaller opening zoom.
+  const scale = () => floor.evaluate((el) => {
+    const matrix = new DOMMatrixReadOnly(el.style.transform);
+    return Math.hypot(matrix.m11, matrix.m12, matrix.m13) * parseFloat(el.style.width);
+  });
+  await button.click();
+  const first = await scale();
+  await page.goto(`${demoOrigin}/district.html${route}&zoom=4`);
+  await page.waitForSelector('body[data-ready="true"]');
+  const opening = await scale();
+  await button.click();
+  expect(await scale()).toBeCloseTo(first, 1);
+  await button.click();
+  await button.click();
+  await button.click();
+  expect(await scale()).toBeCloseTo(opening, 1);
+});
+
 test("shows Seattle: the two SoDo stadiums as neighbours, then the three venues as a city at their real distances, with names", async ({ page }) => {
   const { errors } = await open(page);
   await page.locator('#tabs button[data-preset="sodo"]').click();
@@ -185,7 +311,8 @@ test("offers the crowd outside for Vancouver, in view before the plan, five leve
   const { errors } = await open(page);
   const bar = page.locator('[data-testid="outside"]');
   await expect(bar).toBeVisible();
-  await expect(bar.locator("button")).toHaveText(["0%", "25%", "50%", "75%", "100%"]);
+  await expect(bar.locator("button[data-level]")).toHaveText(["0%", "25%", "50%", "75%", "100%"]);
+  await expect(page.locator("#walk-toggle")).toHaveText("Walk in and out");
   await expect(bar.locator('button[aria-pressed="true"]')).toHaveText("0%");
   // In the first screen: the bar ends above the fold, the plan under it.
   const box = await bar.boundingBox();
@@ -234,6 +361,101 @@ test("puts the crowd outside on one canvas over the plan, a level at a time, kep
   await page.locator('[data-testid="outside"] button[data-level="0"]').click();
   expect(await page.locator(CANVAS).getAttribute("width")).toBe("1");
   expect(new URL(page.url()).searchParams.get("outside")).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test("plays, pauses and shares the walk, then returns to the chosen crowd level", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const { errors } = await open(page, "?outside=25");
+  const canvas = `${STAGE} canvas.ky-district-outside`;
+  const plan = page.locator(`${STAGE} svg.ky-district`);
+  const description = plan.locator("desc");
+  const play = page.locator("#walk-play");
+  const time = page.locator("#walk-time");
+  const address = () => new URL(page.url()).searchParams;
+  await page.locator("#walk-toggle").click();
+  await expect(page.locator("#outside-count")).toHaveText("73,371 people outside");
+  await expect(page.locator(canvas)).toHaveAttribute("data-outside", "100");
+  await time.press("End");
+  await expect(page.locator("#outside-count")).toHaveText("0 people outside");
+  await expect(plan).toHaveAttribute("aria-describedby", "outside-count");
+  await expect(description).not.toContainText("18,343");
+  await expect(description).toContainText("OpenStreetMap");
+  await expect(page.locator(canvas)).toBeHidden();
+  await page.locator("#walk-direction").selectOption("leave");
+  await expect(time).toHaveValue("0");
+  await page.locator("#walk-speed").selectOption("120");
+  await play.click();
+  await expect(play).toHaveText("Pause");
+  expect(address().get("walk-play")).toBe("1");
+  await expect.poll(() => Number(address().get("walk-time"))).toBeGreaterThan(0);
+  await play.click();
+  await expect(play).toHaveText("Play");
+  expect(address().has("walk-play")).toBe(false);
+  const paused = address().get("walk-time");
+  const people = await page.locator("#outside-count").innerText();
+  await page.reload();
+  await page.waitForSelector('body[data-ready="true"]');
+  await expect(time).toHaveValue(String(Math.floor(Number(paused))));
+  await expect(page.locator("#outside-count")).toHaveText(people);
+  await expect(page.locator("#walk-direction")).toHaveValue("leave");
+  await expect(page.locator("#walk-speed")).toHaveValue("120");
+  await expect(play).toHaveText("Play");
+  await page.locator("#walk-toggle").click();
+  await expect(page.locator(canvas)).toHaveAttribute("data-outside", "25");
+  await expect(plan).not.toHaveAttribute("aria-describedby", "outside-count");
+  await expect(description).toContainText("18,343 people");
+  expect(address().has("walk")).toBe(false);
+  expect(address().get("outside")).toBe("25");
+  expect(errors).toEqual([]);
+});
+
+test("keeps the same people outside when a paused walk is shared between ticks of the slider", async ({ page }) => {
+  const { errors } = await open(page, "?walk=leave&walk-time=0.5");
+  const count = page.locator("#outside-count");
+  const people = await count.innerText();
+  expect(people).not.toBe("0 people outside");
+  expect(new URL(page.url()).searchParams.get("walk-time")).toBe("0.5");
+  await page.reload();
+  await page.waitForSelector('body[data-ready="true"]');
+  await expect(page.locator("#walk-time")).toHaveValue("0");
+  await expect(count).toHaveText(people);
+  expect(errors).toEqual([]);
+});
+
+test("keeps the whole count when 3D quality hides or halves the crowd", async ({ page }) => {
+  const { errors } = await open(page, "?view=3d&quality=medium&walk=enter");
+  const canvas = page.locator(`${STAGE} canvas.ky-turn-outside`);
+  await expect(canvas).toBeVisible();
+  await expect(page.locator("#outside-bar")).toHaveAttribute("data-people", "36686");
+  await expect(page.locator("#outside-count")).toHaveText("73,371 people outside");
+  await expect(page.locator(`${STAGE} .ky-turn-view`)).toHaveAttribute("aria-describedby", /\boutside-count\b/);
+  await page.locator('#quality-levels button[data-quality="low"]').click();
+  await expect(canvas).toBeHidden();
+  await expect(page.locator("#outside-count")).toHaveText("73,371 people outside");
+  expect(errors).toEqual([]);
+});
+
+test("keeps a shared walk still under reduced motion and lets the reader scrub it in 3D and on the plan", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const { errors } = await open(page, "?walk=leave&walk-time=900&walk-speed=120&walk-play=1&view=3d&quality=high&lang=ja");
+  const time = page.locator("#walk-time");
+  await expect(page.locator("#walk-play")).toBeDisabled();
+  await expect(page.locator("#walk-direction")).toHaveValue("leave");
+  await expect(page.locator("#walk-clock")).toHaveText("15:00 / 30:00");
+  expect(new URL(page.url()).searchParams.has("walk-play")).toBe(false);
+  expect(await inked(page, `${STAGE} canvas.ky-turn-outside`)).toBeGreaterThan(1000);
+  await time.press("End");
+  await expect(page.locator("#outside-count")).toHaveText("会場の外に73,371人");
+  await page.locator("#view").selectOption("2d");
+  await expect(page.locator(`${STAGE} canvas.ky-district-outside`)).toBeVisible();
+  await expect(time).toHaveValue("1800");
+  await time.press("Home");
+  await expect(page.locator("#outside-count")).toHaveText("会場の外に0人");
+  expect(new URL(page.url()).searchParams.get("walk-time")).toBe("0");
+  await page.locator('#tabs button[data-preset="sodo"]').click();
+  await expect(page.locator("#outside-bar")).toBeHidden();
+  await expect.poll(() => new URL(page.url()).searchParams.has("walk")).toBe(false);
   expect(errors).toEqual([]);
 });
 

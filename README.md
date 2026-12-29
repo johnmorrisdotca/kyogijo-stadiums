@@ -58,9 +58,9 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 <td align="center" valign="top">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/venues-saddledome-3d-desk-dark.webp">
-<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/venues-saddledome-3d-desk-light.webp" alt="The Scotiabank Saddledome in 3D: two tiers of seats under its saddle roof." width="250">
+<img src="https://raw.githubusercontent.com/johnmorrisdotca/kyogijo-stadiums/main/docs/images/venues-saddledome-3d-desk-light.webp" alt="The Scotiabank Saddledome in 3D with sample section numbers on two tiers of seats under its saddle roof." width="250">
 </picture>
-<br><em>The Saddledome under its saddle roof</em><br><em lang="ja">サドル形の屋根の下の Saddledome</em>
+<br>Saddledome のブロック番号の例
 </td>
 <td align="center" valign="top">
 <picture>
@@ -78,6 +78,10 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 </td>
 </tr>
 </table>
+
+Use `crowd: { real: true, sections: true }` to show sample section numbers in an NHL arena. [Try it in 2D](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?venue=honda-center&sections=1).
+
+NHL アリーナの客席にブロック番号の例を表示するには、`crowd: { real: true, sections: true }` を指定します。[平面図で試す](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?venue=honda-center&sections=1&lang=ja)
 
 **Surfaces** ([the surfaces](./docs/surfaces.md), [score and layout](./docs/score.md))
 
@@ -116,6 +120,10 @@ See [a ten-pin lane in 2D and 3D](./docs/guides/bowling.md) with `drawBowlingLan
 More pictures, of halls and judging, circuits, districts and a game on the ice, are in [the showcase](./docs/showcase.md).
 
 大会の会場と審判、サーキット、地区、氷の上の試合の画像は、[見本](./docs/showcase.ja.md)にあります。
+
+Choose **Fly between venues** in [Seattle](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d) or [Vancouver](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=bc-place:cfl,rogers-arena&mode=city&view=3d).
+
+[シアトル](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d&lang=ja)や[バンクーバー](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=bc-place:cfl,rogers-arena&mode=city&view=3d&lang=ja)で「会場の間を飛ぶ」を選んでください。
 
 The documentation has [a gallery](https://johnmorrisdotca.github.io/kyogijo-stadiums/docs/gallery.html) of more than a thousand pictures, each drawn from the code beside it, with search, and the [demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/) shows every one live.
 
@@ -309,6 +317,10 @@ console.log(items.map((item) => item.kind).join(), html.includes("preserve-3d"))
 A drag, a swipe, the keys or four viewpoints turn it: [the 3D view](./docs/turn.md).
 
 ドラッグ、スワイプ、キー、4つの視点で回せます。[3D 表示](./docs/turn.md)をご覧ください。
+
+In 3D, open the [pool cutaway](./docs/pools.md#pools-in-3d) to see the lane lines below the water. Add [stands and lights](./docs/turn.md#a-generic-venue) or try [celebration lighting](./docs/venues.md#celebration) in an arena.
+
+3Dの[プールの断面表示](./docs/pools.md#pools-in-3d)で、水面の下のレーンラインが見えます。[観客席と照明](./docs/turn.md#a-generic-venue)を加えたり、アリーナで[お祝いの照明](./docs/venues.md#celebration)を試したりできます。
 
 ### From the stands / 観客席から
 

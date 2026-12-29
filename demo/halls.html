@@ -49,13 +49,13 @@
         <label><span id="l-venue"></span><select id="venue"></select></label>
         <label><span id="l-rows"></span><input id="rows" type="number" min="1" max="12" inputmode="numeric" /></label>
         <label><span id="l-columns"></span><input id="columns" type="number" min="1" max="12" inputmode="numeric" /></label>
-        <label><span id="l-language"></span><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></label>
-        <label><span id="l-theme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
+        <input type="hidden" id="language" value="en" />
+        <input type="hidden" id="theme" value="auto" />
         <label><span id="l-view"></span><select id="view"><option value="flat">2D</option><option value="3d">3D</option></select></label>
         <label class="check"><input id="stadium" type="checkbox" /><span id="l-stadium"></span></label>
         <label class="check" id="roof-row" hidden><input id="roof" type="checkbox" /><span id="l-roof"></span></label>
         <label class="check" id="boards-row" hidden><input id="boards" type="checkbox" data-testid="boards" /><span id="l-boards"></span></label>
-          <label id="lighting-row" hidden><span id="l-lighting"></span><select id="lighting" data-testid="lighting"><option value="off"></option><option value="night"></option><option value="game"></option><option value="lightsDown"></option><option value="intro"></option><option value="concert"></option></select></label>
+          <label id="lighting-row" hidden><span id="l-lighting"></span><select id="lighting" data-testid="lighting"><option value="off"></option><option value="night"></option><option value="game"></option><option value="lightsDown"></option><option value="intro"></option><option value="concert"></option><option value="celebration"></option></select></label>
           <label id="wash-row" hidden><span id="l-wash"></span><select id="wash" data-testid="wash"><option value="none"></option><option value="purple"></option><option value="magenta"></option><option value="blue"></option><option value="white"></option></select></label>
         <label class="check"><input id="sample" type="checkbox" checked /><span id="l-sample"></span></label>
         <label class="check"><input id="slots" type="checkbox" checked /><span id="l-slots"></span></label>
@@ -84,7 +84,7 @@
       import { MULTI_PRESETS, MULTI_VENUES, drawMulti, mountMultiTurn, multiSetting, multiTable, fitSentence, needsSentence } from "./dist/multi-entry.js";
       import { replaceAddress } from "./address.js";
       import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
-      import { lightingFor, lightingOfAddress } from "./lighting.js";
+      import { lightPause, lightingFor, lightingOfAddress } from "./lighting.js";
       import { TURN_PRESET_NAMES } from "./dist/turn-entry.js";
       import { quietTitles } from "./quiet.js";
       import { fitView, moveToBar } from "./view-bar.js";
@@ -94,13 +94,13 @@
         en: {
           title: "Tournament layouts", pageTitle: "Kyogijo Stadiums: tournament layouts", pageDescription: "Several surfaces laid out together for one large event, to scale, in a hall, with a real stadium round them that can be switched on.", formLabel: "Layout choices", lede: "Several surfaces laid out together for one large event, to scale, on one floor. Set the layout in a hall to see whether it fits, and switch the stadium on to see it inside real stands.",
           preset: "Layout", venue: "Hall", none: "No hall (the floor the layout needs)", rows: "Rows", columns: "Columns", language: "Language", theme: "Theme", auto: "Follow the device", light: "Light", dark: "Dark",
-          view: "View", roof: "Roof (3D)", boards: "LED boards round the stadium", lighting: "Lighting", lighting_off: "Lighting: off", lighting_night: "Night", lighting_game: "Game", lighting_lightsDown: "Lights down", lighting_intro: "Intro", lighting_concert: "Concert", wash: "Surface light colour", wash_none: "as the preset", wash_purple: "Purple", wash_magenta: "Magenta", wash_blue: "Blue", wash_white: "White", stadium: "Stadium round the floor", sample: "Sample event content: an invented name, year, city and emblems", slots: "Places for the event's words and marks", labels: "Names of the surfaces", table: "The same as a table", docs: "The tournament layouts page of the docs", back: "Back to the Kyogijo Stadiums demo",
+          view: "View", roof: "Roof (3D)", boards: "LED boards round the stadium", lighting: "Lighting", lighting_off: "Lighting: off", lighting_night: "Night", lighting_game: "Game", lighting_lightsDown: "Lights down", lighting_intro: "Intro", lighting_concert: "Concert", lighting_celebration: "Celebration", pause_lights: "Pause lights", wash: "Surface light colour", wash_none: "as the preset", wash_purple: "Purple", wash_magenta: "Magenta", wash_blue: "Blue", wash_white: "White", stadium: "Stadium round the floor", sample: "Sample event content: an invented name, year, city and emblems", slots: "Places for the event's words and marks", labels: "Names of the surfaces", table: "The same as a table", docs: "The tournament layouts page of the docs", back: "Back to the Kyogijo Stadiums demo",
           needs: "This layout needs {size}.", event: "Tied to {name}, {year}, {venue}, {city}: {note}", basisRulebook: "The spacing is the rulebook's; no event's plan is drawn.", basisEvent: "The arrangement is what the event used, read from reports and photographs: not a measured plan.",
         },
         ja: {
           title: "大会向けレイアウト", pageTitle: "競技場 Kyogijo Stadiums：大会向けレイアウト", pageDescription: "複数の競技面を、大会向けに1枚の床の上へ縮尺どおりに並べます。会場を選ぶと収まるかどうかがわかり、スタジアムをオンにすると実際のスタンドの中に置いた様子を確認できます。", formLabel: "レイアウトの選択", lede: "複数の競技面を、大会向けに1枚の床の上へ縮尺どおりに並べます。会場を選ぶと収まるかどうかがわかり、スタジアムをオンにすると実際のスタンドの中に置いた様子を確認できます。",
           preset: "レイアウト", venue: "会場", none: "会場なし（レイアウトに必要な床）", rows: "行", columns: "列", language: "言語", theme: "テーマ", auto: "端末に合わせる", light: "ライト", dark: "ダーク",
-          view: "表示", roof: "屋根（3D）", boards: "スタジアムのLEDビジョン", lighting: "照明", lighting_off: "照明：なし", lighting_night: "夜間", lighting_game: "試合中", lighting_lightsDown: "場内暗転", lighting_intro: "選手紹介", lighting_concert: "コンサート", wash: "競技面の照明の色", wash_none: "プリセットのまま", wash_purple: "紫", wash_magenta: "マゼンタ", wash_blue: "青", wash_white: "白", stadium: "床の周りのスタジアム", sample: "見本の大会内容（架空の大会名・年・開催地・エンブレム）", slots: "大会の文字やマークを入れる枠", labels: "競技面の名前", table: "表で見る", docs: "ドキュメントの「大会向けレイアウト」ページ", back: "競技場 Kyogijo Stadiums のデモに戻る",
+          view: "表示", roof: "屋根（3D）", boards: "スタジアムのLEDビジョン", lighting: "照明", lighting_off: "照明：なし", lighting_night: "夜間", lighting_game: "試合中", lighting_lightsDown: "場内暗転", lighting_intro: "選手紹介", lighting_concert: "コンサート", lighting_celebration: "お祝い", pause_lights: "照明の動きを一時停止", wash: "競技面の照明の色", wash_none: "プリセットのまま", wash_purple: "紫", wash_magenta: "マゼンタ", wash_blue: "青", wash_white: "白", stadium: "床の周りのスタジアム", sample: "見本の大会内容（架空の大会名・年・開催地・エンブレム）", slots: "大会の文字やマークを入れる枠", labels: "競技面の名前", table: "表で見る", docs: "ドキュメントの「大会向けレイアウト」ページ", back: "競技場 Kyogijo Stadiums のデモに戻る",
           needs: "このレイアウトに必要な床：{size}。", event: "関連する大会：{name}（{year}年、{venue}、{city}）。{note}", basisRulebook: "間隔は競技規則のとおりです。特定の大会の図面は描いていません。", basisEvent: "並べ方は大会で実際に使われたものを報道や写真から読み取ったもので、実測の図面ではありません。",
         },
       };
@@ -144,9 +144,7 @@
         const language = $("language").value;
         for (const option of presetSelect.options) option.textContent = MULTI_PRESETS.find((p) => p.id === option.value).name[language];
         for (const option of venueSelect.options) option.textContent = option.value === "" ? w.none : MULTI_VENUES.find((v) => v.id === option.value).name[language];
-        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["l-preset", "preset"], ["l-venue", "venue"], ["l-rows", "rows"], ["l-columns", "columns"], ["l-language", "language"], ["l-theme", "theme"], ["l-view", "view"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["l-sample", "sample"], ["l-stadium", "stadium"], ["l-slots", "slots"], ["l-sample", "sample"], ["l-labels", "labels"], ["l-table", "table"], ["docs", "docs"], ["back", "back"]]) $(id).textContent = w[key];
-        const themeSelect = $("theme");
-        for (const option of themeSelect.options) option.textContent = w[option.value];
+        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["l-preset", "preset"], ["l-venue", "venue"], ["l-rows", "rows"], ["l-columns", "columns"], ["l-view", "view"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["l-sample", "sample"], ["l-stadium", "stadium"], ["l-slots", "slots"], ["l-sample", "sample"], ["l-labels", "labels"], ["l-table", "table"], ["docs", "docs"], ["back", "back"]]) $(id).textContent = w[key];
         for (const option of $("wash").options) option.textContent = w[`wash_${option.value}`];
         for (const option of $("lighting").options) option.textContent = w[`lighting_${option.value}`];
         document.documentElement.lang = language;
@@ -212,6 +210,7 @@
         $("roof-row").hidden = !(three && $("stadium").checked);
         $("boards-row").hidden = !$("stadium").checked;
         $("lighting-row").hidden = !$("stadium").checked;
+        lightPause($("lighting"), $("stage"), words().pause_lights);
         $("wash-row").hidden = !$("stadium").checked;
         const roof = three && $("stadium").checked && $("roof").checked;
         if (three) {
@@ -244,8 +243,7 @@
       presetSelect.addEventListener("change", () => { syncGrid(); if (turn !== undefined) { camera.carry(turn); turn.destroy(); turn = undefined; } draw(); });
       $("language").addEventListener("change", () => { labelOptions(); draw(); });
       for (const id of ["venue", "rows", "columns", "theme", "stadium", "slots", "sample", "labels", "view", "roof", "boards", "lighting", "wash"]) $(id).addEventListener("change", draw);
-      // The controls of the view are on the view: what the stadium round the floor is (its roof, its boards and its lights), what is drawn on the floor, light or dark and flat or 3D are in the bar over it; the layout, the hall and the grid stay in the panel.
-      moveToBar($("bar"), ["view", "stadium", "roof", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }], "labels", "theme"]);
+      moveToBar($("bar"), ["view", "stadium", "roof", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }], "labels"]);
       syncGrid();
       labelOptions();
       // The shape of the view is worked out where the page now stands (its text is in, its bars are drawn), before the view is first made in it.

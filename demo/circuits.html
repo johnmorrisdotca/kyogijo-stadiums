@@ -72,8 +72,8 @@
         <label class="check" id="markers-row"><input id="markers" type="checkbox" data-testid="markers" /><span id="l-markers"></span></label>
         <label class="check" id="overlay-row" hidden><input id="overlay" type="checkbox" data-testid="overlay" /><span id="l-overlay"></span></label>
         <label class="check" id="carlabels-row" hidden><input id="carlabels" type="checkbox" data-testid="carlabels" /><span id="l-carlabels"></span></label>
-        <label><span id="l-language"></span><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></label>
-        <label><span id="l-theme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
+        <input type="hidden" id="language" value="en" />
+        <input type="hidden" id="theme" value="auto" />
       </div>
       <details id="code-box" open data-pane data-pane-default>
         <summary id="l-code"></summary>
@@ -168,7 +168,7 @@
         document.title = w.pageTitle;
         document.querySelector('meta[name="description"]').content = w.pageDescription;
         for (const key of ["title", "lede", "back", "docs", "credit", "city"]) $(key).textContent = w[key];
-        for (const key of ["view", "circuit", "language", "theme", "code", "table", "race", "markers", "carlabels", "overlay", "feed"]) $(`l-${key}`).textContent = w[key];
+        for (const key of ["view", "circuit", "code", "table", "race", "markers", "carlabels", "overlay", "feed"]) $(`l-${key}`).textContent = w[key];
         $("l-feed-url").textContent = w.feedUrl;
         $("feed-load").textContent = w.load;
         $("l-feed-follow").textContent = w.follow;
@@ -180,7 +180,6 @@
         $("feed-where").textContent = w.where;
         drawPicks();
         $("copy").textContent = w.copy;
-        for (const option of $("theme").options) option.textContent = w[option.value];
         for (const option of $("circuit").options) option.textContent = CIRCUITS.find((c) => c.id === option.value).names[language];
       }
 
@@ -499,7 +498,7 @@
       $("markers").addEventListener("change", () => { markersParam = $("markers").checked ? "1" : "0"; draw(); });
       $("carlabels").addEventListener("change", () => { carLabels = $("carlabels").checked; draw(); });
       $("overlay").addEventListener("change", () => { overlayOn = $("overlay").checked; draw(); });
-      moveToBar($("bar"), ["view", ["circuit", { quiet: true }], "race", "markers", "carlabels", "overlay", "language", "theme"]);
+      moveToBar($("bar"), ["view", ["circuit", { quiet: true }], "race", "markers", "carlabels", "overlay"]);
       labelPage();
       quietTitles();
       panesToTabs();

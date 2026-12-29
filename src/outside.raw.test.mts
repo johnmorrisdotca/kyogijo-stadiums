@@ -4,17 +4,18 @@
 import { readFileSync } from "node:fs";
 import { URL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { classify } from "../scripts/walk-rules.ts";
+import { classify, publicEntrance } from "../scripts/walk-rules.ts";
 import { districtMember, planDistrict } from "./district.ts";
 import { outsideCrowd } from "./outside.ts";
 import { WALK_DATA } from "./walk.data.ts";
+import type { WalkSurvey } from "./walk.ts";
 import { metresFrom } from "./venues.geo.ts";
 
 const FEET = 3.28084;
 /** How far past an edge a person may stand because the mask is made of half-metre cells from simplified lines, in metres. */
 const SLACK = 1;
 
-const data = WALK_DATA.vancouver;
+const data: WalkSurvey = WALK_DATA.vancouver;
 const raw = JSON.parse(readFileSync(new URL(`../${data.source}`, import.meta.url), "utf8"));
 const flat = (points) => metresFrom(data.origin, points.map((p) => [p.lon, p.lat]));
 
@@ -108,6 +109,21 @@ const venueRings = polygons(data.venues.map((key) => [metresFrom(data.origin, di
 const buildings = [...polygons(features.blockAreas), ...venueRings];
 
 describe("the raw answer of OpenStreetMap the mask was made from", () => {
+  it("keeps public entrances at ground level and leaves out exits and private doors", () => {
+    for (const entrance of ["yes", "main", "entrance"]) expect(publicEntrance({ entrance })).toBe(true);
+    for (const entrance of ["no", "exit", "emergency", "service", "private"]) expect(publicEntrance({ entrance })).toBe(false);
+    expect(publicEntrance({})).toBe(false);
+    expect(publicEntrance({ entrance: "yes", access: "private" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", layer: "1" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", foot: "no" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", foot: "private" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", level: "1" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", level: "-1;1" })).toBe(false);
+    expect(publicEntrance({ entrance: "main", level: "0;1" })).toBe(true);
+    const nodes = raw.elements.filter((e) => e.type === "node" && publicEntrance(e.tags ?? {}));
+    expect(data.entrances ?? []).toEqual(nodes.map((e) => [e.lon, e.lat]));
+  });
+
   it("has the features the rules look for: carriageways, buildings, sidewalks and paths, plazas", () => {
     expect(features.blockLines.length).toBeGreaterThan(300);
     expect(features.blockAreas.length).toBeGreaterThan(150);

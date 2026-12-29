@@ -2,7 +2,7 @@
 // context of the browser's is needed, with controls a finger can hit, in both languages.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openGroups, tap } from "./demo.ts";
+import { at, noSidewaysScroll, open, tap } from "./demo.ts";
 
 const STAGE = at("stage");
 const turn = (page) => page.locator(`${STAGE} .ky-turn`);
@@ -25,6 +25,32 @@ test("opens in 3D from the address, with the flat drawing for a floor and the ne
   const nested = await page.locator(`${STAGE}, ${STAGE} *`).evaluateAll((all) => all.filter((el) => getComputedStyle(el).transformStyle === "preserve-3d").length);
   expect(nested).toBe(0);
   await noSidewaysScroll(page);
+});
+
+test("opens a pool wall and adds a venue in 3D", async ({ page }) => {
+  await open(page, "?sport=swimming&size=surface&view=3d&viewpoint=broadcast&lang=en&help=off");
+  const part = (id: string) => page.locator(`${STAGE} [data-part="${id}"]`);
+  await expect(part("basin-floor")).toHaveCount(1);
+  await expect(part("venue-0-0-roof-light")).toHaveCount(0);
+  await expect(part("basin-south")).toHaveCSS("opacity", "0.12");
+  await page.getByTestId("bar-cutaway").click();
+  await expect(page.getByTestId("bar-cutaway")).toHaveAttribute("aria-pressed", "true");
+  await expect(part("basin-south")).toHaveCSS("opacity", "0");
+  await page.getByTestId("bar-venue").click();
+  await expect(part("venue-0-0-roof-light")).toHaveCount(1);
+  await expect(part("venue-flag-0-0")).toHaveCount(1);
+  await page.getByTestId("bar-venue").click();
+  await expect(part("venue-0-0-roof-light")).toHaveCount(0);
+});
+
+test("swimming settings leave the diving cutaway available and closed", async ({ page }) => {
+  await open(page, "?sport=diving&size=surface&view=3d&viewpoint=broadcast&poolsection=1&poolrace=pace&lang=en&help=off");
+  const button = page.getByTestId("bar-cutaway");
+  await expect(button).toBeVisible();
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await button.click();
+  await expect(page.locator(`${STAGE} [data-part="basin-south"]`)).toHaveCSS("opacity", "0");
+  expect(new URL(page.url()).searchParams.get("poolsection")).toBe("1");
 });
 
 test("the view switch goes to 3D and back, and the address follows", async ({ page }, testInfo) => {
@@ -470,7 +496,6 @@ test("a dojo has its room in 3D: its walls and the edge of the mats", async ({ p
 test("chooses a seat with the turn off, keeps it on reload and leaves it for overhead", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "?sport=nhl&view=3d&lang=en&help=off&seat=2-top");
-  await openGroups(page);
   const seat = page.locator(at("seat"));
   await expect(seat).toHaveValue("2-top");
   await expect(turn(page)).toHaveAttribute("data-preset", "seat");
@@ -482,7 +507,6 @@ test("chooses a seat with the turn off, keeps it on reload and leaves it for ove
   await expect(playButton(page)).toHaveAttribute("aria-pressed", "false");
   await page.reload();
   await expect(turn(page)).toHaveAttribute("data-preset", "seat");
-  await openGroups(page);
   await expect(seat).toHaveValue("1-right");
   await tap(page, turn(page).locator('button[data-preset="overhead"]'), testInfo);
   await expect(turn(page)).toHaveAttribute("data-preset", "overhead");
@@ -541,7 +565,6 @@ test("clearing a seat restores the opening viewpoint in 3D and in the flat fallb
 
 test("the roof is a toggle of the 3D view over the stands, and is in the address and the code", async ({ page }, testInfo) => {
   await open(page, "?sport=nhl&crowd=1&view=3d&lang=en&help=off");
-  await openGroups(page);
   await expect(page.locator(`${STAGE} .ky-up-roof`)).toHaveCount(0);
   await tap(page, page.locator(at("venue-roof")), testInfo);
   expect(await page.locator(`${STAGE} .ky-up-roof`).count()).toBeGreaterThan(8);

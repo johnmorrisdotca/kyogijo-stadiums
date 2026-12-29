@@ -30,9 +30,9 @@ test("the twenty-five presets are all there, and each draws a dark and a light p
   }
 });
 
-test("the demo's background menu lists None and the twenty-five presets, in the family's order", async () => {
+test("the demo's background buttons list None and the twenty-five presets, in the family's order", async () => {
   const html: string = await backgroundOptions();
-  expect([...html.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1])).toEqual(["", ...BACKGROUND_PRESETS]);
+  expect([...html.matchAll(/<button type="button" data-value="([^"]*)"/g)].map((m) => m[1])).toEqual(["", ...BACKGROUND_PRESETS]);
 });
 
 test("the package depends on nothing and ships none of the background module", () => {

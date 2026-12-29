@@ -1,7 +1,7 @@
 // The builder page: the four ways in with a sample of each, the sports, Japanese, the way into the stage's Embed section, and nothing wider than the screen.
 import { expect, test } from "@playwright/test";
 
-import { demoOrigin, at, noSidewaysScroll, serve } from "./demo.ts";
+import { demoOrigin, at, noSidewaysScroll, serve, pickLanguage } from "./demo.ts";
 
 async function open(page, query = "") {
   const errors = [];
@@ -35,7 +35,6 @@ test("reads in Japanese, and the link into the stage keeps the language", async 
   await expect(page.locator("h2#title")).toHaveText("図を作って、コードをコピーする");
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(page.locator(at("go"))).toHaveAttribute("href", /sport=nba&lang=ja&help=off#embed$/);
-  await page.locator("header kazoku-language-picker button.opener").click();
-  await page.locator('header kazoku-language-picker button[data-v="en"]').click();
+  await pickLanguage(page, "en");
   await expect(page.locator("h2#title")).toHaveText("Build a drawing, copy the code");
 });

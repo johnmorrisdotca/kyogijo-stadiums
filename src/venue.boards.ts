@@ -250,7 +250,7 @@ function liveRow(w: number, h: number, room: number, live: BoardLive, color: str
 }
 
 /** The face of the main board, `w` by `h` feet: a dark screen with a band of light along its top and bottom, a block of colour at each end, and the score between them. */
-function boardFace(w: number, h: number, look: Boards): string {
+export function boardFace(w: number, h: number, look: Boards): string {
   const [c0, c1, c2] = look.colors;
   const edge = Math.min(0.5, h * 0.06);
   const band = h * 0.1;

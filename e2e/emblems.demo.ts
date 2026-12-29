@@ -2,7 +2,7 @@
 import { EMBLEM_GROUPS } from "@johnmorrisdotca/dougu-sports/emblems";
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openGroups, openTab, svg, least } from "./demo.ts";
+import { at, noSidewaysScroll, open, openTab, svg, least, pickLanguage } from "./demo.ts";
 
 // The demo offers these groups as marks (demo/model.js MARK_IDS) and these as the middle of a pageant (CENTRE_IDS): the counts follow the Dougu Sports build the demo is made with.
 const MARKS = ["crest", "sport", "trophy", "medal", "award", "ball", "gear"].reduce((n, group) => n + EMBLEM_GROUPS[group].length, 0);
@@ -14,7 +14,6 @@ const images = (page) =>
 
 test("a team's mark can be a ready-made emblem: its tiles are a finger wide, a tap draws it, and the code says its id", async ({ page }) => {
   await open(page, "?sport=nhl&lang=en&help=off&size=full");
-  await openGroups(page);
   await expect(page.locator(at("away-mark"))).toBeHidden();
   await page.locator(`${at("away-logo")} button[data-value="ready"]`).click();
   await expect(page.locator(at("away-mark"))).toBeVisible();
@@ -44,15 +43,13 @@ test("a team's mark can be a ready-made emblem: its tiles are a finger wide, a t
 
 test("every tile has a name for a screen reader, in the page's language", async ({ page }) => {
   await open(page, "?sport=nhl&lang=en&help=off&size=full");
-  await openGroups(page);
   await page.locator(`${at("home-logo")} button[data-value="ready"]`).click();
   const names = await page.locator(`${at("home-mark")} button`).evaluateAll((all) => all.map((b) => b.getAttribute("aria-label")));
   expect(names).toHaveLength(MARKS);
   expect(names.every((name) => name.length > 2)).toBe(true);
   // Dougu Sports names a few emblems alike (two kinds of ball in the same picture): the names are not unique, but none is empty.
   expect(new Set(names).size).toBeGreaterThan(130);
-  await page.locator("kazoku-language-picker .opener").click();
-  await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+  await pickLanguage(page, "ja");
   await page.keyboard.press("Escape");
   const ja = await page.locator(`${at("home-mark")} button`).evaluateAll((all) => all.map((b) => b.getAttribute("aria-label")));
   expect(ja.every((name) => /[぀-ヿ一-鿿]/.test(name))).toBe(true);
@@ -61,7 +58,6 @@ test("every tile has a name for a screen reader, in the page's language", async 
 
 test("the middle of a pageant is a ready-made trophy, in the metal or the line style", async ({ page }) => {
   await open(page, "?sport=soccer&lang=en&help=off");
-  await openGroups(page);
   await expect(page.locator(at("pageant-emblem-id"))).toBeHidden();
   await page.locator(`${at("pageant")} button[data-value="stage"]`).click();
   await expect(page.locator(at("pageant-emblem-id"))).toBeHidden();
@@ -87,7 +83,6 @@ test("the middle of a pageant is a ready-made trophy, in the metal or the line s
 test("the emblem and its style are in the address and come back from it", async ({ page }) => {
   await open(page, "?sport=nhl&lang=en&help=off&pageant=stage&emblem=1&emblemid=medal%3Agold&emblemline=1");
   await expect.poll(async () => (await images(page)).some((doc) => doc.includes("<title>Gold medal</title>") && !doc.includes("linearGradient"))).toBe(true);
-  await openGroups(page);
   await expect(page.locator(`${at("pageant-emblem-id")} button[data-value="medal:gold"]`)).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(at("emblem-line"))).toHaveAttribute("aria-pressed", "true");
 });
