@@ -261,6 +261,8 @@ test("has the controls on the view, in sight without scrolling, and a button pre
   await page.locator('#divisions button[data-division="central"]').click();
   await pickTheme(page, "dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  // On a phone the theme buttons are under the view, and a view that is out of sight does not turn.
+  await stage.scrollIntoViewIfNeeded();
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-same", "yes");
   await expect(play).toHaveAttribute("aria-pressed", "true");
   const second = await sceneTurn();
