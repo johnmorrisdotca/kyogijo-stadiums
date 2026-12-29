@@ -2,7 +2,7 @@
 // `perspective` on a parent): every element carries its whole place on the screen in one `matrix3d`, worked out here from the way the scene is looked at, and
 // the elements are stacked far to near by `z-index`. A browser that cannot keep nested 3D layers (Safari on a phone can lose them) draws it as it is meant.
 // The same text is what a page is given from `turnMarkup` and what the mount writes; the mount then makes it turn.
-import { TURN_PRESET_NAMES, cameraMatrix, depthOf, eyeDistance, fit, matrix3d, multiply, presetOf, turnDirection, type Placement, type TurnDirection, type TurnView } from "./turn.camera.ts";
+import { TURN_PRESET_NAMES, cameraMatrix, depthOf, eyeDistance, fit, matrix3d, multiply, presetOf, project, turnDirection, type Placement, type TurnDirection, type TurnView } from "./turn.camera.ts";
 import { APART, cross, facing, fadeOf, n, size, unit, type Plane } from "./turn.kit.ts";
 import { buildTurn, turnWords, type TurnModel, type TurnSettings } from "./turn.model.ts";
 import { atSeat, seatPlacement } from "./turn.seat.ts";
@@ -139,14 +139,19 @@ export function layoutOf(model: TurnModel, view: TurnView, width: number, height
   const seat = atSeat(model.seat, view) ? model.seat : undefined;
   const distance = eyeDistance(width, height, lens ?? model.lens);
   const at = seat === undefined ? fit(model.box, { ...view, zoom: 1 }, width, height, distance) : seatPlacement(seat, s, width, height);
-  const camera = seat === undefined
-    ? cameraMatrix(view, at, distance, focus)
-    : cameraMatrix(view, { k: at.k, tx: 0, ty: 0 }, seat.distance * s * at.k * view.zoom, [(seat.target[0] - centre[0]) * s, (seat.target[1] - centre[1]) * s]);
-  // Frame the picture after projection so the near edge of the rink stays in view.
-  if (seat !== undefined) {
+  let camera: number[];
+  if (seat === undefined) camera = cameraMatrix(view, at, distance, focus);
+  else {
+    const target: [number, number] = [(seat.target[0] - centre[0]) * s, (seat.target[1] - centre[1]) * s];
+    const local = { k: at.k, tx: 0, ty: 0 };
+    const seatDistance = seat.distance * s * at.k * view.zoom;
+    camera = cameraMatrix(view, local, seatDistance, target);
+    // Frame the shot after projection so following the play keeps the eye in its row.
+    const [x, y] = focus === undefined ? [0, 0] : project([focus[0] - target[0], focus[1] - target[1], 0], view, local, seatDistance);
+    const centring = 1 - Math.min(1, Math.max(0, focus?.[2] ?? 0));
     for (let i = 0; i < 16; i += 4) {
-      camera[i] += at.tx * camera[i + 3];
-      camera[i + 1] += at.ty * camera[i + 3];
+      camera[i] += (at.tx * centring - x) * camera[i + 3];
+      camera[i + 1] += (at.ty * centring - y) * camera[i + 3];
     }
   }
   const known = prepare(model);

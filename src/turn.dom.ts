@@ -223,8 +223,9 @@ export function mountTurn<O>(
       setQuality: () => undefined,
       update: (next, change) => {
         if (change?.venue !== undefined) venue = { ...(typeof venue === "object" ? venue : {}), ...change.venue };
+        if (change?.seat !== undefined) seat = change.seat || undefined;
         current = next;
-        model = build(next, { ...settings, id: settings.id ?? model.id, venue });
+        model = build(next, { ...settings, id: settings.id ?? model.id, venue, seat });
         flat(next);
       },
       svg: () => (alive ? host.querySelector<SVGSVGElement>("svg.kyogijo") : null),
@@ -838,7 +839,7 @@ export function mountTurn<O>(
       view = clampView(view);
       renderWorld();
       opening = model.seat?.view ?? openingView(settings, sport());
-      if (change?.seat || seated) {
+      if (change?.seat !== undefined || seated) {
         stop();
         view = shown = change?.seat === undefined && model.seat !== undefined ? { ...opening, zoom: view.zoom } : opening;
       }

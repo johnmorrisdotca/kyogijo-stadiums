@@ -144,6 +144,7 @@ export function keepCamera(prefix = "", params = new URLSearchParams(location.se
     chose(write) {
       held = undefined;
       carried = undefined;
+      playing = false;
       write?.();
     },
     /** Write the turn the reader made by hand into an address's parameters (rounded to what the eye can tell apart). */

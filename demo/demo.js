@@ -447,7 +447,7 @@ function render() {
       stageHover = hoverOf(stage, turn);
     } else {
       const change = { venue: { roof: state.venueRoof } };
-      if (mountedSeat !== state.seat) {
+      if (mountedSeat === undefined || (mountedSeat !== null && (!state.crowd || seatOf(mountedSeat, seatLevels(state)) === null))) {
         mountedSeat = state.seat;
         change.seat = seatSettings(mountedSeat) ?? false;
       }

@@ -208,7 +208,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
       hover = hoverOf(stage, turn);
     } else {
       const change = { venue: venueNow() };
-      if (mountedSeat !== state.seat) {
+      if (mountedSeat === undefined || (mountedSeat !== null && (!state.stands || seatOf(mountedSeat, levels()) === null))) {
         mountedSeat = state.seat;
         change.seat = seatSettings(mountedSeat) ?? false;
       }

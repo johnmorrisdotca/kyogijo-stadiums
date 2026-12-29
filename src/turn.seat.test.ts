@@ -6,8 +6,8 @@ import type { SurfaceOptions } from "./types.ts";
 const upper: ArenaSeat = { level: 2, side: "top" };
 const rink: SurfaceOptions = { sport: "nhl", crowd: true };
 
-function floorOf(model: TurnModel, zoom = 1) {
-  const { transforms } = layoutOf(model, { ...model.view, zoom }, 960, 600);
+function floorOf(model: TurnModel, zoom = 1, focus?: [number, number, number]) {
+  const { transforms } = layoutOf(model, { ...model.view, zoom }, 960, 600, undefined, false, 1, focus);
   const m = transforms[0].slice("matrix3d(".length, -1).split(",").map(Number);
   return (x: number, y: number) => {
     const u = (x - model.viewBox.x) * model.scale;
@@ -54,6 +54,19 @@ describe("a view from the stands", () => {
     const centre = floor(...model.seat!.target);
     expect(centre.w).toBeCloseTo(1);
     expect(floorOf(model, 2)(box.x, box.y).w).toBeCloseTo(corners[0].w);
+  });
+
+  it("follows the puck across the ice without moving the eye", () => {
+    const model = buildTurn(rink, { seat: upper });
+    const [x, y] = model.seat!.target;
+    const shot = (px: number, py: number) => floorOf(model, 2, [(px - model.centre[0]) * model.scale, (py - model.centre[1]) * model.scale, 0.5]);
+    const centre = shot(x, y);
+    const right = shot(x + 50, y + 10);
+    expect(right(x + 50, y + 10).x).toBeCloseTo(centre(x, y).x);
+    expect(right(x + 50, y + 10).y).toBeCloseTo(centre(x, y).y);
+    expect(right(x, y).x).not.toBeCloseTo(centre(x, y).x);
+    expect(right(x, y).w).toBeCloseTo(centre(x, y).w);
+    expect(right(x, y + 10).w).toBeCloseTo(centre(x, y + 10).w);
   });
 
   it("keeps the near rows visible from inside and gives way again on the end view", () => {
