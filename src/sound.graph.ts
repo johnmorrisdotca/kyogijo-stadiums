@@ -19,6 +19,8 @@ type Loop = (ctx: BaseAudioContext, layer: SoundLayer, into: AudioNode) => Audio
 
 /** Lay the bed of the surface into the graph: a loop for each of its layers, and the roar's swell. */
 export function layBed(ctx: BaseAudioContext, g: Graph, mix: SoundMix, loop: Loop): void {
+  // A race lays its engines over the crowd and its cues, so its bus leaves room for them: full volume stays under -1 dBFS.
+  g.mix.gain.value = mix.bed.id === "circuit" ? 0.6 : 1;
   for (const layer of mix.bed.layers) {
     const gain = ctx.createGain();
     gain.gain.value = mix.layers[layer] * mix.gain;
