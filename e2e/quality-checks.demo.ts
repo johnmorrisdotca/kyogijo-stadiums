@@ -64,4 +64,13 @@ test.describe("demo accessibility", () => {
       expect(violations.map(({ id, nodes }) => ({ id, count: nodes.length, first: nodes[0].target, reason: nodes[0].failureSummary }))).toEqual([]);
     });
   }
+  for (const theme of ["light", "dark"]) {
+    test(`race board, ${theme}`, async ({ page }) => {
+      await serve(page);
+      await page.goto(`/circuits.html?lang=en&help=off&theme=${theme}&race=1`);
+      await expect(page.locator(".ky-race-board")).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).include(".ky-race-board-wrap").withTags(["wcag2a", "wcag2aa"]).analyze();
+      expect(violations.map(({ id, nodes }) => ({ id, count: nodes.length, first: nodes[0].target, reason: nodes[0].failureSummary }))).toEqual([]);
+    });
+  }
 });

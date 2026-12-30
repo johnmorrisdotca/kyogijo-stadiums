@@ -186,7 +186,8 @@ ${BAR_STYLE}
 .ky-race .ky-race-note{margin:.25rem 0 0;font-size:.85rem;opacity:.8}
 .ky-race .ky-race-board-wrap{overflow-x:auto;margin-top:.5rem}
 .ky-race .ky-race-board{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
-.ky-race .ky-race-board caption{text-align:start;font-weight:700;padding:.25rem 0}
+.ky-race .ky-race-board caption{color:inherit;text-align:start;font-weight:700;padding:.25rem 0}
+.ky-race .ky-race-board th{color:inherit}
 .ky-race .ky-race-board th,.ky-race .ky-race-board td{padding:.2rem .45rem;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);text-align:start;white-space:nowrap}
 .ky-race .ky-race-board td[data-col=gap],.ky-race .ky-race-board td[data-col=interval],.ky-race .ky-race-board td[data-col=last],.ky-race .ky-race-board td[data-col=best],.ky-race .ky-race-board td[data-col=stops]{text-align:end}
 .ky-race .ky-race-board tr[data-status=out]{opacity:.6}
