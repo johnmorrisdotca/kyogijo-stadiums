@@ -427,15 +427,27 @@ test("the panorama turns and tilts with the playground camera", async ({ page })
   await expect(page).toHaveURL(/sky=overcast/);
 });
 
+test("a soccer ground left in the address does not hide the sky over tennis", async ({ page }) => {
+  await open(page, "?sport=tennis&ground=bc-place&view=3d&sky=clear&lang=en&help=off");
+  await expect(page.locator(`${STAGE} .ky-turn-sky`)).toHaveAttribute("data-sky", "clear");
+  await expect(page.locator("#sky")).toBeVisible();
+  await expect(page.locator('kazoku-embed-panel [part="code"]')).toContainText('sky: "clear"');
+});
+
 test("the element takes a sky and its picture folder after mounting", async ({ page }) => {
   await open(page, "?lang=en&help=off");
   const skies = await page.evaluate(() => {
     const el = document.createElement("kyogijo-field");
     el.setAttribute("sport", "soccer");
+    el.setAttribute("options", '{"crowd":true}');
+    el.setAttribute("turn-uprights", "false");
     el.setAttribute("turn", "");
     document.body.append(el);
     const sky = () => el.shadowRoot.querySelector<HTMLElement>(".ky-turn-sky")?.style.backgroundImage;
+    const stands = () => el.shadowRoot.querySelector(".ky-up-seats") !== null;
+    const before = stands();
     el.setAttribute("turn-sky", "clear");
+    const raised = stands();
     const gradient = sky();
     el.setAttribute("turn-sky-folder", "./skies");
     const photo = sky();
@@ -443,9 +455,11 @@ test("the element takes a sky and its picture folder after mounting", async ({ p
     const fallback = sky();
     el.removeAttribute("turn-sky");
     const off = sky();
+    const after = stands();
     el.remove();
-    return { gradient, photo, fallback, off };
+    return { gradient, photo, fallback, off, before, raised, after };
   });
+  expect([skies.before, skies.raised, skies.after]).toEqual([false, true, false]);
   expect(skies.gradient).toContain("linear-gradient");
   expect(skies.photo).toContain("skies/clear.jpg");
   expect(skies.fallback).toBe(skies.gradient);

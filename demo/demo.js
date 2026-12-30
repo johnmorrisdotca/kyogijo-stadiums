@@ -563,7 +563,7 @@ function paintStageBar() {
   stageBar.hidden = false;
   skyWords(language.lang);
   $("sky").value = state.sky;
-  $("sky-row").hidden = state.view !== "3d" || state.size === "badge" || !openToSky(state);
+  $("sky-row").hidden = state.view !== "3d" || state.size === "badge" || !openToSky(optionsFor(state));
   stageBar.setAttribute("aria-label", say("stageBar"));
   for (const [i, item] of STAGE_BAR.entries()) {
     const button = stageBar.children[i];
@@ -691,7 +691,7 @@ const rest = (o) => Object.fromEntries(["court", "sheet", "crowd", "pageant", "p
 
 function code(kind, preview = false) {
   const o = optionsFor(state, true);
-  const sky = state.sky !== "off" && openToSky(state);
+  const sky = state.sky !== "off" && openToSky(o);
   const roof = state.venueRoof && state.crowd;
   const venue = sky ? `, venue: { ${roof ? "roof: true, " : ""}sky: "${state.sky}", skyFolder: "${CANON}skies" }` : roof ? ", venue: { roof: true }" : "";
   const seat = state.seat === null ? "" : `, seat: ${JSON.stringify(seatSettings(state.seat))}`;

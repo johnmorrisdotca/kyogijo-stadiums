@@ -256,7 +256,7 @@ export function cropMarkup(model: TurnModel, p: Plane, transform: string, stack:
 /** The floor as an element: the flat drawing, in the pixels of the scene. */
 export function floorMarkup(model: TurnModel, transform: string, stack: number, raster = 1): string {
   const vb = model.viewBox;
-  const floor = shadeField(model.floor, model.sky, model.uprights.area, model.id);
+  const floor = model.sky?.groups === undefined ? shadeField(model.floor, model.sky, model.uprights.area, model.id) : model.floor;
   return `<div class="ky-turn-floor"${raster === 1 ? "" : ` data-raster="${raster}"`} style="width:${px(vb.w * model.scale * raster)}px;height:${px(vb.h * model.scale * raster)}px;transform:${transform};z-index:${stack}">${floor}</div>`;
 }
 

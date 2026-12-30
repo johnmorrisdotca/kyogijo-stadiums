@@ -110,6 +110,11 @@ describe("the sky over a 3D view", () => {
     expect(turnSettingsFromAttributes(read, { venue: { walls: true } }).venue).toEqual({ ...clouds, skyFolder: "/skies", roof: true, roofOpen: true, walls: true });
     attrs["turn-sky"] = "other";
     expect(turnSettingsFromAttributes(read).venue).not.toHaveProperty("sky");
+    delete attrs["turn-sky"];
+    delete attrs["turn-roof-open"];
+    const base = { venue: { sky: "clear", skyFolder: "/a" } } as const;
+    expect(turnSettingsFromAttributes(read, base).venue).toEqual({ sky: "clear", skyFolder: "/skies" });
+    expect(base.venue.skyFolder).toBe("/a");
     expect(turnSettingsFromAttributes((name) => (name === "turn-sky-folder" ? "/skies" : null)).venue).toBeUndefined();
     attrs["turn-venue"] = "false";
     expect(turnSettingsFromAttributes(read).venue).toBe(false);

@@ -3,7 +3,7 @@ import { leagueIds } from "./leagues.ts";
 import { parseRange } from "./ranges.names.ts";
 import { mountKyogijo, type KyogijoMount, type KyogijoReplay } from "./mount.ts";
 import { TURN_PRESET_NAMES, type TurnPreset } from "./turn.camera.ts";
-import { mountKyogijoTurn, type KyogijoTurn } from "./turn.dom.ts";
+import { mountKyogijoTurn, replaceVenue, type KyogijoTurn } from "./turn.dom.ts";
 // A timeline on the element's 3D view plays with the replay's code for the view.
 import "./turn.replay.dom.ts";
 import type { TurnSettings } from "./turn.model.ts";
@@ -41,7 +41,7 @@ export function turnSettingsFromAttributes(read: (name: string) => string | null
   const sky = read("turn-sky");
   const folder = read("turn-sky-folder");
   if (read("turn-venue") === "false") out.venue = false;
-  else if (roof || roofOpen || sky === "clear" || sky === "clouds" || sky === "overcast" || (sky === "off" && typeof out.venue === "object")) {
+  else if (roof || roofOpen || sky === "clear" || sky === "clouds" || sky === "overcast" || ((sky === "off" || folder !== null) && typeof out.venue === "object")) {
     const venue = typeof out.venue === "object" ? { ...out.venue } : {};
     if (roof || roofOpen) venue.roof = true;
     if (roofOpen) venue.roofOpen = true;
@@ -349,8 +349,8 @@ export class KyogijoField extends Base {
         this.#replay = undefined;
         this.#replayOf = undefined;
       } else if (venueChanged && settings.venue !== false) {
-        const venue = typeof settings.venue === "object" ? settings.venue : {};
-        this.#turn.update(options, { venue: { sky: "off", skyFolder: "", roof: false, roofOpen: false, ...venue } });
+        const change = { venue: settings.venue === true ? {} : settings.venue, [replaceVenue]: true };
+        this.#turn.update(options, change);
       } else this.#turn.update(options);
       this.#follow();
       return;

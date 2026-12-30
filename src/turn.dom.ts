@@ -40,6 +40,9 @@ const kitOf = (): NonNullable<typeof replayKit> => {
   return replayKit;
 };
 
+// The element reads all its attributes again, so a removed setting must clear the old value.
+export const replaceVenue = Symbol("replaceVenue");
+
 /** What `mountKyogijoTurn` gives back. `O` is what `update` takes: the options of a drawing, or (for `mountMultiTurn`) of a tournament layout. */
 export interface KyogijoTurn<O = SurfaceOptions | ScoreOptions> {
   /** `3d`, or `flat` where the browser cannot draw the 3D view (or there is nothing to turn): the flat drawing is shown and the rest of this does nothing. */
@@ -151,6 +154,10 @@ export function mountTurn<O>(
   const win = doc.defaultView;
   /** The venue's settings as they are now: the mounted ones, altered by `update`. */
   let venue: boolean | VenueSettings | undefined = settings.venue;
+  const updateVenue = (change?: { venue?: VenueSettings; [replaceVenue]?: boolean }): void => {
+    if (change?.[replaceVenue]) venue = change.venue;
+    else if (change?.venue !== undefined) venue = { ...(typeof venue === "object" ? venue : {}), ...change.venue };
+  };
   let seat = settings.seat;
   // How much is drawn: what was asked, and the tier it is drawn at (`auto` starts on `high` and is moved by the frames the view makes while it turns).
   let quality: Quality = qualityOf(settings.quality);
@@ -223,7 +230,7 @@ export function mountTurn<O>(
       tier: tierOf(settings.quality),
       setQuality: () => undefined,
       update: (next, change) => {
-        if (change?.venue !== undefined) venue = { ...(typeof venue === "object" ? venue : {}), ...change.venue };
+        updateVenue(change);
         if (change?.seat !== undefined) seat = change.seat || undefined;
         current = next;
         model = build(next, { ...settings, id: settings.id ?? model.id, venue, seat });
@@ -843,7 +850,7 @@ export function mountTurn<O>(
     reset: toOpening,
     update(next, change) {
       if (!alive) return;
-      if (change?.venue !== undefined) venue = { ...(typeof venue === "object" ? venue : {}), ...change.venue };
+      updateVenue(change);
       const seated = atSeat(model.seat, view);
       if (change?.seat !== undefined) {
         advanced = false;
