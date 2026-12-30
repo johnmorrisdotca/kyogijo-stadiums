@@ -7,6 +7,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-29
+
 ### Added
 
 - Turn on **Sound** in the race bar on the circuits and district pages. Hear the engines rise at the start, a pass for the lead, the pit limiter and wheel guns, and the grandstand at the chequered flag. / サーキットと地区のページで、レースの操作バーにある「サウンド」をオンにすると、スタートで高まるエンジン音、トップが入れ替わる追い越しの音、ピットリミッターとタイヤ交換の音、チェッカーフラッグでのスタンドの歓声が聞こえます。
