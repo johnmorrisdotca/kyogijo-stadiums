@@ -7,6 +7,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-29
+
 ### Changed
 
 - The demos show 2D and 3D side by side. The circuits page shows each track's shape and name, with the chosen track marked. / デモでは2Dと3Dのボタンを横に並べました。サーキットのページでは、各コースの形と名前を表示し、選んだコースに印を付けました。
