@@ -156,6 +156,7 @@ src/
 ├── circuits.race.tower.ts the racing scoreboard: the timing tower (what it shows, its markup, where it stands, writing only what changed) and the podium's data
 ├── circuits.race.follow.ts the race's camera: the leader as the puck and the cars behind as the players, the closer limits of a circuit, and a shot shown as a window of the drawing
 ├── circuits.race.words.ts the words of a race in English and Japanese
+├── circuits.race.clock.ts a mounted race's clock and frames, for what follows it, such as the sound
 ├── circuits.race.dom.ts a race in a page: the circuit flat or in 3D with its dots, the clock, play, the speeds, the slider and the board, moving together (`mountCircuitRace`), or in another scene the circuit lies in (`mountRaceIn`, a `RaceScene`: a district's ground)
 ├── circuits.feed.ts    kyogijo's open race timeline read strictly, and a feed turned into a race that plays like a simulated one (`readRaceFeed`, `raceFromFeed`, `raceToFeed`)
 ├── circuits.feed.openf1.ts the adapter of OpenF1-style lap, pit, driver and location rows to the open race timeline (`openF1Feed`)
@@ -240,7 +241,9 @@ src/
 ├── replay.feed.ts      the replay of a mount and of a 3D view, with fromUrl and follow on it
 ├── feeds-entry.ts      the feeds' entry
 ├── replay-entry.ts     the replay's entry
+├── sound.race.ts       a race's sound: its cues from one frame to the next, and the engines of the field
 ├── sound.sets.ts       the index of sound sets: a crowd bed for each kind of venue (its room, its layers, its levels) and each sport's set (its bed and the voices of each kind of moment)
+├── sound.graph.ts      the audio graph: the crowd's layers, the room's echo, the cues' bus
 ├── sound.mix.ts        the sound in its context, pure: the room a venue makes, the crowd for the people in it, each layer's gain at a level, the game's excitement, and the cues of an event and of a replay's move
 ├── sound.synth.ts      the sounds made in the browser with Web Audio: seeded noise, applause and talk, a room's echo, and every voice (whistle, horn, buzzer, bell, gun, beep, ooh, cheer, applause)
 ├── sound.dom.ts        a surface's sound in a page: one audio context for the page, the bed's loops only while heard, the recordings fetched when first on and decoded when heard, a replay followed, live events pushed
@@ -443,6 +446,7 @@ src/
 ├── turn.markup.ts      a 3D view as markup: every element carries its place in one `matrix3d`, stacked far to near; the buttons
 ├── turn.seat.ts        the view from a seat: a level and a side of the drawn stands as a place for the eye
 ├── turn.pool.ts        the inside of a pool in 3D: the floor and walls seen through the water, and the lane lines below the ropes
+├── turn.sky.ts         the sky above an open stadium in 3D: its picture or gradient, and the cloud shade
 ├── turn.style.ts       the 3D view's colours, light and dark, and its rules
 ├── turn.dom.ts         the 3D view in a page: the pointer, the touch, the wheel, the keys, the glide, the live region, and the flat fallback
 ├── turn.frames.ts    the frames of a 3D view: one window frame shared by everything that moves and by the quality's timing of the frames (`frameBatch`) and the one-time measure of the display, each stopped at once with nothing left asking
