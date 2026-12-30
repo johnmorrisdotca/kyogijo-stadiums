@@ -1,7 +1,7 @@
 // How the demo looks and holds still: no sideways scroll, finger-sized buttons, light and dark, tall and wide.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openTab, openGroups, svg, pickSurface, least } from "./demo.ts";
+import { at, noSidewaysScroll, open, openTab, svg, pickSurface, least, pickLanguage } from "./demo.ts";
 
 const SPORTS = ["nfl", "cfl", "ifaf", "nhl", "nba", "mlb", "soccer", "curling", "tennis", "volleyball", "badminton", "pickleball", "tabletennis", "padel", "squash", "racquetball", "sepaktakraw", "teqball", "roundnet", "netball", "athletics", "skating", "lacrosse", "rugby", "afl", "gaelic", "cricket", "fieldhockey", "handball", "swimming", "waterpolo", "diving", "artisticswimming"];
 
@@ -34,8 +34,7 @@ test("the whole page, with every park and ground shown, does not scroll sideways
     await openTab(page, tab);
     await noSidewaysScroll(page);
   }
-  await page.locator("kazoku-language-picker .opener").click();
-  await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+  await pickLanguage(page, "ja");
   await page.keyboard.press("Escape");
   await expect(page.locator(at("parks-count"))).toHaveText("94球場中94球場");
   for (const tab of TABS) {
@@ -77,6 +76,24 @@ test("light and dark differ, and each is drawn in its own colours", async ({ pag
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
 });
 
+test("the stage's dark button saves the theme for this demo alone", async ({ page }) => {
+  await open(page, "?lang=en&help=off&theme=light");
+  await page.evaluate(() => localStorage.setItem("johnmorrisdotca.theme", "light"));
+  await page.locator(at("bar-dark")).click();
+  await expect(page.locator(`${at("theme")} button[data-value="dark"]`)).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => localStorage.getItem("kyogijo-stadiums.theme"))).toBe("dark");
+  expect(await page.evaluate(() => localStorage.getItem("johnmorrisdotca.theme"))).toBe("light");
+});
+
+test("the header explains how the theme affects drawings in both languages", async ({ page }) => {
+  await open(page, "?lang=en&help=on");
+  const help = page.locator(`header ${at("theme")} + .fam-help`);
+  await expect(help).toBeVisible();
+  await expect(help).toContainText("Drawings follow it unless they are told otherwise.");
+  await pickLanguage(page, "ja");
+  await expect(help).toContainText("特に指定しなければ、図もこれに従います。");
+});
+
 test("every sport's surface differs from every other's", async ({ page }) => {
   await open(page, "?lang=en&help=off&orientation=landscape&size=surface");
   const shots = [];
@@ -100,16 +117,22 @@ test("nothing on the drawing can be selected by accident, every control is a fin
   expect(small).toEqual([]);
 });
 
-test("the controls' groups open and close, and the first two are open", async ({ page }) => {
-  await open(page, "?lang=en&help=off");
-  const open_ = await page.locator("details.group").evaluateAll((all) => all.map((d) => (d as HTMLDetailsElement).open));
-  expect(open_).toEqual([true, true, false, false, false]);
+test("the controls share a grid, with the game and the look ready to use", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "?sport=nhl&lang=en&help=off");
+  await expect(page.locator(".try-controls details")).toHaveCount(0);
+  await expect(page.locator(".try-controls .group > h3")).toHaveText(["Surface", "Teams", "The game", "The look", "Situation"]);
+  const teams = await page.locator(".try-controls .group").nth(1).boundingBox();
+  const game = await page.locator(".try-controls .group").nth(2).boundingBox();
+  expect(game.y).toBe(teams.y);
+  expect(game.x).toBeGreaterThan(teams.x + teams.width);
+  await expect(page.locator(at("status"))).toBeVisible();
+  await expect(page.locator(at("detail"))).toBeVisible();
 });
 
 test("a curling sheet has its own choice of the top house, the bottom house or folded, every button a finger wide, and folded fills a square", async ({ page }) => {
   const errors = await open(page, "?sport=curling&lang=en&help=off&orientation=portrait");
   expect(errors).toEqual([]);
-  await openGroups(page);
   await expect(page.locator("#curling-group")).toBeVisible();
   const small = await page.evaluate((min) =>
     [...document.querySelectorAll("#curling-group .fam-seg button")]
@@ -138,8 +161,7 @@ test("a curling sheet has its own choice of the top house, the bottom house or f
   await page.locator(`${at("orientation")} button[data-value="landscape"]`).click();
   const wide = await svg(page).getAttribute("viewBox");
   expect(wide.split(" ").slice(2)).toEqual([String(w), String(h)]);
-  await page.locator("kazoku-language-picker .opener").click();
-  await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+  await pickLanguage(page, "ja");
   await page.keyboard.press("Escape");
   await expect(page.locator(`${at("sheet")} button`)).toHaveText(["シート全体", "上のハウス", "下のハウス", "折りたたみ"]);
   // Another sport has no such choice.
@@ -150,7 +172,6 @@ test("a curling sheet has its own choice of the top house, the bottom house or f
 
 test("the pageant: carpets and stages go on the halves, its rows open with it, and every one of its controls is a finger wide", async ({ page }) => {
   await open(page, "?sport=soccer&lang=en&help=off");
-  await page.locator("details.group").nth(3).locator("summary").click();
   await expect(page.locator(at("pageant"))).toBeVisible();
   await expect(page.locator(at("pageant-lines"))).toBeHidden();
   await page.locator(`${at("pageant")} button[data-value="carpet"]`).click();
@@ -183,7 +204,6 @@ test("the pageant is in the address, comes back from it, and comes back from it"
   await open(page, "?sport=nhl&lang=en&help=off&pageant=stage&emblem=1");
   await expect(svg(page)).toHaveAttribute("data-pageant", "stage");
   await expect(svg(page).locator(".ky-pg-emblem")).toHaveCount(1);
-  await page.locator("details.group").nth(3).locator("summary").click();
   await expect(page.locator(`${at("pageant")} button[data-value="stage"]`)).toHaveAttribute("aria-pressed", "true");
   expect(page.url()).toContain("pageant=stage");
 });

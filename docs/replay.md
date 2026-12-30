@@ -2,6 +2,8 @@
 
 [日本語](replay.ja.md) · English
 
+For a run or a swim, [play a race from results](./results.md) with just the lanes and times.
+
 A replay plays tracking data on a surface: where each player, the ball and the officials were, second by second, with the passes, the shots and the goals marked as they happen. The data is yours and nothing is fetched. `@johnmorrisdotca/kyogijo-stadiums/replay` has the frame as a string (`drawFrame`) and the pure functions behind it; `mountKyogijo(...).replay(...)` and `<kyogijo-field>` play it in a page.
 
 It is built on the [data layers](./layers.md) and the [coordinate frames](./frames.md): the positions are in a provider's frame (`from: "nhl-api"`, `from: "opta"`) or the surface's own feet, and every mark is an element of the drawing in the surface's own frame, cut to nothing and turned back upright when the surface lies tall.
@@ -268,7 +270,7 @@ A replay can be watched with a camera that follows the play: when all the action
 | --- | --- |
 | `action` | The puck or the ball and the five players nearest it, with room round them (6 per cent of the surface's length on each side), never closer than two and a half times the whole surface, so that the play still reads. When they bunch at one end it closes in there; as they spread it zooms out, as far as the whole surface. |
 | `puck` | The puck or the ball in the middle, at twice the whole surface. |
-| a stoppage | From a whistle or a goal until the next `faceoff` event that has a place (`x`, `y`), the faceoff dot, as close as the limits allow. A timeline with no `faceoff` events is followed through its stoppages as at any other time. |
+| a stoppage | The camera follows the active stoppage's face-off dot (`x`, `y`). Without `stoppages` it uses the next `faceoff` after a whistle or a goal. With no dot it follows the play as usual. |
 
 How it moves:
 

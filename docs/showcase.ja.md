@@ -4,11 +4,21 @@
 
 実在の建物を、OpenStreetMap に描かれた輪郭どおりに描き、出典の情報をもとに、それらしいすり鉢形の座席、段、屋根を加えています。アリーナ、会場、地区の列では、中央の図がゆっくり回り、ほかの図は止まっています。その他の列は、どの図も止まっています。
 
+**テンピンボウリング**（[ガイド](guides/ja/bowling.md)）
+
+![アプローチ、ファウルライン、矢印、ガターのあるボウリングレーン](pictures/bowling-plan.svg)
+
+*先頭のピンはファウルラインから60フィート先にあります。*
+
+![ピットの手前に白いピンが10本、4列に並んでいます。](pictures/bowling-deck-3d.svg)
+
+*アプローチ側から見たピンデッキ。*
+
 **アリーナとスタジアム**（[実在のアリーナ](venues.md)、[実在のスタジアム](stadiums.md)）
 
-![サドル形の屋根の下に、2段の座席がある Scotiabank Saddledome の3D の図です。](images/venues-saddledome-3d-desk-light.webp)
+Scotiabank Saddledome の3Dの図です。サドル形の屋根の下にある2層の客席にブロック番号の例を表示しています。
 
-*サドル形の屋根の下の Saddledome*
+Saddledome のブロック番号の例
 
 ![実在のアリーナの Climate Pledge Arena が、3D でゆっくり1周します。建物の輪郭の中に2段の座席があり、間に窓のあるスイート席の階、すり鉢形の周りに暗い色の通路があります。](images/turning-venue-desk-light.webp)
 

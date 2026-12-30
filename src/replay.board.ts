@@ -2,6 +2,7 @@
 // give the same board every time, so a seek, a step and a period's button all land on the right figures at once, and a replay that goes back finds the score as it was. The 3D view draws it on the scoreboard
 // hung over the surface (`turn.replay.ts`); a page that draws its own board reads it the same way.
 import { deadSeconds, stoppageAt } from "./replay.deadtime.ts";
+import { HOCKEY_PENALTY_MINUTES, type HockeyPenaltyKind, hockeyPenaltySchedule } from "./replay.hockey.ts";
 import { replayEvents, replayInfo } from "./replay.ts";
 import type { ReplayPenalty, ReplayPeriod, ReplayStoppage, ReplayTimeline } from "./replay.types.ts";
 
@@ -78,7 +79,9 @@ export function replayGameClock(timeline: ReplayTimeline, t: number): ReplayGame
   const share = live > 0 ? Math.min(1, Math.max(0, gone / live)) : 0;
   const length = isNum(at.length) && at.length > 0 ? at.length : live;
   const stoppage = stoppageAt(timeline, t);
-  const played = share * length;
+  // A game can end with time left. Its last period still has the full clock.
+  const final = replayEvents(timeline).at(-1);
+  const played = final?.kind === "game-end" && final.t === at.end ? Math.min(length, gone) : share * length;
   const running = stoppage === undefined && t >= at.start && t < at.end;
   return { ...(at.number === undefined ? {} : { period: at.number }), played, left: length - played, running, ...(stoppage === undefined ? {} : { stoppage }) };
 }
@@ -116,6 +119,26 @@ export interface ServedPenalty {
   left: number;
 }
 
+// A goal can cut the countdown short. Recover its starting time from the calls and goals
+// so a saved timeline only needs the time the player entered the box.
+const COUNTDOWNS = new WeakMap<ReplayTimeline, { from: number; second?: number }[]>();
+function hockeyCountdown(timeline: ReplayTimeline, penalties: readonly ReplayPenalty[]): { from: number; second?: number }[] {
+  const cached = COUNTDOWNS.get(timeline);
+  if (cached !== undefined) return cached;
+  const calls = penalties.map((p) => ({ team: p.team, kind: p.kind as HockeyPenaltyKind, at: Math.round(replayGameTime(timeline, p.start)) }));
+  if (calls.some((c) => !Object.hasOwn(HOCKEY_PENALTY_MINUTES, c.kind))) {
+    const times = calls.map((c) => ({ from: c.at }));
+    COUNTDOWNS.set(timeline, times);
+    return times;
+  }
+  const goals = replayEvents(timeline).flatMap((e) =>
+    e.kind === "goal" && e.team !== undefined ? [{ team: e.team, at: Math.round(replayGameTime(timeline, e.t)) }] : [],
+  );
+  const times = hockeyPenaltySchedule(calls, goals);
+  COUNTDOWNS.set(timeline, times);
+  return times;
+}
+
 /**
  * The penalties being served at `t` (the player is in the box: from the call to his `end`) with the game seconds left of each, and each side's skaters on the ice: five, less one for each penalty that
  * makes it play short, never fewer than three. A penalty's time left is the game clock from now to its `end` (it runs only while the game clock does), or, with no end or one a power-play goal
@@ -137,11 +160,15 @@ export function penaltiesAt(timeline: ReplayTimeline, t: number): { served: Serv
   const served: ServedPenalty[] = [];
   const short = { home: 0, away: 0 };
   const now = replayGameTime(timeline, t);
-  for (const p of replayPenalties(timeline)) {
+  const penalties = replayPenalties(timeline);
+  for (const [i, p] of penalties.entries()) {
     if (p.start > t || (p.end !== undefined && p.end <= t)) continue;
     const full = p.minutes * 60;
     // Its time left: to its end on the game clock (a penalty that waited for a side two short begins its count later), or, with no end or one a power-play goal brought early, its minutes from the call.
-    const left = p.end !== undefined && p.endedBy !== "goal" ? Math.min(full, replayGameTime(timeline, p.end) - now) : full - (now - replayGameTime(timeline, p.start));
+    const count = timeline.from === "nhl-api" && (p.endedBy === "goal" || p.kind === "double-minor") ? hockeyCountdown(timeline, penalties)[i] : undefined;
+    // A double minor counts all four minutes until a goal ends its first two.
+    const cut = count?.second !== undefined && now >= count.second ? count.second - 120 : undefined;
+    const left = p.end !== undefined && p.endedBy !== "goal" && (count === undefined || cut !== undefined) ? Math.min(full, replayGameTime(timeline, p.end) - now) : full - Math.max(0, now - (cut ?? count?.from ?? replayGameTime(timeline, p.start)));
     if (left <= 0 && p.end === undefined) continue;
     served.push({ penalty: p, left: Math.max(0, left) });
     if (p.short !== false) short[p.team] += 1;

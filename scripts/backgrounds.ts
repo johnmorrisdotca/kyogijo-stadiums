@@ -18,5 +18,5 @@ export const loadBackgrounds = () => import(`data:text/javascript;base64,${Buffe
 /** The demo's Background menu, as the page writes it: None first, then the family's presets in the family's order. */
 export async function backgroundOptions() {
   const { BACKGROUND_PRESETS } = await loadBackgrounds();
-  return `<option value="" data-say="backgroundNone"></option>${BACKGROUND_PRESETS.map((name) => `<option value="${name}">${name}</option>`).join("")}`;
+  return `<button type="button" data-value="" data-say="backgroundNone"></button>${BACKGROUND_PRESETS.map((name) => `<button type="button" data-value="${name}">${name}</button>`).join("")}`;
 }

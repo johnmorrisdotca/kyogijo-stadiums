@@ -29,7 +29,7 @@ export function replayStoppages(timeline: ReplayTimeline): readonly ReplayStoppa
   const out: ReplayStoppage[] = [];
   for (const s of sorted) {
     const last = out[out.length - 1];
-    if (last !== undefined && s.start <= last.end) last.end = Math.max(last.end, s.end);
+    if (last !== undefined && s.start < last.end) last.end = Math.max(last.end, s.end);
     else out.push(s);
   }
   CLEAN.set(timeline, out);

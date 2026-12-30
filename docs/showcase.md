@@ -4,11 +4,21 @@
 
 Real buildings drawn in the outline OpenStreetMap maps for them, each with a plausible bowl of the seats, tiers and roof its sources give. In the rows of arenas, of halls and of districts the picture in the middle turns, slowly, and the others stand still; the other rows are still.
 
+**Ten-pin bowling** ([guide](guides/bowling.md))
+
+![The approach, foul line, arrows and gutters on a ten-pin lane](pictures/bowling-plan.svg)
+
+*The head pin stands 60 feet from the foul line.*
+
+![Ten white pins in four rows on the deck in front of the pit](pictures/bowling-deck-3d.svg)
+
+*The pin deck from the approach side.*
+
 **Arenas and stadiums** ([real arenas](venues.md), [real stadiums](stadiums.md))
 
-![The Scotiabank Saddledome in 3D: two tiers of seats under its saddle roof.](images/venues-saddledome-3d-desk-light.webp)
+![The Scotiabank Saddledome in 3D with sample section numbers on two tiers of seats under its saddle roof.](images/venues-saddledome-3d-desk-light.webp)
 
-*The Saddledome under its saddle roof*
+*Sample section numbers at the Saddledome*
 
 ![A real arena turning once round in 3D, slowly: Climate Pledge Arena in the outline of its building, two tiers of seats with a suite level of windows between them, and a darker concourse floor round the bowl.](images/turning-venue-desk-light.webp)
 

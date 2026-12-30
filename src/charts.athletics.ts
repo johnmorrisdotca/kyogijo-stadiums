@@ -348,7 +348,7 @@ export interface RaceReplay {
   timeline: ReplayTimeline;
   /** The drawing's options: the stadium with the race marked. Pass them with the timeline to `drawFrame`, `createReplay` or `replayElement`. */
   options: SurfaceOptions;
-  /** A look for the frames: the runners drawn larger, no trails, the lane numbers on them. */
+  /** A look for the frames: each runner as wide as a lane, no trails, the lane numbers on them. */
   look: ReplayLook;
   title: string;
   summary: string;
@@ -443,6 +443,10 @@ function runnerAt(plan: AthleticsPlan, marks: RaceMarks, lane: number, d: number
  * ```
  */
 export function raceReplay(runners: readonly AthleticsRunner[], options: RaceReplayOptions = {}): RaceReplay {
+  return replayRunners(runners, options);
+}
+
+export function replayRunners(runners: readonly AthleticsRunner[], options: RaceReplayOptions, times?: readonly number[], distance = distanceRun, formatFinish = formatTime): RaceReplay {
   checkEntries(runners, "runners");
   const race = raceOf(options);
   const info = raceById(race);
@@ -461,11 +465,12 @@ export function raceReplay(runners: readonly AthleticsRunner[], options: RaceRep
   const end = duration + 3.2;
   const frames: ReplayFrame[] = [];
   const finishX = plan.oval.straight / 2;
-  for (let k = 0; k * step <= end + 1e-9; k += 1) {
-    const t = Math.round(k * step * 1000) / 1000;
+  const ordered = [...runners].sort((a, b) => a.lane - b.lane);
+  for (let k = 0; times === undefined ? k * step <= end + 1e-9 : k < times.length; k += 1) {
+    const t = times === undefined ? Math.round(k * step * 1000) / 1000 : times[k];
     const objects: ReplayObject[] = [];
-    for (const r of [...runners].sort((a, b) => a.lane - b.lane)) {
-      const d = distanceRun(r, total, t);
+    for (const r of ordered) {
+      const d = distance(r, total, t);
       const run = Math.min(d, total + runOut);
       // The runner reaches the line at `total`; beyond it the run-out is straight along the finish straight.
       const [x, y] = d <= total ? runnerAt(plan, marks, r.lane, d) : (() => { const [fx, fy] = runnerAt(plan, marks, r.lane, total); return [Math.max(fx, finishX) + (run - total), fy] as [number, number]; })();
@@ -476,12 +481,12 @@ export function raceReplay(runners: readonly AthleticsRunner[], options: RaceRep
   const events: ReplayEvent[] = [{ t: 0, kind: "gun", label: w.data.gun }];
   for (const r of runners) {
     const [x, y] = runnerAt(plan, marks, r.lane, total);
-    events.push({ t: r.time, kind: "finish", team: "home", x: round(x, 3), y: round(y, 3), by: `lane-${r.lane}`, label: fill(w.data.finish, { name: r.name, time: formatTime(r.time) }) });
+    events.push({ t: r.time, kind: "finish", team: "home", x: round(x, 3), y: round(y, 3), by: `lane-${r.lane}`, label: fill(w.data.finish, { name: r.name, time: formatFinish(r.time) }) });
   }
   events.sort((a, b) => a.t - b.t);
   const timeline: ReplayTimeline = { frames, events, from: "athletics", units: "m" };
   const summary = fill(w.data.summaryReplay, { n: runners.length, race: raceName });
-  return { timeline, options: { ...o, title }, look: { trail: 0, scale: 0.5, numbers: true, hold: 2 }, title, summary, duration };
+  return { timeline, options: { ...o, title }, look: { trail: 0, scale: 0.21, numbers: true, hold: 2 }, title, summary, duration };
 }
 
 // ----- field events

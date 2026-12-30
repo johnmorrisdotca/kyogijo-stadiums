@@ -1,12 +1,11 @@
 // The mowing pattern of the demo: a football field, a ballpark and a soccer pitch choose it, and the ballpark's diamonds (the crosshatch of an outfield) are drawn, kept in the address and in the code.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openGroups, pickSurface } from "./demo.ts";
+import { at, noSidewaysScroll, open, pickSurface } from "./demo.ts";
 
 test("a ballpark, a football field and a soccer pitch have the mowing choice, and a surface with no grass does not", async ({ page }) => {
   const errors = await open(page, "?sport=mlb&park=t-mobile-park&lang=en&help=off&orientation=landscape");
   expect(errors).toEqual([]);
-  await openGroups(page);
   await expect(page.locator("#mow-group")).toBeVisible();
   await expect(page.locator("#pattern button[data-value='diamonds']")).toHaveText("Diamonds");
   await expect(page.locator("#soccer-group")).toBeHidden();
@@ -20,7 +19,6 @@ test("a ballpark, a football field and a soccer pitch have the mowing choice, an
 
 test("the diamonds mow a ballpark with squares along the foul lines, cut to the fair ground, and the address and the code say so", async ({ page }) => {
   await open(page, "?sport=mlb&park=t-mobile-park&lang=en&help=off&orientation=landscape");
-  await openGroups(page);
   const rings = await page.locator(`${at("stage")} svg.kyogijo .ky-ring`).count();
   expect(rings).toBe(1);
   await page.locator("#pattern button[data-value='diamonds']").click();
@@ -39,6 +37,5 @@ test("the diamonds mow a ballpark with squares along the foul lines, cut to the 
 
 test("the diamonds are Japanese in Japanese", async ({ page }) => {
   await open(page, "?sport=mlb&lang=ja&help=off&orientation=landscape");
-  await openGroups(page);
   await expect(page.locator("#pattern button[data-value='diamonds']")).toHaveText("菱形");
 });

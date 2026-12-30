@@ -28,6 +28,7 @@ The contents of the site, by task. On the site the same pages are also listed by
 
 - [Soccer](./soccer.md): sizes, mowing patterns, goals, shoot-outs and the providers' coordinates.
 - [Curling](./curling.md): the sheet from World Curling's and Curling Canada's rules, the board with the hammer, and the stones of an end scored by the rules.
+- [Ten-pin bowling](./guides/bowling.md) shows the lane and the pin deck in 2D and 3D.
 - [Net, racket and court sports](./courts.md): the courts of tennis, volleyball (beach and sitting), badminton, pickleball, table tennis, padel, squash, racquetball, sepak takraw, teqball, roundnet and netball from their rulebooks, their looks, the board of sets and games with the server's ball.
 - [A realistic basketball floor](./hardwood.md): maple boards with staggered ends, grain and tone, stained paint, the baskets and their shadows from above, and a satin sheen, in every league, with the detail dropping at small sizes.
 - [Lacrosse, rugby, Australian football and the other field sports](./field-sports.md): lacrosse (the field and the box), rugby union and league, Australian football, Gaelic football and hurling, cricket, field hockey and handball from their rulebooks, with goals and behinds, goals and points, and a board of runs and wickets.
@@ -71,6 +72,7 @@ The contents of the site, by task. On the site the same pages are also listed by
 - [Goal mouths, the strike zone and the stumps](./targets.md): a goal seen from the shooter's side in six sports, the catcher's view of the plate with its nine and thirteen zones, and the wicket from the bowler's end, with the shots, pitches and deliveries on them.
 - [Team shape](./team-shape.md): pass networks, formations, lineups, Voronoi cells, triangulations, hulls, flow fields and sonars.
 - [Replay](./replay.md): tracking data played on a surface, with controls, a keyboard, a live region and steps for reduced motion.
+- [Race replays from results](./results.md) plays a sprint or a swim from a file of lane times and shows the places at the finish.
 - [Renderers](./renderers.md): the drawing as plain data, on a canvas, in a d3 selection, in an Observable Plot, as GeoJSON and as a PNG.
 
 ### Gallery and comparison

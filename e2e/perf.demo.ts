@@ -12,9 +12,10 @@ const STAGE = '[data-testid="stage"]';
 // Rogers Arena's nodes went from 2800 to 2810 for the page's row of tabs (2026-11-02: a row and its buttons, no more planes), and to 2820 for the presets and the circuits to choose (2026-11-03: a tab and a checkbox each, no more planes).
 // Then to 2828 for the family's page header and credit line on every page (8 elements), and the family's header, footer and family list on the district page added 128 more to each count: no planes in either.
 // The family's header and footer are left out of the count since 2026-12-28, because they are Kazoku UI's to change: each budget went down by the 108 elements they had.
+// Then up by 14 for Rogers Arena and 6 for Seattle (2026-12-29: the district page's new controls, no more planes).
 const BUDGETS = [
-  { name: "Rogers Arena alone", query: "venues=rogers-arena", planes: 600, drawn: 500, nodes: 2848 },
-  { name: "Seattle, three venues", query: "venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city", planes: 2300, drawn: 1900, nodes: 8387 },
+  { name: "Rogers Arena alone", query: "venues=rogers-arena", planes: 600, drawn: 500, nodes: 2862 },
+  { name: "Seattle, three venues", query: "venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city", planes: 2300, drawn: 1900, nodes: 8393 },
   { name: "Tokyo Dome City with the Kodokan", query: "venues=tokyo-dome:mlb,korakuen-hall:boxing,kodokan", planes: 2400, drawn: 1950, nodes: 8387 },
   // The Strip Circuit, T-Mobile Arena and the Strip between them, with its four landmarks named (2026-11-03: 1,965 planes, 1,330 drawn, 6,977 elements).
   { name: "Las Vegas: the Strip Circuit and T-Mobile Arena", query: "venues=t-mobile-arena&circuit=las-vegas&labels=1", planes: 2100, drawn: 1450, nodes: 7192 },

@@ -11,6 +11,44 @@ All notable changes to this project are written here. The format follows
 
 - `venueGates` now gives three gates each for Lumen Field and T-Mobile Park, with English and Japanese names, bearings and sources. The Seattle district shows them with `gates: true`. / `venueGates` でルーメン・フィールドとT-モバイル・パークのゲートをそれぞれ3か所、英語と日本語の名前、向き、出典とともに確認できます。シアトルの地図では `gates: true` で表示できます。
 
+## [1.6.0] - 2026-12-29
+
+### Added
+
+- On the [district page](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d), **Fly between venues** visits each venue in order in 2D or 3D. With reduced motion, **Next venue** shows one stop at a time. / [地区のページ](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d&lang=ja)で「会場の間を飛ぶ」を押すと、2Dでも3Dでも会場を順に見て回れます。動きを減らす設定では「次の会場」で一つずつ見られます。
+- Watch the crowd queue at BC Place and Rogers Arena in the district demo. Play, pause or move through the half hour before the game or after it. The address keeps the time and speed.
+  <br>地区のデモで、BCプレイスとロジャーズ・アリーナのゲートに並ぶ人たちを見られるようになりました。試合前と試合後の30分間を再生したり、一時停止したり、好きな時刻に移動したりできます。時刻と再生速度はアドレスに残ります。
+- Celebration lighting sends team colours around the stands. Pause the lights in the demo. Lit ribbon boards and scoreboards tint the front rows. / お祝いの照明ではチームカラーの光が客席をぐるりと回ります。デモで照明の動きを一時停止できます。点灯したリボンビジョンやスコアボードの光で、前列の席がほんのり色づきます。
+- Pools in 3D show the floor and walls through rippling water. Open the cutaway to see the lane lines below the ropes. / 3Dのプールでは、揺れる水面越しに底と壁が見えます。断面表示にすると、レーンロープの下に底のレーンラインが見えます。
+- Turn on Venue in the 3D demo for stands, flags, a scoreboard and lights on the roof or on towers. / 3Dデモで「会場」をオンにすると、観客席、旗、スコアボード、屋根や照明塔のライトが表示されます。
+- Show sample seating section numbers in NHL arenas with `crowd: { real: true, sections: true }` or the Sample sections button on the venues page. / NHL アリーナの客席にブロック番号の例を表示できます。`crowd: { real: true, sections: true }` を指定するか、会場ページの「ブロック番号（例）」を押してください。
+
+### Changed
+
+- The demos now show language and theme buttons. The home and venues pages also have buttons for lighting and light colour. In Try it, you can search backgrounds and longer league lists, and see the game and look settings in a grid.
+  <br>デモでは、言語とテーマをボタンで選べるようになりました。ホームと会場のページでは、照明と光の色もボタンで選べます。「試してみる」では、背景や項目の多いリーグ一覧を検索でき、試合と見た目の設定は並べて一度に確認できます。
+
+### Fixed
+
+- Replays from NHL play-by-play files now stop the game clock at whistles and goals. The scoreboard shows penalties with the time left on each, and how many skaters each side has.
+  <br>NHLのプレーバイプレーのファイルをリプレイすると、笛が鳴ったときやゴールが決まったときにゲームクロックが止まるようになりました。スコアボードには、ペナルティとその残り時間、両チームのスケーターの人数が表示されます。
+
+## [1.5.0] - 2026-12-28
+
+### Added
+
+- Choose a level and side to see the rink or basketball court from the stands. The demo keeps your seat in the address. / 階と位置を選んで、観客席からリンクやバスケットボールコートを眺められます。デモでは選んだ席がアドレスに残ります。
+- Play a 100, 200 or 400 m race on the track or a race in the pool from a results file or URL. The clock, reactions, splits and places follow the race. The demo plays the heats, semifinals and final of two made-up meetings in order. You can also pick a race.
+  <br>記録のファイルやURLから、陸上の100m、200m、400mや競泳のレースを再生できます。時計、反応時間、途中時間、順位がレースに合わせて変わります。デモでは架空の2つの大会の予選、準決勝、決勝を順番に再生できます。レースを選ぶこともできます。
+- Results files take times to three decimal places. The finish announcements keep the thousandths shown on the board. A speed you choose during slow motion carries on after the finish.
+  <br>記録のファイルには小数点以下3桁までのタイムを書けます。ゴールの案内でも、結果表と同じく1000分の1秒まで伝えます。スロー再生中に選んだ速さはゴール後も続きます。
+- `drawBowlingLane` draws one ten-pin lane in 2D or 3D, with a close-up of the pin deck and pit. / `drawBowlingLane` でテンピンボウリングのレーンを1本、2Dまたは3Dで描けます。ピンデッキとピットの拡大図もあります。
+
+### Fixed
+
+- In a race replay on the track, each runner's number is as wide as its lane, so the numbers no longer cover each other. / 陸上のレース再生で、各選手の番号の幅をレーンに合わせ、番号どうしが重ならないようにしました。
+- The 200 m starts are staggered on the bend. Every lane was drawn level, so the outer lanes ran more than 200 m and stopped short of the finish line in a replay. / 200mのスタート位置を、カーブ上でレーンごとにずらして描くように直しました。これまでは全レーンのスタートが横一列だったため、外側のレーンは200mより長くなり、再生では選手がゴールの手前で止まっていました。
+
 ## [1.4.3] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。

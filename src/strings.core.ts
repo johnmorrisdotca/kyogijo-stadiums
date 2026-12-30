@@ -133,6 +133,8 @@ export interface AthleticsData {
   /** The start of a replay: the gun; a finish ({name}, {time}). */
   gun: string;
   finish: string;
+  /** The note beside a race played from its results. */
+  model?: string;
   /** The unit and the abbreviations used in the table: seconds and metres. */
   seconds: string;
   metres: string;
@@ -297,6 +299,8 @@ export interface KyogijoWords {
     /** The scoreboards: the heads and the sentences that say what each side scored. */
     board: { ippon: string; wazaari: string; yuko: string; shido: string; senshu: string; chui: string; points: string; kimarite: string; techniques: Record<"men" | "kote" | "do" | "tsuki" | "hansoku", string>; judoScore: string; karateScore: string; kendoScore: string; sumoScore: string };
   };
+  /** The note beside the sample section numbers in an arena. */
+  sampleSections: string;
   /** The title of a score: placeholders {away}, {awayScore}, {home} and {homeScore}. */
   scoreTitle: string;
   /** The sentences of a description. */

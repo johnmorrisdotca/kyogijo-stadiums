@@ -2,12 +2,14 @@
 // turn, tilt, zoom, viewpoints and Play. Shared by the venues page and the home page's featured arena. Nothing here is sent anywhere or stored; what is chosen lives in the address, under a prefix
 // the page gives (`""` for the venues page, `"f"` for the home page's: `fstands=0`).
 //
-// The turn is never touched by a toggle: the stands, the walls and the roof are changed with `turn.update(options, { venue })`, which draws the scene again and goes on turning from where the view is, and the
+// Turning off the stands takes the eye back out of the bowl. The stands, the walls and the roof are changed with `turn.update(options, { venue })`, which draws the scene again, and the
 // building, the markings and the labels are only hidden by a style (a `data-hide` on the stage), so that a button pressed while the view turns neither stops it nor sends it back.
-import { drawKyogijo } from "./dist/index.js";
+import { VENUES, drawKyogijo } from "./dist/index.js";
+import { seatOf, seatSettings, writeSeats } from "./seat.js";
 import { mountKyogijoTurn } from "./dist/turn-entry.js";
 import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
-import { LIGHTINGS, WASHES, lightingFor, lightingOfAddress } from "./lighting.js";
+import { choiceButton, mountChoice } from "./choice-buttons.js";
+import { LIGHTINGS, WASHES, lightPause, lightingFor, lightingOfAddress } from "./lighting.js";
 import { replaceAddress } from "./address.js";
 import { fitView, installViewBar } from "./view-bar.js";
 import { gameColours } from "./game.js";
@@ -15,7 +17,7 @@ import { playGame } from "./play-game.js";
 
 /** The parts a reader can switch, in the order of the bar, with what each is by default: the stands on, the walls, the roof, the LED boards and the night lighting off (the bowl is seen), the building, the markings and the labels on. */
 export const PARTS = ["stands", "walls", "roof", "boards", "building", "markings", "labels"];
-const DEFAULTS = { stands: true, walls: false, roof: false, boards: false, building: true, markings: true, labels: true };
+const DEFAULTS = { stands: true, sections: false, walls: false, roof: false, boards: false, building: true, markings: true, labels: true };
 /** What the boards show when they are on: the package's own colours and a plain score (a demo's choice, not the library's default of 0 and 0). */
 const BOARDS = { score: [3, 2] };
 /** The viewpoints the 3D view has. */
@@ -39,8 +41,9 @@ export const REAL_VIEW_CSS = `
  * @param {object} options
  * @param {HTMLElement} options.stage where the drawing or the 3D view goes
  * @param {HTMLElement} options.bar where the buttons go
+ * @param {HTMLElement} [options.seatBar] where the list of seats goes: `bar` by default, or a place of its own beside it when the bar's row is full
  * @param {string} options.venue the venue (a key of `VENUES`) when the address names none
- * @param {() => { lang: string, words: Record<string, string>, theme: "light" | "dark" | undefined }} options.page the page's language, the words of the buttons (`p_stands`, `p_walls`, `p_roof`, `p_boards`, `p_lighting`, `lighting_off`, `lighting_night`, `lighting_game`, `lighting_lightsDown`, `lighting_intro`, `lighting_concert`, `p_wash`, `wash_none`, `wash_purple`, `wash_magenta`, `wash_blue`, `wash_white`, `p_building`, `p_markings`, `p_labels`, `view2d`, `view3d`, `group`) and the theme it forces
+ * @param {() => { lang: string, words: Record<string, string>, theme: "light" | "dark" | undefined }} options.page the page's language, the words of the buttons (`p_stands`, `p_sections`, `p_walls`, `p_roof`, `p_boards`, `p_lighting`, `lighting_off`, `lighting_night`, `lighting_game`, `lighting_lightsDown`, `lighting_intro`, `lighting_concert`, `p_wash`, `wash_none`, `wash_purple`, `wash_magenta`, `wash_blue`, `wash_white`, `p_building`, `p_markings`, `p_labels`, `view2d`, `view3d`, `group`) and the theme it forces
  * @param {string} [options.prefix] the prefix of this view's parameters in the address
  * @param {boolean} [options.flat] whether the view can be flat (a `view` button); a view that cannot is always 3D
  * @param {string} [options.chipClass] the class of the buttons
@@ -50,14 +53,15 @@ export const REAL_VIEW_CSS = `
  * @param {false | { button?: HTMLButtonElement, note?: HTMLElement, say: (key: string) => string, onReplay?: (replay: object | undefined, game: object | undefined) => void }} [options.game] Play a game (`play-game.js`): its button (one of the bar's own after Labels when
  *   none is given), the note under the view, and the page's words; on in the address as `game=1` under the prefix. It plays in 3D only: the flat drawing hides it.
  */
-export function mountRealView({ stage, bar, venue, page, prefix = "", flat = true, spin = true, chipClass = "fam-chip", fit = true, game: gameSettings = false, onChange = () => undefined }) {
+export function mountRealView({ stage, bar, seatBar = bar, venue, page, prefix = "", flat = true, spin = true, chipClass = "fam-chip", fit = true, game: gameSettings = false, onChange = () => undefined }) {
+  const parts = flat ? [PARTS[0], "sections", ...PARTS.slice(1)] : PARTS;
   const key = (name) => `${prefix}${name}`;
   const params = new URLSearchParams(location.search);
   const flag = (name, normal) => (params.has(key(name)) ? params.get(key(name)) === "1" : normal);
   const state = {
     venue,
     view: flat && params.get(key("view")) !== "3d" ? "2d" : "3d",
-    ...Object.fromEntries(PARTS.map((part) => [part, flag(part, DEFAULTS[part])])),
+    ...Object.fromEntries(parts.map((part) => [part, flag(part, DEFAULTS[part])])),
     viewpoint: VIEWPOINTS.includes(params.get(key("viewpoint"))) ? params.get(key("viewpoint")) : "corner",
     spin: spin && params.get(key("spin")) === "on",
     lighting: lightingOfAddress(params, prefix),
@@ -67,10 +71,15 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   // An old address's `roof=1` was the walls and the roof together.
   if (params.get(key("roof")) === "1" && !params.has(key("walls"))) state.walls = true;
   if (!flat) state.view = "3d";
+  const levels = () => VENUES[state.venue].tiers.count;
+  state.seat = state.view === "3d" && state.stands ? seatOf(params.get(key("seat")), levels()) : null;
+  if (state.seat !== null) state.spin = false;
   stage.classList.add("rv-stage");
   let turn;
   /** The camera the reader chose: kept when the 3D view is mounted again after the flat one, and the turn made by hand is in the address under the prefix. */
   const camera = keepCamera(prefix);
+  if (state.seat !== null) camera.chose();
+  let mountedSeat;
   /** Whether the turn running now is the pointer's (so the address does not record it). */
   let hover;
   installViewBar();
@@ -86,7 +95,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   let extra = {};
   const optionsNow = () => {
     const { lang, theme } = page();
-    return { ...extra, sport: "nhl", arena: state.venue, crowd: { real: true, stands: state.stands, ...(state.boards ? { boards: BOARDS } : {}), ...(lightingFor(state) === false ? {} : { lighting: lightingFor(state) }) }, language: lang, ...(theme === undefined ? {} : { theme }) };
+    return { ...extra, sport: "nhl", arena: state.venue, crowd: { real: true, stands: state.stands, ...(state.sections ? { sections: true } : {}), ...(state.boards ? { boards: BOARDS } : {}), ...(lightingFor(state) === false ? {} : { lighting: lightingFor(state) }) }, language: lang, ...(theme === undefined ? {} : { theme }) };
   };
   const venueNow = () => ({ roof: state.roof, walls: state.walls, boards: state.boards ? BOARDS : false, lighting: lightingFor(state) });
   const hidden = () => ["building", "markings", "labels"].filter((part) => !state[part]).join(" ");
@@ -96,7 +105,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     const next = new URLSearchParams(location.search);
     const set = (name, value) => (value === null ? next.delete(key(name)) : next.set(key(name), value));
     set("view", state.view === "3d" && flat ? "3d" : null);
-    for (const part of PARTS) set(part, state[part] === DEFAULTS[part] ? null : state[part] ? "1" : "0");
+    for (const part of parts) set(part, state[part] === DEFAULTS[part] ? null : state[part] ? "1" : "0");
     // A roof asked for on its own would read back as the old roof-and-walls without its `walls=0`.
     if (state.roof && !state.walls) next.set(key("walls"), "0");
     set("lighting", state.lighting === "off" ? null : state.lighting);
@@ -105,6 +114,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     set("lights", null);
     set("wash", state.wash === "none" || state.lighting === "off" ? null : state.wash);
     set("viewpoint", state.viewpoint === "corner" ? null : state.viewpoint);
+    set("seat", state.seat);
     set("spin", spin && state.spin ? "on" : null);
     if (gameSettings !== false) set("game", state.game ? "1" : null);
     writeWay(next);
@@ -120,7 +130,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
       for (const [view, label] of [["2d", words.view2d], ["3d", words.view3d]]) buttons.push(chip(`view-${view}`, label, state.view === view, { "data-view": view }));
       buttons.push(Object.assign(document.createElement("span"), { className: "rv-sep" }));
     }
-    for (const part of PARTS) {
+    for (const part of parts) {
       const only3d = part === "walls" || part === "roof";
       const button = chip(`part-${part}`, words[`p_${part}`], state[part], { "data-part": part });
       button.hidden = only3d && !three;
@@ -129,23 +139,31 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     // Play a game, after the parts, when the page has not a button of its own for it: shown by `play-game.js` only while it can play.
     if (gameButton !== undefined && gameSettings.button === undefined) buttons.push(gameButton);
     // The lighting, a preset to choose, and the colour of light on the surface over the preset's own, beside the toggles.
-    const lighting = document.createElement("select");
-    lighting.setAttribute("aria-label", words.p_lighting);
-    lighting.dataset.testid = "lighting";
-    lighting.dataset.lighting = "";
-    lighting.className = "fam-field rv-pick";
-    for (const name of LIGHTINGS) lighting.append(new Option(words[`lighting_${name}`], name));
-    lighting.value = state.lighting;
-    buttons.push(lighting);
-    const wash = document.createElement("select");
-    wash.setAttribute("aria-label", words.p_wash);
-    wash.dataset.testid = "wash";
-    wash.dataset.wash = "";
-    wash.className = "fam-field rv-pick";
-    for (const name of WASHES) wash.append(new Option(words[`wash_${name}`], name));
-    wash.value = state.wash;
-    buttons.push(wash);
+    for (const [id, presets] of [["lighting", LIGHTINGS], ["wash", WASHES]]) {
+      const group = document.createElement("div");
+      group.className = "fam-seg";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", words[`p_${id}`]);
+      group.dataset.testid = id;
+      group.dataset[id] = "";
+      group.append(...presets.map((name) => choiceButton(name, words[`${id}_${name}`])));
+      mountChoice(group, state[id], (value) => {
+        state[id] = value;
+        apply();
+      });
+      group.hidden = id === "wash" && state.lighting === "off";
+      buttons.push(group);
+    }
+    const seat = document.createElement("select");
+    seat.className = "fam-field rv-pick";
+    seat.dataset.testid = "venue-seat";
+    seat.dataset.seat = "";
+    seat.hidden = !three;
+    writeSeats(seat, levels(), state.seat, page().lang);
+    if (seatBar === bar) buttons.push(seat);
+    else seatBar.replaceChildren(seat);
     bar.replaceChildren(...buttons);
+    lightPause(bar.querySelector("[data-lighting]"), stage, words.pause_lights);
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", words.group);
   }
@@ -164,15 +182,19 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
   /** Draw the view as the state says: 2D draws again; 3D is mounted once and then only updated, so that it goes on turning. */
   function draw() {
     stage.dataset.hide = hidden();
+    state.seat = state.view === "3d" && state.stands ? seatOf(state.seat, levels()) : null;
+    seatBar.querySelector("[data-seat]").value = state.seat ?? "";
     if (state.view === "2d") {
-      camera.carry(turn);
+      if (mountedSeat === null) camera.carry(turn);
       if (turn !== undefined) { turn.destroy(); turn = undefined; hover?.release?.(); hover = undefined; }
       stage.innerHTML = drawKyogijo(optionsNow());
       return;
     }
     if (turn === undefined) {
       stage.innerHTML = '<div class="rv-three"></div>';
+      mountedSeat = state.seat;
       turn = mountKyogijoTurn(stage.firstElementChild, optionsNow(), {
+        seat: seatSettings(mountedSeat),
         preset: state.viewpoint,
         venue: venueNow(),
         ...wayOf(sync),
@@ -180,17 +202,28 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
         ...camera.settings(),
         onChange: (view, preset) => {
           if (preset !== undefined) state.viewpoint = preset;
-          camera.changed(view, preset, sync);
+          state.seat = stage.querySelector('.ky-turn[data-preset="seat"]') === null ? null : mountedSeat;
+          seatBar.querySelector("[data-seat]").value = state.seat ?? "";
+          if (state.seat === null) camera.changed(view, preset, sync);
+          else camera.chose(sync);
         },
         onPlayChange: (playing) => { if (spin && hover?.on !== true && playing !== state.spin) { state.spin = playing; sync(); } },
       });
       hover = hoverOf(stage, turn);
     } else {
-      turn.update(optionsNow(), { venue: venueNow() });
+      const change = { venue: venueNow() };
+      if (mountedSeat === undefined || (mountedSeat !== null && (!state.stands || seatOf(mountedSeat, levels()) === null))) {
+        mountedSeat = state.seat;
+        change.seat = seatSettings(mountedSeat) ?? false;
+      }
+      turn.update(optionsNow(), change);
     }
   }
 
   function apply() {
+    // The colour of light changes nothing with the lighting off.
+    bar.querySelector("[data-wash]").hidden = state.lighting === "off";
+    lightPause(bar.querySelector("[data-lighting]"), stage, page().words.pause_lights);
     // A flat drawing cannot play the game: it stops before the 3D view goes.
     game?.refresh();
     draw();
@@ -218,12 +251,22 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     apply();
   });
 
-  bar.addEventListener("change", (event) => {
-    if (event.target.dataset?.wash !== undefined) state.wash = WASHES.includes(event.target.value) ? event.target.value : "none";
-    else if (event.target.dataset?.lighting !== undefined) state.lighting = LIGHTINGS.includes(event.target.value) ? event.target.value : "off";
-    else return;
+  const choose = (event) => {
+    if (event.target.dataset?.seat !== undefined) {
+      // The last seat can still be the reset view after a switch to overhead.
+      mountedSeat = undefined;
+      state.seat = seatOf(event.target.value, levels());
+      camera.chose();
+      if (state.seat !== null) {
+        state.spin = false;
+        state.stands = true;
+        bar.querySelector('[data-part="stands"]').setAttribute("aria-pressed", "true");
+      }
+    } else return;
     apply();
-  });
+  };
+  bar.addEventListener("change", choose);
+  if (seatBar !== bar) seatBar.addEventListener("change", choose);
 
   /** Play a game: the page's own button, or one of the bar's. */
   let gameButton;
@@ -270,6 +313,7 @@ export function mountRealView({ stage, bar, venue, page, prefix = "", flat = tru
     /** Show another venue: the 3D view is kept and goes on turning. */
     setVenue(id) {
       state.venue = id;
+      renderBar();
       apply();
     },
     /** Play a game, when the page asked for it: its controller (`play-game.js`). */

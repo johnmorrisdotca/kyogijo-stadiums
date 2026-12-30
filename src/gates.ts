@@ -1,7 +1,6 @@
 // The gates of a real venue: where the crowd goes in. A gate is a point on the building's outline (OpenStreetMap's, ODbL 1.0) with an estimated queue direction along the ray that places it, a name in English
 // and Japanese, and how it is known: `documented` where a source cited with it says it, `plausible` where it is ours (a gate on each street side, put where a ray from the middle of the surface at the bearing meets the outline).
-// The data is the gates' list of facts (`GATE_FACTS`, with what each cites); the positions are worked out from the outline, so a venue whose outline changes keeps its gates on it. This is the data the crowd's timelapse will use
-// for queues and entrances: where people stand in a line, which way the line runs (away from the gate along its bearing) and where the walkable ground starts. Pure: ids in, gates out.
+// The positions follow the outline so a venue whose outline changes keeps its gates on it. The crowd's walk uses each bearing to place a queue.
 import { stadiumById } from "./stadiums.ts";
 import { venueById } from "./venues.ts";
 import { lonLatFrom, metresFrom, type LonLat } from "./venues.geo.ts";

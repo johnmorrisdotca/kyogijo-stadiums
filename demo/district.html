@@ -22,6 +22,8 @@
         #tabs button { flex: none; white-space: nowrap; }
       }
       #stage > .ky-district-view > svg.kyogijo, #stage .ky-race-view > svg.kyogijo { display: block; width: 100%; height: auto; max-height: calc(100vh - 190px); }
+      #stage > .ky-district-view { overflow: clip; }
+      #flight { min-height: 44px; }
       /* On a desk the presets and the crowd and quality bars are a column at the side of the view and the bar over it; on a phone they come in the order of orders below: the presets, the bar, the view, then the crowd and quality bars under its buttons. */
       .vb-layout { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); gap: 16px; align-items: start; }
       .vb-side #tabs { flex-direction: column; flex-wrap: nowrap; margin: 0 0 10px; }
@@ -30,6 +32,10 @@
       @media (max-width: 900px) { .vb-layout, .vb-side, .vb-view { display: contents; } .vb-side #tabs { flex-direction: row; } .vb-side #tabs button { width: auto; } }
       #outside-bar, #quality-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; padding: 8px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
       #outside-bar .label, #quality-bar .label { font-weight: 700; margin-right: 4px; }
+      #walk-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; }
+      #walk-controls select { width: auto; }
+      #walk-time { flex: 1 1 110px; min-width: 0; height: 36px; }
+      #walk-clock { font-variant-numeric: tabular-nums; }
             #outside-count, #quality-now { color: var(--muted); font-size: .9rem; }
       #quality-bar { margin: 0 0 10px; padding: 6px 10px; gap: 2px 8px; }
       #quality-bar .label { margin-right: 0; }
@@ -58,6 +64,8 @@
         #quality-bar, #outside-bar { flex-wrap: nowrap; overflow-x: auto; padding: 4px 10px; margin: 0 0 8px; scrollbar-width: none; }
         #quality-bar > *, #outside-bar > * { flex: none; }
         #outside-levels { flex-wrap: nowrap; }
+        #walk-controls { flex-wrap: nowrap; width: auto; }
+        #walk-time { flex: 0 0 120px; }
       }
     </style>
     <link rel="stylesheet" href="./check-pill.css" />
@@ -80,13 +88,24 @@
       <div id="outside-bar" role="group" aria-labelledby="l-outside" data-testid="outside" hidden>
         <span class="label" id="l-outside"></span>
         <div id="outside-levels" class="fam-seg"></div>
+        <button id="walk-toggle" type="button" class="fam-button"></button>
+        <div id="walk-controls" hidden>
+          <select id="walk-direction"><option value="enter"></option><option value="leave"></option></select>
+          <button id="walk-play" type="button" class="fam-button"></button>
+          <select id="walk-speed"><option value="1">1×</option><option value="60">60×</option><option value="120">120×</option></select>
+          <input id="walk-time" type="range" min="0" step="1" />
+          <span id="walk-clock"></span>
+        </div>
         <span id="outside-count" role="status" aria-live="polite" data-testid="outside-count"></span>
       </div>
       <div id="tabs" class="fam-seg" role="tablist" data-testid="tabs"></div>
       </div>
       <div class="vb-view">
       <p id="error" role="alert" hidden></p>
-      <div id="bar" data-testid="bar" role="group"></div>
+      <div id="bar" data-testid="bar" role="group">
+        <div class="fam-seg" hidden><button id="flight" type="button"></button></div>
+        <span id="flight-status" role="status"></span>
+      </div>
       <div id="stage" class="fam-felt" data-testid="stage"></div>
       <p class="note" id="outside-note" data-testid="outside-note" hidden></p>
       </div>
@@ -120,10 +139,10 @@
           <label class="check" id="roofopen-row"><input id="roofopen" type="checkbox" data-testid="roofopen" /><span id="l-roofopen"></span></label>
           <label class="check" id="gates-row"><input id="gates" type="checkbox" data-testid="gates" /><span id="l-gates"></span></label>
           <label class="check" id="boards-row"><input id="boards" type="checkbox" data-testid="boards" /><span id="l-boards"></span></label>
-          <label id="lighting-row"><span id="l-lighting"></span><select id="lighting" data-testid="lighting"><option value="off"></option><option value="night"></option><option value="game"></option><option value="lightsDown"></option><option value="intro"></option><option value="concert"></option></select></label>
+          <label id="lighting-row"><span id="l-lighting"></span><select id="lighting" data-testid="lighting"><option value="off"></option><option value="night"></option><option value="game"></option><option value="lightsDown"></option><option value="intro"></option><option value="concert"></option><option value="celebration"></option></select></label>
           <label id="wash-row"><span id="l-wash"></span><select id="wash" data-testid="wash"><option value="none"></option><option value="purple"></option><option value="magenta"></option><option value="blue"></option><option value="white"></option></select></label>
-          <label><span id="l-language"></span><select id="language"><option value="en">English</option><option value="ja">日本語</option></select></label>
-          <label><span id="l-theme"></span><select id="theme"><option value="auto"></option><option value="light"></option><option value="dark"></option></select></label>
+          <input type="hidden" id="language" value="en" />
+          <input type="hidden" id="theme" value="auto" />
         </div>
       </details>
       <p class="note" id="credit" data-testid="credit"></p>
@@ -146,13 +165,16 @@
       loadStrings(asked.get("lang") === "ja" ? "ja" : "en").catch(() => undefined);
     </script>
     <script type="module">
-      // A district: several real venues of one city on one plan, each at its real position and orientation (OpenStreetMap, ODbL 1.0), to look down on in 2D or turn around together in 3D. The page only asks the package to draw
-      // (`drawDistrict`, `mountDistrictTurn`): the venues, the mode and the turn are options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.
+      // A district: several real venues of one city on one plan, each at its real position and orientation (OpenStreetMap, ODbL 1.0), to look down on in 2D or turn around together in 3D.
+      // The venues, the mode and the turn are options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.
       // The lean district: it holds the records of the venues it is asked to show and no others (`loadVenueDataFor`), and lists the rest by name alone (`venueName`).
-      import { areaKeysFor, CIRCUIT_INDEX, DISTRICT_IDS, GATE_VENUES, KODOKAN_FLOORS, loadAreasFor, loadCircuits, loadOutside, loadStrings, loadVenueDataFor, mountDistrict, mountDistrictRace, mountDistrictTurn, OUTSIDE_LEVELS, OUTSIDE_VENUES, planDistrict, QUALITIES, STADIUMS, unknownVenues, venueName, VENUE_ATTRIBUTION } from "./dist/district-lean-entry.js";
+      import { areaKeysFor, buildDistrictTurn, CIRCUIT_INDEX, DISTRICT_IDS, GATE_VENUES, KODOKAN_FLOORS, loadAreasFor, loadCircuits, loadOutside, loadStrings, loadVenueDataFor, mountDistrict, mountDistrictRace, OUTSIDE_LEVELS, OUTSIDE_VENUES, planDistrict, QUALITIES, STADIUMS, unknownVenues, venueName } from "./dist/district-lean-entry.js";
+      import { mountTurn } from "./dist/turn.dom.js";
+      import { districtFlights } from "./district-flight.js";
       import { replaceAddress } from "./address.js";
+      import { walkControls } from "./district-walk.js";
       import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
-      import { lightingFor, lightingOfAddress } from "./lighting.js";
+      import { lightPause, lightingFor, lightingOfAddress } from "./lighting.js";
       import { quietTitles } from "./quiet.js";
       import { panesToTabs } from "./tabs.js";
       import { fitView, moveToBar } from "./view-bar.js";
@@ -166,17 +188,20 @@
           pageDescription: "Several real venues of one city on one plan at their real relative positions and orientations, from OpenStreetMap: BC Place and Rogers Arena side by side in Vancouver, to turn around together in 3D or look down on in 2D.",
           lede: "Each venue is the one its own page draws, where it stands and as it lies (OpenStreetMap outlines). Neighbours share a close plan; a city keeps real distances on a kilometre grid. Streets and buildings are faint context, never a map, and there is no mark of a club, a league or a tournament.",
           back: "Back to the Kyogijo Stadiums demo", docs: "The district page of the docs", stadiums: "BC Place on its own",
-          factsTitle: "What the plan is made from", edit: "Choose", venues: "Venues", mode: "Fit", turn: "Turn", labels: "Names beside the venues", context: "Surroundings: buildings, streets, water and trees", roofopen: "Retractable roof open (3D)", gates: "Gates, and the way a queue runs", kodokan: "Kodokan: the main dojo, in the air on the 7th floor", floor: "Kodokan floor", floorAll: "All floors: the great dojo as it stands", floors: "The Kodokan's floors", floorsNote: "What the Kodokan's own floor guide lists on each floor (the 1st floor is English Wikipedia's: the guide lists nothing there). Where the guide gives a count of jō, the room is drawn at it; the rooms' places on a floor, the special dojo (the guide gives no count: drawn at 40 jō) and the plain floor plates are ours.", xray: "See-through walls", solid: "Solid", view: "View", viewpoint: "Viewpoint", walls: "Walls (3D)", roof: "Roofs (3D)", boards: "LED boards (3D)", lighting: "Lighting", lighting_off: "Lighting: off", lighting_night: "Night", lighting_game: "Game", lighting_lightsDown: "Lights down", lighting_intro: "Intro", lighting_concert: "Concert", wash: "Surface light colour", wash_none: "as the preset", wash_purple: "Purple", wash_magenta: "Magenta", wash_blue: "Blue", wash_white: "White", language: "Language", theme: "Theme", auto: "Follow the device", light: "Light", dark: "Dark",
+          factsTitle: "What the plan is made from", edit: "Choose", venues: "Venues", mode: "Fit", turn: "Turn", labels: "Names beside the venues", context: "Surroundings: buildings, streets, water and trees", roofopen: "Retractable roof open (3D)", gates: "Gates, and the way a queue runs", kodokan: "Kodokan: the main dojo, in the air on the 7th floor", floor: "Kodokan floor", floorAll: "All floors: the great dojo as it stands", floors: "The Kodokan's floors", floorsNote: "What the Kodokan's own floor guide lists on each floor (the 1st floor is English Wikipedia's: the guide lists nothing there). Where the guide gives a count of jō, the room is drawn at it; the rooms' places on a floor, the special dojo (the guide gives no count: drawn at 40 jō) and the plain floor plates are ours.", xray: "See-through walls", solid: "Solid", view: "View", viewpoint: "Viewpoint", walls: "Walls (3D)", roof: "Roofs (3D)", boards: "LED boards (3D)", lighting: "Lighting", lighting_off: "Lighting: off", lighting_night: "Night", lighting_game: "Game", lighting_lightsDown: "Lights down", lighting_intro: "Intro", lighting_concert: "Concert", lighting_celebration: "Celebration", pause_lights: "Pause lights", wash: "Surface light colour", wash_none: "as the preset", wash_purple: "Purple", wash_magenta: "Magenta", wash_blue: "Blue", wash_white: "White", language: "Language", theme: "Theme", auto: "Follow the device", light: "Light", dark: "Dark",
           neighbours: "Neighbours: close round the buildings", city: "City: the real distances, with a grid", north: "North at the top", fit: "Long way across the page",
           overhead: "Overhead", broadcast: "Broadcast", end: "End", corner: "Corner", formLabel: "How the district is shown",
-          venue: "Venue", seats: "Seats", rink: "Surface", orientation: "How it lies", cfl: "football field", nfl: "football field", soccer: "soccer pitch", mlb: "baseball field", boxing: "boxing ring", dojo: "main dojo, 7th floor (420 jō)", nhl: "ice hockey rink", opening: "along the roof's opening", pitch: "as the pitch is mapped", infield: "from the mapped infield", building: "inferred from the building", none: "not known, east-west", nonePark: "not known, fitted to the building",
+          venue: "Venue", seats: "Seats", rink: "Surface", orientation: "How it lies", cfl: "football field", nfl: "football field", soccer: "soccer pitch", mlb: "baseball field", nba: "basketball court", boxing: "boxing ring", dojo: "main dojo, 7th floor (420 jō)", nhl: "ice hockey rink", opening: "along the roof's opening", pitch: "as the pitch is mapped", infield: "from the mapped infield", building: "inferred from the building", none: "not known, east-west", nonePark: "not known, fitted to the building",
           between: "The middles of {a} and {b} are {metres} metres apart.", pickOne: "Choose at least one venue.",
           quality: "Quality", quality_auto: "Auto", quality_high: "High", quality_medium: "Medium", quality_low: "Low", qualityHeld: "Held at {tier}.", qualityAuto: "Auto: drawn at {tier} for now.",
           outside: "People outside", outsideNote: "A crowd outside is drawn for BC Place and Rogers Arena for now; the other venues come later.",
+          walk: "Walk in and out", levels: "Crowd levels", enter: "Doors open to game start", leave: "After the game",
+          play: "Play", pause: "Pause", speed: "Playback speed", time: "Time since the start", walkCount: "{people} people outside",
           outsideCount: "{people} people outside, {percent}% of the {seats} seats. They stand on sidewalks, plazas and the venues' grounds, never on a road. Walkable ground: OpenStreetMap.", outsideNone: "Nobody outside. Choose a share of the seats to put outside the venues.",
           credit: "Building outlines, roofs and the ground a crowd outside may stand on (sidewalks, plazas, roads, buildings): (c) OpenStreetMap contributors, ODbL 1.0, openstreetmap.org/copyright. Seats, tiers and roofs: Wikidata (CC0) and the English Wikipedia article each venue cites, in our own words.",
           presets: { pair: "BC Place and Rogers Arena", soccer: "BC Place for soccer and Rogers Arena", alone: "Rogers Arena alone", sodo: "Seattle SoDo: T-Mobile Park and Lumen Field", seattlecenter: "Seattle Center", seattle: "Seattle city: all three venues", tokyo: "Tokyo Dome City: Tokyo Dome and Korakuen Hall", tokyokodokan: "Tokyo Dome City and the Kodokan", kodokan: "Tokyo Dome City and the Kodokan", midtown: "New York Midtown: Madison Square Garden", newyork: "New York: six venues at their real distances", montrealolympic: "Montreal: the Olympic Stadium and its tower", montreal: "Montreal: the Bell Centre and the Olympic Stadium", lasvegas: "Las Vegas: the Strip Circuit, T-Mobile Arena and the Sphere" },
           circuit: "Race circuit", circuitLap: "{km} km lap, {turns} turns", race: "Race",
+          fly: "Fly between venues", stopFlight: "Stop flight", nextVenue: "Next venue", overview: "Whole district",
         },
         ja: {
           title: "実在の会場の地区",
@@ -184,17 +209,20 @@
           pageDescription: "同じ都市の実在の会場を、OpenStreetMapをもとに、実際の位置と向きのとおり1枚の図に並べます。バンクーバーのBCプレイスとロジャース・アリーナ、シアトルの3つの会場、東京ドームと後楽園ホールなどを、3Dで一緒に回したり、2Dで真上から見たりできます。",
           lede: "各会場は、それぞれのページで描いたものを、OpenStreetMapに記録された実際の位置と向きに置いています。隣り合う会場は建物のすぐ近くまで寄せ、都市では実際の距離を保って1km方眼を添えます。道路や建物はうっすらとした背景で、道案内の地図ではありません。クラブ・リーグ・大会のマークもありません。",
           back: "競技場 Kyogijo Stadiums のデモに戻る", docs: "ドキュメントの「会場の地区」ページ", stadiums: "BCプレイス単独のページ",
-          factsTitle: "この図の元になった情報", edit: "選ぶ", venues: "会場", mode: "縮尺の取り方", turn: "回転", labels: "会場名を添える", context: "周辺：建物・道路・水面・樹木", roofopen: "開閉式屋根を開ける（3D）", gates: "ゲートと行列の向き", kodokan: "講道館：7階の大道場を空中に描く", floor: "講道館の階", floorAll: "すべての階（大道場はそのまま）", floors: "講道館の各階", floorsNote: "講道館の案内に載っている各階の内容です（1階は案内に記載がないため、英語版ウィキペディアによります）。案内に畳数がある部屋は、その畳数で描いています。階ごとの部屋の配置、畳数の記載がない特別道場（40畳で描いています）、部屋を描いていない階の床面は、こちらで決めたものです。", xray: "壁を透かす", solid: "壁を不透明にする", view: "表示", viewpoint: "視点", walls: "壁（3D）", roof: "屋根（3D）", boards: "LEDビジョン（3D）", lighting: "照明", lighting_off: "照明：なし", lighting_night: "夜間", lighting_game: "試合中", lighting_lightsDown: "場内暗転", lighting_intro: "選手紹介", lighting_concert: "コンサート", wash: "競技面の照明の色", wash_none: "プリセットのまま", wash_purple: "紫", wash_magenta: "マゼンタ", wash_blue: "青", wash_white: "白", language: "言語", theme: "テーマ", auto: "端末に合わせる", light: "ライト", dark: "ダーク",
+          factsTitle: "この図の元になった情報", edit: "選ぶ", venues: "会場", mode: "縮尺の取り方", turn: "回転", labels: "会場名を添える", context: "周辺：建物・道路・水面・樹木", roofopen: "開閉式屋根を開ける（3D）", gates: "ゲートと行列の向き", kodokan: "講道館：7階の大道場を空中に描く", floor: "講道館の階", floorAll: "すべての階（大道場はそのまま）", floors: "講道館の各階", floorsNote: "講道館の案内に載っている各階の内容です（1階は案内に記載がないため、英語版ウィキペディアによります）。案内に畳数がある部屋は、その畳数で描いています。階ごとの部屋の配置、畳数の記載がない特別道場（40畳で描いています）、部屋を描いていない階の床面は、こちらで決めたものです。", xray: "壁を透かす", solid: "壁を不透明にする", view: "表示", viewpoint: "視点", walls: "壁（3D）", roof: "屋根（3D）", boards: "LEDビジョン（3D）", lighting: "照明", lighting_off: "照明：なし", lighting_night: "夜間", lighting_game: "試合中", lighting_lightsDown: "場内暗転", lighting_intro: "選手紹介", lighting_concert: "コンサート", lighting_celebration: "お祝い", pause_lights: "照明の動きを一時停止", wash: "競技面の照明の色", wash_none: "プリセットのまま", wash_purple: "紫", wash_magenta: "マゼンタ", wash_blue: "青", wash_white: "白", language: "言語", theme: "テーマ", auto: "端末に合わせる", light: "ライト", dark: "ダーク",
           neighbours: "隣り合う会場：建物のすぐ近くまで寄せる", city: "都市：実際の距離を保ち、方眼を添える", north: "北を上にする", fit: "長い方を横に置く",
           overhead: "真上", broadcast: "中継", end: "エンド", corner: "コーナー", formLabel: "地区の見せ方",
-          venue: "会場", seats: "座席数", rink: "競技面", orientation: "向き", cfl: "フットボール場", nfl: "フットボール場", soccer: "サッカー場", mlb: "野球場", boxing: "ボクシングのリング", dojo: "大道場（7階、420畳）", nhl: "アイスホッケーのリンク", opening: "屋根の開口部に沿う", pitch: "地図のピッチのとおり", infield: "地図の内野から", building: "建物から推定", none: "不明（東西）", nonePark: "不明（建物に合わせた向き）",
+          venue: "会場", seats: "座席数", rink: "競技面", orientation: "向き", cfl: "フットボール場", nfl: "フットボール場", soccer: "サッカー場", mlb: "野球場", nba: "バスケットボールコート", boxing: "ボクシングのリング", dojo: "大道場（7階、420畳）", nhl: "アイスホッケーのリンク", opening: "屋根の開口部に沿う", pitch: "地図のピッチのとおり", infield: "地図の内野から", building: "建物から推定", none: "不明（東西）", nonePark: "不明（建物に合わせた向き）",
           between: "{a}と{b}の中心は{metres}m離れています。", pickOne: "会場を1つ以上選んでください。",
           quality: "画質", quality_auto: "自動", quality_high: "高", quality_medium: "中", quality_low: "低", qualityHeld: "画質を{tier}に固定しています。", qualityAuto: "自動：いまは{tier}の画質で表示しています。",
           outside: "会場の外の人出", outsideNote: "会場の外の人出は、今のところBCプレイスとロジャーズ・アリーナの周辺で描けます。ほかの会場には、まだ対応していません。",
+          walk: "入場と退場", levels: "人出の割合", enter: "開場から試合開始まで", leave: "試合終了後",
+          play: "再生", pause: "一時停止", speed: "再生速度", time: "開始からの時間", walkCount: "会場の外に{people}人",
           outsideCount: "会場の外に{people}人（{seats}席の{percent}％）。人が立つのは歩道、広場、会場の敷地だけで、車道には立ちません。人が立てる場所のデータは、OpenStreetMapをもとにしています。", outsideNone: "会場の外には誰もいません。座席数に対する割合を選ぶと、その分の人が外に出ます。",
           credit: "建物の輪郭、屋根、および会場の外で人が立てる場所を判断するためのデータ（歩道、広場、道路、建物）：(c) OpenStreetMap contributors（ODbL 1.0、openstreetmap.org/copyright）。座席数、スタンドの層、屋根：Wikidata（CC0）と、各会場が出典としている英語版ウィキペディアの記事（内容は自分たちの言葉でまとめ直しています）。",
           presets: { pair: "BCプレイスとロジャース・アリーナ", soccer: "サッカー用のBCプレイスとロジャース・アリーナ", alone: "ロジャース・アリーナのみ", sodo: "シアトルのSoDo：T-モバイル・パークとルーメン・フィールド", seattlecenter: "シアトル・センター", seattle: "シアトル市内：3つの会場", tokyo: "東京ドームシティ：東京ドームと後楽園ホール", tokyokodokan: "東京ドームシティと講道館", midtown: "ニューヨーク・ミッドタウン：マディソン・スクエア・ガーデン", newyork: "ニューヨーク：6つの会場を実際の距離で", montrealolympic: "モントリオール：オリンピック・スタジアムとその塔", montreal: "モントリオール：ベル・センターとオリンピック・スタジアム", lasvegas: "ラスベガス：ストリップ・サーキット、T-モバイル・アリーナとスフィア" },
           circuit: "サーキット", circuitLap: "1周{km} km、{turns}コーナー", race: "レース",
+          fly: "会場の間を飛ぶ", stopFlight: "飛行を止める", nextVenue: "次の会場", overview: "地区全体",
         },
       };
       /** The choices a preset sets: the venues, and the fit (neighbours where the venues are close, a city where they are kilometres apart). */
@@ -227,6 +255,8 @@
       state.circuit = Object.hasOwn(CIRCUIT_INDEX, params.get("circuit") ?? "") ? params.get("circuit") : undefined;
       let turn;
       let flat;
+      let scene;
+      const flights = districtFlights($("flight"), $("flight-status"));
       // A race on the circuit (made-up cars, the circuits page's race): on or off, its speed and the moment it was left at, in the address (written when it is paused or moved, never while it plays).
       $("race").checked = params.get("race") === "1";
       let race;
@@ -301,7 +331,7 @@
 
       function labelPage() {
         const w = words();
-        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["stadiums", "stadiums"], ["l-facts", "factsTitle"], ["l-edit", "edit"], ["l-venues", "venues"], ["l-walls", "walls"], ["l-roofopen", "roofopen"], ["l-gates", "gates"], ["l-outside", "outside"], ["l-quality", "quality"], ["l-mode", "mode"], ["l-turn", "turn"], ["l-labels", "labels"], ["l-race", "race"], ["l-context", "context"], ["l-kodokan", "kodokan"], ["l-building", "building"], ["l-floor", "floor"], ["l-floors", "floors"], ["floors-note", "floorsNote"], ["l-view", "view"], ["l-viewpoint", "viewpoint"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["l-language", "language"], ["l-theme", "theme"], ["credit", "credit"]]) $(id).textContent = w[key];
+        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["stadiums", "stadiums"], ["l-facts", "factsTitle"], ["l-edit", "edit"], ["l-venues", "venues"], ["l-walls", "walls"], ["l-roofopen", "roofopen"], ["l-gates", "gates"], ["l-outside", "outside"], ["l-quality", "quality"], ["l-mode", "mode"], ["l-turn", "turn"], ["l-labels", "labels"], ["l-race", "race"], ["l-context", "context"], ["l-kodokan", "kodokan"], ["l-building", "building"], ["l-floor", "floor"], ["l-floors", "floors"], ["floors-note", "floorsNote"], ["l-view", "view"], ["l-viewpoint", "viewpoint"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["credit", "credit"]]) $(id).textContent = w[key];
         for (const option of $("building").options) option.textContent = w[option.value];
         for (const option of $("floor").options) option.textContent = option.value === "all" ? w.floorAll : (() => { const f = KODOKAN_FLOORS.find((k) => k.floor === Number(option.value)); return `${f.label[$("language").value]}${$("language").value === "ja" ? "：" : ": "}${f.lists[$("language").value]}`; })();
         $("floors-list").replaceChildren(...[...KODOKAN_FLOORS].reverse().map((f) => {
@@ -312,7 +342,7 @@
           for (const text of [f.label[lang], f.lists[lang]]) { const td = document.createElement("td"); td.textContent = text; tr.append(td); }
           return tr;
         }));
-        for (const select of ["viewpoint", "theme", "mode"]) for (const option of $(select).options) option.textContent = w[option.value];
+        for (const select of ["viewpoint", "mode"]) for (const option of $(select).options) option.textContent = w[option.value];
         for (const option of $("wash").options) option.textContent = w[`wash_${option.value}`];
         for (const option of $("lighting").options) option.textContent = w[`lighting_${option.value}`];
         $("turn").options[0].textContent = w.north;
@@ -407,6 +437,7 @@
         if ($("lighting").value !== "off") next.set("lighting", $("lighting").value);
         if ($("lighting").value !== "off" && $("wash").value !== "none") next.set("wash", $("wash").value);
         if (masked() && state.outside > 0) next.set("outside", String(state.outside));
+        if (masked()) walk.write(next);
         if ($("language").value === "ja") next.set("lang", "ja");
         if ($("theme").value !== "auto") next.set("theme", $("theme").value);
         writeWay(next);
@@ -426,7 +457,10 @@
         $("outside-bar").hidden = !on;
         $("outside-note").hidden = on;
         $("outside-note").textContent = w.outsideNote;
-        if (!on) return;
+        if (!on) {
+          walk.setPlan(undefined);
+          return;
+        }
         $("outside-levels").replaceChildren(...OUTSIDE_LEVELS.map((level) => {
           const button = document.createElement("button");
           button.type = "button";
@@ -438,6 +472,7 @@
         const seats = plan.members.filter((p) => OUTSIDE_VENUES.includes(p.member.id)).reduce((sum, p) => sum + p.member.seats, 0);
         $("outside-count").textContent = state.outside === 0 ? w.outsideNone : fillIn(w.outsideCount, { people: Math.round((seats * state.outside) / 100).toLocaleString(lang), percent: state.outside, seats: seats.toLocaleString(lang) });
         $("outside-bar").dataset.level = String(state.outside);
+        walk.setPlan(plan, state.outside);
       }
 
       /** The quality bar: the choices, the one asked for pressed, and what the view is drawn at now (for `auto` the tier the frames have led it to). Only a 3D view has it. */
@@ -481,6 +516,7 @@
       const held = new Map();
       async function draw() {
         const mine = ++drawing;
+        flights.clear();
         const theme = $("theme").value;
         if (theme === "auto") delete document.documentElement.dataset.theme;
         else document.documentElement.dataset.theme = theme;
@@ -498,6 +534,7 @@
         $("floors-box").hidden = !hasKodokan();
         $("boards-row").hidden = !three;
         $("lighting-row").hidden = !three;
+        lightPause($("lighting"), $("stage"), words().pause_lights);
         $("wash-row").hidden = !three;
         $("race-row").hidden = state.circuit === undefined;
         $("error").hidden = true;
@@ -510,6 +547,7 @@
           dropRace();
           stage.replaceChildren();
           $("outside-bar").hidden = true;
+          walk.setPlan(undefined);
           $("error").textContent = words().pickOne;
           $("error").hidden = false;
           $("list").replaceChildren();
@@ -597,12 +635,16 @@
               if (flat !== undefined) { flat.destroy(); flat = undefined; }
               stage.innerHTML = '<div id="three"></div>';
               turnKey = key;
-              turn = mountDistrictTurn($("three"), options, {
+              scene = undefined;
+              turn = mountTurn($("three"), options, {
                 ...settings,
                 quality: state.quality,
                 // (A test sets how the frames are judged, so that it need not wait for the real defaults.)
                 ...(window.__kyogijoQualityTuning === undefined ? {} : { qualityTuning: window.__kyogijoQualityTuning }),
-                onQualityChange: () => paintQualityBar(),
+                onQualityChange: () => { paintQualityBar(); walk.repaint(); },
+                onPlayChange: (playing) => {
+                  if (playing) flights.reset();
+                },
                 ...camera.settings(),
                 onChange: (view, preset) => {
                   // A viewpoint chosen on the view's own buttons is the page's too.
@@ -610,6 +652,9 @@
                   viewpointNow = $("viewpoint").value;
                   camera.changed(view, preset, syncUrl);
                 },
+              }, buildDistrictTurn, false, (inner) => {
+                scene = inner;
+                scene.onUser(flights.reset);
               });
               viewpointNow = $("viewpoint").value;
               hoverOf($("three"), turn);
@@ -630,6 +675,7 @@
             flat = mountDistrict(stage, options);
           }
           if (three && flat !== undefined) { flat.destroy(); flat = undefined; }
+          if (!racing()) flights.set(plan, $("language").value, words(), flat?.svg(), turn, turn && scene);
           listFacts(plan);
           for (const row of $("floors-list").children) row.setAttribute("aria-current", String(row.dataset.floor === $("floor").value));
           paintOutsideBar(plan);
@@ -648,8 +694,7 @@
         document.body.dataset.ready = "true";
       }
 
-      // The controls of the view are on the view: flat or 3D, the walls, the roof and its opening, the gates, the boards and the lights, the names, the area round and the Kodokan's building, light or dark; the venues to pick, the mode, the turn, the viewpoint and the language stay in the panel under it.
-      moveToBar($("bar"), ["view", "race", "walls", "roof", "roofopen", "gates", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }], "labels", "context", "kodokan", "building", "floor", "theme"]);
+      moveToBar($("bar"), ["view", "race", "walls", "roof", "roofopen", "gates", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }], "labels", "context", "kodokan", "building", "floor"]);
       labelPage();
       $("tabs").addEventListener("click", (event) => {
         const button = event.target.closest("button[data-preset]");
@@ -716,6 +761,7 @@
       $("language").addEventListener("input", () => { labelPage(); draw(); });
       // The shape of the view is worked out where the page now stands (its text is in, its bars are drawn), before the view is first made in it.
       const fitStage = fitView($("stage"));
+      const walk = walkControls(params, words, syncUrl, fitStage);
       draw();
     </script>
     <!-- family:script -->

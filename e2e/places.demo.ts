@@ -1,7 +1,7 @@
 // The Ballparks and Soccer grounds sections: a short default view, filters, a search that reads every name, "show all", and the state in the address.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openTab, svg, tap } from "./demo.ts";
+import { at, noSidewaysScroll, open, openTab, svg, tap, pickLanguage } from "./demo.ts";
 
 const cards = (page, grid) => page.locator(`${at(grid)} .park`);
 /** The cards that take room: those the stylesheet has not shut away (a phone's row that scrolls sideways counts every card in it). */
@@ -240,8 +240,7 @@ test("in Japanese the sections say everything in Japanese, and the search reads 
   await press(page, "parks-status", "past", testInfo);
   await expect(page.locator(at("parks-era")).locator("option").nth(1)).toHaveText(/年代$/);
   // A change of language keeps the filters and says them in the new language.
-  await page.locator("kazoku-language-picker .opener").click();
-  await page.locator('kazoku-language-picker button[data-v="en"]').click();
+  await pickLanguage(page, "en");
   await page.keyboard.press("Escape");
   await expect(page.locator(at("parks-count"))).toHaveText("44 of 94 parks");
   await expect(pressed(page, "parks-status")).toHaveText("Past");

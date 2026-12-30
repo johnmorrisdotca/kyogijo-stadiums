@@ -19,6 +19,10 @@ console.log(svg.includes("ky-district"), svg.includes('data-venue="bc-place:socc
 
 The demo's [district page](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=bc-place,rogers-arena) shows it in 2D and 3D, with the venues, the fit, the turn and the names to choose, in English and Japanese.
 
+Choose **Fly between venues** in [Seattle](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=t-mobile-park:mlb,lumen-field:nfl,climate-pledge-arena&mode=city&view=3d) to visit T-Mobile Park, Lumen Field and Climate Pledge Arena in that order. The camera pulls back over the streets on the long crossing to Seattle Center. In [Vancouver](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?venues=bc-place:cfl,rogers-arena&mode=city), it goes from BC Place to Rogers Arena.
+
+The flight works on a flat plan or a 3D view with at least two venues. It follows the order in the address. **Stop flight** brings back the whole district, as does the end of the flight. With reduced motion, press **Next venue** for each still view, then **Whole district** to return.
+
 ## The venues
 
 A venue is a key of `VENUES` (the NHL arenas) or `STADIUMS` (the stadiums and the ballparks), as a string or an object: `"rogers-arena"`; `"bc-place"` (a stadium in its first configuration); `"bc-place:soccer"` or `{ id: "bc-place", config: "soccer" }` (the configuration named); `"t-mobile-park"` (a ballpark has one, `mlb`); `"korakuen-hall"` (a hall has one, `boxing`). `districtMember(key)` says what a key is: its name in both languages, its outline, the middle of its surface, the way the surface lies, its seats and the options it is drawn from. An unknown key throws and names the keys there are (`DISTRICT_IDS`); a venue twice in a district throws, except one stadium in two configurations, which is a comparison and not a twin.

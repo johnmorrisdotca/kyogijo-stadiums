@@ -190,6 +190,14 @@ export const hasOutside = (plan: Pick<DistrictPlan, "members">): boolean => mask
 /** The ids of the venues there is a walkable mask round. */
 export const OUTSIDE_VENUES: readonly string[] = Object.freeze([...new Set(WALK_IDS.flatMap((id) => WALK_INDEX[id].venues.map((key) => key.split(":")[0])))]);
 
+export function outsideGround(plan: DistrictPlan, maskId: string) {
+  const data = walkDataOf(maskId);
+  const buildings = data.venues.map((key) => metresFrom(data.origin, districtRing(key) as LonLat[]));
+  const mask = walkMask(maskId, { buildings, apron: 5 });
+  const [shiftX, shiftY] = metresFrom(plan.origin as LonLat, [data.origin as LonLat])[0];
+  return { data, mask, buildings, shiftX, shiftY };
+}
+
 const placedCache = new WeakMap<DistrictPlan, OutsideCrowd | null>();
 
 /**
@@ -213,12 +221,10 @@ export function outsideCrowd(plan: DistrictPlan): OutsideCrowd | undefined {
     placedCache.set(plan, null);
     return undefined;
   }
-  const data = walkDataOf(maskId);
+  const { data, mask, buildings, shiftX, shiftY } = outsideGround(plan, maskId);
   const ids = data.venues.map((key) => key.split(":")[0]);
   const present = ids.map((id) => plan.members.find((m) => m.member.id === id)).filter((m) => m !== undefined);
-  const extras = { buildings: data.venues.map((key) => metresFrom(data.origin, districtRing(key) as LonLat[])), apron: 5 };
-  const mask = walkMask(maskId, extras);
-  const wanted: Wanted[] = present.map((m) => ({ key: m.member.key, seats: m.member.seats, ring: extras.buildings[ids.indexOf(m.member.id)] }));
+  const wanted: Wanted[] = present.map((m) => ({ key: m.member.key, seats: m.member.seats, ring: buildings[ids.indexOf(m.member.id)] }));
   const kept = `${maskId}|${wanted.map((w) => `${w.key}:${w.seats}`).join(",")}`;
   let population = populations.get(kept);
   if (population === undefined) {
@@ -226,7 +232,6 @@ export function outsideCrowd(plan: DistrictPlan): OutsideCrowd | undefined {
     populations.set(kept, population);
   }
   // Into the plan's frame: the mask's metres from its origin, to the plan's origin, to feet with the page's y going down, turned with the map.
-  const [shiftX, shiftY] = metresFrom(plan.origin as LonLat, [data.origin as LonLat])[0];
   const x = new Float32Array(population.count);
   const y = new Float32Array(population.count);
   for (let i = 0; i < population.count; i += 1) {
@@ -241,10 +246,8 @@ export function outsideCrowd(plan: DistrictPlan): OutsideCrowd | undefined {
 
 /** Whether a point of the plan's frame (feet) is on the mask's walkable ground: the inverse of what `outsideCrowd` does to a person, for a test to hold the crowd to the mask. */
 export function standsOnWalkable(plan: DistrictPlan, maskId: string, [fx, fy]: Pt): boolean {
-  const data = walkDataOf(maskId);
-  const [shiftX, shiftY] = metresFrom(plan.origin as LonLat, [data.origin as LonLat])[0];
+  const { mask, shiftX, shiftY } = outsideGround(plan, maskId);
   const [ux, uy] = turnBy([fx, fy], -plan.turn);
-  const mask = walkMask(maskId, { buildings: data.venues.map((key) => metresFrom(data.origin, districtRing(key) as LonLat[])), apron: 5 });
   const [mx, my] = [ux / FEET_PER_METRE - shiftX, -uy / FEET_PER_METRE - shiftY];
   const col = Math.floor((mx - mask.x0) / mask.cell);
   const row = Math.floor((my - mask.y0) / mask.cell);

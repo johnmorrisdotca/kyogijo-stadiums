@@ -1,0 +1,12 @@
+{
+  "kind": "kyogijo-results",
+  "version": 1,
+  "sport": "athletics",
+  "distance": 100,
+  "lanes": [
+    { "lane": 3, "athlete": "Rin Noma", "nation": "JPN", "reaction": 0.142, "time": 10.36 },
+    { "lane": 4, "athlete": "Maya Vale", "nation": "CAN", "reaction": 0.168, "time": 10.21 },
+    { "lane": 5, "athlete": "Sara Linn", "nation": "SWE", "reaction": 0.151, "splits": [{ "distance": 50, "time": 5.71 }], "time": 10.29 },
+    { "lane": 6, "athlete": "Lia Prado", "nation": "BRA", "reaction": 0.139, "time": 10.36 }
+  ]
+}

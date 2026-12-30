@@ -22,13 +22,9 @@ h2#title {
 p.lede {
   color: var(--muted);
 }
-/* The header's language picker, theme switch and Home link do what these did. */
+/* The header carries the Home link. */
 p.back,
-p:has(> #back),
-label:has(> #language),
-label:has(> #theme),
-select#language,
-select#theme {
+p:has(> #back) {
   display: none !important;
 }
 

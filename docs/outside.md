@@ -1,6 +1,6 @@
 # The crowd outside the venue
 
-People standing outside a district's venues, on the ground people may stand on: sidewalks, plazas, parks, platforms and the venues' own grounds, never on a carriageway, a railway, water or a building. `outside: { level: 50 }` on a [district](./district.md) puts half of the venues' seats' worth of people there, in 2D and in 3D, at 0, 25, 50, 75 or 100 percent. For now the ground is mapped for one district, **Vancouver: BC Place and Rogers Arena**; the other venues come in later releases, and so does the crowd walking in and out.
+People standing outside a district's venues, on the ground people may stand on: sidewalks, plazas, parks, platforms and the venues' own grounds, never on a carriageway, a railway, water or a building. `outside: { level: 50 }` on a [district](./district.md) puts half of the venues' seats' worth of people there, in 2D and in 3D, at 0, 25, 50, 75 or 100 percent. For now the ground is mapped for one district, **Vancouver: BC Place and Rogers Arena**; the other venues come in later releases.
 
 ![BC Place and Rogers Arena in 3D from the main camera with their whole seats' worth of people outside, 73,371 of them, standing on the sidewalks, the plazas and the grounds round the two buildings, so thick by the walls and thinning along the streets that the roads show as the empty bands between](./pictures/outside-3d-desk-light.webp)
 
@@ -40,6 +40,14 @@ console.log(plan.outsideCost(), turning.outsideCost?.());
 
 ![The plan of BC Place and Rogers Arena with a quarter of their seats' worth of people outside: a thin crowd along the sidewalks, thicker in the plazas, by each building's wall and in the parks](./pictures/outside-plan-25-desk-light.webp)
 
+## Walking in and out
+
+Choose **Walk in and out** on the district page. The whole crowd starts outside. Over 30 minutes, from doors opening to the start of the game, people walk to a queue and enter one at a time. Choose **After the game** to see the same paths in reverse. **Crowd levels** brings back the chosen share of the seats.
+
+The [walk at 15 minutes](https://johnmorrisdotca.github.io/kyogijo-stadiums/district.html?walk=enter&walk-time=900&walk-speed=60) opens paused. The address keeps the direction (`walk=enter` or `walk=leave`), seconds since the start (`walk-time`) and speed (`walk-speed` at 1, 60 or 120 times). `walk-play=1` resumes playback. Moving the slider pauses the walk. With reduced motion, the view stays still and the slider works in both directions.
+
+The demo traces paths from the queues across adjoining walkable cells once per layout. Each frame places people between points along those paths. The first three minutes allow time to reach the doors. Each queue then admits its share evenly until the last person enters at 30 minutes. The times and the order are estimates.
+
 ## The levels are prefixes
 
 The crowd of a district is one ordered list of people, and a level shows the first of them: 25 percent is the first quarter of the list, 50 percent the first half, and so on. Moving the level up only adds people, moving it down only takes some away, and nobody moves as the level changes. The list mixes the venues so that every prefix holds the same share of each: at 25 percent BC Place has a quarter of its 54,500 and Rogers Arena a quarter of its 18,871, to a person. The same options always give the same list: a seeded generator, integer arithmetic, no clock and no random number.
@@ -63,7 +71,7 @@ The mask is held to the raw answer, not only to itself: `src/outside.raw.test.mt
 
 ## Where the people stand
 
-For each venue in turn the crowd takes its seats' worth of people and places them on the cells nobody has filled: thickest by the building and thinning with distance (a weight of 1 / (1 + (d / 60)²), with d in metres from the building's wall), scaled until the seats are all placed, and never with more than `OUTSIDE_DENSITY` (3) people to a square metre, so that a crowd that is too big for the ground nearby spreads along the streets and into the plazas and parks beyond. A person is somewhere in the middle of a cell. Then the list is shuffled, so that any prefix is a random share of the crowd. The people are not at the doors yet: entrances and the walk in and out are the timelapse's, a later release.
+For each venue in turn the crowd takes its seats' worth of people and places them on the cells nobody has filled: thickest by the building and thinning with distance (a weight of 1 / (1 + (d / 60)²), with d in metres from the building's wall), scaled until the seats are all placed, and never with more than `OUTSIDE_DENSITY` (3) people to a square metre, so that a crowd that is too big for the ground nearby spreads along the streets and into the plazas and parks beyond. A person is somewhere in the middle of a cell. Then the list is shuffled, so that any prefix is a random share of the crowd.
 
 ## Drawing it, and what it costs
 
@@ -72,7 +80,7 @@ A crowd of 73,371 is not 73,371 elements. It is two typed arrays of positions an
 - **2D:** one canvas laid exactly over the plan's drawing.
 - **3D:** one canvas as a child of the floor, so the floor's own `matrix3d` carries it round with the turn. The people lie on the ground, and every wall and roof of the scene stands in front of them as it does in front of the floor.
 - **Level of detail.** A person is 0.55 metres across. Where that is under 1.2 pixels (a district seen whole) a person is one pixel and the crowd is read as density, the alpha of a pixel saying how many stand on it; where it is more, each is a small disc. The 3D view paints at 1.4 times the floor's own size, and at 2.4 times (3,072 pixels wide at most) once the view is zoomed in past 1.5.
-- **Nothing animates.** The canvas is painted when the level, the size, the zoom's detail or the theme's colour changes, and never because the view turned or a pointer moved. A reader who prefers reduced motion sees the same crowd, still; the hover rule of the demo's 3D views is the view's, not the crowd's.
+- **The levels stand still.** The canvas is painted when the level, the size, the zoom's detail or the theme's colour changes. The walk also paints when its time changes.
 
 Measured at 100 percent, BC Place and Rogers Arena together, 73,371 people (`pnpm outside:cost` for Node; `e2e/district.demo.ts` for the browser; Chromium on a desktop Mac, 1,280 by 900):
 
@@ -98,6 +106,6 @@ The ground the people stand on is OpenStreetMap's: **(c) OpenStreetMap contribut
 ## Limits
 
 - One district so far: Vancouver. A district with no mask draws no crowd and keeps its plan.
-- The people stand still, at no door in particular. Entrances, queues and the walk in and out are a later release.
+- The walk uses [estimated gates](./gates.md#for-the-crowds-walk-in-and-out) in Vancouver. Where a patch of pavement is cut off from the queues, people take a straight path to the nearest line. This can cross a road or a building.
 - The mask is as good as OpenStreetMap's map of the sidewalks: a sidewalk that is not mapped has no one on it, and a road drawn too narrow has people at its edge. Positions are good to a metre.
 - A person is a dot on the ground, not a figure: from a low view the dots of a far plaza lie flat.

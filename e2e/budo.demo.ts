@@ -1,13 +1,12 @@
 // The budo in the playground: the six sports, the controls that belong to each (shown for one and hidden for the rest), the drawing that follows them, a finger-wide tap, and the Kodokan in the atlas.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openGroups, svg, tap, pickSurface, chosenSurface } from "./demo.ts";
+import { at, noSidewaysScroll, open, svg, tap, pickSurface, chosenSurface } from "./demo.ts";
 
 const drawn = (page) => svg(page).evaluate((node) => node.outerHTML.length);
 
 test("each budo sport shows its own controls and hides the others'", async ({ page }) => {
   const errors = await open(page, "?sport=judo&lang=en&help=off");
-  await openGroups(page);
   await expect(page.locator(at("budo-look"))).toBeVisible();
   await expect(page.locator(at("budo-areas"))).toBeVisible();
   await expect(page.locator(at("budo-hall"))).toBeVisible();
@@ -29,7 +28,6 @@ test("each budo sport shows its own controls and hides the others'", async ({ pa
 
 test("a tap on a size or a chip redraws the dojo, the address follows, and the buttons are finger-wide", async ({ page }, testInfo) => {
   await open(page, "?sport=dojo&lang=en&help=off");
-  await openGroups(page);
   const before = await drawn(page);
   await tap(page, `${at("dojo-jo")} button[data-value="100"]`, testInfo);
   await expect(page.locator(`${at("dojo-jo")} button[data-value="100"]`)).toHaveAttribute("aria-pressed", "true");

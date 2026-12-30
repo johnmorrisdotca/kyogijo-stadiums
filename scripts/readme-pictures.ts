@@ -40,7 +40,7 @@ type PictureState = Parameters<Prepare>[1];
 const behind = (names: string | Record<string, string> | ((state: PictureState) => string), before?: Prepare, after?: Prepare): Prepare => async (page, state) => {
   if (before) await before(page, state);
   const name = typeof names === "string" ? names : typeof names === "function" ? names(state) : names[state.scheme];
-  await page.selectOption("#background", name);
+  await page.locator(`#background button[data-value="${name}"]`).click();
   await page.waitForSelector(`#felt[data-background="${name}"]`);
   await settle(page);
   if (after) await after(page, state);
@@ -100,6 +100,19 @@ await takePictures({
     // The 3D view: a volleyball court from behind an end line with the net standing on it, a rink from a low corner with its boards, glass and goals, a court from the main camera with its baskets.
     { subject: "turn-volleyball", views: ["desk"], url: address("sport=volleyball&view=3d&viewpoint=end"), ready: READY_TURN, target: stage, prepare: behind("spotlight") },
     { subject: "turn-rink", views: ["desk"], url: address("sport=nhl&view=3d&viewpoint=corner"), ready: READY_TURN, target: stage, prepare: behind("ice") },
+    { subject: "turn-seat", views: ["desk"], url: address("sport=nhl&view=3d&crowd=1&seat=2-top"), ready: READY_TURN, target: stage },
+    { subject: "turn-pool", views: ["desk"], url: address("sport=swimming&size=surface&view=3d&viewpoint=corner&poolsection=1"), ready: READY_TURN, target: stage },
+    {
+      subject: "turn-venue",
+      views: ["desk"],
+      url: address("sport=swimming&size=surface&view=3d&viewpoint=broadcast"),
+      ready: READY_TURN,
+      target: stage,
+      prepare: async (page) => {
+        await page.getByTestId("bar-venue").click();
+        await settle(page);
+      },
+    },
     { subject: "turn-court", views: ["desk"], url: address("sport=nba&view=3d&viewpoint=broadcast"), ready: READY_TURN, target: stage, prepare: behind("glow") },
     // Tournament layouts (0.12.0): several surfaces on one floor, to scale, as the demo's halls page draws them (its stage, cropped; the page follows the colour scheme).
     { subject: "multi-tabletennis", views: ["desk"], url: "/halls.html?preset=tabletennis-4", ready: READY_HALLS, target: "#stage" },
@@ -159,8 +172,8 @@ await takePictures({
     { subject: "circuits-race-feed", views: ["desk"], url: "/circuits.html?race=1&feed=sample&t=900", ready: 'body[data-ready="true"] #stage .ky-race svg.kyogijo', target: "#feed-box", prepare: async (page) => { await page.waitForSelector('#feed-status:not(:empty)'); } },
     { subject: "circuits-race-3d", views: ["desk"], url: "/circuits.html?race=1&view=3d&viewpoint=corner&t=1800", ready: 'body[data-ready="true"] #stage .ky-race .ky-turn', target: "#stage" },
     // The real venues (0.25.0): the Honda Center in the outline of its building, and the Saddledome under its saddle roof in 3D (the venues page's stage).
-    { subject: "venues-honda", views: ["desk"], url: "/venues.html?venue=honda-center", ready: READY_HALLS, target: "#stage" },
-    { subject: "venues-saddledome-3d", views: ["desk"], url: "/venues.html?venue=scotiabank-saddledome&view=3d&roof=1&yaw=33&pitch=76&zoom=1.1", ready: READY_HALLS_TURN, target: "#stage", height: 1300 },
+    { subject: "venues-honda", views: ["desk"], url: "/venues.html?venue=honda-center&sections=1", ready: READY_HALLS, target: "#stage" },
+    { subject: "venues-saddledome-3d", views: ["desk"], url: "/venues.html?venue=scotiabank-saddledome&view=3d&roof=1&yaw=33&pitch=76&zoom=1.1&sections=1", ready: READY_HALLS_TURN, target: "#stage", height: 1300 },
     // The real stadiums and a district (0.26.0): BC Place's soccer pitch under its cable roof in 3D, and BC Place beside Rogers Arena in 3D (the stadiums and district pages' stage); their 2D drawings are in the docs gallery.
     { subject: "stadiums-bc-place-3d", views: ["desk"], url: "/stadiums.html?config=soccer&view=3d&viewpoint=broadcast&roof=1", ready: READY_HALLS_TURN, target: "#stage" },
     { subject: "district-bc-rogers-3d", views: ["desk"], url: "/district.html?view=3d&viewpoint=broadcast&labels=1", ready: READY_HALLS_TURN, target: "#stage" },
@@ -238,6 +251,7 @@ await takePictures({
     // The lighting presets (0.40.0): the intro (sample team colours: the red on the ice, the blue in the beams), the concert and the game, in 3D from the main camera (the Lighting choice on the venues page).
     { subject: "presets-intro-3d", views: ["desk"], url: "/venues.html?venue=td-garden&view=3d&viewpoint=broadcast&boards=1&lighting=intro", ready: READY_HALLS_TURN, target: "#stage" },
     { subject: "presets-concert-3d", views: ["desk"], url: "/venues.html?venue=td-garden&view=3d&viewpoint=broadcast&boards=1&lighting=concert", ready: READY_HALLS_TURN, target: "#stage" },
+    { subject: "presets-celebration-3d", views: ["desk"], url: "/venues.html?venue=td-garden&view=3d&viewpoint=broadcast&boards=1&lighting=celebration", ready: READY_HALLS_TURN, target: "#stage" },
     { subject: "presets-game-3d", views: ["desk"], url: "/venues.html?venue=td-garden&view=3d&viewpoint=broadcast&boards=1&lighting=game", ready: READY_HALLS_TURN, target: "#stage" },
     // Boards over a surface (0.24.0): a results board over a pool, a bout presentation over a judo mat in 3D, a medal table in the corner of the athletics stadium (invented names; the boards page's stage).
     { subject: "boards-swimming", views: ["desk"], url: "/boards.html?example=swimming", ready: READY_HALLS, target: "#stage" },
@@ -271,6 +285,26 @@ await takePictures({
     // A game on the ice (0.52.0): the examples' made-up game in the home page's game section, in 3D from the main camera and flat, a moment after a goal (the shot's arrow and the goal's star on the ice), and on the
     // hero's arena with Play a game on, in front of its crowd.
     { subject: "replay-game-3d", views: ["desk"], url: address(""), ready: READY, target: "#game-stage .ky-turn-view", prepare: game("3d", 393.1) },
+    ...["track", "pool"].map((sport) => ({
+      subject: `results-${sport}`,
+      views: ["desk"] as ["desk"],
+      url: address(""),
+      ready: READY,
+      target: "#lane-player",
+      prepare: async (page) => {
+        await page.locator("#tab-games").click();
+        await page.locator("#lane-player").scrollIntoViewIfNeeded();
+        await page.waitForSelector("#lane-stage .ky-replay");
+        if (sport === "pool") {
+          await page.locator('[data-race="pool-200m"]').click();
+          await page.waitForSelector('[data-race="pool-200m"][aria-pressed="true"]');
+        }
+        await page.locator("#lane-round").selectOption({ label: "Final" });
+        await seekTo(page, "#lane-stage", sport === "track" ? 10.6 : 58);
+        await page.mouse.move(0, 0);
+        await settle(page);
+      },
+    })),
     { subject: "replay-game-flat", views: ["desk"], url: address(""), ready: READY, target: "#game-stage .ky-stage", prepare: game("flat", 393.1) },
     {
       subject: "hero-game-3d",
@@ -414,7 +448,7 @@ await takePictures({
 
 // The pictures that only a page of docs/ shows are taken with the rest and then moved to docs/pictures: docs/images holds the README's pictures (the family's lint counts every file there against the README's 2 MB, and wants each one used in the README),
 // and a page of docs/ names its own pictures in `./pictures/`.
-const DOCS_ONLY = new Set(["feed-panel-desk", "power-play-3d-desk", "stoppage-goal-3d-desk", "stoppage-line-up-3d-desk", "stoppage-drop-3d-desk", "crowd-volleyball-desk", "crowd-athletics-desk", "crowd-nhl-desk", "crowd-boxing-desk", "crowd-tabletennis-desk", "district-lasvegas-race-3d-desk", "district-lasvegas-3d-desk", "district-lasvegas-plan-desk", "circuits-race-feed-desk", "circuits-race-3d-desk", "hero-game-board-3d-desk", "hero-game-board-3d-phone", "tall-phone", "badges-desk", "boards-judo-3d-desk", "boards-medals-desk", "boards-swimming-desk", "judo-kata-desk", "judo-kata-tapes-desk", "mma-cage-3d-desk", "tabletennis-area-desk", "tabletennis-area-3d-desk", "turn-court-desk", "turn-rink-desk", "turn-volleyball-desk", "stadiums-metlife-3d-desk", "stadiums-yankee-3d-desk", "stadiums-citi-3d-desk", "stadiums-olympic-3d-desk", "stadiums-barclays-3d-desk", "district-midtown-3d-desk", "district-bronx-3d-desk", "district-brooklyn-3d-desk", "district-montreal-olympic-3d-desk", "district-newyork-plan-desk", "district-montreal-city-plan-desk", "mowing-diamonds-desk", "boxing-ring-3d-desk", "district-tokyo-3d-desk", "district-tokyo-context-3d-desk", "district-seattle-context-3d-desk", "quality-high-3d-desk", "quality-medium-3d-desk", "quality-low-3d-desk", "district-kodokan-3d-desk", "district-kodokan-floor6-3d-desk", "district-kodokan-side-3d-desk", "outside-plan-25-desk", "outside-plan-desk", "outside-3d-desk", "vancouver-rogers-3d-desk", "vancouver-roof-open-3d-desk", "vancouver-masts-3d-desk", "vancouver-3d-desk", "vancouver-plan-desk", "judging-3d-desk", "judging-print-a4-desk", "mma-cage-desk", "multi-judo-desk", "multi-judo-empty-desk", "multi-tabletennis-desk", "prowrestling-ring-3d-desk", "stadiums-koshien-3d-desk", "stadiums-tokyo-dome-3d-desk", "venues-honda-desk", "wrestling-mat-3d-desk", "led-boards-td-3d-desk", "led-boards-td-plan-desk", "led-boards-lumen-3d-desk", "night-td-3d-desk", "night-td-plan-desk", "night-lumen-3d-desk", "lights-down-td-3d-desk", "lights-down-td-blue-3d-desk", "lights-down-td-plan-desk", "presets-intro-3d-desk", "presets-concert-3d-desk", "presets-game-3d-desk"]);
+const DOCS_ONLY = new Set(["turn-pool-desk", "turn-venue-desk", "presets-celebration-3d-desk", "feed-panel-desk", "power-play-3d-desk", "stoppage-goal-3d-desk", "stoppage-line-up-3d-desk", "stoppage-drop-3d-desk", "crowd-volleyball-desk", "crowd-athletics-desk", "crowd-nhl-desk", "crowd-boxing-desk", "crowd-tabletennis-desk", "district-lasvegas-race-3d-desk", "district-lasvegas-3d-desk", "district-lasvegas-plan-desk", "circuits-race-feed-desk", "circuits-race-3d-desk", "hero-game-board-3d-desk", "hero-game-board-3d-phone", "tall-phone", "badges-desk", "boards-judo-3d-desk", "boards-medals-desk", "boards-swimming-desk", "judo-kata-desk", "judo-kata-tapes-desk", "mma-cage-3d-desk", "tabletennis-area-desk", "tabletennis-area-3d-desk", "turn-court-desk", "turn-rink-desk", "turn-volleyball-desk", "stadiums-metlife-3d-desk", "stadiums-yankee-3d-desk", "stadiums-citi-3d-desk", "stadiums-olympic-3d-desk", "stadiums-barclays-3d-desk", "district-midtown-3d-desk", "district-bronx-3d-desk", "district-brooklyn-3d-desk", "district-montreal-olympic-3d-desk", "district-newyork-plan-desk", "district-montreal-city-plan-desk", "mowing-diamonds-desk", "boxing-ring-3d-desk", "district-tokyo-3d-desk", "district-tokyo-context-3d-desk", "district-seattle-context-3d-desk", "quality-high-3d-desk", "quality-medium-3d-desk", "quality-low-3d-desk", "district-kodokan-3d-desk", "district-kodokan-floor6-3d-desk", "district-kodokan-side-3d-desk", "outside-plan-25-desk", "outside-plan-desk", "outside-3d-desk", "vancouver-rogers-3d-desk", "vancouver-roof-open-3d-desk", "vancouver-masts-3d-desk", "vancouver-3d-desk", "vancouver-plan-desk", "judging-3d-desk", "judging-print-a4-desk", "mma-cage-desk", "multi-judo-desk", "multi-judo-empty-desk", "multi-tabletennis-desk", "prowrestling-ring-3d-desk", "stadiums-koshien-3d-desk", "stadiums-tokyo-dome-3d-desk", "venues-honda-desk", "wrestling-mat-3d-desk", "led-boards-td-3d-desk", "led-boards-td-plan-desk", "led-boards-lumen-3d-desk", "night-td-3d-desk", "night-td-plan-desk", "night-lumen-3d-desk", "lights-down-td-3d-desk", "lights-down-td-blue-3d-desk", "lights-down-td-plan-desk", "presets-intro-3d-desk", "presets-concert-3d-desk", "presets-game-3d-desk"]);
 const docs = join(dirname(fileURLToPath(import.meta.url)), "..", "docs");
 mkdirSync(join(docs, "pictures"), { recursive: true });
 for (const file of readdirSync(join(docs, "images"))) {

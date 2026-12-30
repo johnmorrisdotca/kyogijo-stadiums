@@ -61,8 +61,8 @@ import { KYOGIJO_BACKGROUND_STYLE, laidOn } from "./background.ts";
 import { overlayMarkup, placeBoard, resolveBoard } from "./overlay.ts";
 import { KYOGIJO_HARDWOOD_STYLE, resolveHardwood } from "./hardwood.ts";
 import { WALL_SEATS, densityOf, layoutOf as crowdLayout, resolveCrowd, type Box, type Crowd, type CrowdStands } from "./crowd.ts";
-import { drawCrowd, KYOGIJO_CROWD_STYLE } from "./crowd.draw.ts";
-import { teamColors } from "./venue.lighting.ts";
+import { drawCrowd, KYOGIJO_CHASE_STYLE, KYOGIJO_CROWD_STYLE } from "./crowd.draw.ts";
+import { resolveLighting, teamColors } from "./venue.lighting.ts";
 import { parkLayout } from "./crowd.park.ts";
 import { featureColours, featureStyle } from "./features.ts";
 import { isLook, lookStyle } from "./look.ts";
@@ -292,6 +292,7 @@ function buildBudo(o: SurfaceOptions, common: BuildOptions): Surface {
 
 /** What a drawing adds to what the builders are given: the features with a colour of their own, and a margin the annotations ask for. */
 interface Extra {
+  basin?: BuildOptions["basin"];
   features: ReadonlySet<string> | undefined;
   margin?: number;
   /** The ground the annotations need beyond the cut of a range, which is not the surface's own margin. */
@@ -309,6 +310,7 @@ function buildWhole(o: SurfaceOptions, portrait: boolean, id: string, score: boo
   const baselineText: [string, string] | undefined = pair(court?.baselineText);
   const unit: Unit = lengthUnit(o);
   const common: BuildOptions = {
+    basin: extra.basin,
     portrait,
     margin: typeof o.margin === "number" && Number.isFinite(o.margin) && o.margin >= 0 ? convertLength(o.margin, unit, "ft") : extra.margin,
     exact: o.exactLines === true,
@@ -552,7 +554,7 @@ function buildCrowded(o: SurfaceOptions, portrait: boolean, id: string, score: b
   const bg = /class="([^"]*)"/.exec(first)?.[1] ?? "ky-apron";
   // A gallery is empty unless the options say how full: its seats are the detail.
   const taken = stands.gallery === true && crowd.density === undefined && crowd.attendance === undefined ? 0 : densityOf(crowd, seats, ground);
-  const drawn = drawCrowd(stands, { id, crowd, density: taken, fine, ground: bg, team: teamColors(o) });
+  const drawn = drawCrowd(stands, { id, crowd, density: taken, fine, ground: bg, team: teamColors(o), language: o.language, portrait: surface.turned });
   if (stands.shift !== undefined) {
     // A stadium of more than one configuration: the ground, the building, the stands and the crowd are laid in the venue's own frame (the middle of the field at the origin), under a surface that is shifted to lie in it, and the view is the
     // building's with a little ground round it: the same frame, the same numbers, the same crowd whichever field is drawn. What stands over the field comes back to the surface's frame.
@@ -827,11 +829,12 @@ export function describe(o: SurfaceOptions | ScoreOptions): { title: string; des
   const realCrowd = o.crowd === undefined || o.crowd === false ? undefined : resolveCrowd(o.crowd);
   const venue = sport === "nhl" && league === undefined && realCrowd?.real === true ? venueById(o.arena) : undefined;
   const realLine = venue === undefined || arenaName === undefined ? "" : `${gap}${fill(words.said.real, { arena: arenaName, seats: String(venue.seats.hockey), tiers: String(venue.tiers.count) })}${gap}${words.said[venue.osm.axis.basis === "mapped" ? "realMapped" : venue.osm.axis.basis === "building" ? "realBuilding" : "realNone"]}`;
+  const sectionsLine = venue !== undefined && realCrowd?.stands && realCrowd.sections && !(isScore(o) && o.size === "badge") ? `${gap}${sentence(words.sampleSections)}` : "";
   const real = realStadiumOf(o, sport, realCrowd?.real === true);
   const stadiumKey = (basis: string, kind: "stadium" | "park" | "hall", config?: string): "stadiumCourtBuilding" | "stadiumOpening" | "stadiumPitch" | "stadiumInfield" | "stadiumStreets" | "stadiumBuilding" | "stadiumNone" | "stadiumRingBuilding" | "stadiumPitchPark" | "stadiumNonePark" =>
     basis === "opening" ? "stadiumOpening" : basis === "pitch" ? (kind === "park" ? "stadiumPitchPark" : "stadiumPitch") : basis === "infield" ? "stadiumInfield" : basis === "streets" ? "stadiumStreets" : basis === "building" ? (kind === "hall" ? (config === "nba" ? "stadiumCourtBuilding" : "stadiumRingBuilding") : "stadiumBuilding") : kind === "park" ? "stadiumNonePark" : "stadiumNone";
   const stadiumLine = real === undefined ? "" : `${gap}${fill(real.config === "mlb" ? words.said.stadiumPark : stadiumKind(real.stadium) === "hall" ? words.said.stadiumHall : words.said.stadium, { stadium: stadiumNames(real.stadium)[language === "ja" ? "ja" : "en"], seats: String(stadiumSeats(real.stadium, real.config)), tiers: String(real.stadium.tiers.count) })}${gap}${words.said[stadiumKey(real.stadium.osm.axis.basis, stadiumKind(real.stadium), real.config)]}`;
-  const parkLine = (parkName === undefined ? `${groundLine}${halfLine}${arenaLine}${realLine}${stadiumLine}` : `${gap}${fill(words.said.park, { park: parkName })}${officially(parkOfficial)}${ballpark === undefined ? "" : ballparkSentences(ballpark).map((line) => `${gap}${line}`).join("")}${stadiumLine}`) + (special === undefined ? "" : `${gap}${special.text}`);
+  const parkLine = (parkName === undefined ? `${groundLine}${halfLine}${arenaLine}${realLine}${sectionsLine}${stadiumLine}` : `${gap}${fill(words.said.park, { park: parkName })}${officially(parkOfficial)}${ballpark === undefined ? "" : ballparkSentences(ballpark).map((line) => `${gap}${line}`).join("")}${stadiumLine}`) + (special === undefined ? "" : `${gap}${special.text}`);
   // A drawing of a past season says which: the markings are those of that season.
   const dated = typeof o.year === "number" && Number.isFinite(o.year);
   const eraLine =
@@ -950,7 +953,11 @@ export function drawKyogijo(o: SurfaceOptions | ScoreOptions): string {
   return withEmblems(o.emblems, () => withFlags(o.flags, () => drawnKyogijo(o)));
 }
 
-function drawnKyogijo(o: SurfaceOptions | ScoreOptions): string {
+export function drawPoolTurn(o: SurfaceOptions, basin: NonNullable<BuildOptions["basin"]>): string {
+  return withEmblems(o.emblems, () => withFlags(o.flags, () => drawnKyogijo(o, basin)));
+}
+
+function drawnKyogijo(o: SurfaceOptions | ScoreOptions, basin?: BuildOptions["basin"]): string {
   if (o.host !== undefined && o.range !== undefined) return drawKyogijo({ ...o, range: undefined });
   // A special game is a surface set inside another, drawn to scale with no stands.
   if (o.host !== undefined && o.crowd !== undefined) return drawKyogijo({ ...o, crowd: undefined });
@@ -1006,6 +1013,10 @@ function drawnKyogijo(o: SurfaceOptions | ScoreOptions): string {
   const descId = `${id}-d`;
   // The features that have a colour of their own, for the sport as drawn (a `league` of another sport is that sport's).
   const featured = featureColours(sport, o.featureColors);
+  if (basin !== undefined) {
+    basin.stroke = featured.find(([name]) => name === (sport === "artisticswimming" ? "floor-lines" : "lane-lines"))?.[1];
+    basin.pad = featured.find(([name]) => name === "touch-pads")?.[1];
+  }
   const features = featured.length === 0 ? undefined : new Set(featured.map(([name]) => name));
   const walled = sport === "mlb" && ballparkDrawn(ballparkFor(o));
   const hardwood = sport === "nba" && o.court?.hardwood !== undefined && o.court.hardwood !== false;
@@ -1034,6 +1045,7 @@ function drawnKyogijo(o: SurfaceOptions | ScoreOptions): string {
   } else {
     // A special game: the drawing's own surface is built with no ground round it and set inside the host.
     const make = (more: Extra): Surface => {
+      if (basin !== undefined) more = { ...more, basin };
       if (o.host === undefined) return buildSurface(o, portrait, id, isScore(o) && sized === "full", isScore(o), more);
       const guest = buildSurface({ ...o, margin: 0 }, false, id, isScore(o) && sized === "full", isScore(o), more);
       return composeSpecial(o, guest, (host, hostId) => buildSurface(host, false, hostId, false, false, { features: undefined }), id);
@@ -1213,7 +1225,7 @@ function drawnKyogijo(o: SurfaceOptions | ScoreOptions): string {
       style: style === "" ? undefined : style,
     },
     `<title id="${titleId}">${esc(title)}</title><desc id="${descId}">${esc(description)}</desc>` +
-      (o.style === "none" ? "" : `<style>${KYOGIJO_BASE_STYLE}${left?.round === true || right?.round === true || (pg !== undefined && pageant?.style === "stage") || (pg !== undefined && pageant?.emblem?.shape !== "plain" && pageant?.emblem !== undefined) ? `\n${KYOGIJO_MARK_STYLE}` : ""}${pg === undefined ? "" : `\n${KYOGIJO_PAGEANT_STYLE}${pageant?.animate === undefined || pageant.animate === "none" ? "" : `\n${KYOGIJO_PAGEANT_MOTION}`}`}${sport === "curling" ? `\n${KYOGIJO_CURLING_STYLE}` : ""}${foldedSheet ? `\n${KYOGIJO_FOLD_STYLE}` : ""}${isPoolSport(sport) ? `\n${o.pool?.venue !== undefined ? KYOGIJO_POOL_STYLE : poolStyle({ sport, ...commonOf(o.pool ?? {}), race: o.pool?.race !== undefined, section: o.pool?.section !== undefined && o.pool.section !== false })}` : ""}${plan === undefined ? "" : `\n${courtStyle(plan.sport, plan.look)}`}${fieldsStyle(sport) === "" ? "" : `\n${fieldsStyle(sport)}`}${athleticsStyle(sport) === "" ? "" : `\n${athleticsStyle(sport)}`}${skatingStyle(sport) === "" ? "" : `\n${skatingStyle(sport)}`}${budoLook === undefined ? "" : `\n${budoStyle(sport, budoLook)}`}${palette === undefined ? "" : `\n${lookStyle(palette)}`}${athleticsTrackRules(sport, o.athletics?.track) === "" ? "" : `\n${athleticsTrackRules(sport, o.athletics?.track)}`}${walled ? `\n${KYOGIJO_WALLS_STYLE}` : ""}${hardwood ? `\n${KYOGIJO_HARDWOOD_STYLE}` : ""}${features === undefined ? "" : `\n${featureStyle(sport, features)}`}${notes === undefined || notes.svg === "" ? "" : `\n${KYOGIJO_NOTE_STYLE}`}${grounded ? `\n${KYOGIJO_BACKGROUND_STYLE}` : ""}${stadiumOfDrawing === undefined ? "" : `\n${KYOGIJO_STADIUM_STYLE}`}${crowded ? `\n${KYOGIJO_CROWD_STYLE}` : ""}${crowded && sport === "dojo" ? KYOGIJO_BUDO_GALLERY_STYLE : ""}${situation === undefined ? "" : `\n${KYOGIJO_SITUATION_STYLE}`}${o.host === undefined ? "" : `\n${specialStyle(hostSport(o.host))}`}</style>`) +
+      (o.style === "none" ? "" : `<style>${KYOGIJO_BASE_STYLE}${left?.round === true || right?.round === true || (pg !== undefined && pageant?.style === "stage") || (pg !== undefined && pageant?.emblem?.shape !== "plain" && pageant?.emblem !== undefined) ? `\n${KYOGIJO_MARK_STYLE}` : ""}${pg === undefined ? "" : `\n${KYOGIJO_PAGEANT_STYLE}${pageant?.animate === undefined || pageant.animate === "none" ? "" : `\n${KYOGIJO_PAGEANT_MOTION}`}`}${sport === "curling" ? `\n${KYOGIJO_CURLING_STYLE}` : ""}${foldedSheet ? `\n${KYOGIJO_FOLD_STYLE}` : ""}${isPoolSport(sport) ? `\n${o.pool?.venue !== undefined ? KYOGIJO_POOL_STYLE : poolStyle({ sport, ...commonOf(o.pool ?? {}), race: o.pool?.race !== undefined, section: o.pool?.section !== undefined && o.pool.section !== false })}` : ""}${plan === undefined ? "" : `\n${courtStyle(plan.sport, plan.look)}`}${fieldsStyle(sport) === "" ? "" : `\n${fieldsStyle(sport)}`}${athleticsStyle(sport) === "" ? "" : `\n${athleticsStyle(sport)}`}${skatingStyle(sport) === "" ? "" : `\n${skatingStyle(sport)}`}${budoLook === undefined ? "" : `\n${budoStyle(sport, budoLook)}`}${palette === undefined ? "" : `\n${lookStyle(palette)}`}${athleticsTrackRules(sport, o.athletics?.track) === "" ? "" : `\n${athleticsTrackRules(sport, o.athletics?.track)}`}${walled ? `\n${KYOGIJO_WALLS_STYLE}` : ""}${hardwood ? `\n${KYOGIJO_HARDWOOD_STYLE}` : ""}${features === undefined ? "" : `\n${featureStyle(sport, features)}`}${notes === undefined || notes.svg === "" ? "" : `\n${KYOGIJO_NOTE_STYLE}`}${grounded ? `\n${KYOGIJO_BACKGROUND_STYLE}` : ""}${stadiumOfDrawing === undefined ? "" : `\n${KYOGIJO_STADIUM_STYLE}`}${crowded ? `\n${resolveLighting(crowdOf(o)?.lighting)?.preset === "celebration" ? KYOGIJO_CROWD_STYLE : KYOGIJO_CROWD_STYLE.replace(`\n${KYOGIJO_CHASE_STYLE}`, "")}` : ""}${crowded && sport === "dojo" ? KYOGIJO_BUDO_GALLERY_STYLE : ""}${situation === undefined ? "" : `\n${KYOGIJO_SITUATION_STYLE}`}${o.host === undefined ? "" : `\n${specialStyle(hostSport(o.host))}`}</style>`) +
       (defs === "" ? "" : `<defs>${defs}</defs>`) +
       body,
   );

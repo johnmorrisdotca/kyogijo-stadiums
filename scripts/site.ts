@@ -137,7 +137,8 @@ const shape = (svg) => {
   const [, , width, height] = /viewBox="([^"]+)"/.exec(svg)[1].split(" ").map(Number);
   return [Math.round((width / height) * 10000) / 10000, /data-orientation="portrait"/.test(svg) ? 1 : 0];
 };
-const FIRST = { sport: first.sport, sports: SPORTS, sizes: SIZES, shapes: {}, rows: {}, eras: {}, statuses: {}, use: {} };
+const FIRST = { sport: first.sport, sports: SPORTS, sizes: SIZES, shapes: {}, rows: {}, leagues: {}, eras: {}, statuses: {}, use: {} };
+const leagueButtons = (sport) => LEAGUES[sport].map((league) => `<button type="button" data-value="${escapeHtml(league.id)}" aria-pressed="${model.isOwnLeague(sport, league.id)}">${escapeHtml(league.name.en)}</button>`).join("");
 const hiddenStatuses = (sport) => model.STATUSES.filter((value) => model.hiddenStatus(sport, value));
 for (const sport of SPORTS) {
   const one = stateFor(sport);
@@ -148,6 +149,7 @@ for (const sport of SPORTS) {
   }
   const rows = model.hiddenRows(one);
   FIRST.rows[sport] = Object.fromEntries(Object.entries(rows).filter(([id, value]) => value !== hidden[id]));
+  if (sport !== first.sport) FIRST.leagues[sport] = leagueButtons(sport);
   // The rows that change with the league named: only the season rows, by whether the league has a history.
   FIRST.eras[sport] = {};
   for (const league of LEAGUES[sport]) {
@@ -197,10 +199,22 @@ const FIRST_SCRIPT = `(function () {
   Object.keys(rows).forEach(function (id) { $(id).hidden = rows[id]; });
   var eras = F.eras[sport] || {};
   var league = q.get("league");
+  var leagues = $("league");
+  if (sport !== F.sport) leagues.innerHTML = F.leagues[sport];
+  $("league-search").hidden = leagues.children.length <= 6;
+  var press = function (row, value) {
+    var buttons = Array.from(row.children);
+    if (!buttons.some(function (button) { return button.dataset.value === value; })) return;
+    buttons.forEach(function (button) { button.setAttribute("aria-pressed", String(button.dataset.value === value)); });
+  };
+  press(leagues, league);
+  press($("background"), q.get("background") || "");
+  press(document.querySelector('.page-choices [data-testid="theme"]'), document.documentElement.dataset.theme || "auto");
   if (league !== null && Object.prototype.hasOwnProperty.call(eras, league)) $("era-group").hidden = eras[league];
   var off = F.statuses[sport];
   if (off) Array.prototype.forEach.call($("status").children, function (button) { button.hidden = off.indexOf(button.dataset.value) >= 0; });
   var view = q.get("view") === "3d" ? "3d" : "flat";
+  $("seat-row").hidden = view !== "3d" || size === "badge" || (sport !== "nhl" && sport !== "nba");
   // The surface picker: the kind of the address's surface, its sports, and its chip (and the surface's own, for a group) checked.
   var chip = $("surface-sports").querySelector('[data-surfaces~="' + sport + '"]');
   var kind = chip.dataset.kind;
@@ -263,6 +277,7 @@ const HEAD = familyHead({
     });
 const PAGE_HEAD = `${iconLinks("")}
     ${THUMBNAIL_HEAD}
+    <link rel="stylesheet" href="choice-buttons.css" />
     ${firstPaintHead(id, { theme: true })}`;
 
 /** What each tab of the front page holds, by the tab's id: the playground first, then the real venues, the samples and the games. */
@@ -282,12 +297,13 @@ const TABS: Record<string, string> = {
             <template id="stage-tall">${TALL}</template>
           </div>
           <div class="try-controls">
-            <details class="fam-fold group" open>
-              <summary data-say="groupSurface"></summary>
+            <section class="group">
+              <h3 data-say="groupSurface"></h3>
               ${surfacePicker("Choose the kind of surface, then the sport. Field: gridiron football, baseball, soccer, lacrosse, rugby, Australian football, Gaelic games, cricket and field hockey. Court: basketball, tennis, volleyball, badminton, pickleball, table tennis, padel, squash, racquetball, sepak takraw, teqball, roundnet, netball and handball. Ice: the hockey rink, the curling sheet and ice skating. Pool: swimming, water polo, diving and artistic swimming. Track: the athletics stadium. Budō: judo, karate, kendo, sumo, kyudo and the dojo. Mat and ring: the cage of mixed martial arts, the boxing ring, the wrestling mat and the professional wrestling ring. The sports of each kind are in alphabetical order. Gridiron football has three football fields, the NFL's, the CFL's and the IFAF's, in the row under it. A play mark says the surface has a made-up game to play.", "競技場の種類を選び、続けて競技を選びます。フィールドは、アメリカンフットボール、野球、サッカー、ラクロス、ラグビー、オーストラリアンフットボール、ゲーリック・ゲームズ、クリケット、フィールドホッケーです。コートは、バスケットボール、テニス、バレーボール、バドミントン、ピックルボール、卓球、パデル、スカッシュ、ラケットボール、セパタクロー、テックボール、ラウンドネット、ネットボール、ハンドボールです。アイスリンクは、アイスホッケー、カーリング、スケートです。プールは、競泳、水球、飛込、アーティスティックスイミングです。陸上競技場は、陸上競技のスタジアムです。武道は、柔道、空手、剣道、相撲、弓道、道場です。マット・リングは、総合格闘技のケージ、ボクシングのリング、レスリングのマット、プロレスのリングです。競技は種類ごとに五十音順に並びます。アメリカンフットボールは、NFL・CFL・IFAFの3つのフィールドを、すぐ下の段から選べます。再生マークの付いた競技場には、再生できる架空の試合があります。")}
               <div class="setup fam-row" id="league-row"${hid("league-row")} ${help("Choose the league whose rulebook marks the surface: FIBA, the WNBA or the NCAA for the court; the IIHF, the NCAA, the AHL or the CHL for the rink; the NCAA, the high schools or arena football for the field; Little League, PONY or softball for the diamond; World Curling or Curling Canada for the sheet; beach volleyball for the volleyball court. Each is drawn from its own rulebook.", "どのリーグのルールブックに沿って描くかを選びます。コートならFIBA・WNBA・NCAA、リンクならIIHF・NCAA・AHL・CHL、フィールドならNCAA・全米高校連盟（NFHS）・インドアフットボール、野球場とソフトボール場ならリトルリーグ・PONY・USAソフトボール、カーリングのシートならワールドカーリングやカーリング・カナダ、バレーボールのコートならビーチバレーボールなど。どれもそのリーグ自身のルールブックに基づいて描きます。")}>
                 <span class="fam-label" data-say="leagueLabel"></span>
-                <select class="fam-field" id="league" data-testid="league" data-say-label="leagueLabel"></select>
+                <input type="search" id="league-search" class="fam-field" data-say-label="leagueSearch" data-say-placeholder="leagueSearch" />
+                <div class="fam-seg" role="group" id="league" data-testid="league" data-say-label="leagueLabel">${leagueButtons(first.sport)}</div>
               </div>
               <div class="setup fam-row" id="pitch-row"${hid("pitch-row")} ${help("Choose the pitch: the international 105 by 68 metres, the sizes UEFA, the MLS and the NCAA publish, the least and most the Laws allow, the FA's small-sided pitches or FIFA's futsal court.", "ピッチを選びます。国際標準の105×68m、UEFA・MLS・NCAAの公表する広さ、競技規則が認める最小と最大、FAの少人数制ピッチ、FIFAのフットサルのコートがあります。")}>
                 <span class="fam-label" data-say="pitchLabel"></span>
@@ -317,26 +333,30 @@ const TABS: Record<string, string> = {
               ${seg("size", "size", "On the surface puts the names and the score on the field; compact puts a strip under it; a badge is the strip alone, for lists.", "「競技場に重ねる」は名前と得点を競技場の上に表示し、「コンパクト」は下に帯を付け、「バッジ」は帯だけにします。一覧向けです。")}
               ${seg("orientation", "orientation", "Wide is the usual way round. Tall turns the surface a quarter, with the words upright and the teams top and bottom. Fit the box chooses by the shape of the space.", "「横」は通常の向きです。「縦」は競技場を90度回し、文字は水平のまま、チームを上下に並べます。「枠に合わせる」は表示領域の形に合わせて自動で選びます。")}
               ${seg("view", "view", "Flat is the drawing seen from above. 3D lets you turn it: drag it, swipe sideways, use the arrow keys or the four viewpoints under it, and see the net, the basket, the goal or the posts stand up on the floor.", "「平面」は真上から見た図です。「3D」では図を回して見られ、ネットやバスケットゴール、ゴール、ポストが床の上に立って見えます。向きの変更は、ドラッグ、横方向のスワイプ、矢印キー、図の下の4つの視点ボタンでできます。")}
-              ${seg("theme", "theme", "The page's light or dark. Drawings follow it unless they are told otherwise.", "ページのライト／ダークを選びます。特に指定しなければ、図もこれに従います。")}
-              <label class="setup fam-row" ${help("A background behind the surface, for this page only: twenty-five drawn in code, in the page's light or dark. The surface the package draws is the same with or without one.", "競技場の後ろに表示する背景を選びます。このページだけの飾りで、コードで描いた25種類を用意しています。ページのライト／ダークに合わせて色合いが変わります。パッケージが描く競技場は、背景があってもなくても同じです。")}><span class="fam-label" data-say="background"></span><select class="fam-field" id="background" data-testid="background" data-say-label="background">${await backgroundOptions()}</select></label>
-            </details>
-            <details class="fam-fold group" open>
-              <summary data-say="groupTeams"></summary>
+              <label class="setup fam-row" id="seat-row" hidden><span class="fam-label" data-say="seat"></span><select class="fam-field" id="seat" data-testid="seat" data-say-label="seat"></select></label>
+              <div class="setup fam-row" ${help("A background behind the surface, for this page only: twenty-five drawn in code, in the page's light or dark. The surface the package draws is the same with or without one.", "競技場の後ろに表示する背景を選びます。このページだけの飾りで、コードで描いた25種類を用意しています。ページのライト／ダークに合わせて色合いが変わります。パッケージが描く競技場は、背景があってもなくても同じです。")}>
+                <span class="fam-label" data-say="background"></span>
+                <input type="search" id="background-search" class="fam-field" data-say-label="backgroundSearch" data-say-placeholder="backgroundSearch" />
+                <div class="fam-seg" role="group" id="background" data-testid="background" data-say-label="background">${await backgroundOptions()}</div>
+              </div>
+            </section>
+            <section class="group">
+              <h3 data-say="groupTeams"></h3>
               ${team("away")}
               ${team("home")}
               <div class="fam-actions"><button type="button" class="fam-button" id="swap" data-testid="swap" data-say="swap"></button></div>
-            </details>
-            <details class="fam-fold group">
-              <summary data-say="game"></summary>
+            </section>
+            <section class="group">
+              <h3 data-say="game"></h3>
               ${seg("status", "status", "The state of the game: a standard one is translated, or write your own, such as 2nd period or Bottom 9th.", "試合の状況です。標準のものは表示言語に合わせて表示され、「自由入力」では「第2ピリオド」「9回裏」などを自分で書けます。")}
               <input class="fam-field" id="status-text" data-testid="status-text" data-say-label="statusCustom" data-say-placeholder="statusCustom" autocomplete="off" maxlength="30" value="${escapeAttr(fieldValue["status-text"])}"${hid("status-text")} />
               ${field("competition", "competition", 'maxlength="50"')}
               ${field("date", "date", 'maxlength="24"')}
               ${field("label", "label", 'maxlength="60"')}
               ${seg("winner", "winner", "Who is emphasised: the winner once the game is final, the leader of any game, nobody, or one side.", "強調する側を選びます。試合終了後の勝者、試合中でもリードしている側、なし、または片方です。")}
-            </details>
-            <details class="fam-fold group">
-              <summary data-say="look"></summary>
+            </section>
+            <section class="group">
+              <h3 data-say="look"></h3>
               ${seg("detail", "detail", "Simple leaves out the small markings, which helps at small sizes.", "「簡略」は小さなラインを省きます。小さく表示するときに役立ちます。")}
               ${seg("pageant", "pageant", "Lay each team's flag or logo large over its half of the surface, as a stadium does for a final's ceremony: as a carpet with a border, or on a round stage with a ring. The score stays on the surface, or goes to the strip when the pictures need the room.", "決勝前のセレモニーのように、各チームの旗やロゴを競技場のそれぞれのハーフに大きく広げます。縁取りのあるカーペットか、金色の輪のついた丸いステージを選べます。得点は競技場の上に残るか、旗やロゴに場所が要るときは下の帯に移ります。")}
               <div id="pageant-group"${hid("pageant-group")}>
@@ -420,9 +440,9 @@ const TABS: Record<string, string> = {
                 ${seg("court", "court", "Five looks for the basketball court, in plain colours: the paint, the border, the wood and the words on the baselines.", "バスケットボールのコートの見た目を5種類から選べます。無地の色で、ペイント、縁取り、床の木目、ベースラインの文字を変えます。")}
                 <div class="setup fam-row">${toggle("baseline", "baseline")}${toggle("centre-logo", "centreLogo")}${toggle("hardwood", "hardwood")}</div>
               </div>
-            </details>
-            <details class="fam-fold group" id="situation-group"${hid("situation-group")}>
-              <summary data-say="groupSituation"></summary>
+            </section>
+            <section class="group" id="situation-group"${hid("situation-group")}>
+              <h3 data-say="groupSituation"></h3>
               <div class="setup fam-row" ${help("Show what is happening in the game: hockey's power play, empty net or shootout, baseball's runners, outs and count, football's down and distance. It is on the surface, in the badge and in the description.", "試合の状況を描きます。アイスホッケーはパワープレー・エンプティネット・シュートアウト、野球は走者・アウト・カウント、アメリカンフットボールはダウンと残りヤードです。競技場の上、バッジ、説明文に表示されます。")}>
                 ${toggle("situation", "situation")}
               </div>
@@ -448,7 +468,7 @@ const TABS: Record<string, string> = {
                   ${toggle("sit-drive", "sitDrive")}
                 </div>
               </div>
-            </details>
+            </section>
           </div>
         </div>
       </section>
@@ -665,6 +685,46 @@ const TABS: Record<string, string> = {
           <figure class="card"><kyogijo-field id="replay-element" data-testid="replay-element" sport="nhl" loop speed="2" language="en"></kyogijo-field><figcaption data-say="replayElement"></figcaption></figure>
         </div>
         <p><a href="#game" data-say="replayGame"></a></p>
+        <div id="lane-player">
+          <h3 data-say="laneTitle"></h3>
+          <div class="game-bar">
+            <div class="game-row" id="lane-samples">
+              <button type="button" class="fam-chip" data-race="track-100m" aria-pressed="false" data-say="laneTrack"></button>
+              <button type="button" class="fam-chip" data-race="pool-200m" aria-pressed="false" data-say="lanePool"></button>
+            </div>
+            <select class="fam-field" id="lane-round" data-say-label="laneRound" hidden></select>
+            <div class="game-row" id="lane-views" role="group" data-say-label="view">
+              <button type="button" class="fam-chip" data-view="2d" aria-pressed="true">2D</button>
+              <button type="button" class="fam-chip" data-view="3d" aria-pressed="false">3D</button>
+            </div>
+            <label id="lane-slow"><input type="checkbox" checked> <span data-say="laneSlow"></span></label>
+            <div id="lane-sound"></div>
+          </div>
+          <div class="game-bar">
+            <span class="game-score" id="lane-clock"></span>
+            <span id="lane-model"></span>
+          </div>
+          <div id="lane-stage" class="game-stage"></div>
+          <div class="lane-table" tabindex="0" role="region" data-say-label="laneResults">
+            <table>
+              <thead><tr>
+                <th scope="col" data-say="lanePlace"></th><th scope="col" data-say="laneNumber"></th>
+                <th scope="col" data-say="laneAthlete"></th><th scope="col" data-say="laneNation"></th>
+                <th scope="col" data-say="laneReaction"></th><th scope="col" data-say="laneSplits"></th>
+                <th scope="col" data-say="laneTime"></th>
+              </tr></thead>
+              <tbody id="lane-rows"></tbody>
+            </table>
+          </div>
+          <div class="feed-row">
+            <label class="feed-url"><span data-say="feedUrl"></span><input type="url" id="lane-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://"></label>
+            <button type="button" class="fam-button" id="lane-load" data-say="feedLoad"></button>
+            <button type="button" class="fam-button" id="lane-pick" data-say="feedFile"></button>
+            <input type="file" id="lane-file" accept="application/json,.json" hidden>
+          </div>
+          <p id="lane-status" role="status"></p>
+          <p><a href="examples/races/track-100m-meeting.json" data-say="laneTrackFile"></a> · <a href="examples/races/pool-200m-meeting.json" data-say="lanePoolFile"></a> · <a href="docs/results.html" data-say="laneDocs"></a></p>
+        </div>
       </section>
 
       <section class="more" id="live" aria-labelledby="live-title">
@@ -716,13 +776,26 @@ const OWN_TABS = [
 const OPEN_SCRIPT = `(function () {
   if (location.hash !== "") return;
   var keys = Array.from(new URLSearchParams(location.search).keys());
-  var parts = [["atlas", /^place$/], ["parks", /^park(league|status|era|q|all)$/], ["grounds", /^ground(group|status|country|q|all)$/], ["pitches", /^pitches/], ["providers", /^pointsport$/], ["venues", /^f(v|spin|game|roof|walls|boards|stands|labels|markings|building|lighting|wash|viewpoint|yaw|pitch|zoom|sound|volume|level)$/]];
+  var parts = [["atlas", /^place$/], ["parks", /^park(league|status|era|q|all)$/], ["grounds", /^ground(group|status|country|q|all)$/], ["pitches", /^pitches/], ["providers", /^pointsport$/], ["venues", /^f(v|spin|game|roof|walls|boards|stands|labels|markings|building|lighting|wash|viewpoint|seat|yaw|pitch|zoom|sound|volume|level)$/]];
   var part = parts.find(function (one) { return keys.some(function (key) { return one[1].test(key); }); });
   if (part) history.replaceState(history.state, "", location.pathname + location.search + "#" + part[0]);
 })();`;
 
 const parts: Record<string, string> = {
-  header: familyHeader({ id, links: [{ href: "docs/", say: "pageDocs" }, { href: "api.html", say: "pageApi" }, { href: "halls.html", say: "pageHalls" }] }),
+  header: familyHeader({ id, links: [{ href: "docs/", say: "pageDocs" }, { href: "api.html", say: "pageApi" }, { href: "halls.html", say: "pageHalls" }] })
+    .replace("<kazoku-language-picker ", "<kazoku-language-picker hidden ")
+    .replace("</header>", `<div class="page-choices">
+          <div class="fam-seg" role="group" data-testid="language" data-say-label="menu_language">
+            <button type="button" data-value="en" lang="en" aria-pressed="true">English</button>
+            <button type="button" data-value="ja" lang="ja" aria-pressed="false">日本語</button>
+          </div>
+          <div class="fam-seg" role="group" data-testid="theme" data-say-label="menu_theme" ${help("The page's light or dark. Drawings follow it unless they are told otherwise.", "ページのライト／ダークを選びます。特に指定しなければ、図もこれに従います。")}>
+            <button type="button" data-value="auto" aria-pressed="true" data-say="theme_auto"></button>
+            <button type="button" data-value="light" aria-pressed="false" data-say="theme_light"></button>
+            <button type="button" data-value="dark" aria-pressed="false" data-say="theme_dark"></button>
+          </div>
+        </div>
+      </header>`),
   footer: pageFooter,
   unreviewed: familyUnreviewed({ id }),
   script: `<script>${FAMILY_SCRIPT}</script>\n    <script type="module" src="kazoku-parts.js"></script>`,

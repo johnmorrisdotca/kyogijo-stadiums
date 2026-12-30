@@ -31,6 +31,20 @@ async function swing(page) {
   return Math.abs(d) < 1e-4 ? 0 : Math.sign(d);
 }
 
+test("the featured arena has lighting and light colour buttons and keeps both choices in the address", async ({ page }) => {
+  const errors = await open(page, "?lang=en");
+  const bar = page.locator(at("feature-bar"));
+  await expect(bar.locator(`${at("lighting")} button`)).toHaveCount(7);
+  await expect(bar.locator(`${at("wash")} button`)).toHaveCount(5);
+  await bar.locator(`${at("lighting")} button[data-value="lightsDown"]`).click();
+  await bar.locator(`${at("wash")} button[data-value="blue"]`).click();
+  await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-lighting", "lightsDown");
+  const params = new URL(page.url()).searchParams;
+  expect(params.get("flighting")).toBe("lightsDown");
+  expect(params.get("fwash")).toBe("blue");
+  expect(errors).toEqual([]);
+});
+
 test("leads the Venues tab with a real arena that waits still, turns while the pointer is over it, and a reader who prefers reduced motion gets it still", async ({ page }) => {
   const errors = await open(page);
   const play = page.locator(`${STAGE} .ky-turn-controls button[data-act="play"]`);

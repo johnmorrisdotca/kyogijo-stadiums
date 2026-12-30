@@ -45,6 +45,25 @@ The end and corner views look from the side opposite the scoreboard of a field (
 
 A view is `{ yaw, pitch, zoom }`: the turn about the vertical in degrees, the tip back from straight overhead in degrees (0 to 84, so the eye never goes below the floor), and the zoom (0.5 to 4). The scene is fitted to the box once for the whole turn at the view's pitch, so every viewpoint and every turn shows the whole surface, and turning never changes the zoom (see below). `TURN_PRESETS`, `LONG_PRESETS`, `NET_PRESETS` and `CURLING_PRESETS` are the viewpoints as numbers.
 
+### From the stands
+
+Choose a level and a side of the rink or basketball court. Levels count from the floor up, including courtside seats. The sides `top`, `bottom`, `left` and `right` follow the wide drawing. The camera looks towards the centre from a row in the chosen tier. You can see the near rows in front of you.
+
+```ts no-run
+import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";
+
+const options = { sport: "nhl", crowd: true } as const;
+const view = mountKyogijoTurn(document.querySelector("#rink")!, options, { seat: { level: 2, side: "top" } });
+view.update(options, { seat: { level: 1, side: "left" } });
+view.preset("overhead");
+```
+
+The same `seat` setting works with `turnMarkup`. A seat takes priority over the opening viewpoint. If the stands or the level are missing, the view uses the usual opening settings. For a named NHL arena, use `arena` and `crowd: { real: true }` to use its own tiers.
+
+Choosing a seat stops the auto-turn. Zoom keeps the camera in place. Turning, tilting or choosing one of the four viewpoints takes it back outside. Reset returns to the opening seat. Pass `seat: false` to `update` to clear it.
+
+The demo keeps the choice in the address, for example `?sport=nhl&view=3d&seat=2-top`. The featured arena uses `fseat` so its choice is independent.
+
 ### A steady zoom
 
 The fit looks at the scene at **every angle of the circle** at the view's pitch (every 5 degrees, with a margin of 3 percent of the box round it) and takes the one scale and the one centre that hold all of them. So the scale does not change while the view turns, by hand or by itself, and the surface does not sway: at no angle is any of it outside the box, and the floor is the same size side-on as end-on. The fit used to be made for each angle alone, which kept every angle in the box but zoomed the surface in and out as it turned: the largest scale was about 1.7 to 1.9 times the smallest overhead, 1.5 times at 30 degrees and 1.15 to 1.65 times from 60 to 80, for a long floor.
@@ -137,6 +156,14 @@ console.log(html.includes("ky-up-roof"), html.includes("ky-crowd"));
 ```
 
 The venue is on when the drawing has a `crowd` or is a dojo, and `venue: false` leaves it out (the floor then draws the flat crowd as before). With it on the floor draws no crowd, only the ground the stands stand on. `uprights: false` leaves the venue out too, unless `venue: true` asks for it. A badge has none.
+
+### A generic venue
+
+Choose **Venue** in the 3D demo to add stands, flags, lighting and a scoreboard together. The indoor layout has roof lights and a hanging board. Outdoor fields have light towers and a screen at one end. When a game has its own scoreboard, it takes the place of the venue's board. The flags, lights and their positions are our own design.
+
+For the usual stands with ribbon boards and a hanging board, set `crowd: { boards: true }`. Set `crowd.home` and `crowd.away` for the team colours.
+
+![Pool stands with team flags, roof lights and a scoreboard](./pictures/turn-venue-desk-light.webp)
 
 ## The auto-turn
 

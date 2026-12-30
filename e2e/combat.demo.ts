@@ -2,13 +2,12 @@
 // and its mesh fence.
 import { expect, test } from "@playwright/test";
 
-import { at, noSidewaysScroll, open, openGroups, svg, tap, pickSurface } from "./demo.ts";
+import { at, noSidewaysScroll, open, svg, tap, pickSurface } from "./demo.ts";
 
 const drawn = (page) => svg(page).evaluate((node) => node.outerHTML.length);
 
 test("the cage shows the look and the width, and hides the controls of the other budo sports", async ({ page }) => {
   const errors = await open(page, "?sport=mma&lang=en&help=off");
-  await openGroups(page);
   await expect(page.locator(at("budo-look"))).toBeVisible();
   await expect(page.locator(at("cage-size"))).toBeVisible();
   await expect(page.locator(at("budo-areas"))).toBeHidden();
@@ -23,7 +22,6 @@ test("the cage shows the look and the width, and hides the controls of the other
 
 test("a tap on a width redraws the cage, the address follows, and the buttons are finger-wide", async ({ page }, testInfo) => {
   await open(page, "?sport=mma&lang=en&help=off");
-  await openGroups(page);
   expect(await svg(page).evaluate((node) => node.querySelectorAll(".ky-bud-pad").length)).toBe(8);
   const before = await drawn(page);
   await tap(page, `${at("cage-size")} button[data-value="25"]`, testInfo);
@@ -60,7 +58,6 @@ test("the cage stands up in 3D: a solid platform, eight padded posts and a fence
 
 test("the ring shows the look and the league, and draws its ropes and four corners; in 3D it has a solid platform, four posts and the ropes", async ({ page }) => {
   const errors = await open(page, "?sport=boxing&lang=en&help=off");
-  await openGroups(page);
   await expect(page.locator(at("budo-look"))).toBeVisible();
   await expect(page.locator(at("cage-size"))).toBeHidden();
   await expect(page.locator(at("budo-areas"))).toBeHidden();
@@ -77,7 +74,6 @@ test("the ring shows the look and the league, and draws its ropes and four corne
 
 test("the wrestling mat shows its league, draws the UWW's band and a folkstyle mat's starting lines, and stands the UWW's mat on a platform in 3D", async ({ page }) => {
   const errors = await open(page, "?sport=wrestling&lang=en&help=off");
-  await openGroups(page);
   await expect(page.locator(at("budo-look"))).toBeVisible();
   await expect(page.locator(at("cage-size"))).toBeHidden();
   expect(await svg(page).evaluate((node) => node.querySelectorAll(".ky-bud-t3").length)).toBe(1);
@@ -93,7 +89,6 @@ test("the wrestling mat shows its league, draws the UWW's band and a folkstyle m
 
 test("the professional wrestling ring draws three ropes' extensions and four posts; in 3D it has a solid platform, four posts and no ties", async ({ page }) => {
   const errors = await open(page, "?sport=prowrestling&lang=en&help=off");
-  await openGroups(page);
   await expect(page.locator(at("budo-look"))).toBeVisible();
   expect(await svg(page).evaluate((node) => node.querySelectorAll(".ky-bud-rope").length)).toBeGreaterThan(0);
   await open(page, "?sport=prowrestling&view=3d&lang=en&help=off");

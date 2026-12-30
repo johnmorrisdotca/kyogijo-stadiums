@@ -124,13 +124,31 @@ export function box(o: Pick<BuildOptions, "features">, names: string | readonly 
  * The water of a pool, in metres from the corner `(x, y)`: the colour, then, for a look that has it, the gradient across the lanes, the floor's tiles and the light on the water. Tiles and light are
  * laid at the pool's own place, so that two pools side by side show one floor.
  */
-export function waterMarkup(o: Pick<BuildOptions, "features">, ids: PoolIds, look: PoolLook, x: number, y: number, length: number, width: number, clip?: string): string {
+export function waterMarkup(o: Pick<BuildOptions, "features" | "basin">, ids: PoolIds, look: PoolLook, x: number, y: number, length: number, width: number, clip?: string): string {
+  if (o.basin !== undefined) {
+    if (look === "tiled") o.basin.tiles = ids.floor;
+    return "";
+  }
   const at = { x: feet(x), y: feet(y), width: feet(length), height: feet(width), "clip-path": clip };
   let out = el("rect", { class: ft(o, "water", "ky-surface"), x: at.x, y: at.y, width: at.width, height: at.height });
   if (look !== "flat") out += el("rect", { class: "ky-pl-wg", ...at, fill: `url(#${ids.water})` });
   if (look === "tiled") out += el("rect", { class: "ky-pl-tl", ...at, fill: `url(#${ids.floor})` });
   if (look !== "flat") out += el("rect", { class: "ky-pl-ls", ...at, fill: `url(#${ids.caustic})` });
   return out;
+}
+
+// Leave a hole through the deck and gutter so the water can show the floor below.
+export function poolBase(o: BuildOptions, ids: PoolIds, plan: { length: number; width: number; seed: number; look: PoolLook }, deck: string, base: string): string {
+  if (o.basin === undefined) return deck + base;
+  const [w, h] = [feet(plan.length), feet(plan.width)];
+  const id = `${ids.water}-deck`;
+  const edge = `M-10000 -10000H10000V10000H-10000Z M0 0H${num(w)}V${num(h)}H0Z`;
+  const clip = el("clipPath", { id }, el("path", { d: edge, "clip-rule": "evenodd" }));
+  const ground = el("g", { "clip-path": `url(#${id})`, opacity: o.basin.cut ? 0.22 : 1 }, deck + base);
+  const ripples = plan.look !== "flat" ? "" : el("pattern", { id: ids.caustic, width: CAUSTIC_TILE, height: CAUSTIC_TILE, patternUnits: "userSpaceOnUse" }, el("path", { fill: "none", stroke: "#fff", "stroke-width": 0.2, d: causticPath(plan.seed) }));
+  const water = el("rect", { width: w, height: h, fill: plan.look === "flat" ? "#29a2d0" : `url(#${ids.water})` });
+  const shine = el("rect", { width: w, height: h, fill: `url(#${ids.caustic})`, opacity: 0.5 });
+  return el("defs", {}, clip + ripples) + ground + el("g", { class: "ky-pl-water", opacity: 0.32 }, water + shine);
 }
 
 /** The deck as a rectangle in feet: the colour, then its tiles. */

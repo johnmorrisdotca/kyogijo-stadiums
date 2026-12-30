@@ -563,6 +563,23 @@ function dataPage() {
 }
 
 
+function bowlingPage() {
+  return {
+    slug: "gallery-bowling",
+    title: "Gallery: ten-pin bowling",
+    ja: "ボウリング",
+    intro: "Follow the boards from the approach across the foul line to the ten pins and the pit.",
+    sections: [
+      section("ten-pin", "One lane", "The head pin stands 60 feet from the foul line. The close-ups start one foot before the head pin.", [
+        item("bowling-plan", "From above", drawing({}, "drawBowlingLane")),
+        item("bowling-3d", "From the approach side", drawing({ view: "3d" }, "drawBowlingLane")),
+        item("bowling-deck", "The pin spots from above", drawing({ part: "deck" }, "drawBowlingLane")),
+        item("bowling-deck-3d", "Ten pins and the pit", drawing({ part: "deck", view: "3d" }, "drawBowlingLane")),
+      ]),
+    ],
+  };
+}
+
 function curlingPage() {
   // Made-up stones from a fixed formula, no real game: some in the house, some guards, some in between.
   const crowd = `const luck = (n) => {\n  const v = Math.sin(n * 12.9898) * 43758.5453;\n  return v - Math.floor(v);\n};\nconst bell = (n) => luck(n) + luck(n + 1) + luck(n + 2) - 1.5;\nconst stones = Array.from({ length: 240 }, (_, i) => {\n  const inHouse = luck(i * 7) < 0.45;\n  return { x: bell(i * 5) * (inHouse ? 3 : 2.5), y: inHouse ? bell(i * 11) * 3 : -8 - 9 * luck(i * 13), team: i % 2 ? "home" : "away" };\n});`;
@@ -1501,7 +1518,7 @@ function boardsPage() {
   };
 }
 
-export const GALLERY_BUILDERS = [surfacesPage, soccerPage, leaguesPage, yearsPage, placesPage, venuesPage, stadiumsPage, specialPage, dataPage, curlingPage, courtsPage, fieldsPage, poolsPage, athleticsPage, skatingPage, budoPage, combatPage, stylingPage, rangesPage, layoutsPage, multiPage, judgingPage, boardsPage, pageantPage, situationPage];
+export const GALLERY_BUILDERS = [surfacesPage, soccerPage, leaguesPage, yearsPage, placesPage, venuesPage, stadiumsPage, specialPage, dataPage, curlingPage, bowlingPage, courtsPage, fieldsPage, poolsPage, athleticsPage, skatingPage, budoPage, combatPage, stylingPage, rangesPage, layoutsPage, multiPage, judgingPage, boardsPage, pageantPage, situationPage];
 
 /** The sections of every page, with each item's picture made by running its code. */
 export function galleryData(lib) {

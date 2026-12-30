@@ -358,6 +358,78 @@ describe("what stands on the other fields", () => {
 });
 
 describe("what stands on the pools", () => {
+  it("puts the T ends on the floor and the ropes above them, with the cutaway on the near side", () => {
+    const model = buildTurn({ sport: "swimming", pool: { section: true } });
+    const part = (id: string) => model.planes.find((p) => p.id === id)!;
+    const floor = part("basin-floor");
+    expect(floor.o[2]).toBeCloseTo(-2.5 * M);
+    expect(floor.svg).toContain("M6.56 12.3H157.48M6.56 10.66V13.94M157.48 10.66V13.94");
+    expect(model.floor).not.toContain("H157.48M6.56");
+    expect(model.floor).toContain('class="ky-pl-water"');
+    expect(model.floor).toContain("ky-pl-r-red");
+    expect(part("basin-start").svg).toContain(" 0.984h1.64");
+    expect(part("basin-turn").svg).toContain(" 0.984h1.64");
+    expect(fadeOf(part("basin-south"), 0, 60)).toBe(0);
+    expect(fadeOf(part("basin-north"), 0, 60)).toBe(1);
+    const { stack } = layoutOf(model, { yaw: 0, pitch: 60, zoom: 1 }, 900, 540);
+    expect(stack[1]).toBeLessThan(stack[0]);
+    expect(stack[model.planes.indexOf(part("block-1-start-top")) + 1]).toBeGreaterThan(stack[0]);
+  });
+
+  it("paints the tiles and the chosen lane colour on the basin floor and the targets on the walls", () => {
+    const model = buildTurn({ id: "pool", sport: "swimming", pool: { look: "tiled" }, featureColors: { "lane-lines": "#ff0000" } });
+    expect(model.floor).toContain('id="pool-ft"');
+    expect(model.planes[0].svg).toContain('fill="url(#pool-ft)"');
+    expect(model.planes[0].svg).toContain('stroke="#ff0000"');
+    expect(model.planes.find((p) => p.id === "basin-start")!.svg).toContain('stroke="#ff0000"');
+    const unsafe = buildTurn({ sport: "swimming", featureColors: { "lane-lines": 'red" onload="bad' } });
+    expect(unsafe.planes[0].svg).not.toContain("onload");
+  });
+
+  it("limits the touch panels to the depth of a shallow pool", () => {
+    const model = buildTurn({ sport: "swimming", pool: { section: { depth: 0.5 } } });
+    for (const id of ["basin-start", "basin-turn"]) {
+      expect(model.planes.find((p) => p.id === id)!.svg).toContain('height="1.64" fill="#f4d86c"');
+    }
+  });
+
+  it("keeps the flat fixtures when only some uprights are raised", () => {
+    const model = buildTurn({ sport: "swimming" }, { uprights: { only: ["starting-blocks"] } });
+    expect(model.floor).toContain('class="ky-pl-fa"');
+    expect(model.floor).toContain('class="ky-pl-fs"');
+    expect(model.planes.some((p) => p.id.startsWith("basin-"))).toBe(false);
+    expect(buildTurn({ sport: "swimming" }, { uprights: { only: [] } }).planes).toEqual([]);
+  });
+
+  it("uses the course depth or the requested depth, with a shallow end for warm-up", () => {
+    const short = buildTurn({ sport: "swimming", pool: { course: "short" } });
+    expect(short.planes[0].o[2]).toBeCloseTo(-2 * M);
+    expect(fadeOf(short.planes.find((p) => p.id === "basin-south")!, 0, 60)).toBeCloseTo(0.12);
+    const shared = buildTurn({ sport: "swimming", pool: { section: { depth: 3, exaggerate: 5 } } });
+    expect(shared.planes[0].o[2]).toBeCloseTo(-3 * M);
+    const warm = buildTurn({ sport: "swimming", pool: { kind: "warm-up", course: "short" } });
+    expect(warm.planes[0].o[2]).toBeCloseTo(-M);
+    expect(warm.planes[0].u[2]).toBeCloseTo(-M);
+    expect(warm.planes.find((p) => p.id === "basin-start")!.svg).not.toContain("<rect");
+  });
+
+  it("shows the well and the step down into the deeper artistic swimming area", () => {
+    expect(buildTurn({ sport: "waterpolo" }).planes[0].o[2]).toBeCloseTo(-2 * M);
+    const well = buildTurn({ sport: "diving" }).planes[0];
+    expect(well.o[2]).toBeCloseTo(-5 * M);
+    expect(well.svg).toContain("<path");
+    expect(buildTurn({ sport: "artisticswimming" }).planes[0].o[2]).toBeCloseTo(-3 * M);
+    const { planes } = buildTurn({ sport: "artisticswimming", pool: { area: "minimum" } });
+    expect(planes[0].o[2]).toBeCloseTo(-2 * M);
+    expect(planes.find((p) => p.id === "basin-deep")!.o[2]).toBeCloseTo(-3 * M);
+    expect(planes.filter((p) => p.id.startsWith("basin-step-"))).toHaveLength(4);
+  });
+
+  it("keeps the flat drawing for a floor alone and for a hall of several pools", () => {
+    expect(buildTurn({ sport: "swimming" }, { uprights: false }).planes).toEqual([]);
+    expect(buildTurn({ sport: "swimming", pool: { venue: "natatorium" } }).planes.some((p) => p.id.startsWith("basin-"))).toBe(false);
+  });
+
   it("stands a block 0.7 m high in each lane at each end of a swimming pool, numbered, with a flagged rope 1.8 m up five metres from each wall and the false start rope 1.2 m up at 15 m", () => {
     const { by, u } = find("swimming");
     expect(by("starting-blocks").planes.filter((p) => p.id.endsWith("-top"))).toHaveLength(16);

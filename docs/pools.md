@@ -87,6 +87,24 @@ The scenes and the other renderers read the patterns, the gradients and the dash
 
 `pool.section: true` draws a section along the pool under the plan, on the same scale along the pool: the water and its depth, the blocks and touch panels at the walls, a pennant for the backstroke flags 5 m from each end, a dot and a pole for the false start rope at 15 m, a lane rope at the surface, the lane marking on the floor, the depth as a dimension, and the least depth the rules ask near a wall with blocks (1.35 m, a dashed line from 1 to 6 m). The depth is 2.5 m for a 50 m pool and 2.0 m for a 25 m one, or `section: { depth }`. The height is exaggerated (2.5 times by default, `exaggerate`): a pool 50 m long and 2.5 m deep is a sliver otherwise, and the description says the section's depth.
 
+## Pools in 3D
+
+Turn a single pool to see the floor through the water. In the demo, choose **Cutaway** to open the near wall. In a 3D view, `pool: { section: true }` gives the same cutaway. The height of the side section in the plan can be exaggerated. In 3D the depth is always to scale.
+
+![A cutaway with ropes at the waterline and T marks on the floor](./pictures/turn-pool-desk-light.webp)
+
+The lines end 2 m from each wall with a 1 m cross line. The targets on the walls have a cross line 0.30 m below the surface. The side section marks that depth and the 0.80 m level of the slip-resistant surface. The blocks sit on the deck against the end walls.
+
+| Pool | Depth drawn |
+| --- | --- |
+| Swimming | 2.5 m for a long course and 2 m for a short course. Set `section.depth` in metres to choose another depth. |
+| Warm-up without blocks | A slope from 1 m to the chosen depth. |
+| Diving | 5 m across the well. |
+| Water polo | 2 m. |
+| Artistic swimming | 3 m, or 2 m with a 3 m deep area in the minimum layout. |
+
+See the [World Aquatics rules and drawing choices](./sources.md#the-swimming-pool). For a hall of several pools or a pace chart, the view uses the plan.
+
 ## The lanes of a race
 
 `pool.race` puts a race on the pool: the swimmers in their lanes with their names and flags at the starting end, and, once the race is swum, each place (a medal for the first three), time, reaction time and the splits at the turning end.

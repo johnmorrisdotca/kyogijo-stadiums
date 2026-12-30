@@ -3,6 +3,7 @@
 // keyframes in time, and every channel runs through them as a monotone cubic (Fritsch and Carlson), so that it is smooth where it passes a keyframe (the speed does not jump),
 // never overshoots between two (a layer's opacity stays between 0 and 1), and is still at its first keyframe. Nothing here touches a page: the same path can be worked out in
 // Node, tested frame by frame, and handed to the mount, which draws it.
+import type { DistrictPlan } from "./district.ts";
 import { LENS, LONG_PRESETS, presetView } from "./turn.camera.ts";
 
 /** The stages of the fly-through, in order. */
@@ -143,10 +144,15 @@ function tableOf(keys: readonly Keyframe[]): Table {
 
 /** The camera at a moment of a path. After the last keyframe the arena goes on turning and nothing else moves. Before the first, the first. */
 export function cameraAt(flight: Flight, time: number): Camera {
-  const { times, values, slopes } = tableOf(flight.keys);
+  const out = cameraAlong(flight.keys, time);
+  if (time > flight.end) out.yaw += flight.tail * (time - flight.end);
+  return out;
+}
+
+function cameraAlong(keys: readonly Keyframe[], time: number): Camera {
+  const { times, values, slopes } = tableOf(keys);
   const out = {} as Camera;
   for (const channel of CHANNELS) out[channel] = hermite(times, values[channel], slopes[channel], time);
-  if (time > flight.end) out.yaw += flight.tail * (time - flight.end);
   return out;
 }
 
@@ -175,6 +181,38 @@ export function foldTime(flight: Flight, time: number): number {
 
 /** The camera's defaults: the map, from far above, with nothing of the arena showing. */
 const BASE: Camera = { logSpan: 0, ax: 0, ay: 0, north: 0, map: 1, site: 0, arena: 0, yaw: 0, pitch: 0, logZoom: 0, logLens: Math.log(LENS), roof: 1, game: 0 };
+
+/** A flight over one district. Here ax and ay are the point on the ground to look at, in feet from the middle of the plan. */
+export function districtFlight(plan: Pick<DistrictPlan, "view" | "members">, openingZoom = 1) {
+  const { view, members } = plan;
+  const shortSide = Math.min(view.w, view.h);
+  const longSide = Math.max(view.w, view.h);
+  const opening = { ...BASE, logZoom: Math.log(openingZoom) };
+  const keys: Keyframe[] = [{ t: 0, camera: opening }];
+  const stops: number[] = [];
+  let t = 0;
+  for (const { at, footprint } of members) {
+    const ax = at[0] - (view.x + view.w / 2);
+    const ay = at[1] - (view.y + view.h / 2);
+    const radius = Math.max(...footprint.map(([x, y]) => Math.hypot(x - at[0], y - at[1])));
+    const zoom = clamp(shortSide / (3 * radius), 1, 12);
+    const camera = { ...BASE, ax, ay, logZoom: Math.log(zoom) };
+    const from = keys[keys.length - 1].camera;
+    const distance = Math.hypot(ax - from.ax, ay - from.ay);
+    const seconds = clamp(1.4 + (distance / longSide) * 3, 1.4, 4);
+    // Pull back on the longer crossings so the streets between the two venues come into view.
+    const crossing = Math.max(1, shortSide / Math.max(1, 2 * distance));
+    const halfway = { ...camera, ax: (ax + from.ax) / 2, ay: (ay + from.ay) / 2, logZoom: Math.min(from.logZoom, camera.logZoom, Math.log(crossing)) };
+    keys.push({ t: t + seconds / 2, camera: halfway });
+    t += seconds;
+    stops.push(t);
+    keys.push({ t, camera }, { t: t + 1.2, camera });
+    t += 1.2;
+  }
+  const end = t + 1.6;
+  keys.push({ t: end, camera: opening });
+  return { stops, end, at: (time: number) => cameraAlong(keys, time) };
+}
 
 /** The keyframes of each stage in order. Each stage's first key is where it starts (and is the last key of the stage before it, the one that arrives). `dt` is the seconds from the key before. */
 interface Block {

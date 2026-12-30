@@ -266,8 +266,8 @@ export function followWindow(shot: FollowShot, box: FollowBox, view: FollowBox, 
 const STOPS: readonly string[] = ["whistle", "goal"];
 
 /**
- * The faceoff dot, in the timeline's frame, while the play is stopped at `t`: from a whistle or a goal until the next `faceoff` event that has a place (`x` and `y`), the place of that faceoff.
- * `undefined` while the play goes on, and always for a timeline with no `faceoff` events: the camera then follows the puck through the stoppage as at any other time.
+ * The faceoff dot, in the timeline's frame, while the play is stopped at `t`. Use the active stoppage's place, or, for a timeline without stoppages, the next `faceoff` after a whistle or a goal.
+ * `undefined` while play goes on or the dot has no place.
  * @example
  * ```ts
  * import { followStop } from "@johnmorrisdotca/kyogijo-stadiums/replay";
@@ -277,6 +277,10 @@ const STOPS: readonly string[] = ["whistle", "goal"];
  * ```
  */
 export function followStop(timeline: ReplayTimeline, t: number): [number, number] | undefined {
+  if (timeline.stoppages?.length) {
+    const stop = timeline.stoppages.find((s) => s.start <= t && t < s.end);
+    return isNum(stop?.x) && isNum(stop?.y) ? [stop.x, stop.y] : undefined;
+  }
   const events = replayEvents(timeline);
   let stopped = false;
   for (const e of events) {

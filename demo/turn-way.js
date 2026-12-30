@@ -56,7 +56,7 @@ export function turnOnHover(view, control, where = () => control.view().yaw) {
   });
   view.addEventListener("pointerenter", (event) => {
     // A reader who has used the Auto-turn button or the Space key has chosen for themselves: the pointer coming back over the view does not turn it again behind their back.
-    if (event.pointerType !== "mouse" || reduced.matches || control.playing || chosen) return;
+    if (event.pointerType !== "mouse" || reduced.matches || control.playing || chosen || view.closest('[data-preset="seat"]') !== null) return;
     hover.on = true;
     if (!control.play()) hover.on = false;
   });
@@ -66,7 +66,7 @@ export function turnOnHover(view, control, where = () => control.view().yaw) {
     control.pause();
   });
   view.addEventListener("click", () => {
-    if (lastPointer === "mouse") return;
+    if (lastPointer === "mouse" || view.closest('[data-preset="seat"]') !== null) return;
     // A drag that ended on the view is not a tap.
     if (Math.abs(((yaw() - downYaw + 540) % 360) - 180) > 3) return;
     hover.on = false;
@@ -144,6 +144,7 @@ export function keepCamera(prefix = "", params = new URLSearchParams(location.se
     chose(write) {
       held = undefined;
       carried = undefined;
+      playing = false;
       write?.();
     },
     /** Write the turn the reader made by hand into an address's parameters (rounded to what the eye can tell apart). */

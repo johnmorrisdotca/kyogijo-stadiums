@@ -263,7 +263,7 @@ describe("the swimming pool drawn", () => {
     const root = parse(text);
     const section = withClass(root, "ky-pl-section");
     expect(section).toHaveLength(1);
-    expect(walk(section[0]).filter((n) => n.name === "text").map((n) => n.text)).toEqual(expect.arrayContaining(["5 m", "15 m", "1.35 m", "2.5 m"]));
+    expect(walk(section[0]).filter((n) => n.name === "text").map((n) => n.text)).toEqual(expect.arrayContaining(["5 m", "15 m", "0.30 m", "0.80 m", "1.35 m", "2.5 m"]));
     expect(describeDrawing({ sport: "swimming", pool: { section: true } }).description).toContain("2.5 metres deep");
     expect(drawKyogijo({ sport: "swimming", id: "s", pool: { section: { depth: 3 } } })).toContain("3 m");
     const short = drawKyogijo({ sport: "swimming", id: "s", pool: { course: "short", section: true } });
