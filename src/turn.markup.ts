@@ -6,6 +6,7 @@ import { TURN_PRESET_NAMES, cameraMatrix, depthOf, eyeDistance, fit, matrix3d, m
 import { APART, cross, facing, fadeOf, n, size, unit, type Plane } from "./turn.kit.ts";
 import { buildTurn, turnWords, type TurnModel, type TurnSettings } from "./turn.model.ts";
 import { atSeat, seatPlacement } from "./turn.seat.ts";
+import { reflectionId, shadeField, skyMarkup, skyReflection } from "./turn.sky.ts";
 import { KYOGIJO_TURN_STYLE } from "./turn.style.ts";
 import { esc } from "./format.ts";
 import { turnBoardMarkup } from "./overlay.ts";
@@ -255,12 +256,14 @@ export function cropMarkup(model: TurnModel, p: Plane, transform: string, stack:
 /** The floor as an element: the flat drawing, in the pixels of the scene. */
 export function floorMarkup(model: TurnModel, transform: string, stack: number, raster = 1): string {
   const vb = model.viewBox;
-  return `<div class="ky-turn-floor"${raster === 1 ? "" : ` data-raster="${raster}"`} style="width:${px(vb.w * model.scale * raster)}px;height:${px(vb.h * model.scale * raster)}px;transform:${transform};z-index:${stack}">${model.floor}</div>`;
+  const floor = model.sky?.groups === undefined ? shadeField(model.floor, model.sky, model.uprights.area, model.id) : model.floor;
+  return `<div class="ky-turn-floor"${raster === 1 ? "" : ` data-raster="${raster}"`} style="width:${px(vb.w * model.scale * raster)}px;height:${px(vb.h * model.scale * raster)}px;transform:${transform};z-index:${stack}">${floor}</div>`;
 }
 
 /** The patterns the venue's planes are drawn with, once, in a box of no size: every plane's SVG reads them by id, and the crowd's colours are on this element. */
 export function defsMarkup(model: TurnModel): string {
-  return model.defs === "" ? "" : `<svg class="ky-turn-defs" xmlns="http://www.w3.org/2000/svg" width="0" height="0"${model.crowdStyle === "" ? "" : ` style="${esc(model.crowdStyle)}"`} aria-hidden="true" focusable="false"><defs>${model.defs}</defs></svg>`;
+  const defs = model.defs + (model.sky === undefined ? "" : skyReflection(model.sky, model.id));
+  return defs === "" ? "" : `<svg class="ky-turn-defs" xmlns="http://www.w3.org/2000/svg" width="0" height="0"${model.crowdStyle === "" ? "" : ` style="${esc(model.crowdStyle)}"`} aria-hidden="true" focusable="false"><defs>${defs}</defs></svg>`;
 }
 
 /**
@@ -274,7 +277,14 @@ export function worldAttributes(model: TurnModel): string {
 
 /** The floor and the planes of a model, laid out. */
 export function worldMarkup(model: TurnModel, layout: Layout, raster: Raster = 1): string {
-  return defsMarkup(model) + floorMarkup(model, layout.transforms[0], layout.stack[0], shareOf(raster, 0)) + model.planes.map((p, i) => (p.crop === true ? cropMarkup(model, p, layout.transforms[i + 1], layout.stack[i + 1], layout.fade[i + 1], shareOf(raster, i + 1)) : planeMarkup(p, model.scale, layout.transforms[i + 1], layout.stack[i + 1], layout.fade[i + 1], shareOf(raster, i + 1)))).join("");
+  const sky = model.sky;
+  const reflection = sky === undefined ? "" : reflectionId(model.id);
+  const panes = (p: Plane): Plane => {
+    if (sky === undefined || (sky.groups !== undefined && !sky.groups.includes(p.group ?? APART))) return p;
+    const svg = p.svg.replace(/class="(u-glazing|u-tower-glass|u-suite-win|u-glass)"/g, `class="$1" style="fill:url(#${reflection})"`);
+    return svg === p.svg ? p : { ...p, svg };
+  };
+  return defsMarkup(model) + floorMarkup(model, layout.transforms[0], layout.stack[0], shareOf(raster, 0)) + model.planes.map((p, i) => (p.crop === true ? cropMarkup(model, p, layout.transforms[i + 1], layout.stack[i + 1], layout.fade[i + 1], shareOf(raster, i + 1)) : planeMarkup(panes(p), model.scale, layout.transforms[i + 1], layout.stack[i + 1], layout.fade[i + 1], shareOf(raster, i + 1)))).join("");
 }
 
 /** The buttons under the view. */
@@ -314,7 +324,7 @@ export function turnMarkupOf(model: TurnModel, settings: TurnSettings = {}, rast
   return (
     `<div class="ky-turn" id="${esc(model.id)}" data-sport="${esc(String(sport))}" data-mode="3d" data-touch="${settings.touch === "turn" ? "turn" : "scroll"}" data-preset="${atSeat(model.seat, view) ? "seat" : presetOf(view, model.presets ?? sport) ?? "custom"}"${model.lighting === undefined ? "" : ` data-lighting="${model.lighting}"`}${theme === "light" || theme === "dark" ? ` data-theme="${theme}"` : ""} lang="${model.language}">` +
     sheet +
-    `<div class="ky-turn-view" tabindex="0" role="group" aria-roledescription="${esc(words.region)}" aria-label="${esc(model.title)}" aria-describedby="${esc(model.id)}-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - 0 1 2 3 4 Home Space"><div ${worldAttributes(model)}>${worldMarkup(model, layout, raster)}</div>${model.board === undefined ? "" : turnBoardMarkup(model.board)}</div>` +
+    `<div class="ky-turn-view" tabindex="0" role="group" aria-roledescription="${esc(words.region)}" aria-label="${esc(model.title)}" aria-describedby="${esc(model.id)}-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + - 0 1 2 3 4 Home Space">${skyMarkup(model.sky, view, width, height)}<div ${worldAttributes(model)}>${worldMarkup(model, layout, raster)}</div>${model.board === undefined ? "" : turnBoardMarkup(model.board)}</div>` +
     `<p class="ky-turn-help" id="${esc(model.id)}-help">${esc(keys)}</p>` +
     (settings.controls === false ? "" : controlsMarkup(model, view, false, turnDirection(settings.direction))) +
     `<div class="ky-turn-live" role="status" aria-live="polite"></div>` +

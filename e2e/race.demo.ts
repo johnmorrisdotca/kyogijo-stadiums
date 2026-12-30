@@ -652,6 +652,23 @@ async function bare(page, ground = "circuit") {
   }, ground);
 }
 
+test("the sound clock sees manual 3D zoom with the follow camera off", async ({ page }) => {
+  await bare(page);
+  const zooms = await page.evaluate(async () => {
+    const { raceClocks } = (await import("./dist/circuits.race.clock.js" as string)) as typeof import("../src/circuits.race.clock.ts");
+    window.__mountRace({ view: "3d", follow: "off" });
+    const race = window.__race;
+    const seen: number[] = [];
+    const stop = raceClocks.get(race)!((frame) => seen.push(frame.zoom));
+    race.turn!.set({ zoom: 2 }, false);
+    race.seek(1);
+    stop();
+    race.destroy();
+    return seen;
+  });
+  expect(zooms.at(-1)).toBe(2);
+});
+
 test.describe("the race on a bare page: its budgets", () => {
   test.use({ reducedMotion: "no-preference" });
 

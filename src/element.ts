@@ -3,7 +3,7 @@ import { leagueIds } from "./leagues.ts";
 import { parseRange } from "./ranges.names.ts";
 import { mountKyogijo, type KyogijoMount, type KyogijoReplay } from "./mount.ts";
 import { TURN_PRESET_NAMES, type TurnPreset } from "./turn.camera.ts";
-import { mountKyogijoTurn, type KyogijoTurn } from "./turn.dom.ts";
+import { mountKyogijoTurn, replaceVenue, type KyogijoTurn } from "./turn.dom.ts";
 // A timeline on the element's 3D view plays with the replay's code for the view.
 import "./turn.replay.dom.ts";
 import type { TurnSettings } from "./turn.model.ts";
@@ -20,7 +20,7 @@ export const KYOGIJO_ATTRIBUTES = [
   "home", "away", "home-abbr", "away-abbr", "home-score", "away-score", "home-penalties", "away-penalties", "score", "home-logo", "away-logo", "home-flag", "away-flag", "home-color", "away-color",
   "status", "competition", "date", "label", "winner", "home-side", "pageant", "description", "options",
   "loop", "speed", "autoplay", "controls", "trail", "follow",
-  "turn", "turn-view", "turn-controls", "turn-uprights", "turn-score", "turn-touch", "turn-venue", "turn-roof", "turn-autoplay", "turn-speed", "turn-direction",
+  "turn", "turn-view", "turn-controls", "turn-uprights", "turn-score", "turn-touch", "turn-venue", "turn-roof", "turn-roof-open", "turn-sky", "turn-sky-folder", "turn-autoplay", "turn-speed", "turn-direction",
 ] as const;
 
 /** The attributes that are about a replay and not about the drawing. */
@@ -37,8 +37,18 @@ export function turnSettingsFromAttributes(read: (name: string) => string | null
   if (read("turn-touch") === "turn") out.touch = "turn";
   // The venue: off with `false`; `turn-roof` (present, and not `false`) asks for the roof.
   const roof = read("turn-roof") !== null && read("turn-roof") !== "false";
+  const roofOpen = read("turn-roof-open") !== null && read("turn-roof-open") !== "false";
+  const sky = read("turn-sky");
+  const folder = read("turn-sky-folder");
   if (read("turn-venue") === "false") out.venue = false;
-  else if (roof) out.venue = { ...(typeof out.venue === "object" ? out.venue : {}), roof: true };
+  else if (roof || roofOpen || sky === "clear" || sky === "clouds" || sky === "overcast" || ((sky === "off" || folder !== null) && typeof out.venue === "object")) {
+    const venue = typeof out.venue === "object" ? { ...out.venue } : {};
+    if (roof || roofOpen) venue.roof = true;
+    if (roofOpen) venue.roofOpen = true;
+    if (sky === "off" || sky === "clear" || sky === "clouds" || sky === "overcast") venue.sky = sky;
+    if (folder !== null) venue.skyFolder = folder;
+    out.venue = venue;
+  }
   const auto = read("turn-autoplay");
   if (auto === "force") out.autoPlay = "force";
   else if (auto !== null && auto !== "false") out.autoPlay = true;
@@ -290,6 +300,10 @@ export class KyogijoField extends Base {
 
   attributeChangedCallback(name: string): void {
     if (!this.isConnected) return;
+    if (name === "turn-venue" && this.#turn !== undefined) {
+      this.#turn.destroy();
+      this.#turn = undefined;
+    }
     if (name === "turn-view" && this.#turn !== undefined) {
       const view = this.getAttribute("turn-view");
       if (view !== null && (TURN_PRESET_NAMES as readonly string[]).includes(view)) this.#turn.preset(view as TurnPreset);
@@ -297,7 +311,7 @@ export class KyogijoField extends Base {
     }
     if (name === "follow" && this.#replay !== undefined) this.#replay.setFollow(replaySettingsFromAttributes((key) => this.getAttribute(key)).follow ?? "off");
     else if (REPLAY_ATTRIBUTES.includes(name) && this.#replay !== undefined) this.#attach(name !== "speed" && name !== "loop");
-    else this.#draw();
+    else this.#draw(name === "turn-sky" || name === "turn-sky-folder" || name === "turn-roof-open" || name === "turn-roof");
   }
 
   /** Put the replay on the mount: new when the timeline is new or `again` says its look changed (it goes on from where it was), else only the speed and the loop are changed (and what the camera follows, by its own attribute). */
@@ -316,7 +330,7 @@ export class KyogijoField extends Base {
     this.#replay = on.replay(this.#timeline, from === undefined ? settings : { ...settings, start: from.t - from.start, follow: from.follow });
   }
 
-  #draw(): void {
+  #draw(venueChanged = false): void {
     if (this.#host === undefined || !this.isConnected) return;
     const options = optionsFromAttributes((name) => this.getAttribute(name), this.#options);
     const page = document.documentElement.getAttribute("data-theme");
@@ -334,6 +348,9 @@ export class KyogijoField extends Base {
         this.#turn = mountKyogijoTurn(this.#host, options, settings);
         this.#replay = undefined;
         this.#replayOf = undefined;
+      } else if (venueChanged && settings.venue !== false) {
+        const change = { venue: settings.venue === true ? {} : settings.venue, [replaceVenue]: true };
+        this.#turn.update(options, change);
       } else this.#turn.update(options);
       this.#follow();
       return;

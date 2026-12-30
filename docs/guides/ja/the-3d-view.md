@@ -60,6 +60,16 @@ console.log(html.includes("ky-up-roof"), html.includes("ky-crowd"));
 // true false
 ```
 
+## 競技面の上の空
+
+[ルーメン・フィールドで「雲あり」を試しましょう](https://johnmorrisdotca.github.io/kyogijo-stadiums/stadiums.html?stadium=lumen-field&view=3d&viewpoint=corner&roof=1&sky=clouds&lang=ja)。視点を回すとパノラマが横に動き、視点を傾けると地平線が上下します。ガラスには空が映ります。昼は雲の淡い影が競技面をゆっくり流れます。端末で動きを減らす設定にすると、影は止まります。場内の照明をつけると夜空に変わり、投光器が競技面を照らします。
+
+選択はアドレスに残ります。初期設定は「空：なし」です。屋根のない競技場では「快晴」「雲あり」「曇り」を選べます。開閉式の屋根は先に開けてください。屋内の会場では、図で屋根を切り取って見せても空は表示しません。
+
+3D 表示には `venue: { sky: "clouds", skyFolder: "/skies", roof: true, roofOpen: true }` を渡します。要素には `turn-sky="clouds" turn-sky-folder="/skies" turn-roof-open` を指定します。フォルダーには、地平線が画像の上下中央にある全周パノラマ写真 `clear.jpg`、`clouds.jpg`、`overcast.jpg`、`night.jpg` を置きます。選んだ空の写真だけを読み込みます。フォルダーを省くと、空を淡いグラデーションで描きます。
+
+デモで使う6枚の空の写真（`demo/skies/`）は、[Poly Haven](https://polyhaven.com)のもので、すべて[CC0](https://polyhaven.com/license)です。元の画像を小さくして使っています。写真はサイトにあり、パッケージには入っていません。フォルダーを指定しない場合は、パッケージが空をグラデーションで描きます。快晴はGreg Zaalの[Kloofendal 43d Clear](https://polyhaven.com/a/kloofendal_43d_clear_puresky)、雲ありはGreg ZaalとJarod Guestの[Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)、曇りはGreg Zaalの[Kloofendal Overcast](https://polyhaven.com/a/kloofendal_overcast_puresky)、ゴールデンアワーはGreg ZaalとJarod Guestの[Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset_puresky)、夕暮れはGreg ZaalとJarod Guestの[Qwantani Dusk 1](https://polyhaven.com/a/qwantani_dusk_1_puresky)、夜はGreg ZaalとJarod Guestの[Kloppenheim 07](https://polyhaven.com/a/kloppenheim_07_puresky)（暗くしたもの）です。
+
 ## 観客席から
 
 リンクやバスケットボールコートに `crowd: true` を指定し、設定に `seat: { level: 2, side: "top" }` を渡すと、2階席から見下ろせます。階は床に近い方から数えます。位置は横長の図の上下左右で指定します。デモでは階と位置が `seat=2-top` の形でアドレスに残ります。

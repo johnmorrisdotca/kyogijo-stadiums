@@ -244,6 +244,51 @@ export interface VoiceBuffers {
 export function makeVoice(context: BaseAudioContext, voice: Exclude<SoundVoice, "swell">, out: AudioNode, buffers: VoiceBuffers, when: number): number {
   const noise = buffers.noise();
   switch (voice) {
+    case "rev":
+    case "pass-by": {
+      const start = voice === "rev";
+      const filter = context.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 1400;
+      const amp = context.createGain();
+      filter.connect(amp);
+      amp.connect(out);
+      const until = envelope(amp.gain, when, 0.14, start ? 0.3 : 0.12, 0.25, start ? 1.3 : 0.5);
+      for (const ratio of [0.97, 1, 1.03]) {
+        const saw = tone(context, filter, "sawtooth", 100 * ratio, when, until);
+        saw.frequency.setValueAtTime((start ? 100 : 390) * ratio, when);
+        saw.frequency.linearRampToValueAtTime(470 * ratio, when + (start ? 1.2 : 0.22));
+        saw.frequency.linearRampToValueAtTime((start ? 520 : 260) * ratio, until);
+      }
+      return until;
+    }
+    case "wheel-guns": {
+      const filter = context.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 1800;
+      const amp = context.createGain();
+      filter.connect(amp);
+      amp.connect(out);
+      for (const delay of [0, 0.32, 0.78, 1.1]) {
+        for (let i = 0; i < 6; i++) {
+          const at = when + delay + i * 0.035;
+          envelope(amp.gain, at, 0.85, 0.003, 0.006, 0.022);
+        }
+      }
+      burst(context, filter, noise, when, when + 1.32);
+      return when + 1.32;
+    }
+    case "flag": {
+      const filter = context.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = 950;
+      const amp = context.createGain();
+      filter.connect(amp);
+      amp.connect(out);
+      for (const delay of [0, 0.22, 0.47, 0.85]) envelope(amp.gain, when + delay, 0.42, 0.04, 0.02, 0.14);
+      burst(context, filter, noise, when, when + 1.05);
+      return when + 1.05;
+    }
     case "whistle":
       return whistleBlast(context, out, noise, when, 0.45);
     case "whistle-end": {

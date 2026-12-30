@@ -49,20 +49,21 @@ The sound of a surface is looked up, not written into each page: a crowd **bed**
 | `pool` | yes | 2.6 s | all five, and the water | swimming, water polo, diving, artistic swimming |
 | `dojo` | yes | 1.3 s | quiet to loud | judo, karate, kendo, the dojo; kyudo (quiet and murmur) |
 | `ring` | yes | 1.8 s | all five | sumo, MMA, boxing, wrestling, pro wrestling |
+| `circuit` | no | 0.6 s | all five | motor racing |
 | `track` | no | 0.8 s | all five | athletics |
 
-A sport's cues, by the kind of moment: hockey's goal is the **horn** and the crowd's **swell**, its stoppage a **whistle**, a period's end the **buzzer**; basketball's period ends on the buzzer; soccer and the field games blow the **whistle** at a stoppage and three times at the end, and a goal is the swell; a court sport's point is **applause**; the ring has its **bell** at a round's start and end; athletics starts with a **gun** and swimming with a **beep**; a near miss (a shot) lifts the crowd ("**ooh**"). The circuits have no set yet, so they show no sound.
+A sport's cues, by the kind of moment: hockey's goal is the **horn** and the crowd's **swell**, its stoppage a **whistle**, a period's end the **buzzer**; basketball's period ends on the buzzer; soccer and the field games blow the **whistle** at a stoppage and three times at the end, and a goal is the swell; a court sport's point is **applause**; the ring has its **bell** at a round's start and end; athletics starts with a **gun** and swimming with a **beep**; a near miss (a shot) lifts the crowd ("**ooh**").
 
 ```ts
 import { SOUND_BEDS, cuesOf, soundLevelsOf, soundSetOf } from "@johnmorrisdotca/kyogijo-stadiums/sound";
 
 console.log(soundSetOf("nhl")?.bed, SOUND_BEDS.arena.indoor, soundLevelsOf("kyudo").join());
-console.log(cuesOf({ kind: "goal" }, "nhl").join(), cuesOf({ kind: "goal" }, "soccer").join(), soundSetOf("circuit"));
+console.log(cuesOf({ kind: "goal" }, "nhl").join(), cuesOf({ kind: "goal" }, "soccer").join(), soundSetOf("racing")?.bed);
 // arena true quiet,murmur
-// horn,swell swell undefined
+// horn,swell swell circuit
 ```
 
-`SOUND_BEDS`, `SOUND_SETS` and `SOUND_OF_SPORT` are the index; every surface the package draws, the circuits excepted, has a set, and a test holds it.
+`SOUND_BEDS`, `SOUND_SETS` and `SOUND_OF_SPORT` are the index; every surface the package draws has a set.
 
 ## The room and the crowd
 
@@ -106,6 +107,14 @@ replay.play();
 - **Auto follows the game** (`excitementAt`): a murmur before the start, between periods and after the end; engaged in play; loud in the last third of a close game (one goal or none between the sides); a roar for six seconds after a goal; back to a murmur when one side is three ahead late on.
 - **The end is heard out.** When the clock stops on a cue (the horn at the end of the game) the sound stays on for `SOUND_TAIL` seconds (5) and then goes quiet: one timer, once.
 - **The same voice twice in a fifth of a second plays once**, so a fast replay does not stack whistles.
+
+## Racing
+
+On the [circuits page](https://johnmorrisdotca.github.io/kyogijo-stadiums/circuits.html?race=1) or the district page, press **Sound** in the race bar and play the race. The browser makes the engines and the grandstand crowd.
+
+Create the sound with `sport: "racing"`. Pass the view from `mountCircuitRace` or `mountDistrictRace` to `sound.followRace(race)`. This works with a simulation or a feed. More cars near the camera make the engines louder. The pitch rises as a car approaches and falls as it leaves. Auto-follow brings up the leader's engine.
+
+The race calls cues at lights out, a pass for the lead, a new fastest lap, a pit stop and the chequered flag. When a feed gives only entry, exit and stop duration, the wheel guns play halfway through the driving time in the lane. Seeking plays no cues.
 
 ## Live events
 

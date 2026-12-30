@@ -601,3 +601,7 @@ The Las Vegas Strip Circuit, read on 2026-11-03 (`pnpm circuits:fetch`; the file
 | Circuit | Wikidata item | OpenStreetMap | English article and revision |
 | --- | --- | --- | --- |
 | Las Vegas Strip Circuit | Q113112116 | relation/16696508 (the lap, the pit lane way/1223479152, the start node/13016217986, the finish node/13016217985, the 17 turns), the area way/233786564, the pit building way/1198427833 | Las Vegas Strip Circuit, 1376988769 |
+
+## The sky photographs
+
+The six photographed skies of the demo (`demo/skies/`) are from [Poly Haven](https://polyhaven.com), all under [CC0](https://polyhaven.com/license), cut down from the originals. The site carries the photographs. The package draws a gradient when no folder is given. Clear: [Kloofendal 43d Clear](https://polyhaven.com/a/kloofendal_43d_clear_puresky) by Greg Zaal. Clouds: [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) by Greg Zaal and Jarod Guest. Overcast: [Kloofendal Overcast](https://polyhaven.com/a/kloofendal_overcast_puresky) by Greg Zaal. Golden hour: [Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset_puresky) by Greg Zaal and Jarod Guest. Dusk: [Qwantani Dusk 1](https://polyhaven.com/a/qwantani_dusk_1_puresky) by Greg Zaal and Jarod Guest. Night: [Kloppenheim 07](https://polyhaven.com/a/kloppenheim_07_puresky) by Greg Zaal and Jarod Guest, darkened.

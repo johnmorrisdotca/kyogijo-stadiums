@@ -9,7 +9,7 @@ import { applauseSamples, impulseSamples, murmurSamples, noiseSamples, seeded } 
 import { SOUND_WORDS } from "./sound.words.ts";
 import type { ReplayChange, ReplayTimeline } from "./replay.types.ts";
 
-const VOICES = ["horn", "whistle", "whistle-end", "buzzer", "bell", "gun", "beep", "ooh", "cheer", "applause", "swell"];
+const VOICES = ["horn", "whistle", "whistle-end", "buzzer", "bell", "gun", "beep", "ooh", "cheer", "applause", "swell", "rev", "pass-by", "wheel-guns", "flag"];
 
 describe("the index of sound sets", () => {
   it("gives every surface the package draws a set, and every set a bed and known voices", () => {
@@ -18,7 +18,9 @@ describe("the index of sound sets", () => {
       expect(found, sport).toBeDefined();
       expect(SOUND_BEDS[found!.bed], sport).toBeDefined();
     }
-    expect(Object.keys(SOUND_OF_SPORT).sort()).toEqual([...SPORTS].sort());
+    expect(Object.keys(SOUND_OF_SPORT).sort()).toEqual([...SPORTS, "circuit", "racing"].sort());
+    expect(soundSetOf("circuit")).toBe(soundSetOf("racing"));
+    expect(soundLevelsOf("racing")).toEqual(SOUND_LEVELS);
     for (const [id, set] of Object.entries(SOUND_SETS)) {
       expect(set.id).toBe(id);
       for (const [kind, voices] of Object.entries(set.cues)) {
@@ -30,11 +32,11 @@ describe("the index of sound sets", () => {
   });
 
   it("has no sound for a surface it does not know, and so no levels or voices", () => {
-    expect(soundSetOf("circuit")).toBeUndefined();
-    expect(soundLevelsOf("circuit")).toEqual([]);
-    expect(soundVoicesOf("circuit")).toEqual([]);
-    expect(soundRoom({ sport: "circuit" })).toBeUndefined();
-    expect(soundMix({ sport: "circuit" }, "loud")).toBeUndefined();
+    expect(soundSetOf("unknown")).toBeUndefined();
+    expect(soundLevelsOf("unknown")).toEqual([]);
+    expect(soundVoicesOf("unknown")).toEqual([]);
+    expect(soundRoom({ sport: "unknown" })).toBeUndefined();
+    expect(soundMix({ sport: "unknown" }, "loud")).toBeUndefined();
   });
 
   it("gives each sport its own cues: a horn for hockey, a buzzer for basketball, a whistle for soccer, a bell for the ring", () => {
@@ -45,6 +47,7 @@ describe("the index of sound sets", () => {
     expect(cuesOf({ kind: "round-start" }, "boxing")).toEqual(["bell"]);
     expect(cuesOf({ kind: "start" }, "athletics")).toEqual(["gun"]);
     expect(cuesOf({ kind: "start" }, "swimming")).toEqual(["beep"]);
+    expect(cuesOf({ kind: "lead-change" }, "racing")).toEqual(["pass-by", "swell"]);
     expect(cuesOf({ kind: "goal" }, "tennis")).toEqual(["applause"]);
     expect(soundVoicesOf("nhl")).toEqual(["horn", "swell", "ooh", "whistle", "buzzer"]);
   });
@@ -156,7 +159,7 @@ describe("the cues of a replay's moves", () => {
     expect(cuesOfChange(change("step", 10, goal), 9, "nhl").map((c) => c.voice)).toEqual(["horn", "swell"]);
     expect(cuesOfChange(change("seek", 10, goal), 9, "nhl")).toEqual([]);
     expect(cuesOfChange(change("tick", 8, goal), 9, "nhl")).toEqual([]);
-    expect(cuesOfChange(change("tick", 10, goal), 9, "circuit")).toEqual([]);
+    expect(cuesOfChange(change("tick", 10, goal), 9, "unknown")).toEqual([]);
   });
   it("calls a period's end, and the game's at the last", () => {
     expect(cuesOfChange(change("tick", 101), 99, "nhl", periods).map((c) => `${c.kind} ${c.voice}`)).toEqual(["period-end buzzer"]);
@@ -296,7 +299,7 @@ describe("the engine", () => {
   });
 
   it("makes a surface with no sound set silent, and offers nothing", async () => {
-    const { sound, audio } = make({ sport: "circuit" });
+    const { sound, audio } = make({ sport: "unknown" });
     await sound.enable();
     expect(sound.state()).toMatchObject({ has: false, audible: false, quiet: "no-sound", levels: [], voices: [] });
     expect(audio.running()).toEqual([]);

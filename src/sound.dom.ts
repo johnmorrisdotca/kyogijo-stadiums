@@ -1,6 +1,7 @@
 // The sound of a surface in a page: a crowd bed at a level, the room it is heard in, and the cues of a game, from a replay it follows or from events a page pushes as they happen. Off until a
 // page turns it on (a browser lets audio start only after a press anyway): nothing is fetched, made or decoded before that. One audio context serves every sound of a page, and it is
 // suspended whenever none of them is heard: turned off, at no volume, the page hidden, the surface out of sight or its game paused. A bed's loops play only while it is heard.
+import { clearBed, closeGraph, type Graph, layBed, openGraph } from "./sound.graph.ts";
 import { cueKindOf, cuesOf, cuesOfChange, excitementAt, levelFor, soundLevelsOf, soundMix, soundSetOf, soundVoicesOf } from "./sound.mix.ts";
 import type { GameMoment, SoundContext, SoundCue, SoundMix, SoundPeriod, SoundVenue } from "./sound.mix.ts";
 import { SOUND_BEDS } from "./sound.sets.ts";
@@ -9,6 +10,9 @@ import { bufferOf, impulseSamples, layerBuffer, layerFilter, makeVoice, LAYER_SE
 import type { VoiceBuffers } from "./sound.synth.ts";
 import type { ReplayController } from "./replay.control.ts";
 import type { ReplayEvent } from "./replay.types.ts";
+import { raceClocks, type RaceFrame } from "./circuits.race.clock.ts";
+import type { KyogijoRace } from "./circuits.race.dom.ts";
+import { raceCues, raceEngines } from "./sound.race.ts";
 
 /** The recordings a page may give, by the layer or the voice they stand for; anything not given is made in the browser. */
 export type SoundFileName = SoundLayer | SoundVoice;
@@ -92,6 +96,8 @@ export interface KyogijoSound {
   setContext(context: Partial<SoundContext>): void;
   /** Follow a replay's controller: the cues of its events as they go by while it plays, quiet while it is paused, the level under `auto` from its game. Returns a function that stops it. */
   follow(controller: ReplayController, game?: SoundFollow): () => void;
+  /** Follow a mounted circuit or district race, including a feed that replaces its timeline. Use sport "racing". */
+  followRace(race: Pick<KyogijoRace, "race" | "state" | "moment">): () => void;
   /** A live event, pushed as it happens: its cues play now. A goal lifts the level under `auto` for a few seconds. */
   cue(event: Pick<ReplayEvent, "kind" | "team">): void;
   /** The live game's state for the level under `auto`, or `undefined` for none. */
@@ -139,18 +145,6 @@ const TAIL = SOUND_TAIL;
 /** How long a goal lifts the level under `auto`, in seconds. */
 const GOAL_LIFT = 6;
 
-interface Graph {
-  master: GainNode;
-  mix: GainNode;
-  wet: GainNode;
-  dry: GainNode;
-  convolver: ConvolverNode;
-  decay: number;
-  layers: Map<SoundLayer, { source: AudioBufferSourceNode; gain: GainNode }>;
-  swell: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
-  cues: GainNode;
-}
-
 /**
  * The sound of a surface: its crowd bed at a level and the cues of its game. Nothing happens until `enable()`, which a page calls from a press.
  * @example
@@ -178,6 +172,7 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
   let inSight = true;
   let paused = false;
   let following: { stop(): void } | undefined;
+  let raceFrame: RaceFrame | undefined;
   let followMoment: GameMoment | undefined;
   let liveMoment: GameMoment | undefined;
   /** The context's time until which a live goal holds the level up. */
@@ -204,7 +199,7 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
     if (!on) return "off";
     if (volume === 0) return "muted";
     if (hidden()) return "hidden";
-    if (!inSight) return "out-of-sight";
+    if (!inSight || raceFrame?.inSight === false) return "out-of-sight";
     if (paused) return "paused";
     return undefined;
   }
@@ -233,7 +228,7 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
   /** The names a surface needs: its bed's layers and its cues' voices that a page has files for. */
   const wanted = (): SoundFileName[] => {
     const found = soundSetOf(context.sport);
-    if (found === undefined) return [];
+    if (found === undefined || found.bed === "circuit") return [];
     return [...SOUND_BEDS[found.bed].layers, ...soundVoicesOf(context.sport)].filter((name) => typeof files[name] === "string");
   };
   /** Fetch what the surface needs and has not been fetched: only after the sound was first turned on. */
@@ -252,7 +247,7 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
   /** Decode the fetched recordings, only while heard; when they are ready the bed is laid again with them. */
   function decodeFetched(): void {
     const ctx = hub.context;
-    if (ctx === undefined || !audible()) return;
+    if (ctx === undefined || !audible() || soundSetOf(context.sport)?.bed === "circuit") return;
     for (const [name, bytes] of fetched) {
       if (decoded.has(name)) continue;
       const job = ctx.decodeAudioData(bytes.slice(0)).then(
@@ -270,15 +265,16 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
     }
   }
   const recording = (name: SoundFileName): AudioBuffer | undefined => {
+    if (soundSetOf(context.sport)?.bed === "circuit") return undefined;
     const found = decoded.get(name);
     return found !== undefined && typeof found === "object" && "getChannelData" in found ? found : undefined;
   };
 
-  const buffers = (ctx: SoundAudioContext): VoiceBuffers => ({
+  const buffers = (ctx: BaseAudioContext): VoiceBuffers => ({
     noise: () => (made.noise ??= bufferOf(ctx, [noiseSamples(Math.round(LAYER_SECONDS * ctx.sampleRate), 71, "pink")])),
     applause: () => (made.applause ??= layerBuffer(ctx, "applause")),
   });
-  const madeLayer = (ctx: SoundAudioContext, layer: SoundLayer): AudioBuffer => {
+  const madeLayer = (ctx: BaseAudioContext, layer: SoundLayer): AudioBuffer => {
     let buffer = made.layers.get(layer);
     if (buffer === undefined) {
       buffer = layer === "applause" ? buffers(ctx).applause() : layerBuffer(ctx, layer);
@@ -288,7 +284,7 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
   };
 
   /** A looping source of a layer, through its filter when it is made. */
-  function loop(ctx: SoundAudioContext, layer: SoundLayer, into: AudioNode): AudioBufferSourceNode {
+  function loop(ctx: BaseAudioContext, layer: SoundLayer, into: AudioNode): AudioBufferSourceNode {
     const source = ctx.createBufferSource();
     const recorded = recording(layer);
     source.buffer = recorded ?? madeLayer(ctx, layer);
@@ -306,70 +302,24 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
     return bufferOf(ctx, impulseSamples(decay, ctx.sampleRate, 97));
   }
 
-  /** Lay the bed of the surface into the graph: a loop for each of its layers, and the roar's swell. */
-  function layBed(ctx: SoundAudioContext, g: Graph, mix: SoundMix): void {
-    for (const layer of mix.bed.layers) {
-      const gain = ctx.createGain();
-      gain.gain.value = mix.layers[layer] * mix.gain;
-      gain.connect(g.mix);
-      g.layers.set(layer, { gain, source: loop(ctx, layer, gain) });
-    }
-    if (mix.bed.layers.includes("roar")) {
-      const gain = ctx.createGain();
-      gain.gain.value = 0;
-      gain.connect(g.mix);
-      g.swell = { gain, source: loop(ctx, "roar", gain) };
-    }
-  }
-  function clearBed(g: Graph): void {
-    for (const { source, gain } of [...g.layers.values(), ...(g.swell === undefined ? [] : [g.swell])]) {
-      source.stop();
-      source.disconnect();
-      gain.disconnect();
-    }
-    g.layers.clear();
-    g.swell = undefined;
-  }
   function relayBed(): void {
     const ctx = hub.context;
     const mix = mixNow();
     if (ctx === undefined || graph === undefined) return;
     clearBed(graph);
-    if (mix !== undefined) layBed(ctx, graph, mix);
+    if (mix !== undefined) layBed(ctx, graph, mix, loop);
   }
 
-  /** Make the graph and start the bed: when the sound becomes heard. */
   function build(ctx: SoundAudioContext): void {
     const mix = mixNow();
     if (mix === undefined) return;
-    const master = ctx.createGain();
-    master.gain.value = volume;
-    master.connect(ctx.destination);
-    const mixBus = ctx.createGain();
-    const dry = ctx.createGain();
-    const wet = ctx.createGain();
-    const convolver = ctx.createConvolver();
-    convolver.buffer = impulse(ctx, mix.decay);
-    dry.gain.value = 1 - mix.wet;
-    wet.gain.value = mix.wet;
-    mixBus.connect(dry);
-    mixBus.connect(convolver);
-    convolver.connect(wet);
-    dry.connect(master);
-    wet.connect(master);
-    const cues = ctx.createGain();
-    cues.gain.value = 0.9;
-    cues.connect(mixBus);
-    graph = { master, mix: mixBus, dry, wet, convolver, decay: mix.decay, layers: new Map(), swell: undefined, cues };
+    graph = openGraph(ctx, mix, volume, impulse(ctx, mix.decay), loop);
     glidedTo = mix.level;
     dirty = false;
-    layBed(ctx, graph, mix);
   }
-  /** Stop the bed and take the graph away: when the sound stops being heard. */
   function tearDown(): void {
     if (graph === undefined) return;
-    clearBed(graph);
-    for (const node of [graph.cues, graph.mix, graph.dry, graph.wet, graph.convolver, graph.master]) node.disconnect();
+    closeGraph(graph);
     graph = undefined;
   }
 
@@ -399,6 +349,10 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
       if (audible()) {
         if (graph === undefined) build(ctx);
         else if (dirty || heard() !== glidedTo) glide();
+        if (graph !== undefined && raceFrame !== undefined && soundSetOf(context.sport)?.bed === "circuit") {
+          graph.engines ??= raceEngines(ctx, graph.mix);
+          graph.engines.update(raceFrame);
+        }
         decodeFetched();
       } else tearDown();
     }
@@ -547,6 +501,53 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
       refresh();
       return () => handle.stop();
     },
+    followRace(race) {
+      following?.stop();
+      const subscribe = raceClocks.get(race);
+      if (subscribe === undefined) return () => undefined;
+      if (tailing !== undefined) clearTimeout(tailing);
+      tailing = undefined;
+      let stop: (() => void) | undefined;
+      let started = false;
+      const handle = {
+        stop() {
+          stop?.();
+          if (following !== handle) return;
+          if (tailing !== undefined) clearTimeout(tailing);
+          tailing = undefined;
+          following = undefined;
+          raceFrame = undefined;
+          followMoment = undefined;
+          paused = true;
+          refresh();
+        },
+      };
+      following = handle;
+      stop = subscribe((frame) => {
+        if (frame.reason === "destroy") {
+          handle.stop();
+          return;
+        }
+        const previous = raceFrame;
+        const seek = frame.reason === "seek" || (previous?.race !== frame.race && previous?.moment.t !== frame.moment.t);
+        const cues = previous !== undefined && soundSetOf(context.sport)?.bed === "circuit" ? raceCues(previous, frame, started) : [];
+        if (seek || frame.state.playing) {
+          if (tailing !== undefined) clearTimeout(tailing);
+          tailing = undefined;
+        } else if (frame.state.ended && previous?.state.playing && cues.length > 0 && audible()) tail();
+        if (seek) started = false;
+        if (frame.reason === "loop") started = true;
+        raceFrame = frame;
+        paused = !frame.state.playing;
+        const { t, flag } = frame.moment;
+        followMoment = { start: 0, end: frame.race.duration, t, sinceGoal: flag ? t - frame.race.flag : t };
+        if (seek || frame.reason === "loop" || previous?.race !== frame.race) lastPlayed.clear();
+        if (seek || frame.reason === "loop") tearDown();
+        refresh();
+        for (const cue of cues) play(cue);
+      });
+      return () => handle.stop();
+    },
     cue(event) {
       const voices = cuesOf(event, context.sport);
       const ctx = hub.context;
@@ -581,8 +582,8 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
     },
     destroy() {
       if (destroyed) return;
-      following?.stop();
       destroyed = true;
+      following?.stop();
       on = false;
       if (tailing !== undefined) clearTimeout(tailing);
       tailing = undefined;

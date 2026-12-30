@@ -58,17 +58,19 @@ export function writeSound(params, choice, prefix = "", fallback = "auto") {
  * Mount the sound controls in `bar` for the surface drawn in `host`.
  * @param {object} options
  * @param {HTMLElement} options.bar where the controls go (hidden when the surface has no sound)
- * @param {HTMLElement} options.host the surface's view: the sound stops while it is out of sight
+ * @param {HTMLElement} [options.host] the surface's view, when its clock does not report visibility
  * @param {() => "en" | "ja" | "fr"} options.lang the page's language
  * @param {() => import("./dist/sound-entry.js").SoundContext} options.context the surface, venue, crowd and view now
  * @param {string} [options.prefix] the prefix of the parameters in the address
  * @param {string} [options.id] the prefix of the controls' test ids
  * @param {string} [options.chipClass] the class of the buttons
  * @param {string} [options.level] the level when the address names none: `auto` (the game's when one plays, else engaged)
+ * @param {object} [options.race] a mounted race to follow
  */
-export function mountSoundBar({ bar, host, lang, context, prefix = "", id = "sound", chipClass = "fam-chip", level = "auto" }) {
+export function mountSoundBar({ bar, host, lang, context, prefix = "", id = "sound", chipClass = "fam-chip", level = "auto", race }) {
   const choice = readSound(new URLSearchParams(location.search), prefix, level);
-  let following = false;
+  let following = race !== undefined;
+  let destroyed = false;
   /** The package's sound, made the first time the sound is turned on; until then what a page asks of it is kept and given to it then. */
   let sound;
   let loading;
@@ -85,7 +87,7 @@ export function mountSoundBar({ bar, host, lang, context, prefix = "", id = "sou
         ...context(),
         level: levelNow(),
         volume: choice.volume / 100,
-        files: soundFiles(),
+        files: race === undefined ? soundFiles() : {},
         host,
         // The last cue, on the bar: what a test (and a curious reader's inspector) can see played.
         onCue: (cue) => {
@@ -93,6 +95,8 @@ export function mountSoundBar({ bar, host, lang, context, prefix = "", id = "sou
           bar.dataset.cues = String(Number(bar.dataset.cues ?? 0) + 1);
         },
       });
+      if (destroyed) { sound.destroy(); return sound; }
+      if (race !== undefined) sound.followRace(race);
       if (followed !== undefined) followed.stop = sound.follow(followed.controller, followed.game);
       if (moment !== undefined) sound.game(moment);
       return sound;
@@ -103,7 +107,7 @@ export function mountSoundBar({ bar, host, lang, context, prefix = "", id = "sou
   function turnOn() {
     if (sound !== undefined) return sound.enable().then(render);
     // The controls show as soon as the sound is loaded: where there is no audio device, `enable` can stay unanswered.
-    return load().then((made) => { render(); return choice.on ? made.enable() : undefined; }).then(render);
+    return load().then((made) => { render(); return choice.on && !destroyed ? made.enable() : undefined; }).then(render);
   }
 
   const toggle = document.createElement("button");
@@ -140,6 +144,7 @@ export function mountSoundBar({ bar, host, lang, context, prefix = "", id = "sou
 
   /** Write the controls as the surface and the choices say: the Sound button, and while the sound is on the volume and the levels the surface offers (Follow the game only while a game plays). */
   function render() {
+    if (destroyed) return;
     const w = words();
     bar.hidden = !has();
     toggle.textContent = w.sound;
@@ -197,18 +202,19 @@ export function mountSoundBar({ bar, host, lang, context, prefix = "", id = "sou
   });
 
   // An address that says the sound is on: on at the first press anywhere, as a browser asks.
+  const first = () => {
+    document.removeEventListener("pointerdown", first, true);
+    document.removeEventListener("keydown", first, true);
+    if (choice.on && sound?.state().on !== true) void turnOn();
+  };
   if (choice.on) {
-    const first = () => {
-      document.removeEventListener("pointerdown", first, true);
-      document.removeEventListener("keydown", first, true);
-      if (choice.on && sound?.state().on !== true) void turnOn();
-    };
     document.addEventListener("pointerdown", first, true);
     document.addEventListener("keydown", first, true);
   }
   render();
 
   return {
+    write: (params) => writeSound(params, choice, prefix, level),
     /** The surface, its venue, its crowd or the view changed, or the language: the sound and the controls follow. */
     update() {
       sound?.setContext(context());
@@ -244,8 +250,21 @@ export function mountSoundBar({ bar, host, lang, context, prefix = "", id = "sou
       sound?.cue(event);
     },
     destroy() {
+      destroyed = true;
+      document.removeEventListener("pointerdown", first, true);
+      document.removeEventListener("keydown", first, true);
       sound?.destroy();
       bar.replaceChildren();
     },
   };
+}
+
+export function mountRaceSound(race, lang) {
+  return mountSoundBar({
+    race,
+    bar: race.slots.sound,
+    lang,
+    id: "race-sound",
+    context: () => ({ sport: "racing", view: race.turn === undefined ? "2d" : "3d" }),
+  });
 }

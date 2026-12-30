@@ -24,7 +24,7 @@ export const SOUND_WORDS: Readonly<Record<"en" | "ja" | "fr", SoundWords>> = {
     crowdLevel: "Crowd",
     auto: "Follow the game",
     levels: { quiet: "Quiet", murmur: "Murmur", engaged: "Engaged", loud: "Loud", roar: "Roar" },
-    beds: { arena: "Arena", stadium: "Open stadium", ballpark: "Ballpark", hall: "Court hall", pool: "Pool", dojo: "Dojo", ring: "Ring", track: "Track" },
+    beds: { arena: "Arena", stadium: "Open stadium", ballpark: "Ballpark", hall: "Court hall", pool: "Pool", dojo: "Dojo", ring: "Ring", track: "Track", circuit: "Circuit" },
   },
   ja: {
     sound: "サウンド",
@@ -33,7 +33,7 @@ export const SOUND_WORDS: Readonly<Record<"en" | "ja" | "fr", SoundWords>> = {
     crowdLevel: "観客",
     auto: "試合に合わせる",
     levels: { quiet: "静か", murmur: "ざわめき", engaged: "盛り上がり", loud: "歓声", roar: "大歓声" },
-    beds: { arena: "アリーナ", stadium: "屋外スタジアム", ballpark: "野球場", hall: "体育館", pool: "プール", dojo: "道場", ring: "リング", track: "陸上競技場" },
+    beds: { arena: "アリーナ", stadium: "屋外スタジアム", ballpark: "野球場", hall: "体育館", pool: "プール", dojo: "道場", ring: "リング", track: "陸上競技場", circuit: "サーキット" },
   },
   fr: {
     sound: "Son",
@@ -42,6 +42,6 @@ export const SOUND_WORDS: Readonly<Record<"en" | "ja" | "fr", SoundWords>> = {
     crowdLevel: "Foule",
     auto: "Suivre le match",
     levels: { quiet: "Calme", murmur: "Murmure", engaged: "Animée", loud: "Bruyante", roar: "Rugissante" },
-    beds: { arena: "Aréna", stadium: "Stade à ciel ouvert", ballpark: "Parc de baseball", hall: "Gymnase", pool: "Piscine", dojo: "Dojo", ring: "Ring", track: "Piste" },
+    beds: { arena: "Aréna", stadium: "Stade à ciel ouvert", ballpark: "Parc de baseball", hall: "Gymnase", pool: "Piscine", dojo: "Dojo", ring: "Ring", track: "Piste", circuit: "Circuit" },
   },
 };
