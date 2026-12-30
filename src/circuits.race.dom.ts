@@ -2,6 +2,7 @@
 // together. Each animation frame moves only the dots that moved and writes the board and the clock only where their words changed (the board at most four times a second); no element is made while it plays.
 // Nothing runs until the reader plays it, and nothing runs while it is paused, the page is hidden or the race is out of sight. With reduced motion nothing plays by itself: play moves to the leader's next lap.
 import { CIRCUIT_MARKER, buildCircuitTurn } from "./circuits.turn.ts";
+import { raceClocks, type RaceFrame } from "./circuits.race.clock.ts";
 import { RACE_STYLE, carMarkup, carRadius, chequerSquares, lapTime, raceBoard, raceClock, raceDrawing, raceStage, standingGap } from "./circuits.race.draw.ts";
 import { raceAt, raceLapStep, raceLeaderMark, type RaceMoment } from "./circuits.race.moment.ts";
 import { TOWER_W, TOWER_ROWS, bindTower, podiumData, towerData, towerFrame, towerHeight, towerMarkup, writeTower, type TowerView } from "./circuits.race.tower.ts";
@@ -521,6 +522,7 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
     }
     leader = moment.standings[0]?.car.id;
     flagSaid = moment.flag;
+    notify(reason === "tick" ? "tick" : reason === "seek" ? (crossed ? "loop" : "seek") : "sync");
     if (now === undefined || now - boardAt >= 250) {
       boardAt = now ?? -Infinity;
       writeBoard();
@@ -547,11 +549,13 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
     };
   };
   const flatShow = flatRaceShow(() => stage.querySelector<SVGSVGElement>("svg.kyogijo"), followBox, RACE_FOLLOW_LIMITS.maxZoom ?? 6);
+  let shot: RaceFrame["shot"];
   const runner: FollowRunner = followRunner({
     timeline: { frames: [{ t: 0, objects: [] }], events: [] },
     now: () => performance.now(),
     at: followInput,
-    show: (shot) => {
+    show: (next) => {
+      shot = next;
       credit.hidden = shot === undefined;
       if (inner !== undefined) {
         const box = followBox();
@@ -714,6 +718,13 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
     frameId = request(frame);
   }
 
+  const listeners = new Set<(frame: RaceFrame) => void>();
+  const current = (reason: RaceFrame["reason"]): RaceFrame => ({ race, moment, state: { ...state }, inSight: onScreen, shot, box: followBox(), place, reason });
+  const notify = (reason: RaceFrame["reason"]): void => {
+    if (listeners.size === 0) return;
+    const frame = current(reason);
+    for (const hear of listeners) hear(frame);
+  };
   const api: KyogijoRace<O, V> = {
     get race() {
       return race;
@@ -727,9 +738,12 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
     play() {
       if (state.motion === "step") return api.nextLap();
       if (state.playing) return;
-      if (state.t >= race.duration) state.t = 0;
+      const restart = state.t >= race.duration;
+      if (restart) state.t = 0;
       state.playing = true;
       state.ended = false;
+      if (restart) paint(undefined, false, "seek");
+      else notify("sync");
       label();
       tell();
       want();
@@ -864,6 +878,9 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
     destroy() {
       stopFrames();
       state.playing = false;
+      notify("destroy");
+      listeners.clear();
+      raceClocks.delete(api);
       seen?.disconnect();
       doc.removeEventListener("visibilitychange", hidden);
       if (typeof media?.removeEventListener === "function") media.removeEventListener("change", motionChanged);
@@ -878,6 +895,12 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
       host.replaceChildren();
     },
   };
+
+  raceClocks.set(api, (hear) => {
+    listeners.add(hear);
+    hear(current("sync"));
+    return () => listeners.delete(hear);
+  });
 
   // The keys are a game replay's: on the bar the arrows step by a lap, over a 3D view (whose arrows turn the view) comma and full stop do, Space plays and pauses, End goes to the end.
   const keyActions = {
@@ -896,6 +919,7 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
   if (typeof IntersectionObserver === "function") {
     seen = new IntersectionObserver((entries) => {
       onScreen = entries[entries.length - 1]?.isIntersecting !== false;
+      notify("sync");
       if (onScreen) want();
       else stopFrames();
     });

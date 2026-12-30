@@ -38,7 +38,11 @@ export type SoundVoice =
   /** Applause that comes and goes. */
   | "applause"
   /** The whole crowd's roar, swelling and settling over some seconds: a goal. */
-  | "swell";
+  | "swell"
+  | "rev"
+  | "pass-by"
+  | "wheel-guns"
+  | "flag";
 
 /** What a kind of venue sounds like: the bed's layers and the room they are heard in. */
 export interface SoundBed {
@@ -57,7 +61,7 @@ export interface SoundBed {
 }
 
 /** The kinds of venue that have a bed. */
-export type SoundBedId = "arena" | "stadium" | "ballpark" | "hall" | "pool" | "dojo" | "ring" | "track";
+export type SoundBedId = "arena" | "stadium" | "ballpark" | "hall" | "pool" | "dojo" | "ring" | "track" | "circuit";
 
 const ALL = SOUND_LEVELS;
 const CROWD: readonly SoundLayer[] = ["room", "murmur", "applause", "roar"];
@@ -71,14 +75,15 @@ export const SOUND_BEDS: Readonly<Record<SoundBedId, SoundBed>> = {
   pool: { id: "pool", indoor: true, decay: 2.6, seats: 5000, layers: ["room", "water", "murmur", "applause", "roar"], levels: ALL },
   dojo: { id: "dojo", indoor: true, decay: 1.3, seats: 2000, layers: ["room", "murmur", "applause"], levels: ["quiet", "murmur", "engaged", "loud"] },
   ring: { id: "ring", indoor: true, decay: 1.8, seats: 8000, layers: CROWD, levels: ALL },
+  circuit: { id: "circuit", indoor: false, decay: 0.6, seats: 30000, layers: CROWD, levels: ALL },
   track: { id: "track", indoor: false, decay: 0.8, seats: 30000, layers: CROWD, levels: ALL },
 };
 
 /** The kinds of moment a cue answers. A timeline's own event kinds are read into these by `cueKindOf`. */
-export type CueKind = "goal" | "point" | "shot" | "whistle" | "period-start" | "period-end" | "game-end" | "start" | "finish" | "round-start" | "round-end";
+export type CueKind = "goal" | "point" | "shot" | "whistle" | "period-start" | "period-end" | "game-end" | "start" | "finish" | "round-start" | "round-end" | "lights-out" | "lead-change" | "fastest-lap" | "pit" | "flag";
 
 /** The kinds of moment, in the order the docs list them. */
-export const CUE_KINDS: readonly CueKind[] = ["goal", "point", "shot", "whistle", "period-start", "period-end", "game-end", "start", "finish", "round-start", "round-end"];
+export const CUE_KINDS: readonly CueKind[] = ["goal", "point", "shot", "whistle", "period-start", "period-end", "game-end", "start", "finish", "round-start", "round-end", "lights-out", "lead-change", "fastest-lap", "pit", "flag"];
 
 /** A sport's sound: the bed of its usual venue and what plays for each kind of moment (nothing, for a kind it does not list). */
 export interface SoundSet {
@@ -106,6 +111,7 @@ export const SOUND_SETS: Readonly<Record<string, SoundSet>> = {
   court: set("court", "hall", COURT),
   curling: set("curling", "hall", { goal: ["applause"], point: ["applause"], shot: ["ooh"], "game-end": ["applause"] }, ["quiet", "murmur", "engaged"]),
   pool: set("pool", "pool", { start: ["beep"], goal: ["swell"], point: ["cheer"], finish: ["swell"], whistle: ["whistle"], "game-end": ["swell"] }),
+  racing: set("racing", "circuit", { "lights-out": ["rev"], "lead-change": ["pass-by", "swell"], "fastest-lap": ["cheer"], pit: ["wheel-guns"], flag: ["flag", "swell"] }),
   track: set("track", "track", { start: ["gun"], finish: ["swell"], goal: ["swell"], point: ["cheer"], "game-end": ["applause"] }),
   skating: set("skating", "arena", { start: ["gun"], finish: ["swell"], goal: ["swell"], point: ["applause"], "game-end": ["applause"] }),
   budo: set("budo", "dojo", { goal: ["applause"], point: ["applause"], "game-end": ["applause"] }),
@@ -115,7 +121,9 @@ export const SOUND_SETS: Readonly<Record<string, SoundSet>> = {
 };
 
 /** Which set each sport takes: every surface the package draws has one. */
-export const SOUND_OF_SPORT: Readonly<Record<Sport, string>> = {
+export const SOUND_OF_SPORT: Readonly<Record<Sport | "racing" | "circuit", string>> = {
+  racing: "racing",
+  circuit: "racing",
   nfl: "football",
   cfl: "football",
   ifaf: "football",

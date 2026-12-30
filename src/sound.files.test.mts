@@ -44,6 +44,7 @@ describe("the demo's recordings", () => {
     const most = { ogg: 0, m4a: 0 };
     for (const sport of Object.keys(SOUND_OF_SPORT)) {
       const set = soundSetOf(sport);
+      if (set.bed === "circuit") continue;
       const voices = soundVoicesOf(sport);
       const wanted = new Set([...SOUND_BEDS[set.bed].layers, ...voices, ...(voices.includes("whistle-end") ? ["whistle"] : [])].filter((n) => names.includes(n)));
       for (const ext of ["ogg", "m4a"]) {

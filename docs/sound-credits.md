@@ -14,6 +14,8 @@ Each was read on its licence page first (the Wikimedia Commons file page, and th
 | `ooh` | A few people going "ooh": a near miss. 2.5 s. | starlite (pdsounds.org) | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Ohhh_ahhh.ogg) |
 | `cheer` | A few people cheering: a point in a quiet hall. 3.1 s. | starlite (pdsounds.org) | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Hurray.ogg) |
 
+The browser makes every sound of a race, including the grandstand. The circuit uses zero bytes of recordings. The demo holds the sound code and controls to 96 KiB.
+
 Made in the browser and in no file: the goal horn (one chord held, never a tune), the buzzer, the starting gun, a swimming start's beep, the crowd's roar and its swell at a goal, and the building's air. Each is in [`src/sound.synth.ts`](../src/sound.synth.ts).
 
 ## What a sport loads

@@ -96,6 +96,7 @@
       // A famous race track drawn from OpenStreetMap, in 2D and in 3D: choose the view, the language and the theme, read the facts and where each comes from, and copy the code that draws what is shown. Everything is
       // in this page and its address: nothing is sent anywhere and nothing is stored.
       import { CIRCUITS, CIRCUIT_ATTRIBUTION, RACE_SPEEDS, circuitPlan, circuitTable, drawCircuit, feedFromText, followRaceFeed, loadRaceFeed, mountCircuitRace, mountCircuitTurn, raceFromFeed } from "./dist/circuits-entry.js";
+      import { mountRaceSound } from "./sound-bar.js";
       import { replaceAddress } from "./address.js";
       import { hoverOf, wayOf, writeWay } from "./turn-way.js";
       import { quietTitles } from "./quiet.js";
@@ -158,7 +159,17 @@
       const markersOn = () => (markersParam === null ? !$("race").checked : markersParam === "1");
       let raceTime = Number.isFinite(Number(params.get("t"))) ? Math.max(0, Number(params.get("t"))) : 0;
       let race;
+      let raceSound;
       let raceKey = "";
+      function dropRace() {
+        if (race === undefined) return;
+        raceTime = race.state().t;
+        raceSound.destroy();
+        raceSound = undefined;
+        race.destroy();
+        race = undefined;
+        raceKey = "";
+      }
       // The race's feed: none (the simulation), the sample, an address the reader typed, or text the reader pasted or chose (kept in the page only). The suggestions come from one data file.
       let feedRace;
       let lastFeed;
@@ -257,6 +268,7 @@
         }
         if (markersParam !== null) next.set("markers", markersParam);
         writeWay(next);
+        raceSound?.write(next);
         replaceAddress(next.size === 0 ? location.pathname : `?${next}`);
       }
 
@@ -419,7 +431,7 @@
             // A feed is drawn on the circuit shown: another circuit lays the same feed on its own lap.
             if (feedRace !== undefined && feedRace.circuit.id !== o.circuit) feedRace = raceFromFeed(lastFeed, o.circuit);
             const key = `${o.circuit}|${$("view").value}|${feedId}`;
-            if (race !== undefined && raceKey !== key) { raceTime = race.state().t; race.destroy(); race = undefined; }
+            if (raceKey !== key) dropRace();
             if (race === undefined) {
               stage.innerHTML = '<div id="race-view" data-testid="race-view"></div>';
               raceKey = key;
@@ -444,15 +456,17 @@
                   $("code").textContent = code(options());
                 },
               });
+              raceSound = mountRaceSound(race, () => $("language").value);
               if (race.turn !== undefined) hoverOf($("race-view"), race.turn);
             } else {
+              raceSound.update();
               race.update(o);
               race.setMarkers(markersOn());
               race.setLabels(carLabels);
               race.setOverlay(overlayOn);
             }
           } else if ($("view").value === "3d") {
-            if (race !== undefined) { race.destroy(); race = undefined; raceKey = ""; }
+            dropRace();
             const key = o.circuit;
             if (turn !== undefined && turnKey !== key) { turn.destroy(); turn = undefined; }
             if (turn === undefined) {
@@ -462,7 +476,7 @@
               hoverOf($("three"), turn);
             } else turn.update(o);
           } else {
-            if (race !== undefined) { race.destroy(); race = undefined; raceKey = ""; }
+            dropRace();
             if (turn !== undefined) { turn.destroy(); turn = undefined; }
             stage.innerHTML = drawCircuit(o);
           }

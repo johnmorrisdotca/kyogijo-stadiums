@@ -156,6 +156,54 @@ test.describe("the surface's sound in Try it (index.html)", () => {
   });
 });
 
+test.describe("the race bar", () => {
+  for (const path of ["circuits.html?race=1", "district.html?venues=t-mobile-arena&circuit=las-vegas&view=3d&race=1"]) {
+    test(`${path} waits for Sound and Play and makes the race in the browser`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      const code = [];
+      const bytes = [];
+      page.on("response", (response) => {
+        const url = response.url();
+        if (!/\/(sound-bar|sound-entry|sound\.[a-z]+|circuits\.race\.clock)\.js$/.test(url)) return;
+        bytes.push(response.body().then((body) => body.length));
+        if (/\/dist\/sound(-entry|\.dom|\.mix|\.synth|\.race)\.js$/.test(url)) code.push(url);
+      });
+      const { errors, sounds } = await open(page, path);
+      const bar = page.locator(".ky-race .ky-slot-sound");
+      const toggle = bar.locator(at("race-sound-toggle"));
+      const play = page.locator(".ky-race .ky-play");
+      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      expect(code).toEqual([]);
+      expect((await audio(page)).contexts).toBe(0);
+      await toggle.click();
+      await expect(bar.locator(at("race-sound-volume"))).toBeVisible();
+      await expect(bar.locator(at("race-sound-level-auto"))).toHaveAttribute("aria-pressed", "true");
+      await expect.poll(() => audio(page).then((a) => a.contexts)).toBe(1);
+      expect((await audio(page)).state).toBe("suspended");
+      await page.locator(".ky-race-view").scrollIntoViewIfNeeded();
+      await play.click();
+      await page.locator(".ky-race-view").scrollIntoViewIfNeeded();
+      await expect(bar).toHaveAttribute("data-cue", "rev");
+      await expect.poll(() => audio(page).then((a) => a.running)).toBe(5);
+      expect((await audio(page)).tones.length).toBeGreaterThanOrEqual(10);
+      const volume = bar.locator(at("race-sound-volume"));
+      await volume.fill("0");
+      await expect.poll(() => audio(page).then((a) => `${a.state} ${a.running}`)).toBe("suspended 0");
+      await volume.fill("60");
+      await page.locator(".ky-race-view").scrollIntoViewIfNeeded();
+      await expect.poll(() => audio(page).then((a) => a.state)).toBe("running");
+      await play.click();
+      await expect.poll(() => audio(page).then((a) => `${a.state} ${a.running}`)).toBe("suspended 0");
+      await expect(page).toHaveURL(/[?&]sound=on/);
+      expect(code.some((url) => url.endsWith("/sound.race.js"))).toBe(true);
+      const sizes = await Promise.all(bytes);
+      expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(96 * 1024);
+      expect(sounds).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
 test.describe("the game's sound", () => {
   test("the hero's arena: its crowd on its own, then Follow the game while Play a game plays", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });

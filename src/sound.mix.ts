@@ -242,6 +242,11 @@ const KIND_WORDS: Readonly<Record<string, CueKind>> = {
   "round-start": "round-start",
   "round-end": "round-end",
   bell: "round-end",
+  "lights-out": "lights-out",
+  "lead-change": "lead-change",
+  "fastest-lap": "fastest-lap",
+  pit: "pit",
+  flag: "flag",
 };
 
 /** The kind of moment a timeline's event is, or `undefined` for one with no cue (a pass). */

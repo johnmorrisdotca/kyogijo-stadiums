@@ -171,6 +171,7 @@
       import { areaKeysFor, buildDistrictTurn, CIRCUIT_INDEX, DISTRICT_IDS, GATE_VENUES, KODOKAN_FLOORS, loadAreasFor, loadCircuits, loadOutside, loadStrings, loadVenueDataFor, mountDistrict, mountDistrictRace, OUTSIDE_LEVELS, OUTSIDE_VENUES, planDistrict, QUALITIES, STADIUMS, unknownVenues, venueName } from "./dist/district-lean-entry.js";
       import { mountTurn } from "./dist/turn.dom.js";
       import { districtFlights } from "./district-flight.js";
+      import { mountRaceSound } from "./sound-bar.js";
       import { replaceAddress } from "./address.js";
       import { walkControls } from "./district-walk.js";
       import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
@@ -261,6 +262,7 @@
       // A race on the circuit (made-up cars, the circuits page's race): on or off, its speed and the moment it was left at, in the address (written when it is paused or moved, never while it plays).
       $("race").checked = params.get("race") === "1";
       let race;
+      let raceSound;
       let raceKey = "";
       let raceSpeed = [1, 10, 60].includes(Number(params.get("speed"))) ? Number(params.get("speed")) : 1;
       let raceTime = Number.isFinite(Number(params.get("t"))) ? Math.max(0, Number(params.get("t"))) : 0;
@@ -272,6 +274,8 @@
         if (race === undefined) return;
         camera.carry(race.turn);
         raceTime = race.state().t;
+        raceSound.destroy();
+        raceSound = undefined;
         race.destroy();
         race = undefined;
         raceKey = "";
@@ -444,6 +448,7 @@
         if ($("theme").value !== "auto") next.set("theme", $("theme").value);
         writeWay(next);
         camera.write(next);
+        raceSound?.write(next);
         replaceAddress(next.size === 0 ? location.pathname : `?${next}`);
       }
 
@@ -618,8 +623,10 @@
                 },
               });
               viewpointNow = $("viewpoint").value;
+              raceSound = mountRaceSound(race, () => $("language").value);
               if (race.turn !== undefined) hoverOf($("race-view"), race.turn);
             } else {
+              raceSound.update();
               race.update(options);
               if (race.turn !== undefined && $("viewpoint").value !== viewpointNow) {
                 viewpointNow = $("viewpoint").value;
