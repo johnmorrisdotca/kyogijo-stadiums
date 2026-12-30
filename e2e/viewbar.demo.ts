@@ -52,6 +52,11 @@ for (const one of FIRST_SCREEN) {
     // Every control of the bar that is shown is as wide and as high as a finger needs.
     const small = await bar.evaluate((el) => [...el.querySelectorAll("button, select, label.check")].filter((c) => c.getBoundingClientRect().height > 0).map((c) => [c.textContent.trim().slice(0, 24), c.getBoundingClientRect()] as const).filter(([, r]) => r.height < 44 || r.width < 44).map(([name, r]) => `${name} ${Math.round(r.width)}x${Math.round(r.height)}`));
     expect(small).toEqual([]);
+    for (const button of await bar.locator("kazoku-choice-buttons").getByRole("radio").all()) {
+      const size = await button.boundingBox();
+      expect(size.width).toBeGreaterThanOrEqual(44);
+      expect(size.height).toBeGreaterThanOrEqual(44);
+    }
     const controls = one.name === "flythrough" ? page.locator(".kf-controls") : page.locator(".ky-turn-controls");
     const view = one.name === "flythrough" ? page.locator(".kf-stage") : page.locator(".ky-turn-view");
     for (const [what, target] of [["the view", view], ["the buttons under it", controls]] as const) {
@@ -71,6 +76,11 @@ for (const one of FIRST_SCREEN) {
 for (const one of PAGES) {
   test(`${one.name}: a toggle, a list and the light pressed while the view turns neither stop it nor send it back`, async ({ page }) => {
     const errors = await open(page, one.path);
+    const view = page.locator("#view");
+    if (page.viewportSize().width <= 600) await page.locator("#title").evaluate((title) => title.scrollIntoView());
+    await expect(view.getByRole("radio", { name: "2D" })).toBeInViewport({ ratio: 1 });
+    await expect(view.getByRole("radio", { name: "3D" })).toBeInViewport({ ratio: 1 });
+    await expect(view.getByRole("radio", { name: "3D" })).toBeChecked();
     const play = page.locator('.ky-turn-controls button[data-act="play"]');
     await play.click();
     await expect(play).toHaveAttribute("aria-pressed", "true");

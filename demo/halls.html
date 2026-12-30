@@ -51,7 +51,7 @@
         <label><span id="l-columns"></span><input id="columns" type="number" min="1" max="12" inputmode="numeric" /></label>
         <input type="hidden" id="language" value="en" />
         <input type="hidden" id="theme" value="auto" />
-        <label><span id="l-view"></span><select id="view"><option value="flat">2D</option><option value="3d">3D</option></select></label>
+        <kazoku-choice-buttons id="view" no-label><option value="flat">2D</option><option value="3d">3D</option></kazoku-choice-buttons>
         <label class="check"><input id="stadium" type="checkbox" /><span id="l-stadium"></span></label>
         <label class="check" id="roof-row" hidden><input id="roof" type="checkbox" /><span id="l-roof"></span></label>
         <label class="check" id="boards-row" hidden><input id="boards" type="checkbox" data-testid="boards" /><span id="l-boards"></span></label>
@@ -87,7 +87,8 @@
       import { lightPause, lightingFor, lightingOfAddress } from "./lighting.js";
       import { TURN_PRESET_NAMES } from "./dist/turn-entry.js";
       import { quietTitles } from "./quiet.js";
-      import { fitView, moveToBar } from "./view-bar.js";
+      import "./choice-element.js";
+      import { fitView, moveToBar, onChoice } from "./view-bar.js";
       quietTitles();
 
       const WORDS = {
@@ -141,10 +142,11 @@
 
       function labelOptions() {
         const w = words();
+        $("view").setAttribute("label", w.view);
         const language = $("language").value;
         for (const option of presetSelect.options) option.textContent = MULTI_PRESETS.find((p) => p.id === option.value).name[language];
         for (const option of venueSelect.options) option.textContent = option.value === "" ? w.none : MULTI_VENUES.find((v) => v.id === option.value).name[language];
-        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["l-preset", "preset"], ["l-venue", "venue"], ["l-rows", "rows"], ["l-columns", "columns"], ["l-view", "view"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["l-sample", "sample"], ["l-stadium", "stadium"], ["l-slots", "slots"], ["l-sample", "sample"], ["l-labels", "labels"], ["l-table", "table"], ["docs", "docs"], ["back", "back"]]) $(id).textContent = w[key];
+        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["l-preset", "preset"], ["l-venue", "venue"], ["l-rows", "rows"], ["l-columns", "columns"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["l-sample", "sample"], ["l-stadium", "stadium"], ["l-slots", "slots"], ["l-sample", "sample"], ["l-labels", "labels"], ["l-table", "table"], ["docs", "docs"], ["back", "back"]]) $(id).textContent = w[key];
         for (const option of $("wash").options) option.textContent = w[`wash_${option.value}`];
         for (const option of $("lighting").options) option.textContent = w[`lighting_${option.value}`];
         document.documentElement.lang = language;
@@ -242,7 +244,8 @@
       // Another layout draws the scene again (its surfaces may stand across the picture), and the camera goes on where the reader left it: the view is opened on it and fits the new floor.
       presetSelect.addEventListener("change", () => { syncGrid(); if (turn !== undefined) { camera.carry(turn); turn.destroy(); turn = undefined; } draw(); });
       $("language").addEventListener("change", () => { labelOptions(); draw(); });
-      for (const id of ["venue", "rows", "columns", "theme", "stadium", "slots", "sample", "labels", "view", "roof", "boards", "lighting", "wash"]) $(id).addEventListener("change", draw);
+      onChoice($("view"), draw);
+      for (const id of ["venue", "rows", "columns", "theme", "stadium", "slots", "sample", "labels", "roof", "boards", "lighting", "wash"]) $(id).addEventListener("change", draw);
       moveToBar($("bar"), ["view", "stadium", "roof", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }], "labels"]);
       syncGrid();
       labelOptions();

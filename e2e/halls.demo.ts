@@ -117,7 +117,7 @@ const floorArea = (page) =>
 test("opens in 3D from the address, with the tables on legs, the nets, the surrounds and the scoreboard standing on the floor", async ({ page }) => {
   const errors = await open(page, "?preset=tabletennis-4&view=3d");
   expect(errors).toEqual([]);
-  await expect(page.locator("#view")).toHaveValue("3d");
+  await expect(page.locator("#view").getByRole("radio", { name: "3D" })).toBeChecked();
   await expect(turn(page)).toHaveAttribute("data-mode", "3d");
   const view = page.locator(`${STAGE} .ky-turn-view`);
   await expect(view).toHaveAttribute("aria-roledescription", "3D view");
@@ -142,7 +142,7 @@ test("opens in 3D from the address, with the tables on legs, the nets, the surro
 test("the view switch goes to 3D and back, keeps the choices, and the address follows", async ({ page }) => {
   await open(page, "?preset=badminton-1x4");
   await expect(turn(page)).toHaveCount(0);
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(turn(page)).toHaveAttribute("data-mode", "3d");
   expect(new URL(page.url()).searchParams.get("view")).toBe("3d");
   // A court turned across the layout has its net along the layout.
@@ -152,7 +152,7 @@ test("the view switch goes to 3D and back, keeps the choices, and the address fo
   await expect(page.locator(`${STAGE} [data-part="c3-net"]`)).toHaveCount(1);
   await expect(page.locator(`${STAGE} [data-part="c4-net"]`)).toHaveCount(0);
   // The view stays where it was put while the layout changes.
-  await page.locator("#view").selectOption("flat");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
   await expect(turn(page)).toHaveCount(0);
   await expect(page.locator(`${at("stage")} > svg.kyogijo`)).toHaveAttribute("data-layout", "badminton-1x4");
   expect(new URL(page.url()).searchParams.get("view")).toBeNull();
@@ -300,7 +300,7 @@ test("the 3D view of a layout speaks Japanese, and says what stands on it", asyn
   await expect(page.locator(`${STAGE} .ky-turn-view`)).toHaveAttribute("aria-roledescription", "3D表示");
   await expect(page.locator(`${STAGE} .ky-turn-controls`).getByRole("button", { name: "真上" })).toBeVisible();
   await expect(page.locator(`${STAGE} .ky-turn-help`)).toContainText("競技エリアのフェンス");
-  await expect(page.locator("#l-view")).toHaveText("表示");
+  await expect(page.locator("#view").getByRole("radiogroup", { name: "表示" })).toBeVisible();
   await pickLanguage(page, "en");
   await expect(page.locator(`${STAGE} .ky-turn-controls`).getByRole("button", { name: "Overhead" })).toBeVisible();
 });

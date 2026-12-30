@@ -169,7 +169,7 @@ test("on a phone the board stays inside the view and off its middle, in 2D and i
   let surface = await picture(page, `${STAGE} svg.kyogijo`);
   let board = await rect(page, `${STAGE} image.ky-board-img`);
   expect(intersects(board, middle(surface))).toBe(false);
-  await page.selectOption("#view", "3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await page.waitForSelector(`${STAGE} .ky-turn-board-img`);
   surface = { ...(await rect(page, `${STAGE} .ky-turn-view`)), x: 0, y: 0 };
   board = await inView(page, `${STAGE} .ky-turn-board-img`);

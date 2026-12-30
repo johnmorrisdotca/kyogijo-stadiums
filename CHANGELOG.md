@@ -7,6 +7,16 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-29
+
+### Changed
+
+- The demos show 2D and 3D side by side. The circuits page shows each track's shape and name, with the chosen track marked. / デモでは2Dと3Dのボタンを横に並べました。サーキットのページでは、各コースの形と名前を表示し、選んだコースに印を付けました。
+
+### Added
+
+- **Gates for Lumen Field and T-Mobile Park.** `venueGates("lumen-field")` gives six gates (Gate 1 north-east, Gate 2 north and Gate 3 north-west as the Seahawks and the City of Seattle number them, and the west, south-west and south gates a fan's guide names) and `venueGates("t-mobile-park")` the four the Mariners name (Home Plate, Left Field, Center Field, Right Field) on the corners a fan's guide gives, each in English and Japanese with what it was read from. `gates: true` on a district marks them. Lumen Field's other three entry points are not in a source we could read and are left out. The reference drawings are not changed. / `venueGates` が、ルーメン・フィールドのゲートを6か所、T-モバイル・パークのゲートを4か所返すようになりました。各ゲートには英語と日本語の名前、向き、出典があります。シアトルの地区では `gates: true` で表示できます。
+
 ## [1.6.0] - 2026-12-29
 
 ### Added

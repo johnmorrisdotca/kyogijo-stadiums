@@ -26,6 +26,15 @@ async function turning(page) {
 
 test("draws the circuit flat with all 17 turns, the facts and the code, in English and Japanese", async ({ page }) => {
   const errors = await open(page, "circuits.html");
+  const picker = page.locator("#circuit");
+  const track = picker.getByRole("radio", { name: "Las Vegas Strip Circuit" });
+  await expect(track).toBeChecked();
+  await expect(track.locator("svg polygon")).toBeVisible();
+  const lap = await page.evaluate(async () => {
+    const { CIRCUITS, circuitPlan } = (await import("/dist/circuits-entry.js" as string) as typeof import("../src/circuits-entry.ts"));
+    return circuitPlan(CIRCUITS[0]).lap.join(" ");
+  });
+  await expect(track.locator("svg polygon")).toHaveAttribute("points", lap);
   const svg = page.locator(`${STAGE} svg.ky-circuit`);
   await expect(svg).toHaveAttribute("data-circuit", "las-vegas");
   await expect(svg.locator("g.ky-ci-turn")).toHaveCount(17);
@@ -40,6 +49,7 @@ test("draws the circuit flat with all 17 turns, the facts and the code, in Engli
     return seen;
   });
   await pickLanguage(page, "ja");
+  await expect(picker.getByRole("radio", { name: "ラスベガス・ストリップ・サーキット" })).toBeChecked();
   await expect(page.locator("#title")).toHaveText("サーキット");
   await expect(svg.locator("text.ky-ci-facts")).toHaveText("全長6.201 km・17コーナー");
   await expect(page.locator('[data-testid="code"]')).toContainText('language: "ja"');
@@ -53,6 +63,56 @@ test("draws the circuit flat with all 17 turns, the facts and the code, in Engli
   expect(new URL(page.url()).searchParams.has("lang")).toBe(false);
   expect(new URL(page.url()).searchParams.get("theme")).toBe("dark");
   expect(errors).toEqual([]);
+});
+
+test("the view buttons switch the drawing and its address by key and by click", async ({ page }) => {
+  await open(page, "circuits.html?lang=en");
+  const view = page.locator("#view").getByRole("radiogroup", { name: "View" });
+  const flat = view.getByRole("radio", { name: "2D" });
+  const three = view.getByRole("radio", { name: "3D" });
+  await expect(flat).toBeChecked();
+  await expect(three).toBeVisible();
+  await flat.press("ArrowRight");
+  await expect(three).toBeChecked();
+  await expect(three).toBeFocused();
+  await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-mode", "3d");
+  expect(new URL(page.url()).searchParams.get("view")).toBe("3d");
+  await flat.click();
+  await expect(flat).toBeChecked();
+  await expect(page.locator(`${STAGE} svg.ky-circuit`)).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("view")).toBeNull();
+});
+
+test("the track cards wrap on a phone and keep the chosen track marked", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await serve(page);
+  // Give the two extra cards the same lap so the page can draw each by its own id.
+  await page.route("**/dist/circuits.data.js", (route) => route.fulfill({
+    contentType: "text/javascript",
+    body: `import { CIRCUIT_DATA as data } from "./circuits.data.js?original";
+      const first = data[0];
+      export const CIRCUIT_DATA = [first, { ...first, id: "second" }, { ...first, id: "third" }];`,
+  }));
+  await page.route("**/dist/circuits.osm.data.js", (route) => route.fulfill({
+    contentType: "text/javascript",
+    body: `import { CIRCUIT_OSM as maps } from "./circuits.osm.data.js?original";
+      const lap = maps["las-vegas"];
+      export const CIRCUIT_OSM = { ...maps, second: lap, third: lap };`,
+  }));
+  await page.goto(`${demoOrigin}/circuits.html`);
+  const picker = page.locator("#circuit");
+  const cards = picker.getByRole("radio");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toBeChecked();
+  const top = await cards.first().boundingBox();
+  const bottom = await cards.last().boundingBox();
+  expect(bottom.y).toBeGreaterThanOrEqual(top.y + top.height);
+  await cards.nth(1).click();
+  await expect(cards.nth(1)).toBeChecked();
+  await expect(picker.getByRole("radio", { checked: true })).toHaveCount(1);
+  await expect(page.locator(`${STAGE} svg.ky-circuit`)).toHaveAttribute("data-circuit", "second");
+  expect(new URL(page.url()).searchParams.get("circuit")).toBe("second");
+  await noSidewaysScroll(page);
 });
 
 test("copies the code that draws what is shown", async ({ page }) => {

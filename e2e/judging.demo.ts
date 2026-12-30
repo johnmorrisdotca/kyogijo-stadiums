@@ -149,7 +149,7 @@ test("the same assignment in 3D: the judges' table, a name card on it, the chart
   expect(new URL(page.url()).searchParams.get("view")).toBe("3d");
   expect(errors).toEqual([]);
   await noSidewaysScroll(page);
-  await page.locator("#view").selectOption("flat");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
   await expect(page.locator(`${STAGE} svg.kyogijo[data-judging]`)).toHaveCount(1);
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveCount(0);
 });
@@ -203,7 +203,7 @@ test("a contest: the referee, the technical table's three and, when asked for, t
   await page.locator("#style").selectOption("shiai");
   await expect(page.locator(`${STAGE} .ky-ju-name`).first()).toHaveText("Yui");
   // In 3D the referee's card is on a post on the mat, the table's cards on the table.
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator(`${STAGE} [data-part="m1-post-1"]`).first()).toBeAttached();
   await expect(page.locator(`${STAGE} [data-part="m1-table-top"]`)).toHaveCount(1);
   await expect(page.locator(`${STAGE} .ky-turn-view`)).toHaveAccessibleName(/Shiai/);
@@ -259,6 +259,22 @@ test("in 3D the badges and the sign are not squeezed at any viewpoint: their sha
 });
 
 // ----- The broadcast view (0.19.0): the mat large with the officials on a board at its side.
+
+test("Broadcast shows its own picture buttons and keeps both choices in the address", async ({ page }) => {
+  await open(page, "?mat=1&lang=en");
+  const view = page.locator("#view");
+  const picture = page.locator("#dim");
+  await expect(picture).toBeHidden();
+  await view.getByRole("radio", { name: "Broadcast" }).click();
+  await expect(picture.getByRole("radio", { name: "3D" })).toBeChecked();
+  await picture.getByRole("radio", { name: "2D" }).click();
+  await expect(page.locator(`${STAGE} svg.kyogijo`)).toHaveAttribute("data-view", "broadcast");
+  const search = new URL(page.url()).searchParams;
+  expect([search.get("view"), search.get("dim")]).toEqual(["broadcast", "2d"]);
+  await view.getByRole("radio", { name: "2D" }).click();
+  await expect(picture).toBeHidden();
+  expect(new URL(page.url()).searchParams.has("dim")).toBe(false);
+});
 
 const rect = (page, selector) => page.locator(selector).first().evaluate((el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; });
 const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
@@ -340,6 +356,7 @@ test("the broadcast view on a tablet and on a television: the picture fits the s
 
 test("the broadcast view in dark and in Japanese, and the 2D picture is in the address", async ({ page }) => {
   await open(page, "?view=broadcast&dim=2d&mat=2&theme=dark&lang=ja&style=shiai");
+  await expect(page.locator("#view").getByRole("radio", { name: "放送用" })).toBeChecked();
   await expect(page.locator(`${STAGE} .ky-ju-board-title`)).toHaveText("第2試合場");
   await expect(page.locator(`${STAGE} .ky-ju-board-vacant`).first()).toHaveText("未定");
   const plate = await page.locator(`${STAGE} .ky-ju-board .ky-plate-bg`).evaluate((el) => getComputedStyle(el).fill);
@@ -401,7 +418,7 @@ test("in a wide face (Verdana, DejaVu Sans) every line of the board stays inside
   expect(out.length).toBeGreaterThan(8);
   for (const item of out) expect(item.ok, item.text).toBe(true);
   // The chart of the plan view, in the same face.
-  await page.locator("#view").selectOption("flat");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
   await page.addStyleTag({ content: '.kyogijo .ky-ju-id{font-family:"Courier New","DejaVu Sans Mono",monospace !important}' });
   const rows = await page.locator(`${STAGE} .ky-ju-chart-row`).evaluateAll((all) => all.flatMap((row) => {
     const box = row.querySelector("rect").getBoundingClientRect();

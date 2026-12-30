@@ -59,9 +59,9 @@ test("a district keeps the camera when the venues change, and when it goes flat 
   // A box that is not the viewpoint does not move it either.
   await page.locator("#labels").check();
   same(before, await camera(page));
-  await page.locator("#view").selectOption("2d");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
   await expect(page.locator(`${STAGE} svg.ky-district`)).toHaveCount(1);
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveCount(1);
   same(before, await camera(page));
   // A viewpoint chosen from the list does move it, and takes the numbers out of the address.
@@ -135,8 +135,8 @@ test("the halls page keeps the camera for another layout and across the flat vie
   await expect(page.locator(VIEW)).toHaveCount(1);
   expect(new URL(page.url()).searchParams.get("preset")).toBe("tabletennis-4");
   same(before, await camera(page));
-  await page.locator("#view").selectOption("flat");
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator(VIEW)).toHaveCount(1);
   same(before, await camera(page));
   expect(errors).toEqual([]);

@@ -1535,7 +1535,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `featureCircuits` | A race track: the Las Vegas Strip Circuit | レーストラック：ラスベガス・ストリップ・サーキット |
 | `featureRace` | A simulated race on it, with a race clock and timing board | そのコースでのシミュレーションレース（レース時計とタイミングボード付き） |
 | `featureGroup` | What to show | 表示する要素 |
-| `stageBar` | On the view: flat or 3D, the crowd, its roof and light or dark | 表示の切り替え：平面と3D、観客、屋根、ダークモード |
+| `stageBar` | On the view: 2D or 3D, the crowd, its roof and light or dark | 表示の切り替え：2Dと3D、観客、屋根、ライトとダーク |
 | `p_stands` | Stands | 観客席 |
 | `p_walls` | Walls | 壁 |
 | `p_roof` | Roof | 屋根 |
@@ -1714,7 +1714,7 @@ Made from `src/strings.en.ts`, `src/strings.ja.ts` and `demo/words.js` by `pnpm 
 | `orientation_portrait` | Tall | 縦 |
 | `orientation_auto` | Fit the box | 枠に合わせる |
 | `view` | View | 表示 |
-| `view_flat` | Flat | 平面 |
+| `view_flat` | 2D | 2D |
 | `view_3d` | 3D | 3D |
 | `seat` | View from the stands | 観客席からの眺め |
 | `seatNone` | Choose a seat | 席を選ぶ |

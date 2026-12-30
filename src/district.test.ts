@@ -434,6 +434,18 @@ const SODO: DistrictOptions = { venues: ["t-mobile-park", "lumen-field"] };
 const SEATTLE: DistrictOptions = { venues: ["t-mobile-park", "lumen-field", "climate-pledge-arena"], mode: "city" };
 
 describe("Seattle: the venues of a ballpark, a stadium and an arena", () => {
+  it("marks the same gates for football and soccer, with the ballpark's gates beside them", () => {
+    expect(planDistrict(SODO).gates).toEqual([]);
+    const plan = planDistrict({ ...SODO, gates: true });
+    expect(plan.gates.map((g) => g.key)).toEqual([
+      "t-mobile-park:home-plate", "t-mobile-park:left-field", "t-mobile-park:center-field", "t-mobile-park:right-field",
+      "lumen-field:north-east", "lumen-field:north", "lumen-field:north-west", "lumen-field:west", "lumen-field:south-west", "lumen-field:south",
+    ]);
+    const soccer = planDistrict({ venues: ["lumen-field:soccer"], gates: true });
+    expect(soccer.gates.map((g) => g.key)).toEqual(["lumen-field:north-east", "lumen-field:north", "lumen-field:north-west", "lumen-field:west", "lumen-field:south-west", "lumen-field:south"]);
+    expect(soccer.gates.every((g) => g.venue === "lumen-field:soccer")).toBe(true);
+  });
+
   it("are a park (its one configuration, home plate its middle), a stadium in its first configuration and an arena, each a key a district takes", () => {
     expect(DISTRICT_IDS).toEqual(expect.arrayContaining(["t-mobile-park", "lumen-field", "climate-pledge-arena"]));
     expect(districtMember("t-mobile-park")).toMatchObject({ key: "t-mobile-park:mlb", kind: "park", config: "mlb", seats: 47368, name: { en: "T-Mobile Park", ja: "T-モバイル・パーク" } });

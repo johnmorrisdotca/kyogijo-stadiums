@@ -56,7 +56,7 @@
       <details id="edit" open data-pane data-pane-default>
         <summary id="l-edit"></summary>
         <div class="controls">
-          <label><span id="l-view"></span><select id="view"><option value="2d">2D</option><option value="3d">3D</option></select></label>
+          <kazoku-choice-buttons id="view" no-label><option value="2d">2D</option><option value="3d">3D</option></kazoku-choice-buttons>
           <label id="viewpoint-row"><span id="l-viewpoint"></span><select id="viewpoint"><option value="overhead"></option><option value="broadcast"></option><option value="end"></option><option value="corner"></option></select></label>
           <label class="check" id="walls-row"><input id="walls" type="checkbox" data-testid="walls" /><span id="l-walls"></span></label>
           <label class="check" id="roof-row"><input id="roof" type="checkbox" data-testid="roof" /><span id="l-roof"></span></label>
@@ -85,7 +85,8 @@
       import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
       import { quietTitles } from "./quiet.js";
       import { panesToTabs } from "./tabs.js";
-      import { fitView, moveToBar } from "./view-bar.js";
+      import "./choice-element.js";
+      import { fitView, moveToBar, onChoice } from "./view-bar.js";
       quietTitles();
       panesToTabs();
 
@@ -172,7 +173,8 @@
 
       function labelPage() {
         const w = words();
-        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["district", "district"], ["l-facts", "factsTitle"], ["l-edit", "edit"], ["l-view", "view"], ["l-viewpoint", "viewpoint"], ["l-walls", "walls"], ["l-roof", "roof"], ["l-open", "roofOpen"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["credit", "credit"]]) $(id).textContent = w[key];
+        $("view").setAttribute("label", w.view);
+        for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["district", "district"], ["l-facts", "factsTitle"], ["l-edit", "edit"], ["l-viewpoint", "viewpoint"], ["l-walls", "walls"], ["l-roof", "roof"], ["l-open", "roofOpen"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["credit", "credit"]]) $(id).textContent = w[key];
         for (const select of ["viewpoint"]) for (const option of $(select).options) option.textContent = w[option.value];
         for (const option of $("wash").options) option.textContent = w[`wash_${option.value}`];
         for (const option of $("lighting").options) option.textContent = w[`lighting_${option.value}`];
@@ -354,7 +356,8 @@
       });
       // A roof asked for brings the walls it stands on (a roof alone floats); the walls can then be taken off to see the roof by itself.
       $("roof").addEventListener("input", () => { if ($("roof").checked) $("walls").checked = true; });
-      for (const id of ["view", "viewpoint", "walls", "roof", "open", "boards", "lighting", "wash", "theme"]) $(id).addEventListener("input", draw);
+      onChoice($("view"), draw);
+      for (const id of ["viewpoint", "walls", "roof", "open", "boards", "lighting", "wash", "theme"]) $(id).addEventListener("input", draw);
       $("language").addEventListener("input", () => { labelPage(); draw(); });
       // The shape of the view is worked out where the page now stands (its text is in, its bars are drawn), before the view is first made in it.
       const fit = fitView($("stage"));

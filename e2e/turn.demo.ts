@@ -55,6 +55,7 @@ test("swimming settings leave the diving cutaway available and closed", async ({
 
 test("the view switch goes to 3D and back, and the address follows", async ({ page }, testInfo) => {
   await open(page, "?sport=nhl&lang=en&help=off");
+  await expect(page.locator(`${at("view")} button`)).toHaveText(["2D", "3D"]);
   await expect(turn(page)).toHaveCount(0);
   await tap(page, page.locator(`${at("view")} button[data-value="3d"]`), testInfo);
   await expect(turn(page)).toHaveAttribute("data-mode", "3d");

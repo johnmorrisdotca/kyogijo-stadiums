@@ -83,7 +83,7 @@ test("turns in 3D with both buildings on one ground: the stands and walls of eac
   await page.locator("#viewpoint").selectOption("overhead");
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveAttribute("data-preset", "overhead");
   expect(errors).toEqual([]);
-  await page.locator("#view").selectOption("2d");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
   await expect(page.locator(`${STAGE} svg.ky-district`)).toHaveCount(1);
 });
 
@@ -193,7 +193,7 @@ test("with reduced motion, steps through the three Seattle venues in 3D and retu
   await expect(button).toHaveText("次の会場");
   await button.click();
   await expect(page.locator("#flight-status")).toContainText("モバイル");
-  await page.locator("#view").selectOption("2d");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
   await expect(page.locator("#flight-status")).toBeEmpty();
   await expect(button).toHaveText("次の会場");
   expect(errors).toEqual([]);
@@ -238,7 +238,7 @@ test("shows Seattle: the two SoDo stadiums as neighbours, then the three venues 
   expect(await page.locator(`${STAGE} svg.ky-district text`).allTextContents()).toEqual(expect.arrayContaining(["T-Mobile Park", "Lumen Field", "Climate Pledge Arena"]));
   await expect(page.locator('#tabs button[aria-selected="true"]')).toHaveText("Seattle city: all three venues");
   expect(page.url()).toContain("mode=city");
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveCount(1);
   expect(await page.locator(`${STAGE} [data-part^="m2-"]`).count()).toBeGreaterThan(100);
   expect(errors).toEqual([]);
@@ -291,7 +291,7 @@ test("shows Tokyo Dome City: the ballpark and the hall as neighbours, one arrow,
   await expect(page.locator(`${STAGE} .ky-dist-north`)).toHaveCount(1);
   await expect(page.locator('#tabs button[aria-selected="true"]')).toHaveText("Tokyo Dome City: Tokyo Dome and Korakuen Hall");
   await expect(page.locator('[data-testid="facts"]')).toContainText("not known, fitted to the building");
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveCount(1);
   expect(await page.locator(`${STAGE} [data-part^="m0-roof-0-"]`).count()).toBeGreaterThan(40);
   expect(errors).toEqual([]);
@@ -447,7 +447,7 @@ test("keeps a shared walk still under reduced motion and lets the reader scrub i
   expect(await inked(page, `${STAGE} canvas.ky-turn-outside`)).toBeGreaterThan(1000);
   await time.press("End");
   await expect(page.locator("#outside-count")).toHaveText("会場の外に73,371人");
-  await page.locator("#view").selectOption("2d");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
   await expect(page.locator(`${STAGE} canvas.ky-district-outside`)).toBeVisible();
   await expect(time).toHaveValue("1800");
   await time.press("Home");
@@ -464,7 +464,7 @@ test("opens on a level from the address, in 2D and in 3D, and says it in Japanes
   await expect(page.locator('[data-testid="outside"] button[aria-pressed="true"]')).toHaveText("50%");
   await expect(page.locator(`${STAGE} canvas.ky-district-outside`)).toHaveAttribute("data-outside", "50");
   expect(await inked(page, `${STAGE} canvas.ky-district-outside`)).toBeGreaterThan(1000);
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator(`${STAGE} .ky-turn-floor canvas.ky-turn-outside`)).toHaveAttribute("data-outside", "50");
   expect(await inked(page, `${STAGE} canvas.ky-turn-outside`)).toBeGreaterThan(1000);
   expect(new URL(page.url()).searchParams.get("outside")).toBe("50");
@@ -547,7 +547,7 @@ test("puts Tokyo Dome City among its buildings from Project PLATEAU, flat in 2D 
   await expect(page.locator(`${STAGE} .ky-dist-ghost`)).toHaveCount(1);
   await expect(page.locator('[data-testid="credit"]')).toContainText("Project PLATEAU");
   await expect(page.locator('[data-testid="credit"]')).toContainText("not made by MLIT");
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveCount(1);
   expect(await page.locator(`${STAGE} [data-part^="c-"]`).count()).toBeGreaterThan(500);
   expect(await page.locator(`${STAGE} .ky-up-block .u-block-roof`).count()).toBeGreaterThan(50);
@@ -586,7 +586,7 @@ test("puts the Kodokan's main dojo in the air in its building: a choice in the T
   await expect(page.locator('[data-testid="facts"]')).toContainText("900");
   await expect(page.locator('[data-testid="credit"]')).toContainText("Project PLATEAU");
   expect(new URL(page.url()).searchParams.get("venues")).toContain("kodokan");
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator('[data-testid="building"]')).toBeVisible();
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveCount(1);
   // The floor is in the air as a plane of its own, the room's planes round it, the building's walls over them.
@@ -676,7 +676,7 @@ test("opens and closes BC Place's retractable roof in 3D, kept in the address, w
   expect(errors).toEqual([]);
 });
 
-test("marks the gates of BC Place and Rogers Arena on the plan and the 3D floor on request: twelve, one of them named by a source, kept in the address", async ({ page }) => {
+test("marks the gates on the plan and the 3D floor, keeping the choice in the address from Vancouver to Seattle", async ({ page }) => {
   const { errors } = await open(page);
   await expect(page.locator(`${STAGE} [data-gate]`)).toHaveCount(0);
   await page.locator('[data-testid="gates"]').check();
@@ -684,9 +684,14 @@ test("marks the gates of BC Place and Rogers Arena on the plan and the 3D floor 
   await expect(page.locator(`${STAGE} .ky-dist-gate-documented`)).toHaveCount(1);
   await expect(page.locator(`${STAGE} [data-gate="bc-place:south"]`)).toHaveCount(1);
   expect(new URL(page.url()).searchParams.get("gates")).toBe("1");
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator(`${STAGE} .ky-turn-floor [data-gate]`)).toHaveCount(12);
   await page.locator('#tabs button[data-preset="sodo"]').click();
+  await expect(page.locator(`${STAGE} .ky-turn-floor [data-gate]`)).toHaveCount(10);
+  await expect(page.locator(`${STAGE} .ky-turn-floor .ky-dist-gate-documented`)).toHaveCount(10);
+  await expect(page.locator(`${STAGE} [data-gate="t-mobile-park:right-field"]`)).toHaveCount(1);
+  expect(new URL(page.url()).searchParams.get("gates")).toBe("1");
+  await page.locator('#tabs button[data-preset="seattlecenter"]').click();
   await expect(page.locator('[data-testid="gates"]')).toBeHidden();
   await expect(page.locator(`${STAGE} [data-gate]`)).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -711,7 +716,7 @@ test("puts Vancouver's water, green and trees under its streets and buildings, c
     return [after(".ky-dist-green", ".ky-dist-street"), after(".ky-dist-street", ".ky-dist-tree"), after(".ky-dist-tree", ".ky-dist-block"), after(".ky-dist-tree", "[data-venue]")];
   });
   expect(order).toEqual([true, true, true, true]);
-  await page.locator("#view").selectOption("3d");
+  await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator(`${STAGE} .ky-turn`)).toHaveCount(1);
   expect(await page.locator(`${STAGE} .ky-turn-floor .ky-dist-tree`).count()).toBeGreaterThanOrEqual(2);
   await page.locator('[data-testid="context"]').uncheck();
