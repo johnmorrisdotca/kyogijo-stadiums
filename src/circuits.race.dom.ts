@@ -719,7 +719,9 @@ export function mountRaceIn<O extends RaceOptions & { language?: Language }, V>(
   }
 
   const listeners = new Set<(frame: RaceFrame) => void>();
-  const current = (reason: RaceFrame["reason"]): RaceFrame => ({ race, moment, state: { ...state }, inSight: onScreen, shot, box: followBox(), place, reason });
+  const current = (reason: RaceFrame["reason"]): RaceFrame => ({
+    race, moment, at: raceAt, state: { ...state }, inSight: onScreen, shot, zoom: turn?.view().zoom ?? 1, box: followBox(), place, reason,
+  });
   const notify = (reason: RaceFrame["reason"]): void => {
     if (listeners.size === 0) return;
     const frame = current(reason);

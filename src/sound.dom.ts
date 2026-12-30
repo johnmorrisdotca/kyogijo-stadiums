@@ -508,10 +508,13 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
       if (tailing !== undefined) clearTimeout(tailing);
       tailing = undefined;
       let stop: (() => void) | undefined;
+      let started = false;
       const handle = {
         stop() {
           stop?.();
           if (following !== handle) return;
+          if (tailing !== undefined) clearTimeout(tailing);
+          tailing = undefined;
           following = undefined;
           raceFrame = undefined;
           followMoment = undefined;
@@ -526,17 +529,22 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
           return;
         }
         const previous = raceFrame;
+        const seek = frame.reason === "seek" || (previous?.race !== frame.race && previous?.moment.t !== frame.moment.t);
+        const cues = previous !== undefined && soundSetOf(context.sport)?.bed === "circuit" ? raceCues(previous, frame, started) : [];
+        if (seek || frame.state.playing) {
+          if (tailing !== undefined) clearTimeout(tailing);
+          tailing = undefined;
+        } else if (frame.state.ended && previous?.state.playing && cues.length > 0 && audible()) tail();
+        if (seek) started = false;
+        if (frame.reason === "loop") started = true;
         raceFrame = frame;
         paused = !frame.state.playing;
         const { t, flag } = frame.moment;
         followMoment = { start: 0, end: frame.race.duration, t, sinceGoal: flag ? t - frame.race.flag : t };
-        if (frame.reason === "seek" || frame.reason === "loop" || previous?.race !== frame.race) {
-          lastPlayed.clear();
-          tearDown();
-        }
+        if (seek || frame.reason === "loop" || previous?.race !== frame.race) lastPlayed.clear();
+        if (seek || frame.reason === "loop") tearDown();
         refresh();
-        if (previous === undefined || !audible() || soundSetOf(context.sport)?.bed !== "circuit") return;
-        for (const cue of raceCues(previous, frame)) play(cue);
+        for (const cue of cues) play(cue);
       });
       return () => handle.stop();
     },

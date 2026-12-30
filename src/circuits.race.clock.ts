@@ -1,5 +1,5 @@
 import type { RaceState } from "./circuits.race.dom.ts";
-import type { RaceMoment } from "./circuits.race.moment.ts";
+import type { RaceMoment, raceAt } from "./circuits.race.moment.ts";
 import type { CircuitRace } from "./circuits.race.ts";
 import type { Pt } from "./crowd.ts";
 import type { FollowBox, FollowShot } from "./replay.follow.ts";
@@ -7,9 +7,11 @@ import type { FollowBox, FollowShot } from "./replay.follow.ts";
 export interface RaceFrame {
   race: CircuitRace;
   moment: RaceMoment;
+  at: typeof raceAt;
   state: RaceState;
   inSight: boolean;
   shot?: FollowShot;
+  zoom: number;
   box: FollowBox;
   place: (point: Pt) => Pt;
   reason: "sync" | "tick" | "seek" | "loop" | "destroy";

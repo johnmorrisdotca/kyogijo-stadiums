@@ -1,4 +1,5 @@
 import type { RaceFrame } from "./circuits.race.clock.ts";
+import type { RaceMoment } from "./circuits.race.moment.ts";
 import type { CircuitRace, RaceStop } from "./circuits.race.ts";
 import type { SoundCue } from "./sound.mix.ts";
 import { SOUND_SETS, type CueKind } from "./sound.sets.ts";
@@ -14,25 +15,23 @@ function atBox(race: CircuitRace, index: number, stop: RaceStop): number {
   return stop.in + Math.max(0, stop.out - stop.in - stop.stop) / 2;
 }
 
-export function raceCues(before: RaceFrame, frame: RaceFrame): SoundCue[] {
-  const { race, moment } = frame;
-  const from = before.moment.t;
+function crossed(race: CircuitRace, before: RaceMoment, moment: RaceMoment, started: boolean): SoundCue[] {
+  const from = before.t;
   const to = moment.t;
   const cues: SoundCue[] = [];
   const add = (kind: CueKind, t: number): void => {
     for (const voice of SOUND_SETS.racing.cues[kind] ?? []) cues.push({ kind, t, voice });
   };
-  if (frame.reason === "loop") add("lights-out", 0);
-  if (frame.reason !== "tick" || race !== before.race || to <= from) return cues;
-  if (from === 0) add("lights-out", 0);
-  const leader = before.moment.standings[0];
+  if (from === 0 && !started) add("lights-out", 0);
+  if (to <= from) return cues;
+  const leader = before.standings[0];
   const first = moment.standings[0];
   if (!moment.flag && leader?.status === "running" && first?.status === "running" && leader.index !== first.index) {
     const passed = moment.standings.find((line) => line.index === leader.index);
     if (passed?.status === "running") add("lead-change", to);
   }
   const best = moment.fastest;
-  if (best !== undefined && best.time < (before.moment.fastest?.time ?? Infinity)) add("fastest-lap", race.crossings[best.index][best.lap - 1]);
+  if (best !== undefined && best.time < (before.fastest?.time ?? Infinity)) add("fastest-lap", race.crossings[best.index][best.lap - 1]);
   for (const line of moment.standings) {
     for (const stop of race.stops[line.index]) {
       if (stop.stop <= 0 || stop.in > to || stop.out <= from) continue;
@@ -42,6 +41,19 @@ export function raceCues(before: RaceFrame, frame: RaceFrame): SoundCue[] {
   }
   if (from < race.flag && to >= race.flag) add("flag", race.flag);
   return cues.sort((a, b) => a.t - b.t);
+}
+
+export function raceCues(before: RaceFrame, frame: RaceFrame, started = before.reason === "loop"): SoundCue[] {
+  const { race, moment } = frame;
+  if (race !== before.race) return [];
+  if (frame.reason === "loop") {
+    return [
+      ...crossed(race, before.moment, frame.at(race, race.duration), started),
+      ...crossed(race, frame.at(race, 0), moment, false),
+    ];
+  }
+  if (frame.reason !== "tick" || moment.t <= before.moment.t) return [];
+  return crossed(race, before.moment, moment, started);
 }
 
 // A few continuous voices cover the whole field. No new sources are needed as cars pass.
@@ -83,10 +95,11 @@ export function raceEngines(ctx: BaseAudioContext, out: AudioNode) {
   return {
     update(frame: RaceFrame) {
       const { race, moment, box, shot, place, state } = frame;
-      const zoom = shot?.zoom ?? 1;
+      const zoom = frame.zoom * (shot?.zoom ?? 1);
       const x = shot?.x ?? box.x + box.w / 2;
       const y = shot?.y ?? box.y + box.h / 2;
       const radius = Math.max(1, Math.min(box.w, box.h) / (4 * zoom));
+      if (last?.race !== race) distances.clear();
       const dt = frame.reason === "tick" && last?.race === race ? moment.t - last.moment.t : 0;
       const following = state.follow === "leader" && !state.followHeld;
       let density = 0;

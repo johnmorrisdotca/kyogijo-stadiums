@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { raceClocks, type RaceFrame } from "./circuits.race.clock.ts";
 import { raceAt, raceFromFeed, simulateRace, type CircuitRace } from "./circuits-entry.ts";
-import { createKyogijoSound } from "./sound.dom.ts";
+import { SOUND_TAIL, createKyogijoSound, type SoundFetch } from "./sound.dom.ts";
 import { fakeAudio, fakeDoc } from "./sound.fixture.ts";
 import { raceCues, raceEngines } from "./sound.race.ts";
 
@@ -25,6 +25,8 @@ function frame(race: CircuitRace, t: number, reason: RaceFrame["reason"] = "tick
   return {
     race,
     moment: raceAt(race, t),
+    at: raceAt,
+    zoom: 1,
     state: { t, duration: race.duration, playing: true, ended: false, speed: 1, loop: false, markers: false, labels: false, tower: false, overlay: false, follow: "off", followHeld: false, motion: "smooth" },
     box: { x: 0, y: 0, w: 4000, h: 4000 },
     place: (point) => point,
@@ -36,7 +38,7 @@ function frame(race: CircuitRace, t: number, reason: RaceFrame["reason"] = "tick
 function make() {
   const audio = fakeAudio();
   const create = vi.fn(() => audio.context);
-  const fetch = vi.fn();
+  const fetch = vi.fn<SoundFetch>();
   const page = fakeDoc();
   const cues: string[] = [];
   const sound = createKyogijoSound({ sport: "racing", level: "auto", audio: create, fetch, files: { murmur: "crowd", cheer: "cheer" }, doc: page.doc, onCue: ({ voice, t }) => cues.push(`${voice} ${t}`) });
@@ -118,9 +120,10 @@ describe("a circuit's sound", () => {
     send(frame(feed, 206));
     expect(audio.running()).toEqual([]);
     page.hide(false);
-    send(frame({ ...feed }, 295));
+    const replacement = { ...feed };
+    send(frame(replacement, 295));
     expect(cues).toEqual([]);
-    send(frame(feed, 0, "loop"));
+    send(frame(replacement, 0, "loop"));
     expect(cues).toEqual(["rev 0"]);
     sound.disable();
     send(frame(feed, 300));
@@ -129,6 +132,66 @@ describe("a circuit's sound", () => {
     send(frame(feed, 300, "destroy"));
     expect(sound.state().following).toBe(false);
     expect(audio.running()).toEqual([]);
+    sound.destroy();
+  });
+
+  it("lets the flag and crowd sound out on the last tick, until the timer, a seek or a restart", async () => {
+    vi.useFakeTimers();
+    const { sound, audio, cues, send } = make();
+    try {
+      await sound.enable();
+      const finish = frame(feed, feed.duration);
+      finish.state.playing = false;
+      finish.state.ended = true;
+      send(frame(feed, 293, "seek"));
+      send(finish);
+      expect(cues).toEqual(["flag 294", "swell 294"]);
+      expect(sound.state()).toMatchObject({ quiet: "paused", audible: true });
+      vi.advanceTimersByTime(SOUND_TAIL * 1000);
+      expect(audio.running()).toEqual([]);
+      send(frame(feed, 293, "seek"));
+      send(finish);
+      const seek = frame(feed, 200, "seek");
+      seek.state.playing = false;
+      send(seek);
+      expect(audio.running()).toEqual([]);
+      send(frame(feed, 293, "seek"));
+      send(finish);
+      send(frame(feed, 0, "seek"));
+      send(frame(feed, 1));
+      expect(cues.at(-1)).toBe("rev 0");
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      sound.destroy();
+      vi.useRealTimers();
+    }
+  });
+
+  it("plays the finish before the next start and calls lights out once even at an exact wrap", async () => {
+    const { sound, cues, send } = make();
+    await sound.enable();
+    send(frame(feed, 293, "seek"));
+    send(frame(feed, 0, "loop"));
+    send(frame(feed, 0, "sync"));
+    send(frame(feed, 1));
+    expect(cues).toEqual(["flag 294", "swell 294", "rev 0"]);
+    send(frame(feed, 293, "seek"));
+    send(frame(feed, 210, "loop"));
+    expect(cues.slice(3)).toEqual(["flag 294", "swell 294", "rev 0", "cheer 197", "wheel-guns 205.3"]);
+    sound.destroy();
+  });
+
+  it("keeps the start rev and the same loops on a feed refresh at the same time", async () => {
+    const { sound, audio, cues, send } = make();
+    await sound.enable();
+    send(frame(feed, 0, "sync"));
+    send(frame(feed, 1));
+    const sources = audio.running();
+    const replacement = { ...feed };
+    send(frame(replacement, 1, "sync"));
+    expect(audio.running()).toEqual(sources);
+    send(frame(replacement, 100));
+    expect(cues).toEqual(["rev 0", "pass-by 100", "swell 100"]);
     sound.destroy();
   });
 
@@ -179,6 +242,10 @@ describe("a circuit's sound", () => {
     engines.update(departure);
     expect(pitch()).toBeLessThan(first);
     const normal = gain(3);
+    departure.zoom = 2;
+    engines.update(departure);
+    expect(gain(3)).toBeCloseTo(0.13 / (1 + (200 / 250) ** 2));
+    departure.zoom = 1;
     departure.state.follow = "leader";
     engines.update(departure);
     expect(gain(3)).toBeGreaterThan(normal);

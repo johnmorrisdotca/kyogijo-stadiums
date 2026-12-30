@@ -158,6 +158,28 @@ test.describe("the surface's sound in Try it (index.html)", () => {
 
 test.describe("the race bar", () => {
   for (const path of ["circuits.html?race=1", "district.html?venues=t-mobile-arena&circuit=las-vegas&view=3d&race=1"]) {
+    test(`${path} starts sound on the first press of Play when the address asks for it`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      const { errors } = await open(page, `${path}&sound=on&volume=30`);
+      const bar = page.locator(".ky-race .ky-slot-sound");
+      const toggle = bar.locator(at("race-sound-toggle"));
+      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+      expect((await audio(page)).contexts).toBe(0);
+      await page.locator(".ky-race .ky-play").click();
+      await page.locator(".ky-race-view").scrollIntoViewIfNeeded();
+      await expect.poll(() => audio(page).then((a) => `${a.state} ${a.running}`)).toBe("running 5");
+      await expect(bar.locator(at("race-sound-volume"))).toHaveValue("30");
+      if (path.startsWith("district")) {
+        await page.locator("#view").getByRole("radio", { name: "2D" }).click();
+        await expect(page.locator(".ky-race-view svg.ky-district")).toBeVisible();
+        await expect(page.locator(".ky-race")).toHaveAttribute("data-state", "playing");
+        await expect(toggle).toHaveAttribute("aria-pressed", "true");
+        await expect(page).toHaveURL(/[?&]sound=on/);
+        await expect(page).toHaveURL(/[?&]volume=30/);
+      }
+      expect(errors).toEqual([]);
+    });
+
     test(`${path} waits for Sound and Play and makes the race in the browser`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "no-preference" });
       const code = [];

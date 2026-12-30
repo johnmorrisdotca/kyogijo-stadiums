@@ -619,7 +619,7 @@
                 onChange: (now) => {
                   raceSpeed = now.speed;
                   if (!now.playing) raceTime = now.t;
-                  syncUrl();
+                  if (raceSound !== undefined) syncUrl();
                 },
               });
               viewpointNow = $("viewpoint").value;
