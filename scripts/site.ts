@@ -827,7 +827,7 @@ const only = (words: Record<string, unknown>) => Object.fromEntries(Object.entri
 writeFileSync("site/side-words.js", `export const WORDS = ${JSON.stringify({ en: only(WORDS.en), ja: only(WORDS.ja) })};\n`);
 writeFileSync("site/embed.html", readFileSync("site/embed.html", "utf8").replace("<!--frame:credits-->", () => embedCredits()));
 // The pages load each part's registration where they use it.
-for (const [name, part] of [["page-frame", "page-frame"], ["embed-panel", "embed-panel"], ["choice-buttons", "choice-buttons"]]) {
+for (const [name, part] of [["page-frame", "page-frame"], ["embed-panel", "embed-panel"], ["choice-element", "choice-buttons"]]) {
   await build({ stdin: { contents: `import "@johnmorrisdotca/kazoku-ui/${part}/define";`, resolveDir: process.cwd() }, bundle: true, format: "esm", minify: true, legalComments: "none", outfile: `site/${name}.js` });
 }
 
