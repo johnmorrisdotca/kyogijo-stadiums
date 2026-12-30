@@ -193,7 +193,7 @@ test("with reduced motion, steps through the three Seattle venues in 3D and retu
   await expect(button).toHaveText("次の会場");
   await button.click();
   await expect(page.locator("#flight-status")).toContainText("モバイル");
-  await page.locator("#view").selectOption("2d");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
   await expect(page.locator("#flight-status")).toBeEmpty();
   await expect(button).toHaveText("次の会場");
   expect(errors).toEqual([]);
@@ -447,7 +447,7 @@ test("keeps a shared walk still under reduced motion and lets the reader scrub i
   expect(await inked(page, `${STAGE} canvas.ky-turn-outside`)).toBeGreaterThan(1000);
   await time.press("End");
   await expect(page.locator("#outside-count")).toHaveText("会場の外に73,371人");
-  await page.locator("#view").selectOption("2d");
+  await page.locator("#view").getByRole("radio", { name: "2D" }).click();
   await expect(page.locator(`${STAGE} canvas.ky-district-outside`)).toBeVisible();
   await expect(time).toHaveValue("1800");
   await time.press("Home");
