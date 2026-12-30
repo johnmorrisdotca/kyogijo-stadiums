@@ -60,6 +60,14 @@ console.log(html.includes("ky-up-roof"), html.includes("ky-crowd"));
 // true false
 ```
 
+## 競技面の上の空
+
+[ルーメン・フィールドで「雲あり」を試しましょう](https://johnmorrisdotca.github.io/kyogijo-stadiums/stadiums.html?stadium=lumen-field&view=3d&viewpoint=corner&roof=1&sky=clouds&lang=ja)。視点を回すとパノラマが横に動き、視点を傾けると地平線が上下します。ガラスには空が映ります。昼は雲の淡い影が競技面をゆっくり動きます。端末で動きを減らす設定にすると、影は止まります。場内の照明をつけると夜空に変わり、投光器が競技面を照らします。
+
+選択はアドレスに残ります。初期設定は「空：なし」です。屋根のない競技場では「快晴」「雲あり」「曇り」を選べます。開閉式の屋根は先に開けてください。屋内の会場では、図で屋根を切り取って見せても空は表示しません。
+
+3D表示には `venue: { sky: "clouds", skyFolder: "/skies", roof: true, roofOpen: true }` を渡します。要素には `turn-sky="clouds" turn-sky-folder="/skies" turn-roof-open` を指定します。フォルダーには、地平線が高さの中央にある全周パノラマ写真 `clear.jpg`、`clouds.jpg`、`overcast.jpg`、`night.jpg` を置きます。選んだ空の写真だけを読み込みます。フォルダーを省くと、空を淡いグラデーションで描きます。
+
 ## 観客席から
 
 リンクやバスケットボールコートに `crowd: true` を指定し、設定に `seat: { level: 2, side: "top" }` を渡すと、2階席から見下ろせます。階は床に近い方から数えます。位置は横長の図の上下左右で指定します。デモでは階と位置が `seat=2-top` の形でアドレスに残ります。

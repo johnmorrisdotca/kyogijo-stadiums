@@ -169,12 +169,14 @@
       // The venues, the mode and the turn are options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.
       // The lean district: it holds the records of the venues it is asked to show and no others (`loadVenueDataFor`), and lists the rest by name alone (`venueName`).
       import { areaKeysFor, buildDistrictTurn, CIRCUIT_INDEX, DISTRICT_IDS, GATE_VENUES, KODOKAN_FLOORS, loadAreasFor, loadCircuits, loadOutside, loadStrings, loadVenueDataFor, mountDistrict, mountDistrictRace, OUTSIDE_LEVELS, OUTSIDE_VENUES, planDistrict, QUALITIES, STADIUMS, unknownVenues, venueName } from "./dist/district-lean-entry.js";
+      import { openToSky } from "./dist/turn.sky.js";
       import { mountTurn } from "./dist/turn.dom.js";
       import { districtFlights } from "./district-flight.js";
       import { mountRaceSound } from "./sound-bar.js";
       import { replaceAddress } from "./address.js";
       import { walkControls } from "./district-walk.js";
       import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
+      import { SKIES, skyControl, skySettings, skyWords } from "./sky.js";
       import { lightPause, lightingFor, lightingOfAddress } from "./lighting.js";
       import { quietTitles } from "./quiet.js";
       import { panesToTabs } from "./tabs.js";
@@ -330,11 +332,14 @@
       }
       $("boards").checked = params.get("boards") === "1";
       $("lighting").value = lightingOfAddress(params);
+      $("bar").append(skyControl());
+      setSelect("sky", params.get("sky"), SKIES);
       $("wash").value = ["purple", "magenta", "blue", "white"].includes(params.get("wash")) ? params.get("wash") : "none";
 
       const nameOf = (key) => venueName(key, $("language").value) ?? key;
 
       function labelPage() {
+        skyWords($("language").value);
         const w = words();
         $("view").setAttribute("label", w.view);
         for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["stadiums", "stadiums"], ["l-facts", "factsTitle"], ["l-edit", "edit"], ["l-venues", "venues"], ["l-walls", "walls"], ["l-roofopen", "roofopen"], ["l-gates", "gates"], ["l-outside", "outside"], ["l-quality", "quality"], ["l-mode", "mode"], ["l-turn", "turn"], ["l-labels", "labels"], ["l-race", "race"], ["l-context", "context"], ["l-kodokan", "kodokan"], ["l-building", "building"], ["l-floor", "floor"], ["l-floors", "floors"], ["floors-note", "floorsNote"], ["l-viewpoint", "viewpoint"], ["l-roof", "roof"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["credit", "credit"]]) $(id).textContent = w[key];
@@ -440,6 +445,7 @@
         if (hasKodokan() && $("floor").value !== "all") next.set("floor", $("floor").value === "0" ? "b1" : $("floor").value);
         if ($("boards").checked) next.set("boards", "1");
         if (state.quality !== "auto") next.set("quality", state.quality);
+        if ($("sky").value !== "off") next.set("sky", $("sky").value);
         if ($("lighting").value !== "off") next.set("lighting", $("lighting").value);
         if ($("lighting").value !== "off" && $("wash").value !== "none") next.set("wash", $("wash").value);
         if (masked() && state.outside > 0) next.set("outside", String(state.outside));
@@ -454,6 +460,7 @@
 
       /** The boards the page asks of the 3D view: a plain score on, or off. A change goes in with `update`, so the view goes on turning. */
       const boardsNow = () => ($("boards").checked ? { score: [3, 2] } : false);
+      const venueNow = () => ({ roof: $("roof").checked, walls: $("walls").checked, roofOpen: $("roofopen").checked, boards: boardsNow(), lighting: lightingNow(), ...skySettings($("sky").value) });
       const lightingNow = () => lightingFor({ lighting: $("lighting").value, wash: $("wash").value });
 
       /** The bar of levels: the buttons, which one is pressed, and what the level means in people. */
@@ -541,6 +548,10 @@
         $("floors-box").hidden = !hasKodokan();
         $("boards-row").hidden = !three;
         $("lighting-row").hidden = !three;
+        $("sky-row").hidden = !three || !state.venues.some((key) => {
+          const stadium = idOf(key);
+          return Object.hasOwn(STADIUMS, stadium) && openToSky({ sport: "soccer", stadium }, $("roofopen").checked);
+        });
         lightPause($("lighting"), $("stage"), words().pause_lights);
         $("wash-row").hidden = !three;
         $("race-row").hidden = state.circuit === undefined;
@@ -590,7 +601,7 @@
             camera.carry(turn);
             if (turn !== undefined) { turn.destroy(); turn = undefined; }
             if (flat !== undefined) { flat.destroy(); flat = undefined; }
-            const venue = { roof: $("roof").checked, walls: $("walls").checked, roofOpen: $("roofopen").checked, boards: boardsNow(), lighting: lightingNow() };
+            const venue = venueNow();
             const key = JSON.stringify([state.venues, state.circuit, options.mode, options.turn, three, venue]);
             const playing = race?.state().playing === true;
             if (race !== undefined && raceKey !== key) dropRace();
@@ -636,7 +647,7 @@
             }
           } else if (three) {
             dropRace();
-            const settings = { preset: $("viewpoint").value, venue: { roof: $("roof").checked, walls: $("walls").checked, roofOpen: $("roofopen").checked, boards: boardsNow(), lighting: lightingNow() }, ...wayOf(syncUrl) };
+            const settings = { preset: $("viewpoint").value, venue: venueNow(), ...wayOf(syncUrl) };
             const key = JSON.stringify([state.venues, state.circuit, options.mode, options.turn]);
             // Another choice of venues draws the scene again, and the camera goes on where the reader left it: the view is opened on it. The walls, the roof, the area round, the gates, the building and its floor are changed in place, so that a turn goes on.
             if (turn !== undefined && turnKey !== key) { camera.carry(turn); turn.destroy(); turn = undefined; }
@@ -668,7 +679,7 @@
               viewpointNow = $("viewpoint").value;
               hoverOf($("three"), turn);
             } else {
-              turn.update(options, { venue: { roof: $("roof").checked, walls: $("walls").checked, roofOpen: $("roofopen").checked, boards: boardsNow(), lighting: lightingNow() } });
+              turn.update(options, { venue: venueNow() });
               // Only a viewpoint chosen from the list moves the camera: anything else leaves it where it is.
               if ($("viewpoint").value !== viewpointNow) {
                 viewpointNow = $("viewpoint").value;
@@ -703,7 +714,7 @@
         document.body.dataset.ready = "true";
       }
 
-      moveToBar($("bar"), ["view", "race", "walls", "roof", "roofopen", "gates", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }], "labels", "context", "kodokan", "building", "floor"]);
+      moveToBar($("bar"), ["view", "race", "walls", "roof", "roofopen", "gates", "boards", "sky", ["lighting", { quiet: true }], ["wash", { quiet: true }], "labels", "context", "kodokan", "building", "floor"]);
       labelPage();
       $("tabs").addEventListener("click", (event) => {
         const button = event.target.closest("button[data-preset]");
@@ -767,7 +778,7 @@
       });
       $("mode").addEventListener("input", () => { $("labels").checked = $("mode").value === "city"; labelPage(); draw(); });
       onChoice($("view"), draw);
-      for (const id of ["race", "turn", "labels", "context", "gates", "roofopen", "building", "floor", "viewpoint", "walls", "roof", "boards", "lighting", "wash", "theme"]) $(id).addEventListener("input", draw);
+      for (const id of ["race", "turn", "labels", "context", "gates", "roofopen", "building", "floor", "viewpoint", "walls", "roof", "boards", "sky", "lighting", "wash", "theme"]) $(id).addEventListener("input", draw);
       $("language").addEventListener("input", () => { labelPage(); draw(); });
       // The shape of the view is worked out where the page now stands (its text is in, its bars are drawn), before the view is first made in it.
       const fitStage = fitView($("stage"));

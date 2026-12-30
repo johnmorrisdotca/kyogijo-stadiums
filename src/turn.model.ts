@@ -17,6 +17,7 @@ import { resolveBoard, type ResolvedBoard } from "./overlay.ts";
 import type { VenueBuild, VenueSettings } from "./venue.ts";
 import type { UprightKind } from "./turn.kit.ts";
 import type { Box3 } from "./turn.camera.ts";
+import { skyFor, type Sky } from "./turn.sky.ts";
 import { resolveLighting } from "./venue.lighting.ts";
 import type { OutsideSpec } from "./outside.dom.ts";
 import type { GovernorTuning, Quality, QualityTier } from "./quality.ts";
@@ -109,6 +110,7 @@ export interface TurnModel {
   venue: boolean;
   /** The lighting of the venue (`data-lighting` on the view's root, which the stylesheet reads), or `undefined`. */
   lighting?: LightingPreset;
+  sky?: Sky;
   /** The sport and look the floor is painted in, when it has one (a budō surface's mats): the planes of its room are painted in the same look. */
   look: { sport: string; look: string } | undefined;
   planes: Plane[];
@@ -256,6 +258,8 @@ export function buildTurn(options: SurfaceOptions | ScoreOptions, settings: Turn
   const sport = asked.sport;
   const stands = settings.seat !== undefined && (sport === "nhl" || sport === "nba") && resolveCrowd(crowdOpt)?.stands && uprights.items.some((item) => item.kind === "stands") ? crowdStands(asked) : undefined;
   const seat = stands === undefined || settings.seat === undefined ? undefined : seatCamera(stands, settings.seat);
+  const light = lightingOf(venue, crowdOpt);
+  const sky = skyFor(asked as SurfaceOptions, venue, light.lighting);
   return {
     id,
     language,
@@ -271,7 +275,8 @@ export function buildTurn(options: SurfaceOptions | ScoreOptions, settings: Turn
     // The colours the crowd has in the flat drawing (which the floor no longer carries) are read from a small drawing of the same options.
     crowdStyle: uprights.defs === undefined ? "" : crowdVars(drawKyogijo({ ...asked, size: "badge", style: "none" } as unknown as SurfaceOptions)),
     venue: venue !== undefined,
-    ...lightingOf(venue, (asked as SurfaceOptions).crowd),
+    ...light,
+    ...(sky === undefined ? {} : { sky }),
     look: lookOf(floor),
     planes,
     box,

@@ -79,9 +79,10 @@
       // each configuration. The page only asks the package to draw: `crowd: { real: true }` and a `stadium` (or a `park`) in the options. What is chosen lives in the address; nothing is sent anywhere and nothing is stored.
       import { drawKyogijo } from "./dist/index.js";
       import { replaceAddress } from "./address.js";
+      import { SKIES, skyControl, skySettings, skyWords } from "./sky.js";
       import { lightPause, lightingFor, lightingOfAddress } from "./lighting.js";
       import { STADIUMS, STADIUM_IDS, stadiumConfigs, stadiumKind, stadiumNames } from "./dist/stadiums-entry.js";
-      import { mountKyogijoTurn } from "./dist/turn-entry.js";
+      import { mountKyogijoTurn, openToSky } from "./dist/turn-entry.js";
       import { hoverOf, keepCamera, wayOf, writeWay } from "./turn-way.js";
       import { quietTitles } from "./quiet.js";
       import { panesToTabs } from "./tabs.js";
@@ -165,6 +166,8 @@
       $("walls").checked = params.has("walls") ? params.get("walls") === "1" : $("roof").checked;
       $("boards").checked = params.get("boards") === "1";
       $("lighting").value = lightingOfAddress(params);
+      $("bar").append(skyControl());
+      setSelect("sky", params.get("sky"), SKIES);
       $("wash").value = ["purple", "magenta", "blue", "white"].includes(params.get("wash")) ? params.get("wash") : "none";
       $("open").checked = params.get("open") === "1";
 
@@ -172,6 +175,7 @@
       const retractable = () => ["cable", "panels"].includes(STADIUMS[state.stadium].roof.kind);
 
       function labelPage() {
+        skyWords($("language").value);
         const w = words();
         $("view").setAttribute("label", w.view);
         for (const [id, key] of [["title", "title"], ["lede", "lede"], ["back", "back"], ["docs", "docs"], ["district", "district"], ["l-facts", "factsTitle"], ["l-edit", "edit"], ["l-viewpoint", "viewpoint"], ["l-walls", "walls"], ["l-roof", "roof"], ["l-open", "roofOpen"], ["l-boards", "boards"], ["l-lighting", "lighting"], ["l-wash", "wash"], ["credit", "credit"]]) $(id).textContent = w[key];
@@ -249,6 +253,7 @@
         if ($("roof").checked) next.set("roof", "1");
         if ($("open").checked) next.set("open", "1");
         if ($("boards").checked) next.set("boards", "1");
+        if ($("sky").value !== "off") next.set("sky", $("sky").value);
         if ($("lighting").value !== "off") next.set("lighting", $("lighting").value);
         if ($("lighting").value !== "off" && $("wash").value !== "none") next.set("wash", $("wash").value);
         if ($("language").value === "ja") next.set("lang", "ja");
@@ -268,7 +273,7 @@
       }
 
       /** The walls, the roof and whether it is open, as the view takes them. */
-      const venueNow = () => ({ roof: $("roof").checked, walls: $("walls").checked, roofOpen: $("open").checked });
+      const venueNow = () => ({ roof: $("roof").checked, walls: $("walls").checked, roofOpen: $("open").checked, ...skySettings($("sky").value) });
 
       function draw() {
         const theme = $("theme").value;
@@ -284,6 +289,7 @@
         lightPause($("lighting"), stage, words().pause_lights);
         $("error").hidden = true;
         const options = optionsOf(theme);
+        $("sky-row").hidden = !three || !openToSky(options, $("open").checked);
         document.body.dataset.view = $("view").value;
         try {
           if (three) {
@@ -337,7 +343,7 @@
         document.body.dataset.ready = "true";
       }
 
-      moveToBar($("bar"), ["view", "walls", "roof", "open", "boards", ["lighting", { quiet: true }], ["wash", { quiet: true }]]);
+      moveToBar($("bar"), ["view", "walls", "roof", "open", "boards", "sky", ["lighting", { quiet: true }], ["wash", { quiet: true }]]);
       labelPage();
       $("stadium-tabs").addEventListener("click", (event) => {
         const button = event.target.closest("button[data-stadium]");
@@ -357,7 +363,7 @@
       // A roof asked for brings the walls it stands on (a roof alone floats); the walls can then be taken off to see the roof by itself.
       $("roof").addEventListener("input", () => { if ($("roof").checked) $("walls").checked = true; });
       onChoice($("view"), draw);
-      for (const id of ["viewpoint", "walls", "roof", "open", "boards", "lighting", "wash", "theme"]) $(id).addEventListener("input", draw);
+      for (const id of ["viewpoint", "walls", "roof", "open", "boards", "sky", "lighting", "wash", "theme"]) $(id).addEventListener("input", draw);
       $("language").addEventListener("input", () => { labelPage(); draw(); });
       // The shape of the view is worked out where the page now stands (its text is in, its bars are drawn), before the view is first made in it.
       const fit = fitView($("stage"));

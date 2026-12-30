@@ -206,6 +206,21 @@ await takePictures({
     { subject: "vancouver-masts-3d", views: ["desk"], url: "/district.html?venues=bc-place&view=3d&viewpoint=corner&context=0", ready: READY_HALLS_TURN, target: "#stage", prepare: zoomed(4) },
     { subject: "vancouver-roof-open-3d", views: ["desk"], url: "/district.html?venues=bc-place&view=3d&viewpoint=broadcast&roofopen=1&context=0", ready: READY_HALLS_TURN, target: "#stage", prepare: zoomed(4) },
     { subject: "vancouver-rogers-3d", views: ["desk"], url: "/district.html?venues=rogers-arena&view=3d&viewpoint=broadcast&gates=1&context=0", ready: READY_HALLS_TURN, target: "#stage", prepare: zoomed(7) },
+    {
+      subject: "stadiums-lumen-clouds-3d",
+      views: ["desk"],
+      url: "/stadiums.html?stadium=lumen-field&view=3d&viewpoint=corner&roof=1&sky=clouds",
+      ready: READY_HALLS_TURN,
+      target: "#stage",
+      prepare: async (page) => {
+        await page.evaluate(async () => {
+          const photo = new Image();
+          photo.src = "./skies/clouds.jpg";
+          await photo.decode();
+        });
+        await settle(page);
+      },
+    },
     // Koshien Stadium (0.34.0): the open-air ballpark with its ivy walls from a low corner in 3D, no roof (the stadiums page's stage).
     { subject: "stadiums-koshien-3d", views: ["desk"], url: "/stadiums.html?stadium=hanshin-koshien-stadium&view=3d&viewpoint=corner&roof=1", ready: READY_HALLS_TURN, target: "#stage" },
     { subject: "stadiums-metlife-3d", views: ["desk"], url: "/stadiums.html?stadium=metlife-stadium&view=3d&viewpoint=broadcast&roof=1", ready: READY_HALLS_TURN, target: "#stage" },

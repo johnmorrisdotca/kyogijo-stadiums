@@ -31,6 +31,20 @@ test("opens on BC Place and Rogers Arena side by side, each in its place, with o
   await noSidewaysScroll(page);
 });
 
+test("the district sky shades BC Place with the roof open and leaves Rogers Arena alone", async ({ page }) => {
+  const { errors } = await open(page, "?venues=bc-place,rogers-arena&view=3d&roofopen=1&sky=clouds");
+  const sky = page.locator("#sky");
+  const picture = page.locator(`${STAGE} .ky-turn-sky`);
+  await expect(sky).toHaveValue("clouds");
+  await expect(picture).toHaveAttribute("data-sky", "clouds");
+  await expect(page.locator(`${STAGE} .ky-cloud-shade`)).toHaveCount(1);
+  await page.locator("#roofopen").uncheck();
+  await expect(sky).toBeHidden();
+  await expect(picture).toHaveCount(0);
+  await expect(page).toHaveURL(/sky=clouds/);
+  expect(errors).toEqual([]);
+});
+
 test("lists the venues with their seats and how each field lies, and the credit", async ({ page }) => {
   await open(page);
   const facts = page.locator('[data-testid="facts"]');

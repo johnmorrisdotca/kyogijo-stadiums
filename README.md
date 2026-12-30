@@ -79,6 +79,10 @@ Real buildings drawn in the outline OpenStreetMap maps for them, each with a pla
 </tr>
 </table>
 
+[Look up from the corner of Lumen Field](https://johnmorrisdotca.github.io/kyogijo-stadiums/stadiums.html?stadium=lumen-field&view=3d&viewpoint=corner&roof=1&sky=clouds). Choose **Clouds** to see shade drift across the field, then turn on the lights to see the night sky.
+
+[ルーメン・フィールドのコーナーから空を見上げてみましょう](https://johnmorrisdotca.github.io/kyogijo-stadiums/stadiums.html?stadium=lumen-field&view=3d&viewpoint=corner&roof=1&sky=clouds&lang=ja)。**雲あり**を選ぶと、雲の影がフィールドをゆっくり動きます。照明をつけると夜空に変わります。
+
 Use `crowd: { real: true, sections: true }` to show sample section numbers in an NHL arena. [Try it in 2D](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?venue=honda-center&sections=1).
 
 NHL アリーナの客席にブロック番号の例を表示するには、`crowd: { real: true, sections: true }` を指定します。[平面図で試す](https://johnmorrisdotca.github.io/kyogijo-stadiums/venues.html?venue=honda-center&sections=1&lang=ja)

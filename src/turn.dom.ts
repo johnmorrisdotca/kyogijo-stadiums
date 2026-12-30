@@ -6,6 +6,7 @@ import { displayProbe, frameBatch, type DisplayProbe } from "./turn.frames.ts";
 import { drawKyogijo } from "./draw.ts";
 import { STEP, TURN_PRESET_NAMES, clampView, drag, nearest, nudge, presetOf, presetView, step, turnDirection, viewScale, wheelZoom, WHEEL_GESTURE_MS, ZOOM_MAX, ZOOM_MIN, type PresetTable, type TurnDirection, type TurnPreset, type TurnView } from "./turn.camera.ts";
 import { buildTurn, floorOptions, openingView, turnWords, type TurnModel, type TurnSettings } from "./turn.model.ts";
+import { skyMarkup, skyPosition } from "./turn.sky.ts";
 import { controlsMarkup, layoutOf, turnMarkupOf, worldMarkup, type Layout, type Raster } from "./turn.markup.ts";
 import { KYOGIJO_TURN_STYLE } from "./turn.style.ts";
 import { esc } from "./format.ts";
@@ -38,6 +39,9 @@ const kitOf = (): NonNullable<typeof replayKit> => {
   if (replayKit === undefined) throw new Error("the replay is not loaded: import mountKyogijoTurn from @johnmorrisdotca/kyogijo-stadiums/turn");
   return replayKit;
 };
+
+// The element reads all its attributes again, so a removed setting must clear the old value.
+export const replaceVenue = Symbol("replaceVenue");
 
 /** What `mountKyogijoTurn` gives back. `O` is what `update` takes: the options of a drawing, or (for `mountMultiTurn`) of a tournament layout. */
 export interface KyogijoTurn<O = SurfaceOptions | ScoreOptions> {
@@ -150,6 +154,10 @@ export function mountTurn<O>(
   const win = doc.defaultView;
   /** The venue's settings as they are now: the mounted ones, altered by `update`. */
   let venue: boolean | VenueSettings | undefined = settings.venue;
+  const updateVenue = (change?: { venue?: VenueSettings; [replaceVenue]?: boolean }): void => {
+    if (change?.[replaceVenue]) venue = change.venue;
+    else if (change?.venue !== undefined) venue = { ...(typeof venue === "object" ? venue : {}), ...change.venue };
+  };
   let seat = settings.seat;
   // How much is drawn: what was asked, and the tier it is drawn at (`auto` starts on `high` and is moved by the frames the view makes while it turns).
   let quality: Quality = qualityOf(settings.quality);
@@ -222,7 +230,7 @@ export function mountTurn<O>(
       tier: tierOf(settings.quality),
       setQuality: () => undefined,
       update: (next, change) => {
-        if (change?.venue !== undefined) venue = { ...(typeof venue === "object" ? venue : {}), ...change.venue };
+        updateVenue(change);
         if (change?.seat !== undefined) seat = change.seat || undefined;
         current = next;
         model = build(next, { ...settings, id: settings.id ?? model.id, venue, seat });
@@ -257,6 +265,9 @@ export function mountTurn<O>(
   host.innerHTML = turnMarkupOf(model, settings, raster);
   const root = host.querySelector<HTMLElement>(".ky-turn")!;
   const stage = root.querySelector<HTMLElement>(".ky-turn-view")!;
+  let sky = stage.querySelector<HTMLElement>(".ky-turn-sky");
+  const drift = () => root.toggleAttribute("data-drift", sky !== null && settings.motion !== "none");
+  drift();
   const live = root.querySelector<HTMLElement>(".ky-turn-live")!;
   const media = win?.matchMedia?.("(prefers-reduced-motion: reduce)");
 
@@ -367,6 +378,12 @@ export function mountTurn<O>(
     raster = rasterFor(model);
     const layout = layoutOf(model, aim === undefined ? shown : { ...shown, zoom: shown.zoom * aim.zoom }, stage.clientWidth || 960, stage.clientHeight || 600, settings.lens, false, raster, focusOf(aim));
     const world = root.querySelector<HTMLElement>(".ky-turn-world")!;
+    if (sky !== null || model.sky !== undefined) {
+      sky?.remove();
+      if (model.sky !== undefined) world.insertAdjacentHTML("beforebegin", skyMarkup(model.sky, shown, stage.clientWidth || 960, stage.clientHeight || 600));
+      sky = stage.querySelector<HTMLElement>(".ky-turn-sky");
+      drift();
+    }
     world.innerHTML = worldMarkup(model, layout, raster);
     // The look the floor is painted in (and the theme) are attributes of the world.
     for (const name of ["data-sport", "data-look", "data-theme"]) world.removeAttribute(name);
@@ -431,6 +448,12 @@ export function mountTurn<O>(
     const width = stage.clientWidth || 960;
     const height = stage.clientHeight || 600;
     const now = aim === undefined ? asked : { ...asked, zoom: asked.zoom * aim.zoom };
+    if (sky !== null) {
+      const at = skyPosition(now, width, height);
+      sky.style.setProperty("--ky-horizon", at.horizon);
+      sky.style.backgroundSize = at.size;
+      sky.style.backgroundPosition = at.position;
+    }
     const layout: Layout = layoutOf(model, now, width, height, settings.lens, true, raster, focusOf(aim));
     outside?.zoom(now.zoom);
     const culled = layout.culled;
@@ -827,7 +850,7 @@ export function mountTurn<O>(
     reset: toOpening,
     update(next, change) {
       if (!alive) return;
-      if (change?.venue !== undefined) venue = { ...(typeof venue === "object" ? venue : {}), ...change.venue };
+      updateVenue(change);
       const seated = atSeat(model.seat, view);
       if (change?.seat !== undefined) {
         advanced = false;

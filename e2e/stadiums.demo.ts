@@ -246,3 +246,64 @@ test("the facts and the choices are two tabs on one screen", async ({ page }) =>
   await expect(page.locator("#edit")).toBeHidden();
   expect(await page.locator("details[open]").count()).toBe(2);
 });
+
+test("loads a sky only on request, keeps it in the address and follows the lights", async ({ page }) => {
+  const photos: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/skies/")) photos.push(path);
+  });
+  const { errors } = await open(page, "?stadium=lumen-field&view=3d&viewpoint=corner&roof=1&lang=en");
+  const sky = page.locator("#sky");
+  const picture = page.locator(`${STAGE} .ky-turn-sky`);
+  const shade = page.locator(`${STAGE} .ky-cloud-shade`);
+  await expect(sky.locator("option")).toHaveText(["Sky off", "Clear", "Clouds", "Overcast"]);
+  await expect(sky).toHaveValue("off");
+  await expect(picture).toHaveCount(0);
+  expect(photos).toEqual([]);
+
+  const photo = page.waitForResponse("**/skies/clouds.jpg");
+  await sky.selectOption("clouds");
+  expect((await photo).ok()).toBe(true);
+  await expect(picture).toHaveCSS("background-image", /skies\/clouds.jpg/);
+  await expect(shade).toHaveCSS("animation-name", "none");
+  await expect(page).toHaveURL(/sky=clouds/);
+  expect(new Set(photos)).toEqual(new Set(["/skies/clouds.jpg"]));
+
+  await page.reload();
+  await expect(sky).toHaveValue("clouds");
+  await expect(picture).toHaveAttribute("data-sky", "clouds");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(shade).toHaveCSS("animation-name", "ky-cloud-drift");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(shade).toHaveCSS("animation-name", "none");
+
+  await page.locator("#lighting").selectOption("game");
+  await expect(picture).toHaveCSS("background-image", /skies\/night.jpg/);
+  await expect(shade).toHaveCount(0);
+  await expect(page.locator(`${STAGE} [data-part="night-pool"]`)).toHaveCount(1);
+  await page.locator("#lighting").selectOption("off");
+  await expect(shade).toHaveCount(1);
+  await sky.selectOption("off");
+  await expect(picture).toHaveCount(0);
+  expect(new URL(page.url()).searchParams.has("sky")).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test("opens the sky over BC Place only while the roof is open", async ({ page }) => {
+  const { errors } = await open(page, "?stadium=bc-place&view=3d&roof=1&sky=overcast&lang=ja");
+  const sky = page.locator("#sky");
+  const picture = page.locator(`${STAGE} .ky-turn-sky`);
+  await expect(sky).toBeHidden();
+  await expect(picture).toHaveCount(0);
+  await page.locator("#open").check();
+  await expect(sky.locator("option")).toHaveText(["空：なし", "快晴", "雲あり", "曇り"]);
+  await expect(sky).toHaveValue("overcast");
+  await expect(picture).toHaveAttribute("data-sky", "overcast");
+  await expect(page.locator(`${STAGE} .u-glazing`).first()).toHaveCSS("fill", /ky-sky-/);
+  await page.locator("#open").uncheck();
+  await expect(sky).toBeHidden();
+  await expect(picture).toHaveCount(0);
+  await expect(page).toHaveURL(/sky=overcast/);
+  expect(errors).toEqual([]);
+});

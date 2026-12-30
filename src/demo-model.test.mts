@@ -27,6 +27,19 @@ const read = (address: string, lang: string) => {
 const written = (state, lang) => new URLSearchParams(urlPairs(state, lang).filter(([, value]) => value !== null) as [string, string][]).toString();
 
 describe("the playground's settings", () => {
+  it("keeps a sky in the address and leaves the default out", () => {
+    for (const sky of ["clear", "clouds", "overcast"]) {
+      const state = read(`sport=soccer&view=3d&sky=${sky}`, "en");
+      expect(state.sky).toBe(sky);
+      expect(read(written(state, "en"), "ja").sky).toBe(sky);
+    }
+    for (const query of ["", "sky=off", "sky=night", "sky=other"]) {
+      const state = read(query, "en");
+      expect(state.sky).toBe("off");
+      expect(new URLSearchParams(written(state, "en")).has("sky")).toBe(false);
+    }
+  });
+
   it("keeps the seat and its crowd in the address only for a level the 3D view has", () => {
     const state = read("sport=nba&view=3d&seat=3-left", "en");
     expect(state.crowd).toBe(true);

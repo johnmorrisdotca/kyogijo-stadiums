@@ -6,7 +6,8 @@ import { emblemName, renderEmblem } from "./emblems.js";
 import "./flags.js";
 import { mountKyogijo } from "./dist/mount-entry.js";
 import { clientPointToField, clientPointToFrames, fieldPointToClient } from "./dist/pointer-entry.js";
-import { KYOGIJO_TURN_STYLE, mountKyogijoTurn } from "./dist/turn-entry.js";
+import { skyControl, skySettings, skyWords } from "./sky.js";
+import { KYOGIJO_TURN_STYLE, mountKyogijoTurn, openToSky } from "./dist/turn-entry.js";
 import "./dist/element-define.js";
 import { choiceButton, mountChoice, mountPageChoices, searchChoices } from "./choice-buttons.js";
 import { initAtlas } from "./atlas.js";
@@ -416,9 +417,10 @@ let decorated = false;
 let cutaway = false;
 const canDecorate = () => isPool(state.sport) || ["soccer", "nfl", "cfl", "ifaf", "rugby", "fieldhockey", "lacrosse", "athletics", "cricket", "gaelic", "afl", "tennis", "volleyball", "nba", "nhl", "curling", "badminton", "handball", "tabletennis", "pickleball", "squash", "racquetball", "netball", "padel"].includes(state.sport);
 // The view merges venue updates, so reset the previous choice when switching modes.
-const venueNow = () => decorated && canDecorate()
-  ? { fittings: true, boards: true, roof: undefined }
-  : { fittings: false, boards: undefined, roof: state.venueRoof };
+const venueNow = () => ({
+  ...(decorated && canDecorate() ? { fittings: true, boards: true, roof: undefined } : { fittings: false, boards: undefined, roof: state.venueRoof }),
+  ...skySettings(state.sky),
+});
 
 function turnOptions(o) {
   if (decorated && canDecorate()) {
@@ -554,9 +556,14 @@ for (const item of STAGE_BAR) {
   if (item.own === true) button.hidden = !(stageBar.dataset.gameSurfaces ?? "").split(" ").includes(state.sport) || state.size === "badge";
   stageBar.append(button);
 }
+stageBar.append(skyControl());
+$("sky").addEventListener("input", () => { state.sky = $("sky").value; change(); });
 stageBar.addEventListener("click", (event) => STAGE_BAR.find((item) => item.id === event.target.closest("button")?.dataset.bar)?.press?.());
 function paintStageBar() {
   stageBar.hidden = false;
+  skyWords(language.lang);
+  $("sky").value = state.sky;
+  $("sky-row").hidden = state.view !== "3d" || state.size === "badge" || !openToSky(optionsFor(state));
   stageBar.setAttribute("aria-label", say("stageBar"));
   for (const [i, item] of STAGE_BAR.entries()) {
     const button = stageBar.children[i];
@@ -684,6 +691,9 @@ const rest = (o) => Object.fromEntries(["court", "sheet", "crowd", "pageant", "p
 
 function code(kind, preview = false) {
   const o = optionsFor(state, true);
+  const sky = state.sky !== "off" && openToSky(o);
+  const roof = state.venueRoof && state.crowd;
+  const venue = sky ? `, venue: { ${roof ? "roof: true, " : ""}sky: "${state.sky}", skyFolder: "${CANON}skies" }` : roof ? ", venue: { roof: true }" : "";
   const seat = state.seat === null ? "" : `, seat: ${JSON.stringify(seatSettings(state.seat))}`;
   // While a game plays, the module's code is the game's: the file fetched, its sides (at 0 and 0, as it begins) in the options, and the replay on the mount or the 3D view. The other tabs stay the drawing's.
   const playing = kind === "module" && gameSides !== undefined ? tryGame.entry() : undefined;
@@ -691,11 +701,11 @@ function code(kind, preview = false) {
     const sides = { ...o, home: { ...gameSides.home, score: 0 }, away: { ...gameSides.away, score: 0 }, status: "live" };
     delete sides.homeSide;
     const fetchLine = `const game = await (await fetch("${CANON}examples/games/${playing.file}")).json();`;
-    if (state.view === "3d") return `import { mountKyogijoTurn } from "${CDN}/dist/turn-entry.js";\n// or, from npm: import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";\n\n${fetchLine}\nconst view = mountKyogijoTurn(document.querySelector("#game"), ${tidy(sides)}, { preset: "${state.viewpoint}"${seat}${state.venueRoof && state.crowd ? ", venue: { roof: true }" : ""} });\nconst replay = view.replay(game.timeline);\nreplay.play();`;
+    if (state.view === "3d") return `import { mountKyogijoTurn } from "${CDN}/dist/turn-entry.js";\n// or, from npm: import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";\n\n${fetchLine}\nconst view = mountKyogijoTurn(document.querySelector("#game"), ${tidy(sides)}, { preset: "${state.viewpoint}"${seat}${venue} });\nconst replay = view.replay(game.timeline);\nreplay.play();`;
     return `import { mountKyogijo } from "${CDN}/dist/mount-entry.js";\n// or, from npm: import { mountKyogijo } from "@johnmorrisdotca/kyogijo-stadiums/mount";\n\n${fetchLine}\nconst mount = mountKyogijo(document.querySelector("#game"), ${tidy(sides)});\nconst replay = mount.replay(game.timeline);\nreplay.play();`;
   }
   if (kind === "module" && state.view === "3d") {
-    return `import { mountKyogijoTurn } from "${CDN}/dist/turn-entry.js";\n// or, from npm: import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";\n\nmountKyogijoTurn(document.querySelector("#game"), ${tidy(o)}, { preset: "${state.viewpoint}"${seat}${state.venueRoof && state.crowd ? ", venue: { roof: true }" : ""} });`;
+    return `import { mountKyogijoTurn } from "${CDN}/dist/turn-entry.js";\n// or, from npm: import { mountKyogijoTurn } from "@johnmorrisdotca/kyogijo-stadiums/turn";\n\nmountKyogijoTurn(document.querySelector("#game"), ${tidy(o)}, { preset: "${state.viewpoint}"${seat}${venue} });`;
   }
   if (kind === "module") {
     // An emblem's id is drawn by Dougu Sports, which the page plugs in once.
@@ -713,7 +723,8 @@ function code(kind, preview = false) {
     if (o.size && o.size !== "full") attrs.push(`size="${o.size}"`);
     attrs.push(`orientation="${o.orientation}"`);
     if (state.view === "3d") attrs.push("turn", `turn-view="${state.viewpoint}"`);
-    if (state.view === "3d" && state.crowd && state.venueRoof) attrs.push("turn-roof");
+    if (state.view === "3d" && roof) attrs.push("turn-roof");
+    if (state.view === "3d" && sky) attrs.push(`turn-sky="${state.sky}"`, `turn-sky-folder="${CANON}skies"`);
     if (o.language !== "en") attrs.push(`language="${o.language}"`);
     if (o.detail) attrs.push(`detail="${o.detail}"`);
     for (const [key, attr] of [["pitch", "pitch"], ["ground", "ground"], ["pitchType", "pitch-type"], ["half", "half"], ["goals", "goals"], ["stripePattern", "stripe-pattern"]]) if (o[key]) attrs.push(`${attr}="${o[key]}"`);

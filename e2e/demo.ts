@@ -12,7 +12,7 @@ import { demoOrigin } from "../playwright.config.mjs";
 export { demoOrigin };
 
 const site = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
-const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
+const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
 
 /** Serve `site/` to the page at the configured demo origin. */
 export async function serve(page: Page) {
