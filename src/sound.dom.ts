@@ -504,7 +504,7 @@ export function createKyogijoSound(settings: SoundSettings): KyogijoSound {
     followRace(race) {
       following?.stop();
       const subscribe = raceClocks.get(race);
-      if (subscribe === undefined) return () => {};
+      if (subscribe === undefined) return () => undefined;
       if (tailing !== undefined) clearTimeout(tailing);
       tailing = undefined;
       let stop: (() => void) | undefined;

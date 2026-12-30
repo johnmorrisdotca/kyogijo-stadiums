@@ -1773,3 +1773,4 @@ Made from `src/strings.en.ts`, `src/strings.fr.ts` and the word tables of the ci
 | `beds.dojo` | Dojo | Dojo |
 | `beds.ring` | Ring | Ring |
 | `beds.track` | Track | Piste |
+| `beds.circuit` | Circuit | Circuit |
