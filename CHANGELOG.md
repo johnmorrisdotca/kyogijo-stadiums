@@ -13,7 +13,7 @@ All notable changes to this project are written here. The format follows
 
 ### Added
 
-- `venueGates` now gives three gates each for Lumen Field and T-Mobile Park, with English and Japanese names, bearings and sources. The Seattle district shows them with `gates: true`. / `venueGates` でルーメン・フィールドとT-モバイル・パークのゲートをそれぞれ3か所、英語と日本語の名前、向き、出典とともに確認できます。シアトルの地図では `gates: true` で表示できます。
+- `venueGates` now gives three gates each for Lumen Field and T-Mobile Park, with English and Japanese names, bearings and sources. The Seattle district shows them with `gates: true`. / `venueGates` が、ルーメン・フィールドとT-モバイル・パークのゲートを3か所ずつ返すようになりました。各ゲートには英語と日本語の名前、向き、出典があります。シアトルの地区では `gates: true` で表示できます。
 
 ## [1.6.0] - 2026-12-29
 
