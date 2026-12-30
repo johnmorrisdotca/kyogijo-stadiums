@@ -58,9 +58,9 @@ describe("the sky over a 3D view", () => {
     const view = { yaw: 0, pitch: 60, zoom: 1 };
     const first = skyPosition(view, 900, 600);
     expect(first.size).toBe("100% 100%,2400px 1200px,100% 100%");
-    expect(first.position).toBe("0 0,0px -240px,0 0");
-    expect(skyPosition({ ...view, yaw: 90 }, 900, 600).position).toBe("0 0,-600px -240px,0 0");
-    expect(skyPosition({ ...view, pitch: 0 }, 900, 600).horizon).toBe("660px");
+    expect(first.position).toBe("0 0,0px -371px,0 0");
+    expect(skyPosition({ ...view, yaw: 90 }, 900, 600).position).toBe("0 0,-600px -371px,0 0");
+    expect(skyPosition({ ...view, pitch: 0 }, 900, 600).horizon).toBe("0px");
     expect(skyPosition(view, 1200, 500).size).toBe("100% 100%,2400px 1200px,100% 100%");
   });
 

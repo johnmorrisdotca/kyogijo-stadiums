@@ -7,7 +7,9 @@ import type { Uprights } from "./uprights.ts";
 import { INDOOR, type VenueSettings } from "./venue.ts";
 
 // The shared panoramas' horizon colours, converted from linear light to sRGB.
-const HORIZON = { clear: "#c5e2f3", clouds: "#c0def2", overcast: "#bcc2ce", night: "#162342" };
+const HORIZON = { clear: "#c5e2f3", clouds: "#c0def2", overcast: "#bcc2ce", night: "#3b4045" };
+// The land around a stadium, from the horizon to the front of the view.
+const LAND = { clear: ["#c3ccb4", "#a9ad97"], clouds: ["#bcc7b0", "#a5aa95"], overcast: ["#a9ada6", "#94978f"], night: ["#272b2e", "#15181b"] };
 
 export interface Sky {
   picture: keyof typeof HORIZON;
@@ -37,10 +39,10 @@ export function skyFor(options: SurfaceOptions, venue: VenueSettings | undefined
   return { picture, url, clouds: choice === "clouds" };
 }
 
-/** One turn spans the whole picture. The horizon is halfway down the panorama. */
+/** One turn spans the whole picture. The horizon is halfway down the panorama, and sinks into the view as the view tilts low. */
 export function skyPosition(view: TurnView, width: number, height: number) {
   const span = Math.max(width * 2, height * 4);
-  const horizon = height * 1.1 - (height * view.pitch) / 120;
+  const horizon = Math.round(height * 0.44 * Math.sin((view.pitch * Math.PI) / 180));
   return {
     horizon: `${horizon}px`,
     size: `100% 100%,${span}px ${span / 2}px,100% 100%`,
@@ -57,7 +59,8 @@ export function skyMarkup(sky: Sky | undefined, view: TurnView, width: number, h
   // Fade the ground in the panorama out at the horizon, behind the stands.
   const layers = `${glow},${photo},linear-gradient(${top},${horizon} var(--ky-horizon))`;
   const at = skyPosition(view, width, height);
-  const style = `--ky-haze:${horizon};--ky-horizon:${at.horizon};background-image:${layers};background-size:${at.size};background-position:${at.position}`;
+  const [far, near] = LAND[sky.picture];
+  const style = `--ky-haze:${horizon};--ky-land-far:${far};--ky-land:${near};--ky-horizon:${at.horizon};background-image:${layers};background-size:${at.size};background-position:${at.position}`;
   return `<div class="ky-turn-sky" aria-hidden="true" data-sky="${sky.picture}" style="${esc(style)}"></div>`;
 }
 
