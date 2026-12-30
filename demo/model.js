@@ -6,6 +6,7 @@ import { EMBLEM_GROUPS } from "./emblems.js";
 import { EMBLEMS, FAMILIES, GAMES, TEAMS, TEAMS_JA } from "./examples.js";
 import { LINEUP_SPORTS, sampleLayers } from "./lineup-data.js";
 import { poolRace, shortRace } from "./pool-data.js";
+import { SKIES } from "./sky.js";
 import { seatOf } from "./seat.js";
 
 export const SIZES = ["full", "compact", "badge", "surface"];
@@ -101,6 +102,7 @@ export function makeState(params, kept = null) {
     background: params.get("background") ?? "",
     // How the surface is looked at: the flat drawing, or the 3D view that turns, and the viewpoint it is on.
     view: pick(params.get("view"), VIEWS, "flat"),
+    sky: pick(params.get("sky"), SKIES, "off"),
     viewpoint: pick(params.get("viewpoint"), VIEWPOINTS, "corner"),
     // An example game playing on the surface (`game=1`): only where the index of the games has one for the surface on show, which the page decides once it has read the index.
     game: params.get("game") === "1",
@@ -661,6 +663,7 @@ export function urlPairs(s, lang) {
   out.push(["background", s.background === "" ? null : s.background]);
   out.push(["seat", s.crowd ? seatOf(s.seat, seatLevels(s)) : null]);
   const put = (key, value, start) => out.push([key, value === start ? null : String(value)]);
+  put("sky", s.sky, "off");
   out.push(["year", s.year !== null && hasSeasons(s) ? String(s.year) : null]);
   out.push(["league", s.league !== null && !isOwnLeague(s.sport, s.league) ? s.league : null]);
   for (const [key, value, start] of [["pitch", s.pitch, "fifa"], ["ground", s.ground, "none"], ["arena", s.sport === "nhl" || s.sport === "nba" ? s.arena : "none", "none"], ["pitchtype", s.pitchType, "none"], ["park", s.park, "generic"], ["sheet", s.sport === "curling" ? s.sheet : "sheet", "sheet"], ["size", s.size, "full"], ["orientation", s.orientation, "auto"], ["view", s.view, "flat"], ["viewpoint", s.view === "3d" ? s.viewpoint : "corner", "corner"], ["theme", s.theme, "auto"], ["pageant", s.pageant, "off"], ["pageantlines", s.pageantLines, "over"], ["poollook", s.poolLook, "flat"], ["pooldeck", s.poolDeck, "plain"], ["poolcourse", s.poolCourse, "long"], ["poollanes", s.poolLanes, "8"], ["poolrace", s.poolRace, "none"], ["poolsection", s.poolSection ? "1" : "0", "0"], ["track", s.track, "red"], ["infield", s.infield, "pitch"], ["races", s.races, "none"]]) put(key, value, start);

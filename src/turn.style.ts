@@ -14,6 +14,10 @@ export const KYOGIJO_TURN_STYLE = `
 .ky-turn[data-touch=turn] .ky-turn-view{touch-action:none}
 .ky-turn[data-dragging] .ky-turn-view{cursor:grabbing}
 .ky-turn-view:focus-visible{outline:3px solid var(--ky-turn-ink)}
+.ky-turn-sky{position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat,repeat-x,no-repeat}
+.ky-turn-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent calc(var(--ky-horizon) - 48px),var(--ky-haze) var(--ky-horizon))}
+@keyframes ky-cloud-drift{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:no-preference){.ky-turn[data-drift] .ky-cloud-shade{transform-box:fill-box;animation:ky-cloud-drift 50s linear infinite alternate}}
 .ky-turn-world{position:absolute;left:50%;top:50%;width:0;height:0}
 .ky-turn-floor,.ky-up{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
 .ky-turn-floor>svg{display:block;width:100%;height:auto}

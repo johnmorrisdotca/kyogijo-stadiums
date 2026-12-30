@@ -60,6 +60,14 @@ console.log(html.includes("ky-up-roof"), html.includes("ky-crowd"));
 // true false
 ```
 
+## A sky over the field
+
+Try [Clouds at Lumen Field](https://johnmorrisdotca.github.io/kyogijo-stadiums/stadiums.html?stadium=lumen-field&view=3d&viewpoint=corner&roof=1&sky=clouds). Turn the view to slide the panorama sideways and tilt it to move the horizon. The sky shows in the glass. By day, a soft shadow drifts across the field. With reduced motion it stays still. When the venue lights come on, the sky turns to night and the floodlights light the field.
+
+The address keeps the choice. Sky off is the default. Choose Clear, Clouds or Overcast in an open stadium. For a retractable roof, open it first. A closed hall keeps its roof even when the drawing cuts it away.
+
+Pass `venue: { sky: "clouds", skyFolder: "/skies", roof: true, roofOpen: true }` to the 3D view. On the element use `turn-sky="clouds" turn-sky-folder="/skies" turn-roof-open`. The folder holds `clear.jpg`, `clouds.jpg`, `overcast.jpg` and `night.jpg`, full panoramas with the horizon halfway down. Only the chosen sky loads. Leave out the folder for a soft gradient.
+
 ## From the stands
 
 With `crowd: true` on a rink or basketball court, pass `seat: { level: 2, side: "top" }` in the settings to look down from the second tier. Count from the floor up. The four sides follow the wide drawing. The demo keeps the level and side in the address as `seat=2-top`.

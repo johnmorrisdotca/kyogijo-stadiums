@@ -13,6 +13,7 @@ import { KODOKAN_FLOORS, KODOKAN_GALLERY_LEVEL } from "./kodokan.ts";
 import { APART, n, plane, type Plane, type Upright } from "./turn.kit.ts";
 import { TURN_PRESETS, wrap, type PresetTable } from "./turn.camera.ts";
 import { mountTurn, type KyogijoTurn } from "./turn.dom.ts";
+import { shadeField, skyFor, type Sky } from "./turn.sky.ts";
 import { turnMarkupOf } from "./turn.markup.ts";
 import { buildTurn, lightingOf, openingView, sceneBox, WORLD_PX, type TurnModel, type TurnSettings } from "./turn.model.ts";
 import { planesOf, type Uprights } from "./uprights.ts";
@@ -115,9 +116,18 @@ export function buildDistrictTurn(options: DistrictOptions, settings: DistrictTu
   const items: Upright[] = [];
   const defs: string[] = [];
   let crowdStyle = "";
+  const venue = typeof settings.venue === "object" ? settings.venue : {};
+  const light = lightingOf(venue, undefined);
+  const fields = new Map<number, Uprights["area"]>();
+  let sky: Sky | undefined;
   plan.members.forEach((placed, i) => {
     const member = placed.member;
     const prefix = `m${i}-`;
+    const outsideSky = skyFor(member.options, venue, light.lighting);
+    if (outsideSky !== undefined) {
+      sky ??= { ...outsideSky, groups: [] };
+      sky.groups?.push(i);
+    }
     // A small venue, in a tier that draws such as a block: its outline standing up to its height, and nothing of its stands.
     const xs = placed.footprint.map((q) => q[0]);
     const ys = placed.footprint.map((q) => q[1]);
@@ -135,6 +145,7 @@ export function buildDistrictTurn(options: DistrictOptions, settings: DistrictTu
       const memberId = `${id}-m${i}${tag}`;
       const crowd = (part.options as { crowd?: unknown }).crowd;
       const model = buildTurn({ ...part.options, ...(profile.simple && typeof crowd === "object" && crowd !== null ? { crowd: { ...crowd, detail: "plain", density: Math.min((crowd as { density?: number }).density ?? 0.85, 0.6) } } : {}), language, ...(options.theme === undefined ? {} : { theme: options.theme }), id: `${base}-m${i}${tag}` } as SurfaceOptions, { ...settings, id: memberId, venue: { roof: true, ...(typeof settings.venue === "object" ? settings.venue : {}) }, preset: undefined, view: undefined });
+      if (outsideSky !== undefined) fields.set(i, model.uprights.area);
       const centre = surfaceCentre(part.options);
       const pfx = `m${i}${tag}-`;
       // A surface on an upper floor (the Kodokan's dojos) stands that high over the ground, on a floor drawn in the air; the ground under it is left bare.
@@ -255,7 +266,10 @@ export function buildDistrictTurn(options: DistrictOptions, settings: DistrictTu
   // (The floor has no names: the 3D view's own signs, which face the eye, carry them.)
   // (The trees of the tiers that draw fewer are thinned on the floor only: a tree is a dot there.)
   const floorPlan: DistrictPlan = profile.trees < 1 && plan.context?.trees !== undefined ? { ...plan, context: { ...plan.context, trees: thinTrees(plan.context.trees, profile.trees) } } : plan;
-  const floor = drawDistrict({ ...options, id: base, labels: false }, floorPlan, (member, i, part) => drawMember(member, { ...options, id: base }, i, base, { floor: true }, part));
+  const floor = drawDistrict({ ...options, id: base, labels: false }, floorPlan, (member, i, part) => {
+    const drawing = drawMember(member, { ...options, id: base }, i, base, { floor: true }, part);
+    return shadeField(drawing, sky, fields.get(i), `${id}-m${i}`);
+  });
   const { title, description } = describeDistrict(options, plan);
   const presets = districtPresets(plan);
   const surfaceLike = { sport: "soccer", language, ...(options.theme === undefined ? {} : { theme: options.theme }), ...(options.style === undefined ? {} : { style: options.style }) } as SurfaceOptions;
@@ -273,7 +287,8 @@ export function buildDistrictTurn(options: DistrictOptions, settings: DistrictTu
     defs: defs.join(""),
     crowdStyle,
     venue: true,
-    ...lightingOf(typeof settings.venue === "object" ? settings.venue : {}, undefined),
+    ...light,
+    ...(sky === undefined ? {} : { sky }),
     look: undefined,
     planes,
     box,

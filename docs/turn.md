@@ -165,6 +165,12 @@ For the usual stands with ribbon boards and a hanging board, set `crowd: { board
 
 ![Pool stands with team flags, roof lights and a scoreboard](./pictures/turn-venue-desk-light.webp)
 
+### The sky
+
+Set `venue.sky` to `"clear"`, `"clouds"` or `"overcast"` for an open field. The default is `"off"`. A canopy over the seats leaves the field open. A retractable roof needs `venue.roofOpen: true`. The sky stays off in a closed hall.
+
+Set `venue.skyFolder` to a folder of full panoramas with the horizon halfway down. The view asks for the chosen picture by day and `night.jpg` when a lighting preset is active. Without a folder it draws a gradient. See the [3D guide](./guides/the-3d-view.md#a-sky-over-the-field) for the filenames and element attributes.
+
 ## The auto-turn
 
 A trophy case's slow turn of the whole view. Nothing moves until the reader presses the **Auto-turn** button (a toggle, `aria-pressed` while it turns, named for what it is in either language, with a tooltip that says what pressing it does) or **Space**, with the view focused. The page can ask for more:

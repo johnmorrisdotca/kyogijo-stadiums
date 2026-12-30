@@ -410,6 +410,48 @@ test("keeps the score, the teams and the layers on the floor", async ({ page }) 
   expect(await page.locator(`${STAGE} [data-part="scoreboard"] text`).allTextContents()).toContain("USA");
 });
 
+test("the panorama turns and tilts with the playground camera", async ({ page }) => {
+  await open(page, "?sport=soccer&view=3d&lang=en&help=off&sky=clear");
+  const sky = page.locator(`${STAGE} .ky-turn-sky`);
+  await expect(sky).toHaveAttribute("data-sky", "clear");
+  const position = () => sky.evaluate((el) => el.style.backgroundPosition);
+  const horizon = () => sky.evaluate((el) => el.style.getPropertyValue("--ky-horizon"));
+  const first = await position();
+  await turn(page).locator('button[data-act="turn-left"]').click();
+  await expect.poll(position).not.toBe(first);
+  const level = await horizon();
+  await turn(page).locator('button[data-preset="overhead"]').click();
+  await expect.poll(horizon).not.toBe(level);
+  await page.locator("#sky").selectOption("overcast");
+  await expect(sky).toHaveAttribute("data-sky", "overcast");
+  await expect(page).toHaveURL(/sky=overcast/);
+});
+
+test("the element takes a sky and its picture folder after mounting", async ({ page }) => {
+  await open(page, "?lang=en&help=off");
+  const skies = await page.evaluate(() => {
+    const el = document.createElement("kyogijo-field");
+    el.setAttribute("sport", "soccer");
+    el.setAttribute("turn", "");
+    document.body.append(el);
+    const sky = () => el.shadowRoot.querySelector<HTMLElement>(".ky-turn-sky")?.style.backgroundImage;
+    el.setAttribute("turn-sky", "clear");
+    const gradient = sky();
+    el.setAttribute("turn-sky-folder", "./skies");
+    const photo = sky();
+    el.removeAttribute("turn-sky-folder");
+    const fallback = sky();
+    el.removeAttribute("turn-sky");
+    const off = sky();
+    el.remove();
+    return { gradient, photo, fallback, off };
+  });
+  expect(skies.gradient).toContain("linear-gradient");
+  expect(skies.photo).toContain("skies/clear.jpg");
+  expect(skies.fallback).toBe(skies.gradient);
+  expect(skies.off).toBeUndefined();
+});
+
 test("the element turns with the `turn` attribute, takes a viewpoint by `turn-view`, and gives the flat drawing back", async ({ page }) => {
   await open(page, "?lang=en&help=off");
   const out = await page.evaluate(async () => {

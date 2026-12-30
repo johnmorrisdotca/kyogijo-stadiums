@@ -18,6 +18,10 @@ import type { LedBoardOptions, LightingOptions, SurfaceOptions } from "./types.t
 
 /** What can be asked of the venue. */
 export interface VenueSettings {
+  /** The sky above an open venue in 3D. Off by default. The venue's lighting picks day or night. */
+  sky?: "off" | "clear" | "clouds" | "overcast";
+  /** Folder of 2:1 panoramas with the horizon halfway down, named clear.jpg, clouds.jpg, overcast.jpg and night.jpg. A gradient stands in for a missing picture. */
+  skyFolder?: string;
   /** Roofs and canopies over the top tier of the stands: a canopy over the back of the top tier in the open, a lid over a hall. They give way to the eye as the walls do. Off by default. */
   roof?: boolean;
   /** A retractable roof (a real venue's: BC Place's) drawn open, the fabric gathered into its pod, instead of closed over the opening. Closed by default. */
@@ -60,7 +64,7 @@ export interface Venue {
 export const NO_VENUE: Venue = { items: [], defs: "", reach: 0 };
 
 /** The sports played under a roof: their stands have a lid and not a canopy. */
-const INDOOR: readonly string[] = ["nhl", "nba", "volleyball", "badminton", "tabletennis", "handball", "judo", "karate", "kendo", "sumo", "dojo", "curling", "squash", "racquetball", "pickleball", "netball", "skating", "swimming", "waterpolo", "diving", "artisticswimming", "teqball", "roundnet", "sepaktakraw"];
+export const INDOOR: readonly string[] = ["nhl", "nba", "volleyball", "badminton", "tabletennis", "handball", "judo", "karate", "kendo", "sumo", "dojo", "curling", "squash", "racquetball", "pickleball", "netball", "skating", "swimming", "waterpolo", "diving", "artisticswimming", "teqball", "roundnet", "sepaktakraw"];
 
 /** How far the roof stands over the top row at its edge, in feet (ours: no rule gives it), and how far it reaches over the seats. */
 export const ROOF = { clearance: 26, canopyReach: 0.62, canopyDrop: 6, lidRise: 26 } as const;
