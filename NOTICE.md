@@ -501,11 +501,12 @@ Downtown Vancouver's buildings and streets (`VANCOUVER_CENTRE`, `src/osm.context
 
 BC Place's masts (`scripts/stadiums.data.json`, `roof.masts`: 36, 47.5 metres) are a fact read from STRUCTURE magazine's article on the roof (https://www.structuremag.org/article/bc-place-revitalization/, 2026-10-22); its words are not kept.
 
-We place the gates (`src/gates.ts`) on OpenStreetMap's outlines. Four entries come from English Wikipedia (CC BY-SA 4.0, our own words).
+We place the gates (`src/gates.ts`) on OpenStreetMap's outlines. The one Vancouver fact from a source is that BC Place has Gate G on the south side, from the English Wikipedia article (revision 1372065649, CC BY-SA 4.0, our own words). The Seattle gates' names and sides are facts, in our own words, read on 2026-12-11:
 
-- BC Place has Gate G on the south side (revision 1372065649).
-- Lumen Field has north and south entrances (revision 1373998493). We mark each group with one point.
-- T-Mobile Park's Right Field Entry opens onto the main concourse (revision 1379419810).
+- The Seahawks' page on Lumen Field's new gate numbers (seahawks.com) gives Gate 1.
+- The City of Seattle's Pioneer Square Preservation Board papers of 19 July 2023 (seattle.gov, read as a search result's quotation; the file itself would not open) give Gates 2 and 3.
+- A fan's guide (sportsfanfocus.com, not the venues' own) names Lumen Field's west, south-west and south gates, and the corners of T-Mobile Park's four.
+- The Mariners' own page names T-Mobile Park's four gates and gives no place for them.
 
 ## The walkable masks' sources
 

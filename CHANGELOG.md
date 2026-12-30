@@ -15,7 +15,7 @@ All notable changes to this project are written here. The format follows
 
 ### Added
 
-- `venueGates` now gives three gates each for Lumen Field and T-Mobile Park, with English and Japanese names, bearings and sources. The Seattle district shows them with `gates: true`. / `venueGates` が、ルーメン・フィールドとT-モバイル・パークのゲートを3か所ずつ返すようになりました。各ゲートには英語と日本語の名前、向き、出典があります。シアトルの地区では `gates: true` で表示できます。
+- **Gates for Lumen Field and T-Mobile Park.** `venueGates("lumen-field")` gives six gates (Gate 1 north-east, Gate 2 north and Gate 3 north-west as the Seahawks and the City of Seattle number them, and the west, south-west and south gates a fan's guide names) and `venueGates("t-mobile-park")` the four the Mariners name (Home Plate, Left Field, Center Field, Right Field) on the corners a fan's guide gives, each in English and Japanese with what it was read from. `gates: true` on a district marks them. Lumen Field's other three entry points are not in a source we could read and are left out. The reference drawings are not changed. / `venueGates` が、ルーメン・フィールドのゲートを6か所、T-モバイル・パークのゲートを4か所返すようになりました。各ゲートには英語と日本語の名前、向き、出典があります。シアトルの地区では `gates: true` で表示できます。
 
 ## [1.6.0] - 2026-12-29
 

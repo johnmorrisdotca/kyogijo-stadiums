@@ -687,8 +687,8 @@ test("marks the gates on the plan and the 3D floor, keeping the choice in the ad
   await page.locator("#view").getByRole("radio", { name: "3D" }).click();
   await expect(page.locator(`${STAGE} .ky-turn-floor [data-gate]`)).toHaveCount(12);
   await page.locator('#tabs button[data-preset="sodo"]').click();
-  await expect(page.locator(`${STAGE} .ky-turn-floor [data-gate]`)).toHaveCount(6);
-  await expect(page.locator(`${STAGE} .ky-turn-floor .ky-dist-gate-documented`)).toHaveCount(3);
+  await expect(page.locator(`${STAGE} .ky-turn-floor [data-gate]`)).toHaveCount(10);
+  await expect(page.locator(`${STAGE} .ky-turn-floor .ky-dist-gate-documented`)).toHaveCount(10);
   await expect(page.locator(`${STAGE} [data-gate="t-mobile-park:right-field"]`)).toHaveCount(1);
   expect(new URL(page.url()).searchParams.get("gates")).toBe("1");
   await page.locator('#tabs button[data-preset="seattlecenter"]').click();
